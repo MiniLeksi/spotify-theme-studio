@@ -30,7 +30,7 @@ Two more folders sit beside Diátaxis:
 ## Index
 
 - Explanation: [design](explanation/design.md) · [architecture](explanation/architecture.md) · [colour engine](explanation/colour-engine.md) · [risks](explanation/risks.md)
-- Reference: [theme file](reference/theme-file-format.md) · [colour roles](reference/colour-roles.md) · [readability rules](reference/readability-rules.md) · [project structure](reference/project-structure.md) · [commands](reference/commands.md) · [environment](reference/environment.md)
-- How-to: [set up the dev environment](how-to/set-up-dev-environment.md) · [switch to desktop Spotify](how-to/switch-to-desktop-spotify.md) · [restore original Spotify](how-to/restore-original-spotify.md) · [re-apply after a Spotify update](how-to/reapply-after-spotify-update.md)
+- Reference: [testing](reference/testing.md) · [theme file](reference/theme-file-format.md) · [colour roles](reference/colour-roles.md) · [readability rules](reference/readability-rules.md) · [project structure](reference/project-structure.md) · [commands](reference/commands.md) · [environment](reference/environment.md)
+- How-to: [fix a bug with a regression test](how-to/fix-a-bug-with-a-regression-test.md) · [set up the dev environment](how-to/set-up-dev-environment.md) · [switch to desktop Spotify](how-to/switch-to-desktop-spotify.md) · [restore original Spotify](how-to/restore-original-spotify.md) · [re-apply after a Spotify update](how-to/reapply-after-spotify-update.md)
 - Tutorials: [index](tutorials/README.md), written in Phase B once the app exists
 - ADRs: [index](adr/README.md)

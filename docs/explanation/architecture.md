@@ -47,6 +47,14 @@ as JPEG ≤1920 px → data URI → `engine.renderSpicetifyTheme` embeds it in `
 **Update detection:** on launch the adapter reads Spotify's version. If it differs from the version stored at last apply,
 the UI shows a "Spotify updated — re-apply" banner.
 
+## Test seams (ADR-0012)
+
+The upper test levels run without the owner's Spotify. The Rust shell reads two optional environment variables:
+`THEME_STUDIO_SPICETIFY_BIN` (use this executable instead of the real `spicetify`) and `THEME_STUDIO_DATA_DIR` (use this
+folder instead of `%APPDATA%\ThemeStudio` and the Spicetify themes folder). Integration and system tests point them at a fake spicetify
+and a temp dir. The UI gets its adapters through one injection point (`src/adapters/index.ts`), so Playwright e2e runs swap in
+`src/adapters/fake.ts`. See `docs/reference/testing.md` §4.
+
 ## Error model
 
 Adapters never throw raw strings. They return `Result<T, AppError>`, where `AppError.kind` is one of:

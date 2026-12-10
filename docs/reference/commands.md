@@ -6,9 +6,15 @@
 |---|---|---|
 | `npm install` | Install JS dependencies | — |
 | `npm run dev` | Start the app in dev mode (`tauri dev`), with hot reload | — |
-| `npm run check` | **lint + typecheck + unit tests + `cargo clippy -D warnings`**: the single gate | ✅ |
+| `npm run check` | **lint + typecheck + unit + integration + `cargo clippy -D warnings` + `cargo test`**: the single gate | ✅ |
 | `npm test` | Unit tests (Vitest) once | (part of check) |
 | `npm run test:watch` | Unit tests in watch mode | — |
+| `npm run test:integration` | Integration tests (Vitest + mocked IPC; Rust with temp dirs + fake spicetify) | (part of check) |
+| `npm run test:e2e` | Playwright owner journeys against the UI with fake adapters | UI/engine commits |
+| `npm run test:system` | Built desktop app via WebdriverIO + tauri-driver, fake spicetify, temp data dir | Rust/IPC commits |
+| `npm run test:perf` | Performance budgets (`docs/reference/testing.md` §3) | UI/engine commits |
+| `npm run test:all` | check + e2e + system + perf | before milestone tags |
+| `npm run coverage` | Coverage report; fails below the floors | before milestone tags |
 | `npm run lint` / `npm run format` | ESLint / Prettier | (part of check) |
 | `npm run build` | Release build → `src-tauri/target/release/bundle/` | before tagging a milestone |
 

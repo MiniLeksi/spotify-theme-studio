@@ -21,3 +21,4 @@ Rules:
 | [0009](0009-documentation-system.md) | Docs = Diátaxis + ADR + AI-DLC intents | Accepted | owner |
 | [0010](0010-escalation-notifications.md) | Agents escalate through toast + ring + push notification | Accepted | owner |
 | [0011](0011-two-phase-model-split.md) | Build in two phases: Opus then Sonnet | Accepted | owner |
+| [0012](0012-testing-strategy.md) | Test at every level; never assume; red-green-red-green regressions | Accepted | owner (tools: Claude) |
