@@ -3,7 +3,7 @@ import { render as renderTheme } from './render.testkit';
 import { renderSpicetifyTheme } from './render';
 import { PANEL_ALPHA, VIGNETTE_ALPHA } from './wallpaper';
 import { schemeFromSeed } from './scheme';
-import type { Theme } from './theme';
+import type { FontRef, Theme } from './theme';
 
 /** A fixed theme so the snapshots never change by accident. */
 function spotifyGreen(overrides: Partial<Theme> = {}): Theme {
@@ -202,5 +202,97 @@ describe('renderSpicetifyTheme: photo wallpaper (I-004 U-02)', () => {
         'The wallpaper picture must be a base64 JPEG, PNG or WebP data URI.',
       );
     }
+  });
+});
+
+describe('renderSpicetifyTheme: part styles (I-006 U-01)', () => {
+  const inter: FontRef = {
+    id: 'inter',
+    family: 'Inter',
+    source: 'bundled',
+    file: 'assets/fonts/inter.woff2',
+    weights: [400, 700],
+  };
+  const styled = (parts: Theme['parts'], fonts: Theme['fonts'] = [inter]) => spotifyGreen({ parts, fonts });
+  const every = styled({
+    'song-titles': {
+      font: 'inter',
+      size: 15,
+      weight: 700,
+      colour: '#ffeecc',
+      shadow: { x: 0, y: 2, blur: 8, colour: '#000000', opacity: 0.4 },
+      glow: { blur: 12, colour: '#ff00aa', opacity: 0.6 },
+    },
+    cards: {
+      colour: '#16251a',
+      radius: 12,
+      spacing: 6,
+      border: { width: 1, colour: '#334455', style: 'dashed' },
+      shadow: { x: 0, y: 4, blur: 16, colour: '#000000', opacity: 0.5 },
+    },
+    'play-button': { colour: '#ffd400', radius: 999, glow: { blur: 10, colour: '#ffd400', opacity: 0.7 } },
+    'round-buttons': { colour: '#ffffff', glow: { blur: 6, colour: '#1db954', opacity: 0.8 } },
+  });
+
+  it('matches the reviewed snapshot (every property on at least one part)', async () => {
+    await expect(renderSpicetifyTheme(every).userCss).toMatchFileSnapshot('__snapshots__/spotify-green-parts.user.css');
+  });
+
+  it('text parts: font, size, weight, colour, shadow and glow, on the text and inside it', () => {
+    const rule = renderTheme(every).block('.main-trackList-rowTitle,\n.main-trackList-rowTitle *');
+    expect(rule).toContain('font-family: "Inter", sans-serif !important;');
+    expect(rule).toContain('font-size: 15px !important;');
+    expect(rule).toContain('font-weight: 700 !important;');
+    expect(rule).toContain('color: #ffeecc !important;');
+    expect(rule).toContain(
+      'text-shadow: 0px 2px 8px rgba(0, 0, 0, 0.4), 0px 0px 12px rgba(255, 0, 170, 0.6) !important;',
+    );
+  });
+
+  it('surfaces: background colour, corners, spacing, border and shadow', () => {
+    const rule = renderTheme(every).block('.main-card-card');
+    expect(rule).toContain('background-color: #16251a !important;');
+    expect(rule).toContain('border-radius: 12px !important;');
+    expect(rule).toContain('padding: 6px !important;');
+    expect(rule).toContain('border: 1px dashed #334455 !important;');
+    expect(rule).toContain('box-shadow: 0px 4px 16px rgba(0, 0, 0, 0.5) !important;');
+  });
+
+  it('buttons get a black or white label, whichever reads better (rule C4); icons glow with a drop shadow', () => {
+    const play = renderTheme(every).block('.main-playButton-PlayButton');
+    expect(play).toContain('background-color: #ffd400 !important;');
+    expect(play).toContain('color: #000000 !important;');
+    const icons = renderTheme(every).blockContaining('.main-playPauseButton-button');
+    expect(icons).toContain('filter: drop-shadow(0px 0px 6px rgba(29, 185, 84, 0.8)) !important;');
+  });
+
+  it('writes only what a part allows (lyrics keep the theme colours; Everything has no size)', () => {
+    const css = renderSpicetifyTheme(
+      styled({ lyrics: { colour: '#ff0000', size: 30 }, everything: { size: 20, weight: 500 } }),
+    ).userCss;
+    expect(css).toContain('font-size: 30px !important;');
+    expect(css).not.toContain('#ff0000');
+    expect(css).not.toContain('font-size: 20px');
+    expect(css).toContain('.Root__top-container *');
+  });
+
+  it('a switched-off part adds nothing; no parts add no section', () => {
+    expect(renderSpicetifyTheme(styled({ cards: { off: true, radius: 12 } })).userCss).toBe(
+      renderSpicetifyTheme(spotifyGreen()).userCss,
+    );
+  });
+
+  it('makes an unreadable part colour readable before writing it (even from a hand-edited file)', () => {
+    const rule = renderTheme(styled({ 'song-titles': { colour: '#203020' } })).block(
+      '.main-trackList-rowTitle,\n.main-trackList-rowTitle *',
+    );
+    expect(rule).not.toContain('#203020');
+  });
+
+  it('a font name cannot break out of the CSS', () => {
+    const evil = { ...inter, family: 'X", sans-serif; } body { display: none } .a { font-family: "' };
+    const css = renderSpicetifyTheme(styled({ headings: { font: 'inter' } }, [evil])).userCss;
+    expect(css).not.toMatch(/body\s*\{|display:\s*none/);
+    expect(css).toContain('font-family: "X sans-serif  body  display none  .a  font-family", sans-serif !important;');
   });
 });

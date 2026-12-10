@@ -13,8 +13,9 @@
 // (each photo colour, grain at full black and full white, vignette at none and full) covers everything in between.
 // [inferred] Browsers apply CSS filter functions in sRGB here; to be confirmed on real Spotify at the M1 check.
 
-import { hexToOklch, oklchToHex, parseHex, toHex, type Rgb } from './colour';
+import { parseHex, toHex, type Rgb } from './colour';
 import { contrastRatio, type Mode } from './contrast';
+import { moveLightnessUntil, smallestPassing } from './search';
 import { ROLE_LABELS, type Colours, type Role } from './roles';
 import type { WallpaperFilter } from './theme';
 
@@ -264,23 +265,6 @@ export interface WallpaperFix {
 }
 
 /**
- * The smallest whole number in [low, high] for which `ok` holds, or `high` if none does. Binary search: `ok` gets more
- * likely as the number grows (more darkening, or text further from the background), so ~7 checks replace up to 100.
- * The answer always satisfies `ok` when `high` does; it is the smallest one when `ok` is monotonic.
- */
-function smallestPassing(low: number, high: number, ok: (n: number) => boolean): number {
-  if (!ok(high)) return high;
-  let lo = low;
-  let hi = high;
-  while (lo < hi) {
-    const mid = Math.floor((lo + hi) / 2);
-    if (ok(mid)) hi = mid;
-    else lo = mid + 1;
-  }
-  return hi;
-}
-
-/**
  * Makes a wallpaper readable: first darkens it (never past 90 %, never below the owner's own setting), then, if that
  * is not enough, moves main or secondary text lighter (dark themes) or darker (light themes). Only lightness moves.
  *
@@ -313,17 +297,12 @@ export function enforceWallpaperReadability(
   const fixed = { ...colours };
   const lighter = mode === 'dark';
   for (const role of ['text', 'subtext'] as const satisfies readonly Role[]) {
-    if (readable(fixed, dim, role)) continue;
-    const start = hexToOklch(fixed[role]);
-    // Lightness in hundredths, counted away from the start in the mode's direction (lighter text in dark themes).
-    const room = Math.round((lighter ? 1 - start.l : start.l) * 100);
-    const at = (steps: number) => oklchToHex({ ...start, l: clamp(start.l + (lighter ? steps : -steps) / 100) });
-    const steps = smallestPassing(1, Math.max(1, room), (n) => readable({ ...fixed, [role]: at(n) }, dim, role));
     const before = fixed[role];
-    fixed[role] = at(steps);
+    fixed[role] = moveLightnessUntil(before, lighter, (hex) => readable({ ...fixed, [role]: hex }, dim, role));
     // Text already at pure white (or black) cannot move further: no note for a change that did not happen.
-    if (fixed[role] !== before)
+    if (fixed[role] !== before) {
       notes.push(`${ROLE_LABELS[role]} made ${lighter ? 'lighter' : 'darker'} so it reads clearly over the photo.`);
+    }
   }
   return { dim, colours: fixed, notes, unresolved: checkWallpaperReadability(fixed, { ...look, dim }, photo) };
 }

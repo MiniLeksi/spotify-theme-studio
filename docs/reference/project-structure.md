@@ -22,8 +22,9 @@ spotify customizer/            ← repo root (note the space: always quote paths
 ├─ index.html                  Vite page entry (title "Theme Studio")
 ├─ src/                        TypeScript
 │  ├─ main.tsx                 mounts <App/> into #root
-│  ├─ engine/                  pure logic: random.ts, colour.ts, roles.ts, contrast.ts, scheme.ts, result.ts, parts.ts, icons.ts,
-│  │                           theme.ts (file format v1), render.ts (color.ini + user.css); extract.ts (planned, A10)
+│  ├─ engine/                  pure logic: random.ts, colour.ts, roles.ts, contrast.ts, scheme.ts, extract.ts (photo palette),
+│  │                           wallpaper.ts (looks + rule C6), parts.ts (catalogue), partStyles.ts, icons.ts, search.ts,
+│  │                           result.ts, theme.ts (file format v1), render.ts (color.ini + user.css)
 │  │                           *.testkit.ts = test-only helpers; __snapshots__/ = reviewed renderer output files
 │  │                           flat folder; lint forbids imports from outside it, and any Tauri/React import
 │  ├─ adapters/                (planned, U-05) Tauri command wrappers: spicetify.ts, themeStore.ts, system.ts, fake.ts

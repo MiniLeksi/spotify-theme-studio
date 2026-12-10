@@ -3,6 +3,7 @@
 // names (Encore sets, Root__ layout). A typo or a renamed class would otherwise silently style nothing (risk R8).
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { PART_CATALOGUE, PART_IDS } from '../../src/engine/parts';
 import { renderSpicetifyTheme } from '../../src/engine/render';
 import { schemeFromSeed } from '../../src/engine/scheme';
 import type { Theme } from '../../src/engine/theme';
@@ -53,5 +54,20 @@ describe('renderer selectors', () => {
   it("uses only class names that exist in the recorded Spotify 1.3.13.2972 class list or are Spotify's own", () => {
     const unknown = stable.filter((name) => !recorded.has(name) && !SPOTIFY_OWN.test(name));
     expect(unknown).toEqual([]);
+  });
+});
+
+describe('part catalogue selectors (I-006 U-01)', () => {
+  const classesOf = (selector: string) => [...selector.matchAll(/\.([A-Za-z_][\w-]*)/g)].map((m) => m[1] ?? '');
+
+  it.each(PART_IDS)('%s uses only class names from the recorded Spotify 1.3.13.2972 list', (id) => {
+    const names = PART_CATALOGUE[id].selectors.flatMap(classesOf);
+    expect(names.length).toBeGreaterThan(0);
+    expect(names.filter((name) => !recorded.has(name) && !SPOTIFY_OWN.test(name))).toEqual([]);
+  });
+
+  it('uses no hashed (version-fragile) class names', () => {
+    const all = PART_IDS.flatMap((id) => PART_CATALOGUE[id].selectors.flatMap(classesOf));
+    expect(all.filter((name) => /^[A-Za-z0-9]{20}$/.test(name))).toEqual([]);
   });
 });

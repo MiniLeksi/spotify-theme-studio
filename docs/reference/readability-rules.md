@@ -48,6 +48,14 @@ background gets lighter or darker. Checking the extremes (each photo colour, gra
 everything in between `[inferred]`. Blur only averages photo colours, so it can't create a colour outside them `[inferred]`.
 **Film grain** is opaque grey noise at `grain × 0.2` opacity: it sits above the darken layer, so darkening can't cancel it; the cap keeps
 even full grain fixable (found by the property test, `regression: full-strength grain …`).
+## Part colours (I-006 U-01)
+
+*Implemented by `enforcePartReadability(parts, colours, mode)` in `src/engine/partStyles.ts`; each part's background and minimum are in
+[parts.md](parts.md).* A colour the owner picks for one part follows the same rules as the scheme: main-text parts reach **7:1** on what they
+sit on (C1), secondary-text parts (artist names, song lengths) **4.5:1** (C2), icons and the play button **3:1** (C3; the play button's
+label is black or white, C4). A surface colour (cards, tiles, menus, player bar…) must keep main text at 7:1 and secondary text at 4.5:1
+on it. Only lightness moves: text away from its background, a surface away from its text, with a plain-language note
+("Song titles colour made lighter so it reads clearly on the background."). The renderer applies the same fix again when it writes CSS.
 ## Test vectors (must stay green)
 
 *Vectors 1–3 are tests in `scheme.test.ts` (I-002 U-03). Vector 4 is `a white photo with no darkening: darkens the wallpaper just enough` in `wallpaper.test.ts`,

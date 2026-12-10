@@ -3,6 +3,7 @@
 // Later Phase A units add wallpaper (A11), part styles (A11b), fonts (A11c) and icons (A11d) to user.css.
 
 import { labelOn } from './contrast';
+import { renderPartStyles } from './partStyles';
 import { ROLES } from './roles';
 import type { Theme } from './theme';
 import { GRAIN_MAX_ALPHA, PANEL_ALPHA, photoFilterCss, VIGNETTE_ALPHA } from './wallpaper';
@@ -29,7 +30,10 @@ export interface SpicetifyFiles {
  * // colorIni → "[midnight-7f3a]\ntext               = f4f6ff\n…"
  */
 export function renderSpicetifyTheme(theme: Theme, assets: RenderAssets = {}): SpicetifyFiles {
-  return { colorIni: renderColorIni(theme), userCss: renderUserCss(theme) + renderWallpaper(theme, assets) };
+  return {
+    colorIni: renderColorIni(theme),
+    userCss: renderUserCss(theme) + renderWallpaper(theme, assets) + renderPartStyles(theme),
+  };
 }
 
 /** Longest role name, so the `=` signs line up like Spicetify's own color.ini. */
