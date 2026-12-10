@@ -1,6 +1,6 @@
 # I-001: Prove Spotify can be recoloured on this PC
 
-- Status: in-progress
+- Status: done
 - Milestone: M0 · Phase: A (Opus)
 - Related ADRs: 0001, 0007 · Risks: R1, R2, R5, R6, R7
 
@@ -41,15 +41,15 @@ Close Spotify before applying. Warn the owner that the music will stop.
 - [x] `docs/explanation/spike-findings.md` lists, per screen, which roles appeared where, and anything left unthemed.
 - [x] `docs/reference/colour-roles.md` updated to the *observed* behaviour, and its "unverified" note removed. R1 and R7 are closed in `risks.md`. Evidence: R7 closed; R1 **mitigated** (not fully closed: album-art areas stay Spotify-coloured); new R8 for token-name drift
 
-### U-04: Spike: wallpaper · Phase A · status: todo
+### U-04: Spike: wallpaper · Phase A · status: done
 **Acceptance criteria:**
-- [ ] A test `user.css` shows a photo behind translucent panels, delivered as a data URI (or the working alternative), with blur via CSS `filter` or `backdrop-filter`.
-- [ ] The exact selectors used are recorded in `spike-findings.md`, marked "version-fragile", with the Spotify version noted. R2 and R6 are closed or updated.
+- [x] A test `user.css` shows a photo behind translucent panels, delivered as a data URI (or the working alternative), with blur via CSS `filter` or `backdrop-filter`. Evidence: owner screenshots (Home, playlist, menu) show the blurred test picture behind the panels; data URI + `backdrop-filter: blur(12px)`
+- [x] The exact selectors used are recorded in `spike-findings.md`, marked "version-fragile", with the Spotify version noted. R2 and R6 are closed or updated. Evidence: spike-findings finding 5; R6 closed, R2 updated
 
-### U-05: Restore + cleanup · Phase A · status: todo
+### U-05: Restore + cleanup · Phase A · status: done
 **Acceptance criteria:**
-- [ ] `spicetify restore` gives stock Spotify. The owner confirms music plays.
-- [ ] The spike files are committed under `spike/` for reference: `docs(spike): …`.
+- [x] `spicetify restore` gives stock Spotify. The owner confirms music plays. Evidence: `Restored Spotify` exit 0, `Apps` back to `login.spa` + `xpui.spa` only; owner picked "Yes, normal and playing"
+- [x] The spike files are committed under `spike/` for reference: `docs(spike): …`.
 
 ## Bolt log
 | Date | Model | Units | Result | Commits |
@@ -57,3 +57,5 @@ Close Spotify before applying. Warn the owner that the music will stop.
 | 2026-12-10 | Opus 5.5 (planning session) | U-01 | Owner switched to desktop Spotify and installed the hooks settings. Verified by file search | committed by Phase A in A0 |
 | 2026-12-10 | Opus 5.5 (Phase A) | U-02 | Spicetify 2.46.7 installed from the official GitHub release (installer steps run directly to skip its Marketplace prompt, which defaults to Yes when unattended). Backup + apply OK on Spotify 1.3.13, which is above Spicetify's stated support range (≤1.3.9) but works | this commit |
 | 2026-12-10 | Opus 5.5 (Phase A) | U-03 | Static scan of the patched Spotify styles showed `color.ini` alone can't recolour Spotify 1.3.13 (Encore tokens aren't bridged). Spike `user.css` adds a token bridge; owner screenshots of 7 screens show no stock green. Album-art-driven areas stay Spotify's. Review: inline (ADR-0013), docs-only change, no blockers | this commit |
+| 2026-12-10 | Opus 5.5 (Phase A) | U-04 | Wallpaper spike: generated test picture as data URI on `body`, frame `backdrop-filter` blur, translucent token bridge. Works; C6 readability risk seen where a bright blob sits behind text. Review: inline, no blockers (spike script is throwaway, build output git-ignored) | this commit |
+| 2026-12-10 | Opus 5.5 (Phase A) | U-05 | `spicetify restore` OK, owner confirmed normal look and music. Spike files kept under `spike/` | next commit |

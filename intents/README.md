@@ -20,8 +20,8 @@ as the work, and the commit body carries `Refs: I-NNN/U-NN`.
 
 | Intent | Milestone | Phase | Status |
 |---|---|---|---|
-| [I-001 Foundation & spike](I-001-foundation-and-spike.md) | M0 | A (Opus) | in-progress: U-01–U-03 done; U-04 (wallpaper) next |
-| [I-002 One colour → whole Spotify](I-002-one-colour-theme.md) | M1 | A (Opus) | todo |
+| [I-001 Foundation & spike](I-001-foundation-and-spike.md) | M0 | A (Opus) | **done** 2026-12-10 (M0) |
+| [I-002 One colour → whole Spotify](I-002-one-colour-theme.md) | M1 | A (Opus) | in-progress: U-09 design prototypes next |
 | [I-003 Templates & My themes](I-003-templates-and-saved-themes.md) | M2 | B (Sonnet) | todo |
 | [I-004 My photo → matching Spotify](I-004-photo-theme.md) | M3 | A engine + B UI | todo |
 | [I-005 Never stuck with a broken Spotify](I-005-safety-and-recovery.md) | M4 | A adapter + B UI | todo |
