@@ -1,0 +1,19 @@
+/* 10. Icons (I-007 U-01): the owner's icons drawn over Spotify's (hidden) ones. */
+/* Spotify logo */
+.Root__globalNav a[href="/"] svg {
+  background: url("data:image/png;base64,iVBORw0KGgo=") center / contain no-repeat !important;
+}
+.Root__globalNav a[href="/"] svg > * {
+  visibility: hidden !important;
+}
+/* Play */
+[data-testid="control-button-playpause"] svg:has(path[d^="M3 1.713"], path[d^="m7.05 3.606"]),
+[data-testid="play-button"] svg:has(path[d^="M3 1.713"], path[d^="m7.05 3.606"]) {
+  background-color: currentColor !important;
+  -webkit-mask: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4=") center / contain no-repeat !important;
+  mask: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4=") center / contain no-repeat !important;
+}
+[data-testid="control-button-playpause"] svg:has(path[d^="M3 1.713"], path[d^="m7.05 3.606"]) > *,
+[data-testid="play-button"] svg:has(path[d^="M3 1.713"], path[d^="m7.05 3.606"]) > * {
+  visibility: hidden !important;
+}

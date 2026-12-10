@@ -22,12 +22,15 @@ const theme: Theme = {
 };
 const savedText = serialiseTheme(theme);
 
+// The play icon the theme sets, as the adapter would pass it (a small SVG).
+const playIcon = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4=';
+
 describe('theme file and renderer budget', () => {
   it('reads and validates a saved design in under 1 ms', () => {
     expectWithinBudget('parseTheme', () => parseTheme(JSON.parse(savedText)), 1);
   });
 
   it("renders Spicetify's files in under 1 ms", () => {
-    expectWithinBudget('renderSpicetifyTheme', () => renderSpicetifyTheme(theme), 1);
+    expectWithinBudget('renderSpicetifyTheme', () => renderSpicetifyTheme(theme, { icons: { play: playIcon } }), 1);
   });
 });

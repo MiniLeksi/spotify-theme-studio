@@ -1,6 +1,6 @@
 # I-007: My own icons and logo in Spotify
 
-- Status: todo
+- Status: in-progress (U-01 done)
 - Milestone: M5 (`v0.5.0`) · Phase: engine A (Opus), UI + adapters B (Sonnet)
 - Related ADRs: 0001, 0011, 0014
 
@@ -16,12 +16,12 @@ icon packs, their own pictures, or a search in a free online icon library, all i
 
 ## Units
 
-### U-01: Icons in the theme format and renderer · Phase **A** · status: todo
+### U-01: Icons in the theme format and renderer · Phase **A** · status: done
 **Delivers:** theme format v1 `icons` section (designed in I-002 U-04); `render.ts` replaces an icon by hiding Spotify's SVG and drawing ours
 (CSS `mask-image` with a data URI, so it takes the theme colour; full-colour pictures as `background-image`). Icon catalogue `src/engine/icons.ts` (≥ 12 icons incl. the logo; the 16 ids and names already exist since I-002 U-04: add selectors, never rename or remove an id, ADR-0015).
 **Acceptance criteria:**
-- [ ] Snapshot tests for a mask icon and a full-colour icon. Unknown icon ids are rejected by the validator with a readable message.
-- [ ] Every icon selector exists in the recorded Spotify class list (same integration test as I-006 U-01).
+- [x] Snapshot tests for a mask icon and a full-colour icon. Unknown icon ids are rejected by the validator with a readable message. Evidence: `icons > matches the reviewed snapshot of a mask icon and a full-colour icon` (`__snapshots__/icons.user.css`, reviewed by eye), `a mask icon takes the colour…`, `a full-colour icon is drawn as a picture…`; validator: theme.test `icons.rocket is not an icon Theme Studio knows.`
+- [x] Every icon selector exists in the recorded Spotify class list (same integration test as I-006 U-01). Evidence: `icon selectors > <icon> uses only class names, test ids and icon shapes recorded from Spotify 1.3.13.2972` (16 tests), `maps at least 12 icons, the logo among them` (15 mapped), `uses no hashed class names`
 
 ### U-02: Icon packs · Phase B · status: todo
 **Acceptance criteria:**
@@ -44,3 +44,4 @@ icon packs, their own pictures, or a search in a free online icon library, all i
 ## Bolt log
 | Date | Model | Units | Result | Commits |
 |---|---|---|---|---|
+| 2026-12-11 | Opus 5.5 (Phase A) | U-01 | `ICON_CATALOGUE` (15 of 16 icons mapped; Now Playing view has no stable marker in 1.3.13 and draws nothing) and `renderIcons` (section 10: hide Spotify's shapes with `visibility`, draw the owner's picture as a `currentColor` stencil or a full-colour background; strict base64 SVG/PNG/WebP check). Class names alone could not tell play from pause or most player buttons apart, so Spotify's `data-testid` values and the play/pause shapes were **read** from Spicetify's untouched extracted copy and recorded as fixtures (`testids.txt`, `icon-paths.txt`); play and pause are told apart by `svg:has(path[d^=…])`, which works in any language. `docs/reference/icons.md` + `docs-icons.test.ts`. **Bug found:** the theme speed test set a play icon without its picture and now (rightly) threw; fixed in the test data, red before and green after. **Mutation checks:** 7 planted bugs, all caught. Coverage 96.8 % engine branches. Review: inline, no blockers. **Open for M1:** logo, home and search selectors `[inferred]`; `:has()` support in Spotify's Chromium `[prior]` | this commit |

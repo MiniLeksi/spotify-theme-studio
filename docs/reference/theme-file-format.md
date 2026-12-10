@@ -80,7 +80,13 @@ Only fonts that a switched-on part **able to change its font** names are used (`
 written by name; every other used font is embedded in `user.css` as an `@font-face` with a base64 data URI (WOFF2, WOFF, TTF or OTF; the
 adapter reads the file and passes it to `renderSpicetifyTheme(theme, { fonts })`), `font-display: block` and the weight range from
 `weights`. Font names are reduced to letters, digits, spaces and `_ . ' + & -` before they reach the CSS. A design whose `user.css` would
-pass 1.5 MB is refused: "This design is too big for Spotify (… MB; the limit is 1.5 MB). Use fewer fonts or a smaller photo."
+pass 1.5 MB is refused: "This design is too big for Spotify (… MB; the limit is 1.5 MB). Use fewer fonts or icons, or a smaller photo."
+
+## How icons reach Spotify (I-007 U-01)
+Each set icon is drawn over Spotify's own (hidden) one, as a stencil in the button's colour (`mask`) or as a full-colour picture
+(`picture`); see [icons.md](icons.md). The adapter passes the pictures as base64 SVG, PNG or WebP data URIs
+(`renderSpicetifyTheme(theme, { icons })`); anything else is refused. An icon Spotify gives no stable place yet (Now Playing view) is kept in
+the file but drawn nowhere.
 
 ## Rules
 - Unknown fields are preserved on save (forward compatibility).

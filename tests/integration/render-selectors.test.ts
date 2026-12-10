@@ -3,6 +3,7 @@
 // names (Encore sets, Root__ layout). A typo or a renamed class would otherwise silently style nothing (risk R8).
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { ICON_CATALOGUE, ICON_IDS } from '../../src/engine/icons';
 import { PART_CATALOGUE, PART_IDS } from '../../src/engine/parts';
 import { renderSpicetifyTheme } from '../../src/engine/render';
 import { schemeFromSeed } from '../../src/engine/scheme';
@@ -68,6 +69,48 @@ describe('part catalogue selectors (I-006 U-01)', () => {
 
   it('uses no hashed (version-fragile) class names', () => {
     const all = PART_IDS.flatMap((id) => PART_CATALOGUE[id].selectors.flatMap(classesOf));
+    expect(all.filter((name) => /^[A-Za-z0-9]{20}$/.test(name))).toEqual([]);
+  });
+});
+
+describe('icon selectors (I-007 U-01)', () => {
+  const fixture = (name: string) =>
+    readFileSync(new URL(`../fixtures/spotify-1.3.13.2972/${name}`, import.meta.url), 'utf8')
+      .split(/\r?\n/)
+      .filter((line) => line.length > 0);
+  const testIds = new Set(fixture('testids.txt'));
+  const iconPaths = fixture('icon-paths.txt');
+  // Quoted values are test ids and path data, not class names: remove them before looking for `.class`.
+  const classesIn = (selector: string) =>
+    [...selector.replace(/"[^"]*"/g, '""').matchAll(/\.([A-Za-z_][\w-]*)/g)].map((m) => m[1] ?? '');
+
+  it.each(ICON_IDS)('%s uses only class names, test ids and icon shapes recorded from Spotify 1.3.13.2972', (id) => {
+    for (const selector of ICON_CATALOGUE[id].selectors) {
+      expect(
+        classesIn(selector).filter((name) => !recorded.has(name) && !SPOTIFY_OWN.test(name)),
+        selector,
+      ).toEqual([]);
+      const ids = [...selector.matchAll(/\[data-testid="([^"]+)"\]/g)].map((m) => m[1] ?? '');
+      expect(
+        ids.filter((testId) => !testIds.has(testId)),
+        selector,
+      ).toEqual([]);
+      const shapes = [...selector.matchAll(/path\[d\^="([^"]+)"\]/g)].map((m) => m[1] ?? '');
+      expect(
+        shapes.filter((start) => !iconPaths.some((d) => d.startsWith(start))),
+        selector,
+      ).toEqual([]);
+    }
+  });
+
+  it('maps at least 12 icons, the logo among them', () => {
+    const mapped = ICON_IDS.filter((id) => ICON_CATALOGUE[id].selectors.length > 0);
+    expect(mapped.length).toBeGreaterThanOrEqual(12);
+    expect(mapped).toContain('logo');
+  });
+
+  it('uses no hashed (version-fragile) class names', () => {
+    const all = ICON_IDS.flatMap((id) => ICON_CATALOGUE[id].selectors.flatMap(classesIn));
     expect(all.filter((name) => /^[A-Za-z0-9]{20}$/.test(name))).toEqual([]);
   });
 });

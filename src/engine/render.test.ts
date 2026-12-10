@@ -365,7 +365,69 @@ describe('renderSpicetifyTheme: fonts (I-006 U-02)', () => {
   it('refuses a design too big for Spotify, saying what to do', () => {
     const big = `data:font/woff2;base64,${'A'.repeat(1_600_000)}`;
     expect(() => renderSpicetifyTheme(theme, { fonts: { inter: big, fraunces: woff2 } })).toThrow(
-      /^This design is too big for Spotify \(1\.\d MB; the limit is 1\.5 MB\)\. Use fewer fonts or a smaller photo\.$/,
+      /^This design is too big for Spotify \(1\.\d MB; the limit is 1\.5 MB\)\. Use fewer fonts or icons, or a smaller photo.$/,
     );
+  });
+});
+
+describe('renderSpicetifyTheme: icons (I-007 U-01)', () => {
+  const svg = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4=';
+  const png = 'data:image/png;base64,iVBORw0KGgo=';
+  const theme = spotifyGreen({
+    icons: {
+      play: { asset: 'pack:rounded/play', mode: 'mask' },
+      logo: { asset: 'assets/icons/my-logo.png', mode: 'picture' },
+    },
+  });
+  const assets = { icons: { play: svg, logo: png } };
+
+  it('matches the reviewed snapshot of a mask icon and a full-colour icon', async () => {
+    const css = renderSpicetifyTheme(theme, assets).userCss;
+    await expect(css.slice(css.indexOf('/* 10.'))).toMatchFileSnapshot('__snapshots__/icons.user.css');
+  });
+
+  it('a mask icon takes the colour Spotify gives the button (currentColor), so it follows the theme', () => {
+    const css = renderSpicetifyTheme(theme, assets).userCss;
+    expect(css).toContain('background-color: currentColor !important;');
+    expect(css).toContain(`-webkit-mask: url("${svg}") center / contain no-repeat !important;`);
+    expect(css).toContain(`mask: url("${svg}") center / contain no-repeat !important;`);
+  });
+
+  it("a full-colour icon is drawn as a picture, and Spotify's own drawing is hidden for both", () => {
+    const css = renderSpicetifyTheme(theme, assets).userCss;
+    expect(css).toContain(`background: url("${png}") center / contain no-repeat !important;`);
+    expect(css.match(/visibility: hidden !important;/g)).toHaveLength(2);
+  });
+
+  it('play and pause are told apart by the shape Spotify draws, not by its translated label', () => {
+    const css = renderSpicetifyTheme(
+      spotifyGreen({ icons: { pause: { asset: 'pack:rounded/pause', mode: 'mask' } } }),
+      {
+        icons: { pause: svg },
+      },
+    ).userCss;
+    expect(css).toContain('path[d^="M2.7 1a.7.7"]');
+    expect(css).not.toContain('aria-label');
+  });
+
+  it('no icons add no section', () => {
+    expect(renderSpicetifyTheme(spotifyGreen({ icons: {} })).userCss).not.toContain('/* 10.');
+  });
+
+  it('an icon Spotify gives no stable marker yet (Now Playing view) draws nothing rather than something wrong', () => {
+    const npv = spotifyGreen({ icons: { 'now-playing-view': { asset: 'pack:rounded/npv', mode: 'mask' } } });
+    expect(renderSpicetifyTheme(npv, { icons: { 'now-playing-view': svg } }).userCss).not.toContain('/* 10.');
+  });
+
+  it('refuses an icon whose picture was not provided', () => {
+    expect(() => renderSpicetifyTheme(theme, { icons: { play: svg } })).toThrow(
+      'The icon "Spotify logo" is set but its picture was not provided.',
+    );
+  });
+
+  it('refuses anything but a plain SVG, PNG or WebP data URI', () => {
+    expect(() =>
+      renderSpicetifyTheme(theme, { icons: { play: 'data:image/svg+xml;base64,AA") } *{x', logo: png } }),
+    ).toThrow('The icon "Play" must be a base64 SVG, PNG or WebP data URI.');
   });
 });

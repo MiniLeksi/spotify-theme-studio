@@ -25,7 +25,7 @@ as the work, and the commit body carries `Refs: I-NNN/U-NN`.
 | [I-006 Part editor](I-006-part-editor.md) | M2 | A engine + B UI | in-progress: U-01, U-02 done (A11b, A11c) |
 | [I-003 Templates, My designs & mixing](I-003-templates-and-saved-themes.md) | M3 | B (Sonnet) | todo |
 | [I-004 My photo → matching Spotify](I-004-photo-theme.md) | M4 | A engine + B UI | in-progress: U-01, U-02 done (A10, A11) |
-| [I-007 Icons and logo](I-007-icons-and-logo.md) | M5 | A engine + B UI | todo |
+| [I-007 Icons and logo](I-007-icons-and-logo.md) | M5 | A engine + B UI | in-progress: U-01 done (A11d) |
 | [I-005 Never stuck with a broken Spotify](I-005-safety-and-recovery.md) | M6 | A adapter + B UI | todo |
 
 New intent? Copy [`_template.md`](_template.md).

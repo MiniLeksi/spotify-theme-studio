@@ -4,6 +4,7 @@
 
 import { labelOn } from './contrast';
 import { renderFontFaces } from './fonts';
+import { renderIcons, type IconId } from './icons';
 import { renderPartStyles } from './partStyles';
 import { ROLES } from './roles';
 import type { Theme } from './theme';
@@ -17,6 +18,8 @@ export interface RenderAssets {
   wallpaper?: string;
   /** Font id → the font file as a `data:font/woff2;base64,…` URI. Only fonts the design uses are needed. */
   fonts?: Readonly<Record<string, string>>;
+  /** Icon id → the picture as a `data:image/svg+xml|png|webp;base64,…` URI. Only icons the design sets are needed. */
+  icons?: Readonly<Partial<Record<IconId, string>>>;
 }
 
 /** Spotify loads user.css on every start; beyond this it gets slow (docs/reference/testing.md budgets). */
@@ -40,11 +43,12 @@ export function renderSpicetifyTheme(theme: Theme, assets: RenderAssets = {}): S
     renderUserCss(theme) +
     renderWallpaper(theme, assets) +
     renderPartStyles(theme) +
-    renderFontFaces(theme, assets.fonts);
+    renderFontFaces(theme, assets.fonts) +
+    renderIcons(theme, assets.icons);
   if (userCss.length > USER_CSS_LIMIT) {
     const mb = (userCss.length / 1_000_000).toFixed(1);
     throw new RangeError(
-      `This design is too big for Spotify (${mb} MB; the limit is 1.5 MB). Use fewer fonts or a smaller photo.`,
+      `This design is too big for Spotify (${mb} MB; the limit is 1.5 MB). Use fewer fonts or icons, or a smaller photo.`,
     );
   }
   return { colorIni: renderColorIni(theme), userCss };
