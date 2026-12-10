@@ -20,7 +20,21 @@ Spotify restarts in a matching, readable theme. This also lays the foundation ev
 - [ ] `npm run dev` opens a window titled "Theme Studio".
 - [ ] `npm run check` is green, and fails when a test fails (prove it once).
 - [ ] `.gitignore` covers `node_modules/`, `dist/`, `src-tauri/target/`.
+- [ ] `npm test`, `npm run test:integration` and `npm run coverage` exist and run (one trivial test each). Coverage floors are configured (engine 95%, overall 80%).
+- [ ] `cargo test` runs as part of `npm run check`.
 **Docs:** `reference/commands.md` (confirm script names), `reference/project-structure.md`.
+
+### U-08: Test harness for system, e2e and performance · Phase A · status: todo
+*Do this right after U-01, so every later unit is tested at every level (ADR-0012).*
+**Delivers:** Playwright set up for `npm run test:e2e` (against the Vite UI with `src/adapters/fake.ts`); WebdriverIO + tauri-driver
+(+ matching msedgedriver) for `npm run test:system` against the debug build; Vitest bench + budget assertions for `npm run test:perf`;
+`npm run test:all`; and the fake spicetify in `tests/fixtures/fake-spicetify/` (records args to `calls.jsonl`, scripted results from `scenario.json`).
+**Acceptance criteria:**
+- [ ] A smoke test passes at each level: the e2e test opens the UI and sees "Theme Studio"; the system test launches the built app window and reads its title; the perf test asserts a trivial budget.
+- [ ] Each level **fails when it should**: break the smoke test on purpose once, see red, restore it, record it in the bolt log.
+- [ ] The fake spicetify is proven by an integration test that spawns it and reads `calls.jsonl`.
+- [ ] If tauri-driver doesn't work on this Windows setup after two genuinely different attempts: write an ADR for the fallback (Rust integration harness + Playwright on the web UI) and continue.
+**Docs:** `reference/testing.md` (confirm tools, versions, commands), `reference/commands.md`.
 
 ### U-02: Colour maths + contrast (TDD) · Phase A · status: todo
 **Delivers:** `src/engine/colour.ts` (hex ⇄ sRGB ⇄ linear ⇄ OKLab ⇄ OKLCH, gamut clamp) and `src/engine/contrast.ts`
@@ -52,6 +66,8 @@ TS wrappers in `src/adapters/`, returning `Result<T, AppError>` per `explanation
 - [ ] TS adapter tests with a mocked `invoke`.
 - [ ] Manual: apply a generated theme to real Spotify. It works, and restore works. (Tell the owner Spotify will restart.)
 - [ ] Spawned processes don't flash console windows (`CREATE_NO_WINDOW`).
+- [ ] Test seams `THEME_STUDIO_SPICETIFY_BIN` and `THEME_STUDIO_DATA_DIR` are implemented. Rust integration tests cover apply/restore success **and** each scripted failure of the fake spicetify.
+- [ ] A system test drives the built app: apply → the fake spicetify received `config … color_scheme <id>` then `apply`, and the files exist in the temp data dir.
 
 ### U-06: Minimal UI: One colour + preview + Apply · Phase A · status: todo
 **Delivers:** App shell with the four tabs (only "One colour" active, the others show "coming soon"), a colour picker,
@@ -62,6 +78,9 @@ an Apply button with progress and result, and a status bar (Spotify ✓ / Spicet
 - [ ] Apply → Spotify restarts themed. The success message is plain language.
 - [ ] With Spicetify missing, the status bar explains what to do (ADR-0007).
 - [ ] UI follows the `frontend-distinctive-design` / `ui-design` skills: it must not look like a template.
+- [ ] Playwright e2e: pick colour → preview changes → Apply → success message (fake adapters), plus the Spicetify-missing journey.
+- [ ] Perf: preview repaint < 50 ms after a colour change (`test:perf`). `npm run test:all` green.
+- [ ] Real-Spotify acceptance checklist (`reference/testing.md` §5) done with the owner's OK. Screenshots stored.
 - [ ] **The owner confirms on their PC** (ask-the-human). Then tag `v0.1.0` and push the tag.
 
 ### U-07: Contracts for Phase B · Phase A · status: todo

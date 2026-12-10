@@ -9,6 +9,10 @@ This folder follows the **AI-Driven Development Lifecycle** vocabulary ([ADR-000
 | **Bolt** | One focused build iteration (one sitting, hours not weeks) that completes one or more units. Logged at the bottom of the intent |
 | **Phase** | Which model builds the unit: **A = Opus**, **B = Sonnet** ([ADR-0011](../docs/adr/0011-two-phase-model-split.md)) |
 
+**Every unit's acceptance criteria implicitly include [ADR-0012](../docs/adr/0012-testing-strategy.md):** tests at every level the unit touches
+(unit, integration, system, e2e, performance), evidence for each ticked criterion in the bolt log, and a red → green → red → green
+regression test for every bug found along the way.
+
 Lifecycle of a unit: `todo → in-progress → done` (or `blocked: <reason>`). Statuses are updated **in the same commit**
 as the work, and the commit body carries `Refs: I-NNN/U-NN`.
 
@@ -16,7 +20,7 @@ as the work, and the commit body carries `Refs: I-NNN/U-NN`.
 
 | Intent | Milestone | Phase | Status |
 |---|---|---|---|
-| [I-001 Foundation & spike](I-001-foundation-and-spike.md) | M0 | A (Opus) | todo, blocked on owner switching to desktop Spotify (U-01) |
+| [I-001 Foundation & spike](I-001-foundation-and-spike.md) | M0 | A (Opus) | in-progress: U-01 done (owner switched Spotify 2026-12-10) |
 | [I-002 One colour → whole Spotify](I-002-one-colour-theme.md) | M1 | A (Opus) | todo |
 | [I-003 Templates & My themes](I-003-templates-and-saved-themes.md) | M2 | B (Sonnet) | todo |
 | [I-004 My photo → matching Spotify](I-004-photo-theme.md) | M3 | A engine + B UI | todo |

@@ -7,7 +7,8 @@
 | OS | Windows 10 Pro 10.0.19045 | 2026-12-10 |
 | Shell | Windows PowerShell 5.1 (no `pwsh`, no `&&`) | 2026-12-10 |
 | Project folder | `C:\Users\GLOBAL\Music\spotify customizer` (contains a space) | 2026-12-10 |
-| Spotify | **Microsoft Store build**. Must be replaced by the spotify.com installer (I-001 U-01) | 2026-12-10 |
+| Spotify | ~~Microsoft Store build~~ → owner switched to the **desktop build** at `%APPDATA%\Spotify\Spotify.exe`. The Store build's package data is gone. Record the version in A0 | 2026-12-10 |
+| Claude hooks | `.claude/settings.json` installed by the owner (identical to the template). Needs a Claude app restart after the Git install, or the hooks report "Git Bash wasn't found" and block shell commands | 2026-12-10 |
 | Spicetify | not installed | 2026-12-10 |
 | WebView2 | installed | 2026-12-10 |
 | Git | 2.56.1.windows.2 (Git Bash at `C:\Program Files\Git\bin\bash.exe`, used by the Claude hooks) | 2026-12-10 |
