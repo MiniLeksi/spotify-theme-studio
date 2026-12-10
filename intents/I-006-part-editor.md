@@ -1,6 +1,6 @@
 # I-006: Click any part of Spotify and restyle it
 
-- Status: in-progress (U-01, U-02 done)
+- Status: in-progress (U-01, U-02 done in Phase A; U-03…U-06 are Phase B, contract below)
 - Milestone: M2 (`v0.2.0`) · Phase: engine A (Opus), UI B (Sonnet)
 - Related ADRs: 0001, 0005, 0011, 0014
 
@@ -16,6 +16,23 @@ borders, shadows and glow, while comparing the original Spotify, the current ver
 ## Out of scope
 - Moving or adding panels (layout), hiding parts (not chosen by the owner), letter-style extras (not chosen).
 - Point-and-click inside real Spotify (ADR-0014 alternative).
+
+## Phase B contract (written by Phase A, I-002 U-07, 2026-12-11)
+Exact signatures: [engine-api.md](../docs/reference/engine-api.md). Rules: [ADR-0011](../docs/adr/0011-two-phase-model-split.md), [ADR-0016](../docs/adr/0016-adapters-seam-and-fake-pcs.md), [ADR-0018](../docs/adr/0018-spotify-hooks-from-recorded-fixtures.md).
+- **Use as is (frozen):** `PARTS`, `PART_IDS`, `PART_CATALOGUE[id].allows / .kind / .background / .minimum` (`src/engine/parts.ts`);
+  `enforcePartReadability(theme.parts, theme.colours, theme.mode) → { parts, notes }` (`src/engine/partStyles.ts`), called on every edit, its `notes`
+  shown and stored in `theme.adjustments`; `BUNDLED_FONTS`, `usedFonts(theme)` (`src/engine/fonts.ts`); `PartStyle`, `FontRef` (`src/engine/theme.ts`);
+  `renderSpicetifyTheme(theme, { fonts })` (`src/engine/render.ts`), which throws a `RangeError` with a plain message over 1.5 MB or when a used font's file is missing.
+- **The look-alike today:** `src/ui/SpotifyPreview.tsx` (`SpotifyPreview({ colours })`, painted only with `--spice-<role>` variables from `spiceVariables(colours)`).
+  It has no part markers yet. U-03 adds `data-part="<PartId>"` to the element(s) standing for each part and a `parts` prop; the preview styles them
+  from the `PartStyle` itself (the real selectors only exist in Spotify). Keep the one-colour perf budget (`tests/perf/preview.perf.test.tsx`, 16 ms).
+- **The window today:** `src/ui/App.tsx` is one component (top strip with Templates / One colour / Photo, colour panel, preview, bottom strip).
+  Split it into `src/ui/screens/*` as screens grow; all owner-facing words stay in `src/ui/messages.ts`.
+- **Add (new adapter methods, each with a Rust command in `src-tauri/src/commands.rs`, the fake in `src/adapters/fake.ts`, and tests at every level):**
+  `listWindowsFonts(): Promise<Result<string[], AppError>>`; `searchGoogleFonts(query: string)`; `downloadGoogleFont(family: string, weights: number[]): Promise<Result<FontRef, AppError>>`
+  (saves under `assets/fonts/`); `readAsset(path: string): Promise<Result<string, AppError>>` returning a base64 data URI for `RenderAssets` (also used by I-004 and I-007).
+  The 20 bundled font files must reach `assets/fonts/<id>.woff2` in the data folder (ADR-0017 suggests the Fontsource packages; decide with the tech-selection checklist).
+  Network access happens in Rust only; the page's CSP stays as it is.
 
 ## Units
 
@@ -34,6 +51,8 @@ Encore tokens, `Root__*`) only; `render.ts` turns `theme.parts` into CSS. Theme 
 - [x] Licence of every bundled font recorded in `docs/reference/bundled-assets.md`. Evidence: `docs/reference/bundled-assets.md > <font>: family, group, weights and licence match the code` (20 tests) + `fonts > only ships fonts whose licence allows bundling`. Licences are `[prior]` until the files are downloaded in U-04 and checked against their OFL.txt
 
 ### U-03: Inspector UI · Phase B · status: todo
+**Delivers:** `data-part` markers and a `parts` prop on `SpotifyPreview`; an inspector panel (suggested `src/ui/screens/Inspector.tsx`) that edits `theme.parts[id]`
+through `enforcePartReadability`; the "Part editor" entry in the top strip.
 **Acceptance criteria:**
 - [ ] Clicking a part in the preview selects it (outline + name); the inspector shows only the controls that part allows. Keyboard: a part list with the same selection.
 - [ ] Changes show in the preview within 50 ms (perf test).
@@ -42,6 +61,9 @@ Encore tokens, `Root__*`) only; `render.ts` turns `theme.parts` into CSS. Theme 
 **Acceptance criteria:**
 - [ ] Font picker lists bundled fonts, fonts installed on Windows, and a Google Fonts search; picking a Google font downloads it through the Rust shell into `%APPDATA%\ThemeStudio\assets\fonts\` (cached).
 - [ ] Offline: Google search shows a friendly "needs internet" message; bundled and Windows fonts still work.
+- [ ] Apply with a bundled and a Google font: the adapter reads each `usedFonts(theme)` file with `readAsset` and passes them as `RenderAssets.fonts`
+  (system test with the fake spicetify: `user.css` holds both `@font-face` blocks).
+- [ ] Each downloaded font's licence is recorded (Google Fonts metadata) and shown; non-redistributable licences are refused with a plain message.
 
 ### U-05: Compare view · Phase B · status: todo
 **Acceptance criteria:**

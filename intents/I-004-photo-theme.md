@@ -1,12 +1,25 @@
 # I-004: Turn my photo into a matching Spotify
 
-- Status: in-progress (U-01, U-02 done)
+- Status: in-progress (U-01, U-02 done in Phase A; U-03…U-05 are Phase B, contract below)
 - Milestone: M4 (`v0.4.0`) · Phase: engine A (Opus), UI B (Sonnet)
 - Related ADRs: 0003, 0005, 0014
 
 ## Intent
 The owner drops in a photo they love. Spotify takes on its colours, stays readable, and can show the photo itself
 behind everything.
+
+## Phase B contract (written by Phase A, I-002 U-07, 2026-12-11)
+Exact signatures: [engine-api.md](../docs/reference/engine-api.md). Rules: [ADR-0003](../docs/adr/0003-photo-mode.md), [ADR-0011](../docs/adr/0011-two-phase-model-split.md), [ADR-0016](../docs/adr/0016-adapters-seam-and-fake-pcs.md).
+- **Use as is (frozen):** `extractPalette(imageData.data, width, height)` → `Swatch[]` (dominant first) and
+  `schemeFromPhoto(swatches, { mode, fill?, accentIndex? })` → `{ colours, adjustments, unresolved, accentIndex }` (`src/engine/extract.ts`);
+  `WallpaperLook`, `WALLPAPER_DEFAULTS`, `photoFilterCss(filter, blur)` (use it for the preview too), `enforceWallpaperReadability(colours, mode, look, swatchHexes)`
+  → `{ dim, colours, notes, unresolved }` (`src/engine/wallpaper.ts`); `Wallpaper`, `WALLPAPER_FILTERS`, `ThemeSource` `{ kind: 'photo'; image; accentIndex }` (`src/engine/theme.ts`);
+  `renderSpicetifyTheme(theme, { wallpaper: dataUri })`, `USER_CSS_LIMIT` (`src/engine/render.ts`).
+- **Order on every change:** swatches → `schemeFromPhoto` → if the wallpaper is on, `enforceWallpaperReadability` → show `fix.dim` on the slider
+  (C6 may raise it, never lower the owner's value) and put all notes into `theme.adjustments`.
+- **Add (new adapter methods, each with a Rust command, the fake, and tests at every level):** `saveImage(jpegBase64: string): Promise<Result<string, AppError>>`
+  returning the relative path `images/<sha256>.jpg` (the validator only accepts safe relative paths); `readAsset(path)` (shared with I-006) to get the data URI back at Apply time.
+  Downscaling (≈128 px for the palette, ≤ 1920 px JPEG for the wallpaper) happens in a canvas in `src/ui`, never in the engine.
 
 ## Units
 
@@ -36,6 +49,8 @@ The C6 check is in `contrast.ts` and uses the *filtered* photo colours.
 **Acceptance criteria:**
 - [ ] A toggle plus blur and dim sliders and the chosen filter presets. The preview shows the wallpaper effect live.
 - [ ] The photo is re-encoded to JPEG ≤1920 px before embedding. The `user.css` size is logged and kept under 1.5 MB.
+- [ ] When the renderer refuses a design as too big (`RangeError`), its plain message is shown and Apply does nothing else (e2e).
+- [ ] The slider shows the darkening the engine actually used (`fix.dim`), and the readability note appears (unit + e2e with a white photo).
 
 ### U-05: Tutorial "photo-theme" + owner check · Phase B · status: todo
 **Acceptance criteria:**

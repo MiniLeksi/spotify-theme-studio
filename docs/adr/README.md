@@ -25,3 +25,6 @@ Rules:
 | [0013](0013-no-subagents-inline-review.md) | No subagents; the session reviews its own diff inline | Accepted | owner |
 | [0014](0014-design-control-panel.md) | Theme Studio is a design control panel (parts, fonts, icons, templates mixing) | Accepted | owner (technical consequences: Claude) |
 | [0015](0015-theme-file-format-v1.md) | Theme file format v1: self-contained designs with parts, fonts, icons, wallpaper; ids only grow | Accepted | Claude |
+| [0016](0016-adapters-seam-and-fake-pcs.md) | Reach the PC only through one `Adapters` interface (Result, never throw), with fakes at every level (`?pc=` fake PCs, fake spicetify) | Accepted | Claude |
+| [0017](0017-window-fonts-from-fontsource.md) | Ship the app window's fonts inside the app, from the Fontsource npm packages | Accepted | Claude (download approved by the owner) |
+| [0018](0018-spotify-hooks-from-recorded-fixtures.md) | Reach Spotify's parts only through hooks recorded from the owner's Spotify version (extends ADR-0014) | Accepted | Claude |

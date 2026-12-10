@@ -14,6 +14,16 @@ icon packs, their own pictures, or a search in a free online icon library, all i
 ## Out of scope
 - Modifying Spotify.exe or any file under `%APPDATA%\Spotify` (ADR-0001). The running window's taskbar icon changes only as far as a pinned/desktop shortcut allows.
 
+## Phase B contract (written by Phase A, I-002 U-07, 2026-12-11)
+Exact signatures: [engine-api.md](../docs/reference/engine-api.md). Rules: [ADR-0001](../docs/adr/0001-build-on-spicetify.md), [ADR-0016](../docs/adr/0016-adapters-seam-and-fake-pcs.md), [ADR-0018](../docs/adr/0018-spotify-hooks-from-recorded-fixtures.md).
+- **Use as is (frozen):** `ICONS`, `ICON_IDS`, `ICON_CATALOGUE` (`src/engine/icons.ts`; `now-playing-view` has no selectors on Spotify 1.3.13, so the UI
+  shows it as "not available on this Spotify"); `IconRef` `{ asset: 'pack:<pack>/<icon>' | 'assets/…'; mode: 'mask' | 'picture' }` (`src/engine/theme.ts`);
+  `renderSpicetifyTheme(theme, { icons })`, where `icons` maps each set icon id to a base64 SVG / PNG / WebP data URI (it throws if one is missing).
+- **Packs (U-02):** SVG files in the app (suggested `src/ui/icon-packs/<pack>/<icon>.svg`, imported by Vite), turned into data URIs by the UI. Licences in bundled-assets.md.
+- **Add:** a pure `sanitiseSvg(text: string): Result<string, string[]>` in a new engine file (no scripts, event attributes, external links or `<foreignObject>`),
+  test-first; adapter methods `saveIconFile(base64: string, kind: 'svg' | 'png' | 'webp'): Promise<Result<string, AppError>>` (path under `assets/icons/`),
+  `searchIcons(query)` (network in Rust only), and for U-04 `setShortcutIcon(icoPath)` / `resetShortcutIcon()`, which only ever touch Theme Studio-made shortcuts.
+
 ## Units
 
 ### U-01: Icons in the theme format and renderer · Phase **A** · status: done
