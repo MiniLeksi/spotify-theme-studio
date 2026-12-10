@@ -1,0 +1,57 @@
+// Integration: every class name the renderer targets exists in the owner's Spotify (recorded class list from
+// Spicetify's css-map, tests/fixtures/spotify-1.3.13.2972/classes.txt), or is one of Spotify's own unhashed
+// names (Encore sets, Root__ layout). A typo or a renamed class would otherwise silently style nothing (risk R8).
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { renderSpicetifyTheme } from '../../src/engine/render';
+import { schemeFromSeed } from '../../src/engine/scheme';
+import type { Theme } from '../../src/engine/theme';
+
+const recorded = new Set(
+  readFileSync(new URL('../fixtures/spotify-1.3.13.2972/classes.txt', import.meta.url), 'utf8')
+    .split(/\r?\n/)
+    .filter((line) => line.length > 0 && !line.startsWith('#')),
+);
+
+/** Spotify's own unhashed class names that Spicetify's map doesn't list (observed in the spike). */
+const SPOTIFY_OWN = /^(encore-[a-z-]+|Root__[a-z-]+)$/;
+
+const theme: Theme = {
+  schemaVersion: 1,
+  id: 'selector-check-0000',
+  name: 'Selector check',
+  source: { kind: 'colour', seed: '#1db954', fill: 'deep' },
+  mode: 'dark',
+  colours: schemeFromSeed('#1db954', 'dark').colours,
+  parts: {},
+  fonts: [],
+  icons: {},
+  adjustments: [],
+  createdAt: '2026-12-10T12:00:00Z',
+  updatedAt: '2026-12-10T12:00:00Z',
+};
+
+/** Class names used in selectors: comments removed, then every `.name` outside rule bodies. */
+function selectorClasses(css: string): { stable: string[]; fragile: string[] } {
+  const [stablePart = '', fragilePart = ''] = css
+    .replace(/\/\*[\s\S]*?\*\//g, (c) => (c.includes('Version-fragile') ? '@@FRAGILE@@' : ''))
+    .split('@@FRAGILE@@');
+  const classes = (text: string) =>
+    [...text.replace(/\{[^}]*\}/g, '').matchAll(/\.([A-Za-z_][\w-]*)/g)].map((m) => m[1] ?? '');
+  return { stable: classes(stablePart), fragile: classes(fragilePart) };
+}
+
+describe('renderer selectors', () => {
+  const { stable, fragile } = selectorClasses(renderSpicetifyTheme(theme).userCss);
+
+  it('finds the selectors it is meant to check (guards against a broken extractor)', () => {
+    expect(stable).toContain('lyrics-lyrics-container');
+    expect(stable).toContain('encore-base-set');
+    expect(fragile).toEqual(['j8oFhNN4kf7WmRXv9rNf']);
+  });
+
+  it("uses only class names that exist in the recorded Spotify 1.3.13.2972 class list or are Spotify's own", () => {
+    const unknown = stable.filter((name) => !recorded.has(name) && !SPOTIFY_OWN.test(name));
+    expect(unknown).toEqual([]);
+  });
+});

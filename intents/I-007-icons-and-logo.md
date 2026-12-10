@@ -18,7 +18,7 @@ icon packs, their own pictures, or a search in a free online icon library, all i
 
 ### U-01: Icons in the theme format and renderer · Phase **A** · status: todo
 **Delivers:** theme format v1 `icons` section (designed in I-002 U-04); `render.ts` replaces an icon by hiding Spotify's SVG and drawing ours
-(CSS `mask-image` with a data URI, so it takes the theme colour; full-colour pictures as `background-image`). Icon catalogue `src/engine/icons.ts` (≥ 12 icons incl. the logo).
+(CSS `mask-image` with a data URI, so it takes the theme colour; full-colour pictures as `background-image`). Icon catalogue `src/engine/icons.ts` (≥ 12 icons incl. the logo; the 16 ids and names already exist since I-002 U-04: add selectors, never rename or remove an id, ADR-0015).
 **Acceptance criteria:**
 - [ ] Snapshot tests for a mask icon and a full-colour icon. Unknown icon ids are rejected by the validator with a readable message.
 - [ ] Every icon selector exists in the recorded Spotify class list (same integration test as I-006 U-01).

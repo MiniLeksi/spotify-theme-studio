@@ -22,7 +22,9 @@ spotify customizer/            ← repo root (note the space: always quote paths
 ├─ index.html                  Vite page entry (title "Theme Studio")
 ├─ src/                        TypeScript
 │  ├─ main.tsx                 mounts <App/> into #root
-│  ├─ engine/                  (planned, U-02+) pure logic: colour.ts, contrast.ts, scheme.ts, extract.ts, theme.ts, render.ts
+│  ├─ engine/                  pure logic: random.ts, colour.ts, roles.ts, contrast.ts, scheme.ts, result.ts, parts.ts, icons.ts,
+│  │                           theme.ts (file format v1), render.ts (color.ini + user.css); extract.ts (planned, A10)
+│  │                           *.testkit.ts = test-only helpers; __snapshots__/ = reviewed renderer output files
 │  │                           flat folder; lint forbids imports from outside it, and any Tauri/React import
 │  ├─ adapters/                (planned, U-05) Tauri command wrappers: spicetify.ts, themeStore.ts, system.ts, fake.ts
 │  └─ ui/                      React: App.tsx, messages.ts (all owner-facing text); screens/, components/, preview/ (planned)
@@ -40,6 +42,7 @@ spotify customizer/            ← repo root (note the space: always quote paths
 │  ├─ system/                  WebdriverIO + tauri-driver on the built app (`npm run test:system`); own tsconfig (Mocha globals)
 │  ├─ perf/                    budgets: budget.ts helpers + *.perf.test.ts (`npm run test:perf`)
 │  ├─ fixtures/fake-spicetify/ Rust stand-in for spicetify.exe; fake-spicetify.ts is its test helper
+│  ├─ fixtures/spotify-1.3.13.2972/classes.txt  Spotify's stable class names (from Spicetify's css-map), for the selector test
 │  └─ .tmp/                    (git-ignored) throwaway data folders made by the system tests
 ├─ scripts/get-edgedriver.ps1  fetches the Edge WebDriver matching the installed WebView2
 ├─ .tools/                     (git-ignored) downloaded test helpers (msedgedriver)

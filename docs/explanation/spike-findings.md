@@ -46,7 +46,8 @@ These are not stock green, but they **don't follow the theme** `[observed]`:
 - **Home header**: a gradient from the featured content.
 
 Whether to override these is a *look* decision for the owner (keep the album-art colours, or force theme colours). It's asked during the design prototypes (I-002 U-09).
-Until then they stay as Spotify draws them, and the readability rules don't cover them (Spotify picks readable colours there itself).
+**Decided:** the owner chose "follow my theme" (owner log, prototype picks). `render.ts` section 5 overrides these areas (I-002 U-04); the exact
+selectors are `[inferred]` and get checked on real Spotify at the M1 acceptance check.
 
 ## Finding 4: things to keep in mind for the renderer
 - `color.ini` hex is written **without `#`** (Spicetify's own default theme does this; Spicetify adds `#` in `colors.css`) `[observed]`.

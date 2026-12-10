@@ -18,6 +18,11 @@
 - **End-to-end:** Playwright on the **installed Microsoft Edge** (`channel: 'msedge'`, headless; no browser download). `playwright.config.ts` starts `npm run vite:dev` itself. No retries: a flaky test is a bug.
 - **System:** `tests/system/wdio.conf.ts`. `onPrepare` builds the real app (`tauri build --debug --no-bundle`, bundled UI, not the dev server) and the fake spicetify; each session starts `tauri-driver` (from `~/.cargo/bin`) with the **matching** Edge WebDriver from `scripts/get-edgedriver.ps1`, and the test seams pointing at `tests/.tmp/system/`. The window reports itself as `webview2 <version>`.
 - **Fake spicetify:** a small Rust program in `tests/fixtures/fake-spicetify/` (a real `.exe`, so it is spawned exactly like Spicetify). `npm run fake-spicetify:build` builds it; `test:integration` and `coverage` run that first. Its state folder comes from `FAKE_SPICETIFY_STATE_DIR`. Without it, or with a broken `scenario.json`, it exits 3 with a message. Helper: `tests/fixtures/fake-spicetify.ts` (`createFakeSpicetify()`).
+- **Recorded Spotify class list:** `tests/fixtures/spotify-1.3.13.2972/classes.txt` (the 1,481 stable names from Spicetify's `css-map.json`).
+  `tests/integration/render-selectors.test.ts` fails if `user.css` targets a class that isn't in it (besides Spotify's own `encore-*` / `Root__*`).
+  **After a Spotify update:** record a new list next to it and point the test at it (risk R8).
+- **Snapshots:** `src/engine/__snapshots__/*.color.ini` / `*.user.css` are real files, readable in review. Update them only on purpose
+  (`npx vitest run -u`), and say why in the commit body (palette-rules).
 - **When Edge updates:** WebView2 updates with it, and the driver must match. `scripts/get-edgedriver.ps1` fetches the new matching driver on the next system run (Microsoft-signed check, version check).
 - Each level's smoke test was broken on purpose once and seen red (I-002 bolt log, U-08).
 
@@ -41,6 +46,8 @@
 | What | Budget |
 |---|---|
 | `schemeFromSeed` + readability enforcement | < 2 ms |
+| `parseTheme` (open a saved design, incl. `JSON.parse`) | < 1 ms |
+| `renderSpicetifyTheme` (color.ini + user.css) | < 1 ms |
 | `extractPalette` on 128×128 pixels | < 50 ms |
 | Preview update after a colour change (UI, Playwright) | < 50 ms to repaint |
 | Photo drop → swatches shown (2 MP JPEG) | < 500 ms |

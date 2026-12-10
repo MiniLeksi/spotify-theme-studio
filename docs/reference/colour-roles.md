@@ -27,7 +27,10 @@
 Also derived from `text` (not a role): the tinted backgrounds `--background-tinted-base/-highlight/-press` = `text` at 10 % / 14 % / 21 % opacity
 (chips, home shortcut tiles).
 
-**Not themed (Spotify colours them from the album art):** lyrics view, the top card of the Now Playing panel, playlist and album header gradients, the Home header.
+**Album-art areas** (lyrics view, the Now Playing panel gradients, playlist and album header colour, the Home header, the top bar while
+scrolling): stock Spotify colours them from the cover. By the owner's choice they **follow the theme** (visual-design.md §2): `render.ts`
+section 5 paints them with `main`, lyric lines with `text` / `subtext` (so rules C1 and C2 cover them). The lyrics variables
+(`--lyrics-color-*`) and these selectors are `[inferred]` from the class list; they are checked on real Spotify at the M1 acceptance check.
 
 Light mode mirrors the L values: surfaces high, text low.
 

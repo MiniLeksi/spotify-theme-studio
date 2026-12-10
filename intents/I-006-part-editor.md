@@ -20,7 +20,7 @@ borders, shadows and glow, while comparing the original Spotify, the current ver
 ## Units
 
 ### U-01: Part catalogue + part styles in the renderer · Phase **A** · status: todo
-**Delivers:** `src/engine/parts.ts`: the catalogue `{ id, name, selectors, allows }` for ≥ 20 parts, using stable names (Spicetify css-map names,
+**Delivers:** `src/engine/parts.ts`: the catalogue `{ id, name, selectors, allows }` for ≥ 20 parts (the 22 ids and names already exist since I-002 U-04; add selectors and `allows`, never rename or remove an id: ADR-0015), using stable names (Spicetify css-map names,
 Encore tokens, `Root__*`) only; `render.ts` turns `theme.parts` into CSS. Theme format v1 carries `parts` (I-002 U-04 designs it).
 **Acceptance criteria:**
 - [ ] Every catalogue selector exists in the installed Spotify's patched CSS/css-map (an integration test against a recorded copy of the class list).

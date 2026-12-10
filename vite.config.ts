@@ -38,7 +38,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/**/*.test.{ts,tsx}', 'src/main.tsx', 'src/**/*.d.ts'],
+      exclude: ['src/**/*.test.{ts,tsx}', 'src/**/*.testkit.ts', 'src/main.tsx', 'src/**/*.d.ts'],
       // Floors from CLAUDE.md §4a: engine ≥ 95 %, everything ≥ 80 %. `npm run coverage` fails below them.
       thresholds: {
         lines: 80,

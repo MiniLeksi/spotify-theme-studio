@@ -1,44 +1,83 @@
 # Reference: theme file format
 
-*Reference · version 1 · source of truth in code: `src/engine/theme.ts` (schema + validator). Keep both in sync.*
+*Reference · version 1 ([ADR-0015](../adr/0015-theme-file-format-v1.md)) · source of truth in code: `src/engine/theme.ts`
+(`Theme` type, `parseTheme` validator, `migrateTheme`, `serialiseTheme`). Keep both in sync; tests in `theme.test.ts`.*
 
-Saved at `%APPDATA%\ThemeStudio\themes\<id>.json`. UTF-8, pretty-printed, one theme per file.
-Photos used by a theme are copied to `%APPDATA%\ThemeStudio\images\<sha256>.jpg`, so a theme survives the
-original photo being moved or deleted.
+Saved at `%APPDATA%\ThemeStudio\themes\<id>.json`. UTF-8, pretty-printed (2 spaces), final newline, one design per file.
+Photos, fonts and icons used by a design are copied into Theme Studio's data folder (`images/<sha256>.jpg`,
+`assets/fonts/…`, `assets/icons/…`), so a design survives the original file being moved or deleted.
 
 ```jsonc
 {
   "schemaVersion": 1,
-  "id": "midnight-7f3a",            // kebab-case slug + 4 hex chars, also the color.ini section name
-  "name": "Midnight",               // shown in the UI, 1–40 chars
-  "builtIn": false,                 // true only for shipped templates (never written to disk)
-  "source": {
-    "kind": "template" | "colour" | "photo",
-    "seed": "#3a5bd9",              // colour + template: the seed colour
-    "image": "images/ab12….jpg",    // photo only: path relative to %APPDATA%\ThemeStudio
-    "accentIndex": 2                // photo only: which extracted swatch is the accent (user override)
-  },
-  "mode": "dark" | "light",
-  "colours": {                      // every key required, every value "#rrggbb"; see colour-roles.md
+  "id": "midnight-7f3a",            // lowercase words joined by "-" + "-" + 4 hex chars; also the color.ini section name
+  "name": "Midnight",               // 1–40 characters, one line (it is written into file comments)
+  "builtIn": false,                 // optional; true only for shipped templates; never written to disk
+  "source":                         // where the design started; one of:
+    { "kind": "colour", "seed": "#3a5bd9", "fill": "deep" },          // fill: deep | rich (dark) | light
+    // { "kind": "template", "templateId": "neon-nights", "seed": "#ff00aa" }   (seed optional)
+    // { "kind": "photo", "image": "images/ab12….jpg", "accentIndex": 2 }        (accentIndex 0–15)
+  "mode": "dark",                   // "dark" | "light"
+  "colours": {                      // every role required, "#rrggbb" (stored lowercase); see colour-roles.md
     "text": "#…", "subtext": "#…", "main": "#…", "main-elevated": "#…",
     "highlight": "#…", "highlight-elevated": "#…", "sidebar": "#…", "player": "#…",
     "card": "#…", "shadow": "#…", "selected-row": "#…", "button": "#…",
     "button-active": "#…", "button-disabled": "#…", "tab-active": "#…",
     "notification": "#…", "notification-error": "#…", "misc": "#…"
   },
-  "wallpaper": {                    // optional; photo themes only
+  "wallpaper": {                    // optional
     "enabled": true,
-    "blur": 24,                     // px, 0–64
-    "dim": 0.55                     // 0–0.9, opacity of the dark overlay
+    "image": "images/ab12….jpg",    // inside Theme Studio's folder (see "Paths" below)
+    "blur": 16,                     // px, 0–64 (default 16)
+    "dim": 0.55,                    // 0–0.9, opacity of the darkening overlay (default 0.55; rule C6 may raise it)
+    "filter": "original",           // original | black-and-white | duotone | vivid | faded
+    "grain": 0                      // 0–1 film grain ("Film grain" in the UI = 0.35)
   },
-  "adjustments": ["subtext lightened for readability"],  // filled by the engine, shown in UI
+  "parts": {                        // per-part looks; keys = part ids from src/engine/parts.ts; every field optional
+    "song-titles": {
+      "font": "inter",              // an id from "fonts" below
+      "size": 15,                   // px, 6–120
+      "weight": 700,                // 100, 200 … 900
+      "colour": "#ffeecc",
+      "radius": 6,                  // px, 0–999 (999 = pill)
+      "spacing": 4,                 // px, 0–64
+      "border": { "width": 1, "colour": "#334455", "style": "solid" },      // width 0–16; solid | dashed | dotted
+      "shadow": { "x": 0, "y": 2, "blur": 8, "colour": "#000000", "opacity": 0.4 },  // x/y −64…64, blur 0–128, opacity 0–1
+      "glow": { "blur": 12, "colour": "#ff00aa", "opacity": 0.6 },
+      "from": "neon-nights"         // template this style was copied from (informational)
+    },
+    "lyrics": { "off": true }       // no per-part styling here: Spotify's own font/size/shape; colours still follow the theme
+  },
+  "fonts": [                        // fonts the parts use
+    { "id": "inter", "family": "Inter", "source": "bundled", "file": "assets/fonts/inter.woff2", "weights": [400, 700] },
+    { "id": "segoe-ui", "family": "Segoe UI", "source": "windows", "weights": [400] }   // windows fonts need no file
+  ],                                // source: bundled | windows | google | upload
+  "icons": {                        // keys = icon ids from src/engine/icons.ts
+    "play": { "asset": "pack:rounded/play", "mode": "mask" },          // mask = shape in the theme colour
+    "logo": { "asset": "assets/icons/my-logo.png", "mode": "picture" } // picture = shown as it is
+  },
+  "adjustments": ["Secondary text made lighter so it reads clearly on the background."],  // from the engine, shown in the UI
   "createdAt": "2026-12-10T12:00:00Z",
   "updatedAt": "2026-12-10T12:00:00Z"
 }
 ```
 
-## Rules
+## Ids
+- **Part ids** (`src/engine/parts.ts`): `everything` (default for all text), `song-titles`, `artist-names`, `durations`, `big-headings`,
+  `headings`, `library-names`, `card-titles`, `tile-titles`, `play-button`, `round-buttons`, `player-bar`, `now-playing-title`,
+  `search-box`, `chips`, `cards`, `tiles`, `panels`, `context-menu`, `lyrics`, `settings-text`, `nav-bar`.
+- **Icon ids** (`src/engine/icons.ts`): `logo`, `play`, `pause`, `next`, `previous`, `shuffle`, `repeat`, `heart`, `saved`, `home`,
+  `search`, `library`, `queue`, `lyrics`, `volume`, `now-playing-view`.
+- Ids are **only ever added**, never renamed or removed (ADR-0015).
 
+## Paths
+`wallpaper.image`, `source.image` and `fonts[].file` must be `images/…` or `assets/…` with plain names (letters, digits, `.`, `_`, `-`);
+icon files must be under `assets/`. No `..`, drive letters, leading `/`, backslashes or web addresses. The Rust shell resolves them
+inside `%APPDATA%\ThemeStudio` only.
+
+## Rules
 - Unknown fields are preserved on save (forward compatibility).
+- `parseTheme` returns **every** problem at once, in plain words (e.g. `colours.subtext is missing.`).
 - A file that fails validation is **not deleted**. It's listed as "damaged" in My themes, with a Delete button.
-- `schemaVersion` bumps only for breaking changes, and need a migration function in `src/engine/theme.ts` plus an ADR.
+- A file from a newer Theme Studio is refused with advice to update; nothing is changed.
+- `schemaVersion` bumps only for breaking changes, and needs a migration step in `migrateTheme` (`src/engine/theme.ts`), a test and an ADR.
