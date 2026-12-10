@@ -1,0 +1,13 @@
+# Prettier formats code only. Prose (docs, intents, owner log) and throwaway work keep their hand-written layout.
+*.md
+docs/
+intents/
+owner-log/
+prototypes/
+spike/
+.claude/
+dist/
+coverage/
+src-tauri/target/
+src-tauri/gen/
+package-lock.json

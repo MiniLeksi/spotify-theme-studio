@@ -1,6 +1,6 @@
 # Reference: project structure
 
-*Reference · the `src/` and `src-tauri/` parts are created in Phase A (I-002). Update this page when folders change.*
+*Reference · folders marked (planned) don't exist yet. Update this page when folders change. Last checked against the code: I-002 U-01.*
 
 ```
 spotify customizer/            ← repo root (note the space: always quote paths)
@@ -9,18 +9,32 @@ spotify customizer/            ← repo root (note the space: always quote paths
 ├─ AGENTS.md                   short rulebook for other AI tools
 ├─ HANDOFF.md                  current state + next steps for the next session
 ├─ .claude/
-│  ├─ settings.json            project hooks + permissions (committed)
-│  ├─ hooks/                   notify.ps1 (toast + ring), git-guard.ps1 (blocks unsafe git)
-│  ├─ skills/                  project-only skills (workflow, spicetify-ops, palette-rules, ask-the-human)
-│  └─ agents/                  project subagents (reviewer)
+│  ├─ settings.json            project hooks + permissions (owner-installed; agents never edit it)
+│  ├─ launch.json              dev servers for the Claude browser pane (the prototypes server)
+│  ├─ hooks/                   notify.ps1 (toast + ring), git-guard.ps1 (blocks unsafe git), …
+│  ├─ skills/                  project-only skills (workflow, spicetify-ops, palette-rules, ask-the-human, owner-log)
+│  └─ agents/                  reviewer.md: the review checklist (used inline; no subagents, ADR-0013)
 ├─ docs/                       Diátaxis docs + adr/  (see docs/README.md)
 ├─ intents/                    AI-DLC intents, units, bolt logs
-├─ src/                        (Phase A) TypeScript
-│  ├─ engine/                  pure logic: colour.ts, contrast.ts, scheme.ts, extract.ts, theme.ts, render.ts
-│  ├─ adapters/                Tauri command wrappers: spicetify.ts, themeStore.ts, system.ts
-│  ├─ ui/                      React: App.tsx, screens/, components/, preview/, messages.ts
-│  └─ main.tsx
-├─ src-tauri/                  (Phase A) Rust shell: src/main.rs, src/commands/*.rs, tauri.conf.json
-├─ tests/                      (Phase A) cross-module tests; unit tests sit next to code as *.test.ts
-└─ package.json, tsconfig.json, vite.config.ts, eslint config, .prettierrc
+├─ owner-log/                  the owner's diary (every message, preferences, ideas)
+├─ prototypes/                 throwaway design pages the owner picked from (node prototypes/serve.mjs)
+├─ spike/                      M0 spike theme + wallpaper experiment (reference for render.ts)
+├─ index.html                  Vite page entry (title "Theme Studio")
+├─ src/                        TypeScript
+│  ├─ main.tsx                 mounts <App/> into #root
+│  ├─ engine/                  (planned, U-02+) pure logic: colour.ts, contrast.ts, scheme.ts, extract.ts, theme.ts, render.ts
+│  │                           flat folder; lint forbids imports from outside it, and any Tauri/React import
+│  ├─ adapters/                (planned, U-05) Tauri command wrappers: spicetify.ts, themeStore.ts, system.ts, fake.ts
+│  └─ ui/                      React: App.tsx, messages.ts (all owner-facing text); screens/, components/, preview/ (planned)
+│                              lint forbids importing @tauri-apps/* here
+├─ src-tauri/                  Rust shell
+│  ├─ Cargo.toml               crate `theme-studio`, library `theme_studio_lib`
+│  ├─ tauri.conf.json          window (label "main", title "Theme Studio", 1280×820), strict CSP, NSIS bundle
+│  ├─ capabilities/default.json  permissions granted to the "main" window
+│  ├─ icons/                   app icons (placeholder Tauri icons until I-007)
+│  └─ src/main.rs, src/lib.rs  entry + `run()`, `APP_TITLE`; commands/*.rs (planned, U-05)
+├─ tests/
+│  ├─ setup.ts                 Vitest setup (Testing Library cleanup)
+│  └─ integration/             cross-module tests (`npm run test:integration`); unit tests sit next to code as *.test.ts(x)
+└─ package.json, tsconfig.json, vite.config.ts (Vite + Vitest + coverage floors), eslint.config.js, .prettierrc.json, .prettierignore
 ```

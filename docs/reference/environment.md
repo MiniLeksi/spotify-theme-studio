@@ -20,6 +20,26 @@
 | C++ build tools version | **VS 2022 Build Tools** (17.x) on purpose, although VS 2026 Build Tools (18.x, `Microsoft.VisualStudio.BuildTools`) exists: 2022 is what the Rust/Tauri toolchain is most widely tested against, and it's supported to 2032. Switch only if a tool requires it | 2026-12-10 |
 | GitHub | account `MiniLeksi`, signed in via `gh` (keyring, HTTPS). Remote: **public** https://github.com/MiniLeksi/spotify-theme-studio. Commit author: `MiniLeksi <88887789+MiniLeksi@users.noreply.github.com>` (repo-local git config) | 2026-12-10 |
 
+## Project toolchain (chosen 2026-12-10, I-002 U-01; newest at the time per preference P7)
+
+| Package | Version | Note |
+|---|---|---|
+| Tauri (CLI, JS API, Rust crate) | 2.13.0 | `tauri-build` 2.8.0, `tauri-plugin-log` 2.10 (debug builds only) |
+| React / React DOM | 19.3.1 | |
+| Vite / `@vitejs/plugin-react` | 8.4.2 / 6.3.1 | dev server on port 1420 (`strictPort`) |
+| TypeScript | **6.0.3**, not 7.0.2 | `typescript-eslint` 8.75 supports TypeScript `<6.1` only, and TypeScript 7 is the new native compiler with a different API `[observed: npm peerDependencies]`. Move to 7 when typescript-eslint supports it |
+| Vitest + `@vitest/coverage-v8` | 5.1.2 | projects `unit` and `integration`; jsdom 31.1 for React tests |
+| ESLint / typescript-eslint / react-hooks plugin | 10.16 / 8.75 / 7.1.1 | `strictTypeChecked` + the layer rules as `no-restricted-imports` |
+| Prettier | 3.10.2 | code only (`.prettierignore` skips prose) |
+
+## Shell gotchas (observed)
+
+| Gotcha | What to do |
+|---|---|
+| Windows PowerShell 5.1 mangles a multi-line `git commit -m` message that contains double quotes (the text after the quote is passed as file names) | Write the message to a file in the scratchpad and use `git commit -F <file>` |
+| `Set-Content -Encoding utf8` writes a byte-order mark (BOM) | Use `[IO.File]::WriteAllText` / the Edit tool for source files |
+| The Bash tool strips backslashes in heredoc/sed edits of Windows paths | Use the Edit/Write tools or PowerShell for text with `\` |
+
 ## Paths the app touches
 
 | Path | Purpose |

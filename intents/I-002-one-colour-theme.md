@@ -13,15 +13,15 @@ Spotify restarts in a matching, readable theme. This also lays the foundation ev
 
 ## Units
 
-### U-01: Scaffold the app · Phase A · status: todo
+### U-01: Scaffold the app · Phase A · status: done
 **Delivers:** Tauri 2 + React + TS + Vite project in the repo root. Vitest, ESLint (typescript-eslint, react-hooks), Prettier.
 `npm run check` = lint + `tsc --noEmit` + vitest run + `cargo clippy -- -D warnings`. Folder layout as in `docs/reference/project-structure.md`.
 **Acceptance criteria:**
-- [ ] `npm run dev` opens a window titled "Theme Studio".
-- [ ] `npm run check` is green, and fails when a test fails (prove it once).
-- [ ] `.gitignore` covers `node_modules/`, `dist/`, `src-tauri/target/`.
-- [ ] `npm test`, `npm run test:integration` and `npm run coverage` exist and run (one trivial test each). Coverage floors are configured (engine 95%, overall 80%).
-- [ ] `cargo test` runs as part of `npm run check`.
+- [x] `npm run dev` opens a window titled "Theme Studio". Evidence: process `theme-studio` with `MainWindowTitle : Theme Studio` (Get-Process, 2026-12-10); page rendering inside the window is proven by the U-08 system smoke test
+- [x] `npm run check` is green, and fails when a test fails (prove it once). Evidence: green (exit 0); broken `App.test.tsx` → AssertionError, exit -1; broken `APP_TITLE` in lib.rs → `window_title_in_config_matches_app_title ... FAILED`, exit -1; restored → exit 0
+- [x] `.gitignore` covers `node_modules/`, `dist/`, `src-tauri/target/`.
+- [x] `npm test`, `npm run test:integration` and `npm run coverage` exist and run (one trivial test each). Coverage floors are configured (engine 95%, overall 80%). Evidence: `App > shows the app name as the main heading`, `app name > is the same in the UI, the window config and index.html`; coverage with a temporary untested `src/engine` file → `Coverage for lines (0%) does not meet "src/engine/**" threshold (95%)`, exit -1
+- [x] `cargo test` runs as part of `npm run check`. Evidence: `tests::window_title_in_config_matches_app_title ... ok` and doc-test `APP_TITLE` inside the check output
 **Docs:** `reference/commands.md` (confirm script names), `reference/project-structure.md`.
 
 ### U-08: Test harness for system, e2e and performance · Phase A · status: todo
@@ -107,4 +107,5 @@ an Apply button with progress and result, and a status bar (Spotify ✓ / Spicet
 ## Bolt log
 | Date | Model | Units | Result | Commits |
 |---|---|---|---|---|
-| 2026-12-10 | Opus 5.5 (Phase A) | U-09 | Four prototype pages (app look, Spotify looks, photo looks, editor) served by `prototypes/serve.mjs`; owner picked all six topics. Bug found: "Original" filter dropped the blur because `blur(16px) none` is invalid CSS; fixed by composing one filter list, verified via computed styles of all 13 mocks. **Flagged exception:** prototype pages are throwaway (prototype mode, project-pipeline) and have no automated tests, so no regression test was written; the same composition rule is a required test in I-004 U-02. Review: inline, no blockers (serve.mjs only binds 127.0.0.1 and refuses paths outside its folder) | this commit |
+| 2026-12-10 | Opus 5.5 (Phase A) | U-09 | Four prototype pages (app look, Spotify looks, photo looks, editor) served by `prototypes/serve.mjs`; owner picked all six topics. Bug found: "Original" filter dropped the blur because `blur(16px) none` is invalid CSS; fixed by composing one filter list, verified via computed styles of all 13 mocks. **Flagged exception:** prototype pages are throwaway (prototype mode, project-pipeline) and have no automated tests, so no regression test was written; the same composition rule is a required test in I-004 U-02. Review: inline, no blockers (serve.mjs only binds 127.0.0.1 and refuses paths outside its folder); should-fix found and fixed: a malformed URL escape crashed serve.mjs (now 404, checked) | 21e49ec |
+| 2026-12-10 | Opus 5.5 (Phase A) | U-01 | Scaffold: newest versions (P7) except TypeScript 6.0.3, because typescript-eslint 8.75 supports `<6.1` only (environment.md). Layer rules from architecture.md are now lint errors (`no-restricted-imports`); proven with planted violations (engine→ui, engine→Tauri, ui→Tauri all flagged; one safe false alarm for a hypothetical engine sub-folder, documented in the rule). Strict CSP instead of the generated `null`. Evidence per criterion above. Gotchas found: PS 5.1 `Set-Content` adds a BOM (stripped from two files after the break-the-test proof); multi-line `git commit -m` with quotes breaks (use `-F`). Review: inline, no blockers; nit kept: Node types are visible to `src/ui` (harmless; the build would fail on real Node use) | this commit |
