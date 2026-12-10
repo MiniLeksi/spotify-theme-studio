@@ -9,7 +9,7 @@ This is the entry point for every new Claude session on Theme Studio. Read it fu
 
 **As of 2026-12-11 ~01:40, Phase A paused by the owner after A13 (Claude Opus 5.5):**
 - ✅ A13 done and pushed: the Mixing-desk window (One colour, live preview, Dark/Light, Apply, status bar); M1 checked on real Spotify by the owner, two gaps fixed (player-bar play button, lyrics background), owner signed off ("for now i think A13 is good").
-- ⏸ **Owner said: "finish A13 and stop for instructions".** Do not start A14 (tag `v0.1.0`) or A15 (Phase B prep) until the owner says so.
+- ▶ **Owner, ~02:00: "open new session, continue working on phase A, ask if anything comes up".** Next: A14 (tag `v0.1.0`), then A15 (Phase B prep) and the Phase A exit gate.
 - Spotify: **themed with the owner's design** `one-colour-1e1183-da00` (applied by the owner from the built app at 01:32), working. Spicetify config: `current_theme = ThemeStudio`, `color_scheme = one-colour-1e1183-da00`.
 - Screenshots of real Spotify are not stored (Claude may not capture Spotify; public repo). Evidence is the owner's answers in `owner-log/2026-12-11.md`.
 
