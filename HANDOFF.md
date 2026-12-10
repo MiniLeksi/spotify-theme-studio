@@ -7,6 +7,17 @@ This is the entry point for every new Claude session on Theme Studio. Read it fu
 
 ## 1. Current state  *(update at the end of every session)*
 
+**As of 2026-12-10 21:30, Phase A paused mid-unit at the owner's request (usage limit near; Claude Opus 5.5):**
+- ✅ Done and pushed: A0–A9 (spike, prototypes, scaffold, test harness, colour maths, scheme, theme format v1 + renderer `3f6bf7a`). `npm run check` was green at `3f6bf7a`.
+- 🔨 **In progress: A10 = I-004 U-01 (photo palette), NOT committed:**
+  - `src/engine/scheme.ts`: refactored. New `schemeFromColours({accent, surface}, mode, fill)`; `schemeFromSeed` now calls it with one colour (all 19 scheme tests green).
+  - `src/engine/extract.test.ts`: written test-first (red: `extract.ts` doesn't exist yet). It defines the API: `Swatch {hex, share}`,
+    `extractPalette(pixels, w, h, k = 6)` (skip alpha < 128, 5-bit histogram → weighted k-means++ in OKLab with `seededRandom`, sorted by share, ties by hex; `[]` when no visible pixels; exact error messages in the test),
+    `pickAccent(swatches)` (score ≈ chroma × share^0.3, halved for very dark/light; all chroma < 0.03 → index 0), `schemeFromPhoto(swatches, {mode, fill?, accentIndex?})` → `ReadabilityResult & {accentIndex}` (surface = swatch 0, accent = picked one, via `schemeFromColours`).
+  - Next: write `extract.ts`, get green, mutation checks, perf test `tests/perf/extract.perf.test.ts` (128×128 < 50 ms), docs (`colour-engine.md`, I-004 bolt row, HANDOFF A10 ✅, board), commit `feat(engine): extract a readable palette from a photo` with `Refs: I-004/U-01`, push. Then A11.
+- Spotify: untouched since the spike restore (A5), so it is working normally.
+- A one-shot reminder was set in the session to resume at 23:40 on 2026-12-10 (session-only: if the Claude app was closed, just start a new session; this section is the entry point).
+
 **As of 2026-12-10, end of the planning + environment session (Claude Opus 5.5):**
 - ✅ Design agreed with the owner → `docs/explanation/design.md`. 12 ADRs in `docs/adr/`. 5 intents in `intents/`.
 - ✅ Docs skeleton (Diátaxis) is complete for everything that exists. Tutorials are scheduled for Phase B.
