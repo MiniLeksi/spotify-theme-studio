@@ -31,22 +31,24 @@ Design: `docs/explanation/design.md` · Architecture: `docs/explanation/architec
 
 ## 4. How to work: professional loop, per unit of work
 Follow `.claude/skills/theme-studio-workflow/SKILL.md`. In short:
-**claim unit → load skills → tests first → implement → `npm run check` → `reviewer` subagent → docs + intent + owner-log → commit → push.**
+**claim unit → load skills → tests first → implement → `npm run check` → inline adversarial review (`code-review` skill + `reviewer.md` checklist) → docs + intent + owner-log → commit → push.**
 
 Global skills you're expected to use (in `~/.claude/skills`): `code-quality`, `coding-standards`, `codebase-design`, `tdd`,
 `docs-and-comments`, `debugging-protocol`, `code-review`, `verification-gates`, `tech-selection`, `engineering-reasoning`,
-`transparent-reasoning`, `security-baseline`, `frontend-distinctive-design`, `ui-design`, `git-workflow` (overridden by ADR-0008), `context-handoff`.
+`transparent-reasoning`, `security-baseline`, `frontend-distinctive-design`, `ui-design`, `git-workflow` (overridden by ADR-0008), `context-handoff`,
+`code-comprehension`, `project-pipeline` (the owner named these explicitly on 2026-12-10; load each when the work matches).
 Project skills (in `.claude/skills/`): `theme-studio-workflow`, `spicetify-ops`, `palette-rules`, `ask-the-human`, `owner-log`.
-Project subagent: `reviewer` (`.claude/agents/reviewer.md`). Run it on the diff before every commit.
+**No subagents** (owner, 2026-12-10, ADR-0013): never spawn agents of any kind. Review the diff yourself before every commit with the
+`code-review` skill and the checklist in `.claude/agents/reviewer.md`, and write the verdict (blockers / should fix / nits) in the bolt log.
 
 **Definition of done (per unit):** every acceptance criterion ticked **with evidence** (a test name or recorded output, §4a) · `npm run check` green ·
-the higher test levels that the change touches are green (§4a) · reviewer reports
+the higher test levels that the change touches are green (§4a) · the inline review finds
 no blockers · docs updated per `docs/README.md` · intent unit status and bolt log updated · owner-log entries have "Applied in" filled ·
 committed and pushed.
 
 ## 4a. Testing: never assume the code works (ADR-0012, owner's explicit rule)
 Full reference: `docs/reference/testing.md`. Load the owner's testing skills: **`tdd`**, **`website-testing`**, **`debugging-protocol`**,
-**`verification-gates`** (plus `code-review` via the reviewer).
+**`verification-gates`** (plus `code-review`, done inline: ADR-0013).
 - **Test at every level:** **unit** (Vitest, cargo test), **integration** (real modules together, mocked IPC, Rust with temp dirs + fake spicetify),
   **system** (the real built app via WebdriverIO + tauri-driver, fake spicetify, temp data dir), **end-to-end** (Playwright owner journeys +
   the real-Spotify acceptance checklist at milestones), **performance** (Vitest bench + hard budgets).

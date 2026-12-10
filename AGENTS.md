@@ -19,4 +19,4 @@ or a photo, and applies the theme **only via the Spicetify CLI**. Start at `HAND
 7. Windows PowerShell 5.1; the repo path contains a space, so quote paths.
 
 ## Map
-`docs/README.md` (docs index) · `docs/adr/README.md` (decisions) · `intents/README.md` (work board) · `owner-log/` (owner's diary) · `.claude/` (Claude hooks, skills, reviewer agent)
+`docs/README.md` (docs index) · `docs/adr/README.md` (decisions) · `intents/README.md` (work board) · `owner-log/` (owner's diary) · `.claude/` (Claude hooks, skills, reviewer checklist; no subagents, ADR-0013)

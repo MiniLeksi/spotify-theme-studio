@@ -30,7 +30,7 @@ Run this loop for **every** unit (`intents/I-NNN/U-NN`). Skipping a step is a de
 | Something broken | `debugging-protocol` |
 | UI work | `frontend-distinctive-design`, `ui-design` |
 | Reading existing code | `code-comprehension` |
-| Before commit | `code-review` (via the `reviewer` subagent), `verification-gates` |
+| Before commit | `code-review` (inline with the `.claude/agents/reviewer.md` checklist; no subagents, ADR-0013), `verification-gates` |
 | Commits | `git-workflow` (rules overridden by ADR-0008: main only) |
 | Long session / handover | `context-handoff` |
 | Security-relevant code (file paths, process spawning, image input) | `security-baseline` |
@@ -49,7 +49,8 @@ Run this loop for **every** unit (`intents/I-NNN/U-NN`). Skipping a step is a de
 - Tick each acceptance-criterion checkbox only with **evidence**: write the test name, or the observed output, into the bolt log row.
 
 ## 5. Review
-- Spawn the `reviewer` subagent on `git diff`. Fix every blocker. Note any skipped nit in the bolt log with the reason.
+- Review `git diff HEAD` yourself with the `code-review` skill and the `.claude/agents/reviewer.md` checklist (never spawn agents: ADR-0013).
+  Write the verdict in the bolt log. Fix every blocker. Note any skipped nit in the bolt log with the reason.
 
 ## 6. Document (same commit)
 - Use the table in `docs/README.md` to find what to update. Reference docs must match the code exactly.
