@@ -1,0 +1,9 @@
+# Normalise line endings in the repo; PowerShell scripts keep CRLF for Windows tooling.
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.icns binary

@@ -1,0 +1,28 @@
+# Dependencies & builds
+node_modules/
+dist/
+dist-ssr/
+src-tauri/target/
+src-tauri/gen/
+coverage/
+*.tsbuildinfo
+
+# Logs
+*.log
+npm-debug.log*
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Claude: personal overrides stay local
+.claude/settings.local.json
+
+# OS / editor
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
