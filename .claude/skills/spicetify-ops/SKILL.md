@@ -44,6 +44,9 @@ The owner uses this Spotify daily. Leaving it broken or unthemed-and-stuck is th
 | Anything else after 2 attempts | Stop. `spicetify restore`. Escalate with `ask-the-human`, including the exact error text |
 
 ## Never
+- Read settings with `spicetify config <key> <key>`: with two words `config` **sets** the first key to the second word (2026-12-11 this
+  set `current_theme` to "color_scheme"; put back at once, never applied). To read, open `%APPDATA%\spicetify\config-xpui.ini`
+  (`Select-String`), or ask for one key at a time (`spicetify config current_theme`).
 - Edit files under `%APPDATA%\Spotify\` directly (ADR-0001).
 - Leave a session with Spotify in a broken state. Before ending, either a working theme is applied or `spicetify restore` has been run.
 - Enable Spicetify extensions or custom apps (out of scope).

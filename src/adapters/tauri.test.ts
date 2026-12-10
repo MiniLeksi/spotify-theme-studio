@@ -1,0 +1,97 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { invoke } from '@tauri-apps/api/core';
+import { tauriAdapters, toAppError } from './tauri';
+
+vi.mock('@tauri-apps/api/core', () => ({ invoke: vi.fn() }));
+const mockedInvoke = vi.mocked(invoke);
+
+beforeEach(() => {
+  mockedInvoke.mockReset();
+});
+
+const files = { colorIni: '[ocean-3f2a]\n', userCss: 'body {}\n' };
+
+describe('tauriAdapters', () => {
+  it('detectEnvironment calls detect_environment and passes its answer through', async () => {
+    const environment = { spotify: 'desktop', spotifyVersion: '1.3.13', spicetifyVersion: '2.46.7' };
+    mockedInvoke.mockResolvedValueOnce(environment);
+    expect(await tauriAdapters.detectEnvironment()).toEqual({ ok: true, value: environment });
+    expect(mockedInvoke).toHaveBeenCalledWith('detect_environment', undefined);
+  });
+
+  it('applyTheme writes the files first, then applies, with camelCase arguments', async () => {
+    mockedInvoke.mockResolvedValue(null);
+    expect(await tauriAdapters.applyTheme('ocean-3f2a', files)).toEqual({ ok: true, value: undefined });
+    expect(mockedInvoke.mock.calls).toEqual([
+      ['write_theme_files', { id: 'ocean-3f2a', colorIni: '[ocean-3f2a]\n', userCss: 'body {}\n' }],
+      ['spicetify_apply', { id: 'ocean-3f2a' }],
+    ]);
+  });
+
+  it('applyTheme does not apply when writing the files failed', async () => {
+    mockedInvoke.mockRejectedValueOnce({ kind: 'spotify-running-locked', detail: 'user.css: used by another process' });
+    expect(await tauriAdapters.applyTheme('ocean-3f2a', files)).toEqual({
+      ok: false,
+      error: { kind: 'spotify-running-locked', detail: 'user.css: used by another process' },
+    });
+    expect(mockedInvoke).toHaveBeenCalledTimes(1);
+  });
+
+  it('applyTheme reports a failed apply as the Rust error', async () => {
+    mockedInvoke.mockResolvedValueOnce(null).mockRejectedValueOnce({ kind: 'apply-failed', detail: 'exit code 1' });
+    expect(await tauriAdapters.applyTheme('ocean-3f2a', files)).toEqual({
+      ok: false,
+      error: { kind: 'apply-failed', detail: 'exit code 1' },
+    });
+  });
+
+  it('restoreSpotify, saveDesign, listDesigns and deleteDesign call their commands', async () => {
+    mockedInvoke.mockResolvedValue(null);
+    expect(await tauriAdapters.restoreSpotify()).toEqual({ ok: true, value: undefined });
+    expect(await tauriAdapters.saveDesign('ocean-3f2a', '{}')).toEqual({ ok: true, value: undefined });
+    expect(await tauriAdapters.deleteDesign('ocean-3f2a')).toEqual({ ok: true, value: undefined });
+    mockedInvoke.mockResolvedValueOnce([{ id: 'ocean-3f2a', json: '{}' }]);
+    expect(await tauriAdapters.listDesigns()).toEqual({ ok: true, value: [{ id: 'ocean-3f2a', json: '{}' }] });
+    expect(mockedInvoke.mock.calls).toEqual([
+      ['spicetify_restore', undefined],
+      ['save_theme', { id: 'ocean-3f2a', json: '{}' }],
+      ['delete_theme', { id: 'ocean-3f2a' }],
+      ['list_themes', undefined],
+    ]);
+  });
+
+  it('never throws: every failure arrives as a Result', async () => {
+    mockedInvoke.mockRejectedValue(new Error('IPC bridge gone'));
+    for (const run of [
+      () => tauriAdapters.detectEnvironment(),
+      () => tauriAdapters.restoreSpotify(),
+      () => tauriAdapters.saveDesign('ocean-3f2a', '{}'),
+      () => tauriAdapters.listDesigns(),
+      () => tauriAdapters.deleteDesign('ocean-3f2a'),
+    ]) {
+      expect(await run()).toEqual({ ok: false, error: { kind: 'unknown', detail: 'IPC bridge gone' } });
+    }
+  });
+});
+
+describe('toAppError', () => {
+  it('keeps a Rust error as it is', () => {
+    expect(toAppError({ kind: 'file-io', detail: 'x' })).toEqual({ kind: 'file-io', detail: 'x' });
+  });
+
+  it('turns anything else into "unknown", keeping its text', () => {
+    expect(toAppError('command delete_everything not found')).toEqual({
+      kind: 'unknown',
+      detail: 'command delete_everything not found',
+    });
+    expect(toAppError({ kind: 'exploded', detail: 'x' })).toEqual({
+      kind: 'unknown',
+      detail: '{"kind":"exploded","detail":"x"}',
+    });
+    expect(toAppError({ kind: 'file-io', detail: 3 })).toEqual({
+      kind: 'unknown',
+      detail: '{"kind":"file-io","detail":3}',
+    });
+    expect(toAppError(null)).toEqual({ kind: 'unknown', detail: 'null' });
+  });
+});

@@ -63,13 +63,16 @@
 | Seam | Env var | Used by |
 |---|---|---|
 | spicetify executable path | `THEME_STUDIO_SPICETIFY_BIN` | integration + system tests point it at `tests/fixtures/fake-spicetify/` |
-| Data directory (instead of `%APPDATA%\ThemeStudio` and the Spicetify themes folder) | `THEME_STUDIO_DATA_DIR` | integration + system tests use a temp dir |
+| Data directory: stands in for **both** `%APPDATA%` and `%LOCALAPPDATA%`, so designs (`<dir>\ThemeStudio\themes`), the Spicetify theme folder (`<dir>\spicetify\Themes\ThemeStudio`), "Spotify" (`<dir>\Spotify`) and Store packages (`<dir>\Packages`) all move into one throwaway folder (`src-tauri/src/places.rs`) | `THEME_STUDIO_DATA_DIR` | integration + system tests use a temp dir |
 | Adapters in the UI | `src/adapters/fake.ts` | e2e (Playwright) and UI unit tests |
 
 The fake spicetify writes each call's arguments to `calls.jsonl` (one `{"args":[…]}` per line) and returns the result from `scenario.json`
 (success, "version not supported", crash…), so error paths can be tested. Format, keyed by the first argument:
 `{ "commands": { "apply": { "exit": 1, "stdout": "", "stderr": "error: …", "sleepMs": 0 } } }`. Unscripted commands answer like a
-healthy Spicetify 2.46.7 (`-v` → `2.46.7`, exit 0). The system tests also set `FAKE_SPICETIFY_STATE_DIR`, which the app passes on to the fake.
+healthy Spicetify 2.46.7 (`-v` → `2.46.7`, exit 0). The system tests also set `FAKE_SPICETIFY_STATE_DIR`, which the app passes on to the fake (child processes inherit it); the Rust
+integration tests give each run its own state folder with `Spicetify::with_env`, so they never change the test process's environment.
+System tests call commands through the window's own IPC bridge (`tests/system/apply.spec.ts`); inside the page a failure must travel
+under a key other than `error`, because WebDriver reads a returned `error` field as its own failure (observed 2026-12-11).
 
 ## 5. Real-Spotify acceptance checklist (milestones only; ask the owner first: Spotify restarts)
 1. `spicetify -v` works, and Spotify is the desktop build (`spicetify-ops` step 1).

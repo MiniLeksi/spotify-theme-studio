@@ -1,0 +1,107 @@
+// System test (I-002 U-05): the real built app's commands, called through its own IPC bridge, against the fake spicetify
+// and the throwaway data folder that wdio.conf.ts gives it. Proves the commands are registered, take the arguments the
+// TypeScript adapters send (src/adapters/tauri.ts), and do the right thing on disk and to Spicetify.
+import { browser, expect } from '@wdio/globals';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const tmp = fileURLToPath(new URL('../.tmp/system/', import.meta.url));
+const themeDir = `${tmp}data\\spicetify\\Themes\\ThemeStudio`;
+const fakeState = `${tmp}fake-spicetify`;
+
+type Outcome = { ok: true; value: unknown } | { ok: false; error: unknown };
+
+/**
+ * Calls one Rust command inside the app window, exactly as `invoke` from @tauri-apps/api does.
+ * Inside the page a failure is carried as `failure`, not `error`: WebDriver marks its own failed answers with an
+ * `error` field, so a returned object with that key is taken for a driver error (observed 2026-12-11).
+ */
+async function command(name: string, args?: Record<string, unknown>): Promise<Outcome> {
+  const answer = await browser.execute(
+    async (n: string, a: Record<string, unknown> | undefined) => {
+      const bridge = (window as unknown as { __TAURI_INTERNALS__: { invoke(c: string, a?: object): Promise<unknown> } })
+        .__TAURI_INTERNALS__;
+      try {
+        return { ok: true as const, value: await bridge.invoke(n, a) };
+      } catch (failure) {
+        return { ok: false as const, failure };
+      }
+    },
+    name,
+    args,
+  );
+  return answer.ok ? answer : { ok: false, error: answer.failure };
+}
+
+/** The fake's recorded calls (one JSON line each), newest last. */
+function fakeCalls(): string[][] {
+  const file = `${fakeState}\\calls.jsonl`;
+  if (!existsSync(file)) return [];
+  return readFileSync(file, 'utf8')
+    .split('\n')
+    .filter((line) => line.length > 0)
+    .map((line) => (JSON.parse(line) as { args: string[] }).args);
+}
+
+describe('applying a design through the built app', () => {
+  beforeEach(() => {
+    rmSync(`${fakeState}\\calls.jsonl`, { force: true });
+    rmSync(`${fakeState}\\scenario.json`, { force: true });
+  });
+
+  it('writes color.ini and user.css into the data folder, then has spicetify select the design and apply', async () => {
+    const id = 'system-test-0001';
+    expect(await command('write_theme_files', { id, colorIni: `[${id}]\n`, userCss: 'body {}\n' })).toEqual({
+      ok: true,
+      value: null,
+    });
+    expect(await command('spicetify_apply', { id })).toEqual({ ok: true, value: null });
+    expect(readFileSync(`${themeDir}\\color.ini`, 'utf8')).toBe(`[${id}]\n`);
+    expect(readFileSync(`${themeDir}\\user.css`, 'utf8')).toBe('body {}\n');
+    expect(fakeCalls()).toEqual([['config', 'current_theme', 'ThemeStudio', 'color_scheme', id], ['apply']]);
+  });
+
+  it('reports a failed apply to the page as { kind, detail }', async () => {
+    writeFileSync(
+      `${fakeState}\\scenario.json`,
+      JSON.stringify({ commands: { apply: { exit: 1, stderr: 'error: Spotify version not supported' } } }),
+    );
+    expect(await command('spicetify_apply', { id: 'system-test-0001' })).toEqual({
+      ok: false,
+      error: {
+        kind: 'apply-failed',
+        detail: 'spicetify apply failed (exit code 1): error: Spotify version not supported',
+      },
+    });
+  });
+
+  it('restores through spicetify', async () => {
+    expect(await command('spicetify_restore')).toEqual({ ok: true, value: null });
+    expect(fakeCalls()).toEqual([['restore']]);
+  });
+
+  it("sees the fake spicetify's version and no Spotify in the empty data folder", async () => {
+    expect(await command('detect_environment')).toEqual({
+      ok: true,
+      value: { spotify: 'missing', spotifyVersion: null, spicetifyVersion: '2.46.7' },
+    });
+  });
+
+  it('saves, lists and deletes designs in the data folder', async () => {
+    expect((await command('save_theme', { id: 'system-test-0002', json: '{"name":"S"}' })).ok).toBe(true);
+    expect(existsSync(`${tmp}data\\ThemeStudio\\themes\\system-test-0002.json`)).toBe(true);
+    expect(await command('list_themes')).toEqual({
+      ok: true,
+      value: [{ id: 'system-test-0002', json: '{"name":"S"}' }],
+    });
+    expect((await command('delete_theme', { id: 'system-test-0002' })).ok).toBe(true);
+    expect(await command('list_themes')).toEqual({ ok: true, value: [] });
+  });
+
+  it('refuses a design id that could escape its folder', async () => {
+    expect(await command('save_theme', { id: '..\\evil-0000', json: '{}' })).toEqual({
+      ok: false,
+      error: { kind: 'unknown', detail: '"..\\evil-0000" is not a valid design id.' },
+    });
+  });
+});

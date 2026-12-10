@@ -27,7 +27,8 @@ spotify customizer/            ← repo root (note the space: always quote paths
 │  │                           result.ts, theme.ts (file format v1), render.ts (color.ini + user.css)
 │  │                           *.testkit.ts = test-only helpers; __snapshots__/ = reviewed renderer output files
 │  │                           flat folder; lint forbids imports from outside it, and any Tauri/React import
-│  ├─ adapters/                (planned, U-05) Tauri command wrappers: spicetify.ts, themeStore.ts, system.ts, fake.ts
+│  ├─ adapters/                types.ts (the Adapters contract, AppError), tauri.ts (the only file that calls Tauri), fake.ts
+│  │                           (in-memory, for UI tests and Playwright), index.ts (`adapters()` picks one)
 │  └─ ui/                      React: App.tsx, messages.ts (all owner-facing text); screens/, components/, preview/ (planned)
 │                              lint forbids importing @tauri-apps/* here
 ├─ src-tauri/                  Rust shell
@@ -35,7 +36,12 @@ spotify customizer/            ← repo root (note the space: always quote paths
 │  ├─ tauri.conf.json          window (label "main", title "Theme Studio", 1280×820), strict CSP, NSIS bundle
 │  ├─ capabilities/default.json  permissions granted to the "main" window
 │  ├─ icons/                   app icons (placeholder Tauri icons until I-007)
-│  └─ src/main.rs, src/lib.rs  entry + `run()`, `APP_TITLE`; commands/*.rs (planned, U-05)
+│  ├─ src/main.rs, src/lib.rs  entry + `run()`, `APP_TITLE`, command registration
+│  ├─ src/                     commands.rs (thin Tauri commands), places.rs (folders + test seams, design-id check), files.rs
+│  │                           (atomic write), spicetify.rs (runs the CLI, no console window), store.rs (designs + theme files),
+│  │                           environment.rs (which Spotify, versions), error.rs (AppError)
+│  ├─ tests/spicetify_fake.rs  integration: apply/restore success and each scripted failure, against the fake spicetify
+│  └─ examples/real_apply.rs   manual acceptance helper (commands.md)
 ├─ tests/                      unit tests sit next to code as *.test.ts(x); everything else is here
 │  ├─ setup.ts                 Vitest setup (Testing Library cleanup)
 │  ├─ integration/             cross-module tests (`npm run test:integration`)

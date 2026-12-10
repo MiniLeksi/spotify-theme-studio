@@ -7,10 +7,10 @@ This is the entry point for every new Claude session on Theme Studio. Read it fu
 
 ## 1. Current state  *(update at the end of every session)*
 
-**As of 2026-12-11 ~00:45, Phase A in progress (Claude Opus 5.5, resumed automatically at 23:40):**
-- ✅ Done and pushed: A0–A11d (spike, prototypes, scaffold, test harness, colour maths, scheme, theme format v1 + renderer, photo palette, wallpaper + rule C6, parts catalogue + part styles, embedded fonts, icons).
-- **Next:** A12 adapters (ask before restarting Spotify), A13 UI + M1 sign-off.
-- Spotify: untouched since the spike restore (A5), so it is working normally.
+**As of 2026-12-11 ~00:50, Phase A in progress (Claude Opus 5.5, resumed automatically at 23:40):**
+- ✅ Done and pushed: A0–A12 (spike, prototypes, scaffold, test harness, colour maths, scheme, theme format v1 + renderer, photo palette, wallpaper + rule C6, parts catalogue + part styles, embedded fonts, icons, Rust commands + TS adapters, real apply/restore checked with the owner).
+- **Next:** A13 UI (one colour + preview + Apply) + M1 sign-off on real Spotify, then A14 tag `v0.1.0`, A15 Phase B prep.
+- Spotify: restored and running normally (A12 real check 2026-12-11 ~00:42: applied Spotify green, owner said it looked fine, then `spicetify restore`). Spicetify config: `current_theme = ThemeStudio`, `color_scheme = spotify-green-1a2b` (not applied).
 **As of 2026-12-10, end of the planning + environment session (Claude Opus 5.5):**
 - ✅ Design agreed with the owner → `docs/explanation/design.md`. 12 ADRs in `docs/adr/`. 5 intents in `intents/`.
 - ✅ Docs skeleton (Diátaxis) is complete for everything that exists. Tutorials are scheduled for Phase B.
@@ -88,7 +88,7 @@ Log anything I say in owner-log. Stop at the Phase A exit gate and update HANDOF
 | A11b | I-006 U-01 | ✅ Part catalogue (`parts.ts`, ≥ 20 parts, stable selectors only) + part styles in `render.ts` | — |
 | A11c | I-006 U-02 | ✅ Fonts in the renderer (`@font-face` data URIs) + bundled font list with licences | — |
 | A11d | I-007 U-01 | ✅ Icon catalogue + icon rendering (mask/background data URIs) | — |
-| A12 | I-002 U-05 | Rust commands + TS adapters: detect env, write files atomically, apply, restore, theme store | yes (Spotify restart for the manual test) |
+| A12 | I-002 U-05 | ✅ Rust commands + TS adapters: detect env, write files atomically, apply, restore, theme store | yes (Spotify restart for the manual test) |
 | A13 | I-002 U-06 | Minimal distinctive UI: One-colour tab, live preview, dark/light, Apply, status bar | yes (**M1 sign-off**) |
 | A14 | (milestone) | Tag `v0.1.0`, push tags | — |
 | A15 | I-002 U-07 | Refine the I-003/4/5 units with real signatures and paths; write ADRs for Phase A decisions; update this file's Current state + Phase B section; update the README status | — |

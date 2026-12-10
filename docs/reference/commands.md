@@ -34,3 +34,11 @@
 | `spicetify apply` | Apply; restarts Spotify |
 | `spicetify restore` | Put stock Spotify back |
 | `spicetify path userdata` / `spicetify -c` | Show where Spicetify keeps its config (to verify paths) |
+| `spicetify config <key>` | Read ONE setting. Two words **set** a setting: read several from `config-xpui.ini` instead |
+
+## Manual acceptance helper (agents, with the owner's OK: Spotify restarts)
+
+| Command (in `src-tauri`) | Does |
+|---|---|
+| `cargo run --example real_apply -- apply <id> <color.ini> <user.css>` | Applies rendered files to the real Spotify through the app's own Rust code (`store::write_theme_files` + `Spicetify::apply`) |
+| `cargo run --example real_apply -- restore` | `spicetify restore` through the same code |

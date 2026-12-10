@@ -4,6 +4,14 @@
 //! cannot do (run `spicetify`, read and write files in the app's data folder) and exposes them as
 //! Tauri commands. All colour and theme logic lives in the TypeScript engine (`src/engine`).
 
+pub mod commands;
+pub mod environment;
+pub mod error;
+pub mod files;
+pub mod places;
+pub mod spicetify;
+pub mod store;
+
 /// The window title the owner sees. Kept in one place so the system test (I-002 U-08) and
 /// `tauri.conf.json` can be checked against the same value.
 ///
@@ -27,6 +35,15 @@ pub fn run() {
             }
             Ok(())
         })
+        .invoke_handler(tauri::generate_handler![
+            commands::detect_environment,
+            commands::write_theme_files,
+            commands::spicetify_apply,
+            commands::spicetify_restore,
+            commands::save_theme,
+            commands::list_themes,
+            commands::delete_theme,
+        ])
         .run(tauri::generate_context!())
         .expect("error while running Theme Studio");
 }
@@ -39,8 +56,8 @@ mod tests {
     /// name than the one the tests look for.
     #[test]
     fn window_title_in_config_matches_app_title() {
-        let config: serde_json::Value =
-            serde_json::from_str(include_str!("../tauri.conf.json")).expect("tauri.conf.json is valid JSON");
+        let config: serde_json::Value = serde_json::from_str(include_str!("../tauri.conf.json"))
+            .expect("tauri.conf.json is valid JSON");
         assert_eq!(config["app"]["windows"][0]["title"], APP_TITLE);
     }
 }

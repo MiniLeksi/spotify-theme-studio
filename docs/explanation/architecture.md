@@ -50,8 +50,9 @@ the UI shows a "Spotify updated — re-apply" banner.
 ## Test seams (ADR-0012)
 
 The upper test levels run without the owner's Spotify. The Rust shell reads two optional environment variables:
-`THEME_STUDIO_SPICETIFY_BIN` (use this executable instead of the real `spicetify`) and `THEME_STUDIO_DATA_DIR` (use this
-folder instead of `%APPDATA%\ThemeStudio` and the Spicetify themes folder). Integration and system tests point them at a fake spicetify
+`THEME_STUDIO_SPICETIFY_BIN` (use this executable instead of the real `spicetify`) and `THEME_STUDIO_DATA_DIR` (one
+folder that stands in for both `%APPDATA%` and `%LOCALAPPDATA%`: designs, the Spicetify theme folder and "Spotify" all move there).
+The Rust modules take their folders and the Spicetify path as arguments; only `commands.rs` reads the environment. Integration and system tests point them at a fake spicetify
 and a temp dir. The UI gets its adapters through one injection point (`src/adapters/index.ts`), so Playwright e2e runs swap in
 `src/adapters/fake.ts`. See `docs/reference/testing.md` §4.
 

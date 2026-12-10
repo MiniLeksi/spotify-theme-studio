@@ -1,0 +1,56 @@
+// The real adapters: thin wrappers over the Rust commands in src-tauri/src/commands.rs. The only file in the UI side
+// that talks to Tauri (architecture.md: src/ui never calls Tauri directly).
+
+import { invoke } from '@tauri-apps/api/core';
+import { err, ok, type Result } from '../engine/result';
+import { APP_ERROR_KINDS, type Adapters, type AppError, type Environment, type StoredDesign } from './types';
+
+const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
+
+/**
+ * Turns whatever a rejected `invoke` gave into an `AppError`. The Rust commands reject with `{ kind, detail }`; anything
+ * else (Tauri itself failing, a command that doesn't exist) becomes `unknown` with its text kept.
+ *
+ * @example
+ * toAppError({ kind: 'apply-failed', detail: 'exit code 1' }); // the same object
+ * toAppError(new Error('command not found')); // { kind: 'unknown', detail: 'command not found' }
+ */
+export function toAppError(error: unknown): AppError {
+  if (
+    isObject(error) &&
+    typeof error.detail === 'string' &&
+    (APP_ERROR_KINDS as readonly unknown[]).includes(error.kind)
+  ) {
+    return { kind: error.kind as AppError['kind'], detail: error.detail };
+  }
+  const detail = error instanceof Error ? error.message : typeof error === 'string' ? error : JSON.stringify(error);
+  return { kind: 'unknown', detail };
+}
+
+/** Calls one Rust command; never throws. */
+async function call<T>(command: string, args?: Record<string, unknown>): Promise<Result<T, AppError>> {
+  try {
+    return ok(await invoke<T>(command, args));
+  } catch (error) {
+    return err(toAppError(error));
+  }
+}
+
+/** The adapters backed by the Rust shell. Argument names are camelCase; Tauri maps them to the Rust snake_case. */
+export const tauriAdapters: Adapters = {
+  detectEnvironment: () => call<Environment>('detect_environment'),
+  async applyTheme(id, files) {
+    const written = await call<null>('write_theme_files', { id, colorIni: files.colorIni, userCss: files.userCss });
+    if (!written.ok) return written;
+    return mapVoid(await call<null>('spicetify_apply', { id }));
+  },
+  restoreSpotify: async () => mapVoid(await call<null>('spicetify_restore')),
+  saveDesign: async (id, json) => mapVoid(await call<null>('save_theme', { id, json })),
+  listDesigns: () => call<StoredDesign[]>('list_themes'),
+  deleteDesign: async (id) => mapVoid(await call<null>('delete_theme', { id })),
+};
+
+/** Rust's `()` arrives as `null`; the contract says `void`. */
+function mapVoid(result: Result<null, AppError>): Result<void, AppError> {
+  return result.ok ? ok(undefined) : result;
+}
