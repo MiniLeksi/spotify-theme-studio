@@ -24,13 +24,16 @@ The owner uses this Spotify daily. Leaving it broken or unthemed-and-stuck is th
   iwr -useb https://raw.githubusercontent.com/spicetify/cli/main/install.ps1 | iex
   ```
   Check the URL against spicetify.app's docs at that moment; don't trust this file blindly.
-- The installer may offer the Marketplace. Answer **No** (not needed).
+- The installer ends with a Marketplace prompt that **defaults to Yes** when nobody answers. Don't run it unattended: run its same steps directly
+  (download `spicetify-<ver>-windows-x64.zip` from the GitHub release, unpack to `%LOCALAPPDATA%spicetify`, add that folder to the user PATH). Done this way on 2026-12-10.
 - Then: close Spotify → `spicetify backup apply`. Record the version in `docs/reference/environment.md`.
 
 ## Applying our theme
 - Files go to `%APPDATA%\spicetify\Themes\ThemeStudio\` (`color.ini`, `user.css`). Verify the real path with `spicetify path userdata` (or `spicetify -c`) the first time.
 - `spicetify config current_theme ThemeStudio color_scheme <id>` → `spicetify apply`.
-- After applying, the theme has to be checked: computer-use screenshot of Spotify, or ask the owner.
+- After applying, the theme has to be checked. **Claude's screen tools can't see Spotify (policy block, no override)**, and getting around that
+  (capture scripts, Spotify remote debugging) is forbidden. Ask the owner to paste screenshots into the chat (Win + Shift + S, or Win + PrintScreen).
+- Remember: on Spotify 1.3.x `color.ini` alone recolours almost nothing; the generated `user.css` must contain the token bridge (`docs/explanation/spike-findings.md`).
 
 ## When it goes wrong
 | Symptom | Action |
