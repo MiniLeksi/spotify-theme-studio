@@ -1,0 +1,11 @@
+# Tutorials
+
+*Tutorials teach by doing, start to finish, with a guaranteed good result. They're written **after** the
+feature exists, so every step is real. Each one is assigned to a unit in an intent:*
+
+| Tutorial | Written in | Status |
+|---|---|---|
+| `first-theme.md`: pick a template, tweak one colour, apply it | I-003 U-05 (Phase B) | not started |
+| `photo-theme.md`: turn a favourite photo into a Spotify theme with wallpaper | I-004 U-05 (Phase B) | not started |
+
+Rules: one path through, no options. Screenshots in `docs/tutorials/img/`. Every step says what you should see.
