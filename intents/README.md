@@ -21,10 +21,10 @@ as the work, and the commit body carries `Refs: I-NNN/U-NN`.
 | Intent | Milestone | Phase | Status |
 |---|---|---|---|
 | [I-001 Foundation & spike](I-001-foundation-and-spike.md) | M0 | A (Opus) | **done** 2026-12-10 (M0) |
-| [I-002 One colour → whole Spotify](I-002-one-colour-theme.md) | M1 | A (Opus) | in-progress: U-09, U-01, U-08, U-02, U-03, U-04 done; A10 photo palette (I-004 U-01) next |
+| [I-002 One colour → whole Spotify](I-002-one-colour-theme.md) | M1 | A (Opus) | in-progress: U-09, U-01, U-08, U-02, U-03, U-04 done; engine pieces of I-004/6/7 next (A11…) |
 | [I-006 Part editor](I-006-part-editor.md) | M2 | A engine + B UI | todo |
 | [I-003 Templates, My designs & mixing](I-003-templates-and-saved-themes.md) | M3 | B (Sonnet) | todo |
-| [I-004 My photo → matching Spotify](I-004-photo-theme.md) | M4 | A engine + B UI | todo |
+| [I-004 My photo → matching Spotify](I-004-photo-theme.md) | M4 | A engine + B UI | in-progress: U-01 done (A10) |
 | [I-007 Icons and logo](I-007-icons-and-logo.md) | M5 | A engine + B UI | todo |
 | [I-005 Never stuck with a broken Spotify](I-005-safety-and-recovery.md) | M6 | A adapter + B UI | todo |
 

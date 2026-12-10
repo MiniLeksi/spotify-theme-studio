@@ -120,22 +120,38 @@ export function schemeFromSeed(
   mode: Mode,
   fill: Fill = mode === 'dark' ? 'deep' : 'light',
 ): ReadabilityResult {
+  return schemeFromColours({ accent: seed, surface: seed }, mode, fill);
+}
+
+/**
+ * Builds a scheme from two colours: `surface` tints the backgrounds and text (its hue and a capped share of its
+ * colourfulness), `accent` gives the button family. A photo uses its dominant colour as `surface` and its most vivid
+ * one as `accent` (extract.ts). With the same colour for both this is exactly {@link schemeFromSeed}.
+ *
+ * @example
+ * schemeFromColours({ accent: '#ff7a1a', surface: '#101828' }, 'dark').colours.button; // '#ff7a1a'
+ */
+export function schemeFromColours(
+  { accent, surface }: { accent: string; surface: string },
+  mode: Mode,
+  fill: Fill = mode === 'dark' ? 'deep' : 'light',
+): ReadabilityResult {
   if (mode === 'dark' && fill === 'light')
     throw new RangeError('The "light" fill is for light themes; use "deep" or "rich".');
   if (mode === 'light' && fill !== 'light')
     throw new RangeError(`The "${fill}" fill is for dark themes; light themes use "light".`);
 
-  const { l: seedL, c: seedC, h: seedH } = hexToOklch(seed);
-  const accentL = accentLightness(seedL, mode);
+  const acc = hexToOklch(accent);
+  const surf = hexToOklch(surface);
+  const accentL = accentLightness(acc.l, mode);
   const table = ROLE_TABLE[fill];
 
   const colourFor = (spec: RoleSpec): string => {
     const l = (spec.l === 'accent' ? accentL : spec.l) + (spec.lShift ?? 0);
-    const chroma =
-      spec.chromaOf === 'fixed'
-        ? spec.chroma
-        : spec.chroma * (spec.chromaOf === 'surface' ? Math.min(seedC, SURFACE_CHROMA_CAP) : seedC);
-    return oklchToHex({ l, c: chroma, h: spec.hue ?? seedH });
+    if (spec.chromaOf === 'fixed') return oklchToHex({ l, c: spec.chroma, h: spec.hue ?? acc.h });
+    if (spec.chromaOf === 'surface')
+      return oklchToHex({ l, c: spec.chroma * Math.min(surf.c, SURFACE_CHROMA_CAP), h: surf.h });
+    return oklchToHex({ l, c: spec.chroma * acc.c, h: acc.h });
   };
 
   const colours = Object.fromEntries(ROLES.map((role) => [role, colourFor(table[role])])) as Colours;

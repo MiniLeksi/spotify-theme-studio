@@ -19,15 +19,21 @@ the reference page.
 
 ## From a photo to a scheme
 
-1. Downscale to about 128 px so it's fast and noise averages out.
-2. Convert pixels to **OKLab** (the Cartesian twin of OKLCH, where distance ≈ perceived difference).
-3. **k-means, k = 6**, with deterministic seeding (k-means++ with a fixed seed), so the same photo always gives the same result.
-   That matters for tests.
-4. Score each cluster by `share of pixels × (0.3 + chroma)`. The best scorer with share ≥ 5% becomes the
-   accent. The cluster with the largest share gives the surface hue.
-5. Hand the surface hue and accent to the same role table as "One colour". The photo only *chooses the seeds*.
-   This keeps photo themes as readable as template themes.
+1. The UI downscales to about 128 px so it's fast and noise averages out. See-through pixels (PNG cut-outs) are skipped.
+2. Every pixel is counted into a 32×32×32 colour **histogram** (5 bits per channel). After this one pass the cost no longer
+   depends on the photo's size, and a flat colour comes back exactly (each bucket keeps its mean colour, not its corner).
+3. The occupied buckets go to a weighted **k-means, k = 6, in OKLab** (where distance ≈ perceived difference), started with
+   k-means++ from a fixed seed, so the same photo always gives the same palette (that matters for tests). The swatches come
+   back biggest area first; swatch 0 is the **dominant** colour.
+4. **The accent** (`pickAccent`) is the swatch with the best `chroma × share^0.3`: colourful wins, but a speck can't beat a real
+   area. Very dark or very light colours score half, because they make weak buttons. If every swatch is grey (chroma < 0.03),
+   the dominant colour is the accent. The owner can pick another swatch (saved as `source.accentIndex`).
+5. `schemeFromPhoto` hands the **dominant colour to the surfaces** and the **accent to the buttons** through the same role table
+   as "One colour" (`schemeFromColours`). The photo only *chooses the two seeds*, so photo themes are as readable as one-colour
+   themes: 0 of 400 random photo palettes needed a readability fix (a test).
 
+Changed from the plan [inferred, by working the plan's formula on the beige-and-orange test picture]: the score uses `share^0.3` instead of `share × (0.3 + chroma)` with a 5 % floor,
+because the plan's formula let a big dull area beat a small vivid one, which is the opposite of what an accent is for.
 ## Readability enforcement
 
 After a scheme is built, every rule in [readability-rules](../reference/readability-rules.md) is checked with the
