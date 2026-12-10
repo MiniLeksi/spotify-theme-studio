@@ -15,7 +15,7 @@
 | `player` | Bottom player bar | direct rule on `.Root__now-playing-bar` | `sidebar` (same) |
 | `card` | Card hover background (Spicetify's own rule) | `.main-card-card:hover` (Spicetify) | `main` + small L step |
 | `shadow` | Card and button shadows | Spicetify's rules | Near-black, surface hue |
-| `selected-row` | Spicetify's rules only (rare) | — | Accent, lighter |
+| `selected-row` | Spicetify's rules only (rare) | — | Accent hue, **dark** tint in dark themes (light tint in light themes), so `text` stays readable on it (rule C5) |
 | `button` | Big play button, shuffle-on, saved ✓, toggles (on), now-playing icon, accent text | bright-accent set `--background-base`, `--text-bright-accent`, `--essential-bright-accent`, `--*-positive` | Accent |
 | `button-active` | Pressed / hovered primary button | bright-accent set `--background-highlight`/`-press` | Accent, +L |
 | `button-disabled` | Toggles (off), subdued essentials | `--essential-subdued` | Surface hue, mid L, low C |
@@ -30,3 +30,35 @@ Also derived from `text` (not a role): the tinted backgrounds `--background-tint
 **Not themed (Spotify colours them from the album art):** lyrics view, the top card of the Now Playing panel, playlist and album header gradients, the Home header.
 
 Light mode mirrors the L values: surfaces high, text low.
+
+## Role table (`ROLE_TABLE` in `src/engine/scheme.ts`, I-002 U-03)
+
+*Exact copy of the code; a test checks every fill has every role. Each cell is **L, chroma**:*
+- **S x**: surface family, chroma = x × min(seed chroma, 0.2), seed hue (the 0.2 cap keeps backgrounds calm for vivid seeds; tested)
+- **A x**: accent family, chroma = x × seed chroma, seed hue
+- **accent**: L = max(seed L, 0.68) in dark themes, min(seed L, 0.55) in light themes, so the seed is used as-is when it already stands out (Spotify green stays `#1db954`)
+- **red**: fixed hue 25°, chroma 0.19, so errors always look like errors
+
+The output then goes through `enforceReadability` (rules C1–C5). Measured: **0 of 1,000 random seeds per fill need any adjustment**
+(test `the table is readable on its own…`), so one-colour designs never show readability notes.
+
+| Role | Deep (dark, default) | Rich (dark) | Light |
+|---|---|---|---|
+| `text` | 0.97, S 0.03 | 0.97, S 0.05 | 0.22, S 0.08 |
+| `subtext` | 0.74, S 0.06 | 0.80, S 0.15 | 0.45, S 0.10 |
+| `main` | 0.17, S 0.12 | 0.26, S 0.55 | 0.96, S 0.08 |
+| `main-elevated` | 0.24, S 0.14 | 0.33, S 0.55 | 0.99, S 0.05 |
+| `highlight` | 0.28, S 0.16 | 0.38, S 0.60 | 0.88, S 0.16 |
+| `highlight-elevated` | 0.33, S 0.18 | 0.43, S 0.60 | 0.85, S 0.18 |
+| `sidebar` | 0.12, S 0.10 | 0.19, S 0.50 | 0.91, S 0.12 |
+| `player` | 0.14, S 0.10 | 0.21, S 0.50 | 0.92, S 0.12 |
+| `card` | 0.21, S 0.12 | 0.30, S 0.55 | 0.93, S 0.10 |
+| `shadow` | 0.05, S 0.10 | 0.08, S 0.40 | 0.20, S 0.10 |
+| `selected-row` | 0.36, A 0.5 | 0.40, A 0.6 | 0.86, A 0.4 |
+| `button` | accent, A 1 | accent, A 1 | accent, A 1 |
+| `button-active` | accent + 0.06, A 1 | accent + 0.06, A 1 | accent − 0.06, A 1 |
+| `button-disabled` | 0.45, S 0.10 | 0.50, S 0.20 | 0.62, S 0.10 |
+| `tab-active` | 0.28, S 0.16 | 0.38, S 0.60 | 0.88, S 0.16 |
+| `notification` | 0.62, A 0.7 | 0.66, A 0.7 | 0.50, A 0.7 |
+| `notification-error` | 0.62, red | 0.64, red | 0.52, red |
+| `misc` | 0.50, A 0.15 | 0.55, A 0.25 | 0.65, A 0.15 |

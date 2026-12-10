@@ -77,7 +77,7 @@ Log anything I say in owner-log. Stop at the Phase A exit gate and update HANDOF
 | A6 | I-002 U-01 | ✅ Scaffold Tauri 2 + React + TS + Vite + Vitest + ESLint + Prettier; `npm run check` incl. clippy + cargo test; unit + integration + coverage scripts | — |
 | A6b | I-002 U-08 | ✅ **Test harness:** Playwright (e2e), WebdriverIO + tauri-driver (system), Vitest bench (perf), fake spicetify, `test:all`. Smoke test per level, each proven to fail when broken | — |
 | A7 | I-002 U-02 | ✅ `colour.ts` + `contrast.ts`, test-first | — |
-| A8 | I-002 U-03 | `scheme.ts` + property tests. Copy the role table into the reference docs | — |
+| A8 | I-002 U-03 | ✅ `scheme.ts` + property tests. Copy the role table into the reference docs | — |
 | A9 | I-002 U-04 | `theme.ts` (schema/validator, **format v1 with parts, fonts, icons, wallpaper filter**: ADR-0014) + `render.ts` (color.ini/user.css incl. the Encore token bridge) with snapshots | — |
 | A10 | I-004 U-01 | `extract.ts`, photo palette (deterministic k-means in OKLab) + `schemeFromPhoto` | — |
 | A11 | I-004 U-02 | Wallpaper CSS renderer + rule C6 | — |
