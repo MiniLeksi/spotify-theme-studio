@@ -1,0 +1,138 @@
+/* Theme Studio: Spotify green (spotify-green-1a2b). Written on every Apply; edits here are overwritten. */
+
+/* 1. Token bridge, base set. Spotify colours its UI with "Encore" tokens that Spicetify does not rewire, so each token
+      is mapped to a colour role here (spike finding 1). The base set covers the main view and the library panel. */
+.encore-dark-theme,
+.encore-dark-theme .encore-base-set {
+  --background-base: var(--spice-main);
+  --background-highlight: var(--spice-highlight);
+  --background-press: var(--spice-highlight);
+  --background-elevated-base: var(--spice-main-elevated);
+  --background-elevated-highlight: var(--spice-highlight-elevated);
+  --background-elevated-press: var(--spice-highlight-elevated);
+  --background-tinted-base: rgba(var(--spice-rgb-text), 0.1);
+  --background-tinted-highlight: rgba(var(--spice-rgb-text), 0.14);
+  --background-tinted-press: rgba(var(--spice-rgb-text), 0.21);
+  --text-base: var(--spice-text);
+  --text-subdued: var(--spice-subtext);
+  --text-bright-accent: var(--spice-button);
+  --text-positive: var(--spice-button);
+  --text-announcement: var(--spice-notification);
+  --text-negative: var(--spice-notification-error);
+  --essential-base: var(--spice-text);
+  --essential-subdued: var(--spice-button-disabled);
+  --essential-bright-accent: var(--spice-button);
+  --essential-positive: var(--spice-button);
+  --essential-announcement: var(--spice-notification);
+  --essential-negative: var(--spice-notification-error);
+  --decorative-base: var(--spice-text);
+  --decorative-subdued: var(--spice-misc);
+}
+
+/* 2. Window frame (top bar, gaps between panels) and muted accent sets: the sidebar role. */
+.encore-dark-theme .encore-app-frame-set,
+.encore-dark-theme .encore-muted-accent-set {
+  --background-base: var(--spice-sidebar);
+  --background-highlight: var(--spice-highlight);
+  --background-press: var(--spice-highlight);
+  --background-elevated-base: var(--spice-main-elevated);
+  --background-elevated-highlight: var(--spice-highlight-elevated);
+  --background-elevated-press: var(--spice-highlight-elevated);
+  --text-base: var(--spice-text);
+  --text-subdued: var(--spice-subtext);
+  --text-bright-accent: var(--spice-button);
+  --essential-base: var(--spice-text);
+  --essential-subdued: var(--spice-button-disabled);
+  --essential-bright-accent: var(--spice-button);
+}
+
+/* 3. Accent set (big play button, primary actions). The label is black or white, whichever reads better (rule C4). */
+.encore-dark-theme .encore-bright-accent-set {
+  --background-base: var(--spice-button);
+  --background-highlight: var(--spice-button-active);
+  --background-press: var(--spice-button-active);
+  --background-elevated-base: var(--spice-button-active);
+  --background-elevated-highlight: var(--spice-button-active);
+  --background-elevated-press: var(--spice-button-active);
+  --background-tinted-base: var(--spice-button);
+  --background-tinted-highlight: var(--spice-button-active);
+  --background-tinted-press: var(--spice-button-active);
+  --text-base: #000000;
+  --essential-base: #000000;
+}
+
+/* 4. Window background and the player bar. */
+body,
+.Root__top-container {
+  background-color: var(--spice-sidebar);
+}
+.Root__now-playing-bar,
+.main-nowPlayingBar-nowPlayingBar {
+  background-color: var(--spice-player);
+}
+
+/* 5. Album-art areas follow the theme (owner's choice, visual-design.md §2): lyrics, headers and the Now Playing
+      panel are painted in theme colours instead of colours taken from the cover. Spotify sets these inline, so
+      !important is needed. Text there is text-on-main and subtext-on-main, already covered by rules C1 and C2. */
+.lyrics-lyrics-container,
+.lyrics-lyrics-background,
+.lyrics-lyrics-contentWrapper {
+  --lyrics-color-active: var(--spice-text) !important;
+  --lyrics-color-inactive: var(--spice-subtext) !important;
+  --lyrics-color-passed: var(--spice-subtext) !important;
+  --lyrics-color-messaging: var(--spice-subtext) !important;
+  --lyrics-color-background: var(--spice-main) !important;
+  background-color: var(--spice-main) !important;
+}
+.main-entityHeader-backgroundColor,
+.main-actionBarBackground-background,
+.playlist-playlist-actionBarBackground-background,
+.main-home-homeHeader,
+.main-topBar-background {
+  background-color: var(--spice-main) !important;
+  background-image: none !important;
+}
+.main-nowPlayingView-gradient,
+.main-nowPlayingView-lyricsGradient {
+  background: none !important;
+}
+
+/* 6. Version-fragile (Spotify 1.3.13.2972): hashed class names change with Spotify updates. Harmless when missing.
+      This one re-defines the accent as hard-coded green in the player bar (spike finding 4). */
+.j8oFhNN4kf7WmRXv9rNf {
+  --text-bright-accent: var(--spice-button);
+}
+
+/* 7. Photo wallpaper (spike finding 5, I-004 U-02). Layers, bottom to top, exactly as rule C6 models them
+      (src/engine/wallpaper.ts): the photo on <body>; the window frame blurs and filters it, then covers it with the
+      frame colour at the "darken" strength (55 %) and the film grain; panels are see-through on top. */
+body {
+  background-color: #000;
+  background-image: url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQ==");
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  background-blend-mode: normal;
+}
+.Root__top-container {
+  background-color: rgba(var(--spice-rgb-sidebar), 0.55) !important;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+.Root__nav-bar {
+  background-color: transparent !important;
+}
+.encore-dark-theme .encore-app-frame-set,
+.encore-dark-theme .encore-muted-accent-set {
+  --background-base: transparent;
+}
+.encore-dark-theme,
+.encore-dark-theme .encore-base-set {
+  --background-base: rgba(var(--spice-rgb-main), 0.35);
+  --background-highlight: rgba(var(--spice-rgb-highlight), 0.6);
+}
+.Root__now-playing-bar,
+.main-nowPlayingBar-nowPlayingBar {
+  background-color: rgba(var(--spice-rgb-player), 0.5) !important;
+}

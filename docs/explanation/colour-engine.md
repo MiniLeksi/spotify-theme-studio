@@ -49,6 +49,27 @@ every rule, so the fix always finishes.
 
 ## Wallpaper
 
-With wallpaper on, surfaces become translucent (alpha from the *dim* slider) over a blurred copy of the photo.
-Contrast for text is then checked against the **worst case**: the lightest extracted colour under the
-dim overlay. Wallpaper can't make text unreadable.
+*Code: `src/engine/wallpaper.ts` (rule C6, the look's CSS) and `render.ts` section 7 (the layers). Reference: readability-rules.md C6.*
+
+The spike proved the mechanism (spike-findings finding 5): the photo sits on the page itself, the window frame blurs it with
+`backdrop-filter`, and Spotify's panels become see-through. Theme Studio keeps that and adds the owner's looks:
+
+| Layer (bottom → top) | What it is | Why there |
+|---|---|---|
+| Photo on `<body>` | data URI; Duotone adds a theme-colour layer blended as "color", Faded a dark vignette | Layers under the frame get blurred and filtered with the photo |
+| Frame filter | `backdrop-filter: blur(…) <look>`: one list, so a look never drops the blur | The prototype bug of I-002 U-09 |
+| Frame colour | `sidebar` at **dim** (the darken slider), then film grain | One number for "how much the photo shows" |
+| Panels | `main` 35 %, player 50 %, hover rows `highlight` 60 % over the main panel | Panels read as surfaces, the photo still shows |
+
+**One model for drawing and checking.** The engine computes what each photo colour looks like through these exact layers, using the
+published formulas of the CSS filters (grayscale, contrast, saturate, brightness, sepia) and of the "color" blend mode, and checks text and
+secondary text against every result. The CSS and the check share their numbers (`PANEL_ALPHA`, `VIGNETTE_ALPHA`, `GRAIN_MAX_ALPHA`), so
+they can't drift apart. If text fails, the engine darkens the wallpaper first (the owner's choice), then moves text lightness.
+
+**Changed from the prototype** (decided during I-004 U-02):
+- The frame's own tint and the darken layer are now one layer, so "darken 55 %" means exactly 55 % of the frame colour over the photo.
+  Panels add their colour on top: about 71 % coverage under the main view at the default, close to the spike's 69 %.
+- **Film grain is opaque grey noise at up to 20 % opacity** (the prototype drew half-transparent noise at 35 %). The 300-case property
+  test found that strong grain, which sits above the darken layer, could make text unfixable; capped like this it never can.
+  How strong the grain looks is for the owner to judge in the Photo tab (I-004 U-04).
+- `[inferred]` Browsers apply these CSS filters in sRGB here; the real look is checked on Spotify at the M1 acceptance check.

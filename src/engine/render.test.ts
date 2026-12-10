@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { render as renderTheme } from './render.testkit';
 import { renderSpicetifyTheme } from './render';
+import { PANEL_ALPHA, VIGNETTE_ALPHA } from './wallpaper';
 import { schemeFromSeed } from './scheme';
 import type { Theme } from './theme';
 
@@ -116,5 +117,90 @@ describe('renderSpicetifyTheme: safety and determinism', () => {
     expect(renderTheme(purple).block('.encore-dark-theme,\n.encore-dark-theme .encore-base-set')).toBe(
       renderTheme(spotifyGreen()).block('.encore-dark-theme,\n.encore-dark-theme .encore-base-set'),
     );
+  });
+});
+
+describe('renderSpicetifyTheme: photo wallpaper (I-004 U-02)', () => {
+  const picture = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQ==';
+  const withWallpaper = (overrides: Partial<NonNullable<Theme['wallpaper']>> = {}) =>
+    spotifyGreen({
+      wallpaper: {
+        enabled: true,
+        image: 'images/ab12.jpg',
+        blur: 16,
+        dim: 0.55,
+        filter: 'original',
+        grain: 0,
+        ...overrides,
+      },
+    });
+
+  it('matches the reviewed snapshot (defaults: 16 px blur, 55 % darken, no filter)', async () => {
+    await expect(renderSpicetifyTheme(withWallpaper(), { wallpaper: picture }).userCss).toMatchFileSnapshot(
+      '__snapshots__/spotify-green-wallpaper.user.css',
+    );
+  });
+
+  it('puts the photo on the page and blurs it in the window frame (spike finding 5)', () => {
+    const css = renderTheme(withWallpaper(), { wallpaper: picture });
+    expect(css.block('body')).toContain(`url("${picture}")`);
+    const frame = css.block('.Root__top-container');
+    expect(frame).toContain('background-color: rgba(var(--spice-rgb-sidebar), 0.55) !important;');
+    expect(frame).toContain('backdrop-filter: blur(16px);');
+    expect(frame).not.toContain('background-image');
+  });
+
+  it('makes the panels see-through with the same strengths rule C6 checks', () => {
+    const css = renderTheme(withWallpaper(), { wallpaper: picture });
+    const panels = css.blocks('.encore-dark-theme,\n.encore-dark-theme .encore-base-set').at(-1) ?? '';
+    expect(panels).toContain(`--background-base: rgba(var(--spice-rgb-main), ${String(PANEL_ALPHA.main)});`);
+    expect(panels).toContain(
+      `--background-highlight: rgba(var(--spice-rgb-highlight), ${String(PANEL_ALPHA.highlight)});`,
+    );
+    const player = css.blocks('.Root__now-playing-bar,\n.main-nowPlayingBar-nowPlayingBar').at(-1) ?? '';
+    expect(player).toContain(`rgba(var(--spice-rgb-player), ${String(PANEL_ALPHA.player)}) !important`);
+  });
+
+  it('applies the chosen look in the same filter list as the blur', () => {
+    const css = renderTheme(withWallpaper({ filter: 'vivid', blur: 24 }), { wallpaper: picture });
+    expect(css.block('.Root__top-container')).toContain('backdrop-filter: blur(24px) saturate(1.7) contrast(1.1);');
+  });
+
+  it('Duotone colours the photo with the theme colour; Faded adds dark edges', () => {
+    const duotone = renderTheme(withWallpaper({ filter: 'duotone' }), { wallpaper: picture }).block('body');
+    expect(duotone).toContain('linear-gradient(var(--spice-button), var(--spice-button))');
+    expect(duotone).toContain('background-blend-mode: color, normal;');
+    const faded = renderTheme(withWallpaper({ filter: 'faded' }), { wallpaper: picture }).block('body');
+    expect(faded).toContain(`rgba(0, 0, 0, ${String(VIGNETTE_ALPHA)}) 100%)`);
+  });
+
+  it('film grain is a noise layer on the frame at the chosen strength', () => {
+    const frame = renderTheme(withWallpaper({ grain: 0.35 }), { wallpaper: picture }).block('.Root__top-container');
+    // Strength 0.35 × GRAIN_MAX_ALPHA (0.2) = 0.07 opacity of opaque grey noise.
+    expect(frame).toMatch(/background-image: url\("data:image\/svg\+xml,[^"]*opacity%3D'0\.07'/);
+    expect(frame).not.toContain('<');
+  });
+
+  it('adds nothing when the wallpaper is switched off', () => {
+    const off = renderSpicetifyTheme(withWallpaper({ enabled: false })).userCss;
+    expect(off).toBe(renderSpicetifyTheme(spotifyGreen()).userCss);
+  });
+
+  it('refuses to turn the wallpaper on without its picture', () => {
+    expect(() => renderSpicetifyTheme(withWallpaper())).toThrow(
+      'The wallpaper is on but its picture was not provided.',
+    );
+  });
+
+  it('refuses anything but a plain image data URI (no way to break out of the CSS)', () => {
+    for (const bad of [
+      'data:image/jpeg;base64,AAA") } body { display: none',
+      'https://example.test/x.jpg',
+      'data:text/css;base64,AAAA',
+    ]) {
+      expect(() => renderSpicetifyTheme(withWallpaper(), { wallpaper: bad })).toThrow(
+        'The wallpaper picture must be a base64 JPEG, PNG or WebP data URI.',
+      );
+    }
   });
 });

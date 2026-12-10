@@ -49,10 +49,12 @@
 | `parseTheme` (open a saved design, incl. `JSON.parse`) | < 1 ms |
 | `renderSpicetifyTheme` (color.ini + user.css) | < 1 ms |
 | `extractPalette` on 128×128 pixels | < 50 ms |
+| `schemeFromPhoto` | < 2 ms |
 | Preview update after a colour change (UI, Playwright) | < 50 ms to repaint |
 | Photo drop → swatches shown (2 MP JPEG) | < 500 ms |
 | App cold start to interactive (system test) | < 2 s |
 | `renderSpicetifyTheme` with a wallpaper | < 30 ms, output `user.css` < 1.5 MB |
+| `enforceWallpaperReadability` (C6, worst case) | < 5 ms |
 
 ## 4. Test seams (built in I-002 U-05/U-08)
 

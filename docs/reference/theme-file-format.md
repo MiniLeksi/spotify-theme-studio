@@ -31,7 +31,7 @@ Photos, fonts and icons used by a design are copied into Theme Studio's data fol
     "blur": 16,                     // px, 0–64 (default 16)
     "dim": 0.55,                    // 0–0.9, opacity of the darkening overlay (default 0.55; rule C6 may raise it)
     "filter": "original",           // original | black-and-white | duotone | vivid | faded
-    "grain": 0                      // 0–1 film grain ("Film grain" in the UI = 0.35)
+    "grain": 0                      // 0–1 film grain strength: grey noise drawn at grain × 20 % opacity (readability-rules.md C6)
   },
   "parts": {                        // per-part looks; keys = part ids from src/engine/parts.ts; every field optional
     "song-titles": {

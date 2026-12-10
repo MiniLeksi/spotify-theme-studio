@@ -43,6 +43,7 @@ real-looking faders, and one small glowing light in the colour being designed.
   Grain is also a slider. Prototype values: B&W `grayscale(1) contrast(1.1)`; Duotone `grayscale(1) contrast(1.2)` + theme colour in `mix-blend-mode: color`;
   Grain = SVG fractal noise overlay at 35 %; Vivid `saturate(1.7) contrast(1.1)`; Faded `saturate(0.6) brightness(1.1) sepia(0.2)` + vignette.
 - **Defaults** (3b/3c): blur **16 px**, darken **55 %**. Readability (rule C6) can force darker; the UI says so when it does.
+- *Built in I-004 U-02:* the looks use exactly these filter values. Film grain became opaque grey noise at up to 20 % opacity (the prototype: half-transparent noise at 35 %), so text can always be made readable over it; the owner judges its strength in the Photo tab (colour-engine.md, Wallpaper).
 
 ## 4. The editor (prototype 4)
 

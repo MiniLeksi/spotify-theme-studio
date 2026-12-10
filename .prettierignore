@@ -16,3 +16,5 @@ test-results/
 playwright-report/
 src-tauri/gen/
 package-lock.json
+# Snapshot files are compared byte for byte; formatting them would break the comparison
+**/__snapshots__/

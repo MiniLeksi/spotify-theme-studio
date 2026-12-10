@@ -5,6 +5,15 @@
 import { labelOn } from './contrast';
 import { ROLES } from './roles';
 import type { Theme } from './theme';
+import { GRAIN_MAX_ALPHA, PANEL_ALPHA, photoFilterCss, VIGNETTE_ALPHA } from './wallpaper';
+
+/**
+ * Files the theme refers to, already read and encoded by the adapter (the engine never touches the disk).
+ * wallpaper: the photo as a data:image/jpeg;base64,… URI (JPEG ≤ 1920 px, I-004 U-04).
+ */
+export interface RenderAssets {
+  wallpaper?: string;
+}
 
 /** The generated files, ready to write into Spicetify's `Themes/ThemeStudio/` folder. */
 export interface SpicetifyFiles {
@@ -16,11 +25,11 @@ export interface SpicetifyFiles {
  * Renders a validated theme into Spicetify's files. Pure and deterministic: the same theme always gives the same bytes.
  *
  * @example
- * const { colorIni, userCss } = renderSpicetifyTheme(theme);
+ * const { colorIni, userCss } = renderSpicetifyTheme(theme, { wallpaper: photoDataUri });
  * // colorIni → "[midnight-7f3a]\ntext               = f4f6ff\n…"
  */
-export function renderSpicetifyTheme(theme: Theme): SpicetifyFiles {
-  return { colorIni: renderColorIni(theme), userCss: renderUserCss(theme) };
+export function renderSpicetifyTheme(theme: Theme, assets: RenderAssets = {}): SpicetifyFiles {
+  return { colorIni: renderColorIni(theme), userCss: renderUserCss(theme) + renderWallpaper(theme, assets) };
 }
 
 /** Longest role name, so the `=` signs line up like Spicetify's own color.ini. */
@@ -153,4 +162,78 @@ function commentSafe(text: string): string {
 /** Control characters (line breaks included) become spaces, so a name can't add lines to an ini file. */
 function oneLine(text: string): string {
   return text.replace(/\p{Cc}/gu, ' ');
+}
+
+/** Only plain base64 images: anything else could close the url("…") and add its own CSS. */
+const IMAGE_DATA_URI = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
+
+/**
+ * Film grain: opaque grey fractal noise (alpha forced to 1, so its strength is exactly the rect's opacity, as rule C6
+ * assumes), drawn as a small tile. `#` must be escaped inside a data URI.
+ */
+function grainLayer(strength: number): string {
+  const svg =
+    "<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='g'>" +
+    "<feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/>" +
+    "<feColorMatrix type='matrix' values='0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0 0 0 0 1'/></filter>" +
+    `<rect width='100%' height='100%' filter='url(#g)' opacity='${String(strength)}'/></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg).replaceAll('%27', "'")}")`;
+}
+
+function renderWallpaper(theme: Theme, assets: RenderAssets): string {
+  const w = theme.wallpaper;
+  if (!w?.enabled) return '';
+  if (assets.wallpaper === undefined) throw new RangeError('The wallpaper is on but its picture was not provided.');
+  if (!IMAGE_DATA_URI.test(assets.wallpaper)) {
+    throw new RangeError('The wallpaper picture must be a base64 JPEG, PNG or WebP data URI.');
+  }
+  const photo = `url("${assets.wallpaper}")`;
+  const layers =
+    w.filter === 'duotone'
+      ? { images: `linear-gradient(var(--spice-button), var(--spice-button)), ${photo}`, blend: 'color, normal' }
+      : w.filter === 'faded'
+        ? {
+            images: `radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, ${String(VIGNETTE_ALPHA)}) 100%), ${photo}`,
+            blend: 'normal, normal',
+          }
+        : { images: photo, blend: 'normal' };
+  const filter = photoFilterCss(w.filter, w.blur);
+  const grain =
+    w.grain > 0 ? `\n  background-image: ${grainLayer(Math.round(w.grain * GRAIN_MAX_ALPHA * 1000) / 1000)};` : '';
+
+  return `
+/* 7. Photo wallpaper (spike finding 5, I-004 U-02). Layers, bottom to top, exactly as rule C6 models them
+      (src/engine/wallpaper.ts): the photo on <body>; the window frame blurs and filters it, then covers it with the
+      frame colour at the "darken" strength (${String(Math.round(w.dim * 100))} %) and the film grain; panels are see-through on top. */
+body {
+  background-color: #000;
+  background-image: ${layers.images};
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  background-blend-mode: ${layers.blend};
+}
+.Root__top-container {
+  background-color: rgba(var(--spice-rgb-sidebar), ${String(w.dim)}) !important;${grain}
+  -webkit-backdrop-filter: ${filter};
+  backdrop-filter: ${filter};
+}
+.Root__nav-bar {
+  background-color: transparent !important;
+}
+.encore-dark-theme .encore-app-frame-set,
+.encore-dark-theme .encore-muted-accent-set {
+  --background-base: transparent;
+}
+.encore-dark-theme,
+.encore-dark-theme .encore-base-set {
+  --background-base: rgba(var(--spice-rgb-main), ${String(PANEL_ALPHA.main)});
+  --background-highlight: rgba(var(--spice-rgb-highlight), ${String(PANEL_ALPHA.highlight)});
+}
+.Root__now-playing-bar,
+.main-nowPlayingBar-nowPlayingBar {
+  background-color: rgba(var(--spice-rgb-player), ${String(PANEL_ALPHA.player)}) !important;
+}
+`;
 }
