@@ -1,0 +1,54 @@
+# Architecture
+
+*Explanation · status: planned (Phase A builds it). Update this page whenever a boundary moves.*
+
+## Big picture
+
+```
+┌──────────────────────── Theme Studio (Tauri 2 app) ────────────────────────┐
+│                                                                             │
+│  React UI (src/ui)                                                          │
+│    screens, preview mock, controls  ──uses──►  engine (src/engine)          │
+│                     │                           pure TypeScript, no I/O:    │
+│                     │                           colour maths, scheme gen,   │
+│                     │                           photo extraction, contrast, │
+│                     │                           theme schema, CSS/INI render│
+│                     ▼                                                       │
+│  adapters (src/adapters)  ── thin TS wrappers over Tauri commands ──┐       │
+│                                                                     │ IPC   │
+│  Rust shell (src-tauri)  ◄──────────────────────────────────────────┘       │
+│    commands: read/write theme files, run spicetify.exe, read versions      │
+└─────────────────────────────────────┬───────────────────────────────────────┘
+                                      │ files + process
+          %APPDATA%\ThemeStudio\themes\*.json      (saved themes)
+          %APPDATA%\spicetify\Themes\ThemeStudio\  (color.ini, user.css)
+          spicetify.exe config / apply / restore  ──►  Spotify desktop app
+```
+
+## Module rules (dependency direction only goes ↓)
+
+| Layer | May import | Must not import | Why |
+|---|---|---|---|
+| `src/ui` | engine, adapters | Tauri APIs directly | UI stays testable with fake adapters |
+| `src/adapters` | `@tauri-apps/api`, engine types | React | One seam to fake in tests |
+| `src/engine` | nothing outside itself | React, Tauri, `fetch`, `fs` | Pure, deterministic, unit-tested to the hilt |
+| `src-tauri` | Rust std, Tauri plugins | business logic | Rust is glue; logic lives in TS (ADR-0004) |
+
+## Key flows
+
+**Apply:** UI → `engine.renderSpicetifyTheme(theme)` → `{ colorIni, userCss }` → adapter `applyTheme()` →
+Rust writes both files atomically (temp file + rename) → runs `spicetify config current_theme ThemeStudio color_scheme <id>`
+→ `spicetify apply` → returns `{ ok }` or a typed error → UI shows a plain-language message.
+
+**Photo:** UI reads the file → canvas downscale (~128 px) → `engine.extractPalette(pixels)` → swatches →
+`engine.schemeFromPhoto(swatches, choices)` → contrast enforcement → preview. Wallpaper: UI re-encodes the photo
+as JPEG ≤1920 px → data URI → `engine.renderSpicetifyTheme` embeds it in `user.css`.
+
+**Update detection:** on launch the adapter reads Spotify's version. If it differs from the version stored at last apply,
+the UI shows a "Spotify updated — re-apply" banner.
+
+## Error model
+
+Adapters never throw raw strings. They return `Result<T, AppError>`, where `AppError.kind` is one of:
+`spicetify-missing`, `spotify-store-version`, `spotify-running-locked`, `apply-failed`, `file-io`, `unknown`.
+Each kind maps to one plain-language message and one suggested action in `src/ui/messages.ts`.
