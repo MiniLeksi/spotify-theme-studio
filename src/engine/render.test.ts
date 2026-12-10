@@ -206,17 +206,12 @@ describe('renderSpicetifyTheme: photo wallpaper (I-004 U-02)', () => {
 });
 
 describe('renderSpicetifyTheme: part styles (I-006 U-01)', () => {
-  const inter: FontRef = {
-    id: 'inter',
-    family: 'Inter',
-    source: 'bundled',
-    file: 'assets/fonts/inter.woff2',
-    weights: [400, 700],
-  };
-  const styled = (parts: Theme['parts'], fonts: Theme['fonts'] = [inter]) => spotifyGreen({ parts, fonts });
+  // A Windows font: used by name, so these tests need no font file (embedding is tested in the fonts block below).
+  const windowsFont: FontRef = { id: 'bahnschrift', family: 'Bahnschrift', source: 'windows', weights: [400, 700] };
+  const styled = (parts: Theme['parts'], fonts: Theme['fonts'] = [windowsFont]) => spotifyGreen({ parts, fonts });
   const every = styled({
     'song-titles': {
-      font: 'inter',
+      font: 'bahnschrift',
       size: 15,
       weight: 700,
       colour: '#ffeecc',
@@ -240,7 +235,7 @@ describe('renderSpicetifyTheme: part styles (I-006 U-01)', () => {
 
   it('text parts: font, size, weight, colour, shadow and glow, on the text and inside it', () => {
     const rule = renderTheme(every).block('.main-trackList-rowTitle,\n.main-trackList-rowTitle *');
-    expect(rule).toContain('font-family: "Inter", sans-serif !important;');
+    expect(rule).toContain('font-family: "Bahnschrift", sans-serif !important;');
     expect(rule).toContain('font-size: 15px !important;');
     expect(rule).toContain('font-weight: 700 !important;');
     expect(rule).toContain('color: #ffeecc !important;');
@@ -290,9 +285,87 @@ describe('renderSpicetifyTheme: part styles (I-006 U-01)', () => {
   });
 
   it('a font name cannot break out of the CSS', () => {
-    const evil = { ...inter, family: 'X", sans-serif; } body { display: none } .a { font-family: "' };
-    const css = renderSpicetifyTheme(styled({ headings: { font: 'inter' } }, [evil])).userCss;
+    const evil = { ...windowsFont, family: 'X", sans-serif; } body { display: none } .a { font-family: "' };
+    const css = renderSpicetifyTheme(styled({ headings: { font: 'bahnschrift' } }, [evil])).userCss;
     expect(css).not.toMatch(/body\s*\{|display:\s*none/);
     expect(css).toContain('font-family: "X sans-serif  body  display none  .a  font-family", sans-serif !important;');
+  });
+});
+
+describe('renderSpicetifyTheme: fonts (I-006 U-02)', () => {
+  const woff2 = 'data:font/woff2;base64,d09GMgABAAAAAA==';
+  const fonts: Theme['fonts'] = [
+    { id: 'inter', family: 'Inter', source: 'bundled', file: 'assets/fonts/inter.woff2', weights: [400, 700] },
+    { id: 'fraunces', family: 'Fraunces', source: 'google', file: 'assets/fonts/fraunces.woff2', weights: [600] },
+    { id: 'segoe-ui', family: 'Segoe UI', source: 'windows', weights: [400] },
+    { id: 'unused', family: 'Unused', source: 'upload', file: 'assets/fonts/unused.woff2', weights: [400] },
+  ];
+  const theme = spotifyGreen({
+    fonts,
+    parts: {
+      'song-titles': { font: 'inter' },
+      'big-headings': { font: 'fraunces' },
+      headings: { font: 'segoe-ui' },
+      cards: { off: true },
+    },
+  });
+  const assets = { fonts: { inter: woff2, fraunces: woff2 } };
+
+  it('matches the reviewed snapshot of the font block', async () => {
+    const css = renderSpicetifyTheme(theme, assets).userCss;
+    await expect(css.slice(css.indexOf('/* 9.'))).toMatchFileSnapshot('__snapshots__/fonts.user.css');
+  });
+
+  it('embeds each used font once, with the weights it provides', () => {
+    const css = renderSpicetifyTheme(theme, assets).userCss;
+    expect(css).toContain(
+      `@font-face {\n  font-family: "Inter";\n  src: url("${woff2}") format("woff2");\n  font-weight: 400 700;\n  font-display: block;\n}`,
+    );
+    expect(css).toContain('font-family: "Fraunces";');
+    expect(css).toContain('  font-weight: 600;\n');
+    expect(css.match(/@font-face/g)).toHaveLength(2);
+  });
+
+  it('uses Windows fonts by name without embedding them, and skips fonts no part uses', () => {
+    const css = renderSpicetifyTheme(theme, assets).userCss;
+    expect(css).toContain('font-family: "Segoe UI", sans-serif !important;');
+    expect(css).not.toContain('Unused');
+  });
+
+  it('a font used only by a switched-off part is not embedded', () => {
+    const offTheme = spotifyGreen({ fonts, parts: { 'song-titles': { font: 'inter', off: true } } });
+    expect(renderSpicetifyTheme(offTheme).userCss).not.toContain('@font-face');
+  });
+
+  it('names each file type the way CSS expects (TTF is "truetype", OTF is "opentype")', () => {
+    const css = renderSpicetifyTheme(theme, {
+      fonts: { inter: 'data:font/ttf;base64,AAEAAA==', fraunces: 'data:font/otf;base64,T1RUTw==' },
+    }).userCss;
+    expect(css).toContain('format("truetype");');
+    expect(css).toContain('format("opentype");');
+  });
+
+  it('a font named by a part that cannot change its font (cards) is not embedded', () => {
+    const cardsOnly = spotifyGreen({ fonts, parts: { cards: { font: 'inter', radius: 8 } } });
+    expect(renderSpicetifyTheme(cardsOnly).userCss).not.toContain('@font-face');
+  });
+
+  it('refuses a used font whose file was not provided', () => {
+    expect(() => renderSpicetifyTheme(theme, { fonts: { inter: woff2 } })).toThrow(
+      'The font "Fraunces" is used but its file was not provided.',
+    );
+  });
+
+  it('refuses anything but a plain font data URI', () => {
+    expect(() =>
+      renderSpicetifyTheme(theme, { fonts: { inter: woff2, fraunces: 'data:font/woff2;base64,AA") } *{x' } }),
+    ).toThrow('The font "Fraunces" must be a base64 WOFF2, WOFF, TTF or OTF data URI.');
+  });
+
+  it('refuses a design too big for Spotify, saying what to do', () => {
+    const big = `data:font/woff2;base64,${'A'.repeat(1_600_000)}`;
+    expect(() => renderSpicetifyTheme(theme, { fonts: { inter: big, fraunces: woff2 } })).toThrow(
+      /^This design is too big for Spotify \(1\.\d MB; the limit is 1\.5 MB\)\. Use fewer fonts or a smaller photo\.$/,
+    );
   });
 });

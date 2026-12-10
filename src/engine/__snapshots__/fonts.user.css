@@ -1,0 +1,13 @@
+/* 9. Fonts (I-006 U-02): only the fonts this design uses, embedded so Spotify needs no file access. */
+@font-face {
+  font-family: "Inter";
+  src: url("data:font/woff2;base64,d09GMgABAAAAAA==") format("woff2");
+  font-weight: 400 700;
+  font-display: block;
+}
+@font-face {
+  font-family: "Fraunces";
+  src: url("data:font/woff2;base64,d09GMgABAAAAAA==") format("woff2");
+  font-weight: 600;
+  font-display: block;
+}

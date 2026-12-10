@@ -1,6 +1,6 @@
 # I-006: Click any part of Spotify and restyle it
 
-- Status: in-progress (U-01 done)
+- Status: in-progress (U-01, U-02 done)
 - Milestone: M2 (`v0.2.0`) · Phase: engine A (Opus), UI B (Sonnet)
 - Related ADRs: 0001, 0005, 0011, 0014
 
@@ -27,11 +27,11 @@ Encore tokens, `Root__*`) only; `render.ts` turns `theme.parts` into CSS. Theme 
 - [x] Snapshot tests: font, size, weight, colour, radius, spacing, border, shadow, glow each render correctly for one part. Evidence: `part styles > matches the reviewed snapshot (every property on at least one part)` (`__snapshots__/spotify-green-parts.user.css`, reviewed by eye) + one test per kind (text, surface, button, icon)
 - [x] A part colour override is re-checked against readability (C1/C2 against its background) and adjusted with a note. Evidence: `enforcePartReadability > lightens a too-dark song-title colour…`, `moves a surface colour (not the text)…`, property test `every part colour ends up readable (500 seeded random colours…)`; the renderer re-applies it (`makes an unreadable part colour readable before writing it`)
 
-### U-02: Fonts in the renderer · Phase **A** · status: todo
+### U-02: Fonts in the renderer · Phase **A** · status: done
 **Delivers:** `@font-face` rendering for embedded fonts (data URI, woff2), font fallbacks, and the bundled font list (~20 free fonts with licences recorded).
 **Acceptance criteria:**
-- [ ] Snapshot test of the font-face block. `user.css` size budget respected (fonts subset or limited to the weights used).
-- [ ] Licence of every bundled font recorded in `docs/reference/bundled-assets.md`.
+- [x] Snapshot test of the font-face block. `user.css` size budget respected (fonts subset or limited to the weights used). Evidence: `fonts > matches the reviewed snapshot of the font block` (`__snapshots__/fonts.user.css`, reviewed by eye); only fonts a switched-on part uses are embedded (`embeds each used font once…`, `a font used only by a switched-off part…`, `…cards… is not embedded`); hard 1.5 MB limit with a plain message (`refuses a design too big for Spotify, saying what to do`); perf `renders a theme with three embedded fonts in under 30 ms`. Bundled files will be latin subsets (bundled-assets.md)
+- [x] Licence of every bundled font recorded in `docs/reference/bundled-assets.md`. Evidence: `docs/reference/bundled-assets.md > <font>: family, group, weights and licence match the code` (20 tests) + `fonts > only ships fonts whose licence allows bundling`. Licences are `[prior]` until the files are downloaded in U-04 and checked against their OFL.txt
 
 ### U-03: Inspector UI · Phase B · status: todo
 **Acceptance criteria:**
@@ -57,3 +57,4 @@ Encore tokens, `Root__*`) only; `render.ts` turns `theme.parts` into CSS. Theme 
 | Date | Model | Units | Result | Commits |
 |---|---|---|---|---|
 | 2026-12-11 | Opus 5.5 (Phase A) | U-01 | Catalogue `PART_CATALOGUE` (22 parts: kind text/icon/button/surface, stable selectors from the recorded class list, allowed properties, background role, minimum 7/4.5/3). `partStyles.ts`: `enforcePartReadability` (text and icons move away from their background, surfaces away from their text, lightness only, notes) and `renderPartStyles` (section 8 of user.css; `!important`; text parts also style their children; only allowed properties; colours re-checked at write time). `search.ts`: the binary searches shared with the wallpaper fix. Font names are reduced to safe characters (letters, digits, spaces, `_ . ' + & -`) and escaped, so a crafted name cannot inject CSS (test). `docs/reference/parts.md` + `docs-parts.test.ts` keep the page and the code in step. Test data mistakes caught by their own tests (an impossible 7:1 example; a hand-worked expected string). **Mutation checks:** 8 planted bugs, all caught. Coverage 96.6 % engine branches. Review: inline, no blockers. **Open:** selectors are `[inferred]` until the M1 check on real Spotify (weakest: chips, play button) | this commit |
+| 2026-12-11 | Opus 5.5 (Phase A) | U-02 | `fonts.ts`: `BUNDLED_FONTS` (20 OFL fonts: 12 sans, 4 serif, 3 mono, 1 display), `usedFonts` (only fonts a switched-on part that may change its font names), `renderFontFaces` (section 9 of user.css: @font-face with a strict base64 data URI check for WOFF2/WOFF/TTF/OTF, weight range, `font-display: block`), `cssFontName` moved here from partStyles. `render.ts`: `RenderAssets.fonts` and `USER_CSS_LIMIT` (1.5 MB, plain message). Windows fonts by name only. The U-01 tests switched to a Windows font (they used a bundled font without its file, which the new rule refuses). **Mutation checks:** 7 planted bugs; one survived (a font named by a part that cannot change fonts was embedded), so a test was added and seen red with the bug, green without. An unreachable fallback in the format lookup was removed (coverage). Review: inline, no blockers. **Open for M1:** whether `everything`'s font on `.Root__top-container *` touches any icon font Spotify still uses `[inferred]` not to | this commit |

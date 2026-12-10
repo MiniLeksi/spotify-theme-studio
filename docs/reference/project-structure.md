@@ -23,7 +23,7 @@ spotify customizer/            ← repo root (note the space: always quote paths
 ├─ src/                        TypeScript
 │  ├─ main.tsx                 mounts <App/> into #root
 │  ├─ engine/                  pure logic: random.ts, colour.ts, roles.ts, contrast.ts, scheme.ts, extract.ts (photo palette),
-│  │                           wallpaper.ts (looks + rule C6), parts.ts (catalogue), partStyles.ts, icons.ts, search.ts,
+│  │                           wallpaper.ts (looks + rule C6), parts.ts (catalogue), partStyles.ts, fonts.ts, icons.ts, search.ts,
 │  │                           result.ts, theme.ts (file format v1), render.ts (color.ini + user.css)
 │  │                           *.testkit.ts = test-only helpers; __snapshots__/ = reviewed renderer output files
 │  │                           flat folder; lint forbids imports from outside it, and any Tauri/React import

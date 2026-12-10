@@ -47,3 +47,27 @@ describe('wallpaper budget', () => {
     );
   });
 });
+
+describe('font budget (I-006 U-02)', () => {
+  // Three 300 KB fonts: a generous design (bundled latin woff2 files are mostly 20–120 KB).
+  const font = `data:font/woff2;base64,${'A'.repeat(300_000)}`;
+  const withFonts: Theme = {
+    ...theme,
+    wallpaper: undefined,
+    fonts: ['a', 'b', 'c'].map((id) => ({
+      id,
+      family: id,
+      source: 'bundled' as const,
+      file: `assets/fonts/${id}.woff2`,
+      weights: [400],
+    })),
+    parts: { 'song-titles': { font: 'a' }, headings: { font: 'b' }, lyrics: { font: 'c' } },
+  };
+  it('renders a theme with three embedded fonts in under 30 ms', () => {
+    expectWithinBudget(
+      'renderSpicetifyTheme with fonts',
+      () => renderSpicetifyTheme(withFonts, { fonts: { a: font, b: font, c: font } }),
+      30,
+    );
+  });
+});

@@ -107,7 +107,7 @@ body,
 /* Song titles */
 .main-trackList-rowTitle,
 .main-trackList-rowTitle * {
-  font-family: "Inter", sans-serif !important;
+  font-family: "Bahnschrift", sans-serif !important;
   font-size: 15px !important;
   font-weight: 700 !important;
   color: #ffeecc !important;

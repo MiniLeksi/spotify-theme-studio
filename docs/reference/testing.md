@@ -55,6 +55,8 @@
 | App cold start to interactive (system test) | < 2 s |
 | `renderSpicetifyTheme` with a wallpaper | < 30 ms, output `user.css` < 1.5 MB |
 | `enforceWallpaperReadability` (C6, worst case) | < 5 ms |
+| `renderSpicetifyTheme` with three 300 KB embedded fonts | < 30 ms |
+| `user.css` size (any design) | refused above 1.5 MB with a plain message (`USER_CSS_LIMIT`, render.ts) |
 
 ## 4. Test seams (built in I-002 U-05/U-08)
 

@@ -75,6 +75,13 @@ Photos, fonts and icons used by a design are copied into Theme Studio's data fol
 icon files must be under `assets/`. No `..`, drive letters, leading `/`, backslashes or web addresses. The Rust shell resolves them
 inside `%APPDATA%\ThemeStudio` only.
 
+## How fonts reach Spotify (I-006 U-02)
+Only fonts that a switched-on part **able to change its font** names are used (`usedFonts`, `src/engine/fonts.ts`). Windows fonts are
+written by name; every other used font is embedded in `user.css` as an `@font-face` with a base64 data URI (WOFF2, WOFF, TTF or OTF; the
+adapter reads the file and passes it to `renderSpicetifyTheme(theme, { fonts })`), `font-display: block` and the weight range from
+`weights`. Font names are reduced to letters, digits, spaces and `_ . ' + & -` before they reach the CSS. A design whose `user.css` would
+pass 1.5 MB is refused: "This design is too big for Spotify (… MB; the limit is 1.5 MB). Use fewer fonts or a smaller photo."
+
 ## Rules
 - Unknown fields are preserved on save (forward compatibility).
 - `parseTheme` returns **every** problem at once, in plain words (e.g. `colours.subtext is missing.`).

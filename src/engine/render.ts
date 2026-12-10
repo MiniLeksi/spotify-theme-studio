@@ -3,6 +3,7 @@
 // Later Phase A units add wallpaper (A11), part styles (A11b), fonts (A11c) and icons (A11d) to user.css.
 
 import { labelOn } from './contrast';
+import { renderFontFaces } from './fonts';
 import { renderPartStyles } from './partStyles';
 import { ROLES } from './roles';
 import type { Theme } from './theme';
@@ -14,7 +15,12 @@ import { GRAIN_MAX_ALPHA, PANEL_ALPHA, photoFilterCss, VIGNETTE_ALPHA } from './
  */
 export interface RenderAssets {
   wallpaper?: string;
+  /** Font id → the font file as a `data:font/woff2;base64,…` URI. Only fonts the design uses are needed. */
+  fonts?: Readonly<Record<string, string>>;
 }
+
+/** Spotify loads user.css on every start; beyond this it gets slow (docs/reference/testing.md budgets). */
+export const USER_CSS_LIMIT = 1_500_000;
 
 /** The generated files, ready to write into Spicetify's `Themes/ThemeStudio/` folder. */
 export interface SpicetifyFiles {
@@ -30,10 +36,18 @@ export interface SpicetifyFiles {
  * // colorIni → "[midnight-7f3a]\ntext               = f4f6ff\n…"
  */
 export function renderSpicetifyTheme(theme: Theme, assets: RenderAssets = {}): SpicetifyFiles {
-  return {
-    colorIni: renderColorIni(theme),
-    userCss: renderUserCss(theme) + renderWallpaper(theme, assets) + renderPartStyles(theme),
-  };
+  const userCss =
+    renderUserCss(theme) +
+    renderWallpaper(theme, assets) +
+    renderPartStyles(theme) +
+    renderFontFaces(theme, assets.fonts);
+  if (userCss.length > USER_CSS_LIMIT) {
+    const mb = (userCss.length / 1_000_000).toFixed(1);
+    throw new RangeError(
+      `This design is too big for Spotify (${mb} MB; the limit is 1.5 MB). Use fewer fonts or a smaller photo.`,
+    );
+  }
+  return { colorIni: renderColorIni(theme), userCss };
 }
 
 /** Longest role name, so the `=` signs line up like Spicetify's own color.ini. */

@@ -5,6 +5,7 @@ import { parseHex } from './colour';
 import { contrastRatio, labelOn, type Mode } from './contrast';
 import { PART_CATALOGUE, PART_IDS, PARTS, type PartId, type PartProperty } from './parts';
 import { ROLE_LABELS, type Colours } from './roles';
+import { cssFontName } from './fonts';
 import { moveLightnessUntil } from './search';
 import type { FontRef, PartStyle, Theme } from './theme';
 
@@ -55,14 +56,6 @@ export function enforcePartReadability(parts: Parts, colours: Colours, mode: Mod
   return { parts: fixed, notes };
 }
 
-/**
- * A font name inside a CSS string. Real font names use letters, digits, spaces and a few marks (`Noto Sans JP`,
- * `M+ 1p`), so everything else is dropped: no quote, brace or semicolon can reach the CSS. Escaping stays as a second guard.
- */
-function cssString(text: string): string {
-  const safe = text.replace(/[^\p{L}\p{N} _.'+&-]/gu, '').trim();
-  return `"${safe.replace(/[\\"]/g, '\\$&')}"`;
-}
 function rgba(hex: string, opacity: number): string {
   const { r, g, b } = parseHex(hex);
   return `rgba(${[r, g, b].map((v) => String(Math.round(v * 255))).join(', ')}, ${String(opacity)})`;
@@ -76,7 +69,7 @@ function declarations(id: PartId, style: PartStyle, fonts: readonly FontRef[]): 
   const allowed = (p: PartProperty) => spec.allows.includes(p);
   const out: string[] = [];
   const family = fonts.find((f) => f.id === style.font)?.family;
-  if (allowed('font') && family !== undefined) out.push(`font-family: ${cssString(family)}, sans-serif`);
+  if (allowed('font') && family !== undefined) out.push(`font-family: ${cssFontName(family)}, sans-serif`);
   if (allowed('size') && style.size !== undefined) out.push(`font-size: ${px(style.size)}`);
   if (allowed('weight') && style.weight !== undefined) out.push(`font-weight: ${String(style.weight)}`);
   if (allowed('colour') && style.colour !== undefined) {
