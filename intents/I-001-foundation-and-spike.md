@@ -1,6 +1,6 @@
 # I-001: Prove Spotify can be recoloured on this PC
 
-- Status: todo
+- Status: in-progress
 - Milestone: M0 · Phase: A (Opus)
 - Related ADRs: 0001, 0007 · Risks: R1, R2, R5, R6, R7
 
@@ -26,20 +26,20 @@ Before building anything, prove on the owner's real PC that a theme made of `col
 - [x] `Get-AppxPackage *Spotify*` → nothing. Evidence: command run in A0 on 2026-12-10 returned no package (`[observed]`); Spotify.exe file version 1.3.13.2972
 **How:** the agent asks the owner (ask-the-human) to follow `docs/how-to/switch-to-desktop-spotify.md`. **The agent never uninstalls apps itself.**
 
-### U-02: Install Spicetify + back up stock Spotify · Phase A · status: todo
+### U-02: Install Spicetify + back up stock Spotify · Phase A · status: done
 **Acceptance criteria:**
-- [ ] `spicetify -v` prints a version. Record it in `docs/reference/environment.md`.
-- [ ] `spicetify backup apply` succeeds. Spotify opens normally.
+- [x] `spicetify -v` prints a version. Record it in `docs/reference/environment.md`. Evidence: `2.46.7` (`%LOCALAPPDATA%spicetifyspicetify.exe -v`, 2026-12-10)
+- [x] `spicetify backup apply` succeeds. Spotify opens normally. Evidence: exit 0, "Backed up app files … Applied additional modifications"; one warning "Could not detect Spotify build type in spotify.dll, skipping validation"; 7 Spotify processes running afterwards; owner then used Spotify normally (screenshots)
 **How:** get the owner's OK first (it downloads and runs Spicetify's official installer from spicetify.app). Show the exact command.
 Close Spotify before applying. Warn the owner that the music will stop.
 
-### U-03: Spike: colour coverage · Phase A · status: todo
+### U-03: Spike: colour coverage · Phase A · status: done
 **Delivers:** `spike/ThemeStudioSpike/color.ini` with each role set to a distinct loud colour (e.g. `main` = magenta,
 `sidebar` = cyan, `button` = orange…), applied via Spicetify.
 **Acceptance criteria:**
-- [ ] Screenshots (computer-use, or ask the owner) of Home, a playlist, search, Now Playing view, the right-click menu, settings, and the lyrics view.
-- [ ] `docs/explanation/spike-findings.md` lists, per screen, which roles appeared where, and anything left unthemed.
-- [ ] `docs/reference/colour-roles.md` updated to the *observed* behaviour, and its "unverified" note removed. R1 and R7 are closed in `risks.md`.
+- [x] Screenshots (computer-use, or ask the owner) of Home, a playlist, search, Now Playing view, the right-click menu, settings, and the lyrics view. Evidence: computer-use is policy-blocked for Spotify, so the owner pasted all 7 into the chat (2026-12-10, not saved as files)
+- [x] `docs/explanation/spike-findings.md` lists, per screen, which roles appeared where, and anything left unthemed.
+- [x] `docs/reference/colour-roles.md` updated to the *observed* behaviour, and its "unverified" note removed. R1 and R7 are closed in `risks.md`. Evidence: R7 closed; R1 **mitigated** (not fully closed: album-art areas stay Spotify-coloured); new R8 for token-name drift
 
 ### U-04: Spike: wallpaper · Phase A · status: todo
 **Acceptance criteria:**
@@ -55,3 +55,5 @@ Close Spotify before applying. Warn the owner that the music will stop.
 | Date | Model | Units | Result | Commits |
 |---|---|---|---|---|
 | 2026-12-10 | Opus 5.5 (planning session) | U-01 | Owner switched to desktop Spotify and installed the hooks settings. Verified by file search | committed by Phase A in A0 |
+| 2026-12-10 | Opus 5.5 (Phase A) | U-02 | Spicetify 2.46.7 installed from the official GitHub release (installer steps run directly to skip its Marketplace prompt, which defaults to Yes when unattended). Backup + apply OK on Spotify 1.3.13, which is above Spicetify's stated support range (≤1.3.9) but works | this commit |
+| 2026-12-10 | Opus 5.5 (Phase A) | U-03 | Static scan of the patched Spotify styles showed `color.ini` alone can't recolour Spotify 1.3.13 (Encore tokens aren't bridged). Spike `user.css` adds a token bridge; owner screenshots of 7 screens show no stock green. Album-art-driven areas stay Spotify's. Review: inline (ADR-0013), docs-only change, no blockers | this commit |

@@ -36,6 +36,16 @@ Spotify restarts in a matching, readable theme. This also lays the foundation ev
 - [ ] If tauri-driver doesn't work on this Windows setup after two genuinely different attempts: write an ADR for the fallback (Rust integration harness + Playwright on the web UI) and continue.
 **Docs:** `reference/testing.md` (confirm tools, versions, commands), `reference/commands.md`.
 
+### U-09: Design prototypes for the owner to approve · Phase A · status: todo
+*Owner's request (owner-log 2026-12-10, preference P14). Done right after the I-001 spike, before any real UI is built.*
+**Delivers:** `prototypes/` with static web pages the owner opens in the browser and picks from: 2–3 app layout/style directions
+(colours, fonts, shapes, motion), the preview mock styles, and the photo look options (blur levels, dim levels, image filters such as
+grayscale, duotone, grain, saturation). Each page shows labelled options side by side.
+**Acceptance criteria:**
+- [ ] The owner has seen every prototype page (opened for them in the browser pane) and picked a direction for each topic (AskUserQuestion; answers in the owner log).
+- [ ] The chosen direction is written down in `docs/explanation/visual-design.md` (fonts, colours, spacing, motion, image filter presets) so U-06 and Phase B follow it.
+- [ ] Any image filter the owner wants that the theme format can't express yet becomes a planned change (I-004) rather than silently dropped.
+
 ### U-02: Colour maths + contrast (TDD) · Phase A · status: todo
 **Delivers:** `src/engine/colour.ts` (hex ⇄ sRGB ⇄ linear ⇄ OKLab ⇄ OKLCH, gamut clamp) and `src/engine/contrast.ts`
 (relative luminance, WCAG ratio, `enforceReadability(scheme) → {scheme, adjustments}`).

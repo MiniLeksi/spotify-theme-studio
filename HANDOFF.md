@@ -73,6 +73,7 @@ Log anything I say in owner-log. Stop at the Phase A exit gate and update HANDOF
 | A3 | I-001 U-03 | Garish test `color.ini`, apply, screenshot every screen, write `docs/explanation/spike-findings.md`, fix `colour-roles.md` | maybe (screenshots) |
 | A4 | I-001 U-04 | Wallpaper spike: data-URI photo behind translucent panels; record the selectors | — |
 | A5 | I-001 U-05 | `spicetify restore`, owner confirms music plays, commit `spike/` | yes |
+| A5b | I-002 U-09 | **Design prototypes** (owner request): web pages with layout/style, colour, font, blur, dim and photo-filter options; the owner picks; write `docs/explanation/visual-design.md` | yes (approvals) |
 | A6 | I-002 U-01 | Scaffold Tauri 2 + React + TS + Vite + Vitest + ESLint + Prettier; `npm run check` incl. clippy + cargo test; unit + integration + coverage scripts | — |
 | A6b | I-002 U-08 | **Test harness:** Playwright (e2e), WebdriverIO + tauri-driver (system), Vitest bench (perf), fake spicetify, `test:all`. Smoke test per level, each proven to fail when broken | — |
 | A7 | I-002 U-02 | `colour.ts` + `contrast.ts`, test-first | — |
