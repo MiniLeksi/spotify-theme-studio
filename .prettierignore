@@ -9,5 +9,10 @@ spike/
 dist/
 coverage/
 src-tauri/target/
+tests/fixtures/fake-spicetify/target/
+tests/.tmp/
+.tools/
+test-results/
+playwright-report/
 src-tauri/gen/
 package-lock.json

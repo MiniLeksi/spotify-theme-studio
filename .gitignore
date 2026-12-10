@@ -7,6 +7,12 @@ src-tauri/gen/
 coverage/
 *.tsbuildinfo
 
+# Test tooling and output
+.tools/
+test-results/
+playwright-report/
+tests/.tmp/
+
 # Logs
 *.log
 npm-debug.log*

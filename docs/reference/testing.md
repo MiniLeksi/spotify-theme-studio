@@ -1,6 +1,6 @@
 # Reference: testing
 
-*Reference · normative (ADR-0012). The tooling is set up in Phase A (I-002 U-01 and U-08). Keep the script names.*
+*Reference · normative (ADR-0012). Tooling set up and proven in I-002 U-01 and U-08 (2026-12-10). Keep the script names.*
 
 ## 1. Levels
 
@@ -10,8 +10,16 @@
 | **Integration** | Modules work together: engine → render → file text; adapters ↔ mocked IPC; Rust commands ↔ temp files ↔ fake spicetify | `tests/integration/*.test.ts`; `src-tauri/tests/*.rs` | Vitest + `@tauri-apps/api/mocks` · cargo test | `npm run test:integration` | every commit (in `check`) |
 | **System** | The real built app (window, IPC, Rust, file system, process spawning) works as one, with the fake spicetify and a temp data dir | `tests/system/*.spec.ts` | WebdriverIO + tauri-driver (+ msedgedriver) | `npm run test:system` | before milestone tags; after any Rust or IPC change |
 | **End-to-end** | Owner journeys work start to finish: pick colour → preview → apply; template → save → re-apply; photo → wallpaper → apply | `tests/e2e/*.spec.ts` | Playwright against the Vite UI with fake adapters | `npm run test:e2e` | every UI commit; before tags |
-| **Real-Spotify acceptance** | The theme really appears in the owner's Spotify | checklist in §5 | manual + screenshots (computer-use) | n/a | each milestone, **with the owner's OK** |
-| **Performance** | Budgets in §3 hold | `**/*.bench.ts`, `tests/perf/*` | Vitest bench + assertions; Playwright timing | `npm run test:perf` | engine or UI commits; before tags |
+| **Real-Spotify acceptance** | The theme really appears in the owner's Spotify | checklist in §5 | manual + screenshots **the owner pastes** (computer-use is blocked for Spotify by policy) | n/a | each milestone, **with the owner's OK** |
+| **Performance** | Budgets in §3 hold | `tests/perf/*.perf.test.ts` (helpers in `tests/perf/budget.ts`); UI timings in Playwright | Vitest (project `perf`, files run one at a time) + median-of-101 budget assertions | `npm run test:perf` | engine or UI commits; before tags |
+
+### Tools as installed (versions: `docs/reference/environment.md`)
+- **Unit / integration:** Vitest projects `unit` (`src/**/*.test.ts(x)`) and `integration` (`tests/integration/**`). React tests opt into jsdom with `// @vitest-environment jsdom`.
+- **End-to-end:** Playwright on the **installed Microsoft Edge** (`channel: 'msedge'`, headless; no browser download). `playwright.config.ts` starts `npm run vite:dev` itself. No retries: a flaky test is a bug.
+- **System:** `tests/system/wdio.conf.ts`. `onPrepare` builds the real app (`tauri build --debug --no-bundle`, bundled UI, not the dev server) and the fake spicetify; each session starts `tauri-driver` (from `~/.cargo/bin`) with the **matching** Edge WebDriver from `scripts/get-edgedriver.ps1`, and the test seams pointing at `tests/.tmp/system/`. The window reports itself as `webview2 <version>`.
+- **Fake spicetify:** a small Rust program in `tests/fixtures/fake-spicetify/` (a real `.exe`, so it is spawned exactly like Spicetify). `npm run fake-spicetify:build` builds it; `test:integration` and `coverage` run that first. Its state folder comes from `FAKE_SPICETIFY_STATE_DIR`. Without it, or with a broken `scenario.json`, it exits 3 with a message. Helper: `tests/fixtures/fake-spicetify.ts` (`createFakeSpicetify()`).
+- **When Edge updates:** WebView2 updates with it, and the driver must match. `scripts/get-edgedriver.ps1` fetches the new matching driver on the next system run (Microsoft-signed check, version check).
+- Each level's smoke test was broken on purpose once and seen red (I-002 bolt log, U-08).
 
 `npm run check` = lint + typecheck + unit + integration + `cargo clippy -D warnings` + `cargo test`. It must stay **under about 90 s**.
 `npm run test:all` = check + e2e + system + perf. Required before every milestone tag.
@@ -47,8 +55,10 @@
 | Data directory (instead of `%APPDATA%\ThemeStudio` and the Spicetify themes folder) | `THEME_STUDIO_DATA_DIR` | integration + system tests use a temp dir |
 | Adapters in the UI | `src/adapters/fake.ts` | e2e (Playwright) and UI unit tests |
 
-The fake spicetify writes each call's arguments to `calls.jsonl` and returns the result from `scenario.json`
-(success, "version not supported", crash…), so error paths can be tested.
+The fake spicetify writes each call's arguments to `calls.jsonl` (one `{"args":[…]}` per line) and returns the result from `scenario.json`
+(success, "version not supported", crash…), so error paths can be tested. Format, keyed by the first argument:
+`{ "commands": { "apply": { "exit": 1, "stdout": "", "stderr": "error: …", "sleepMs": 0 } } }`. Unscripted commands answer like a
+healthy Spicetify 2.46.7 (`-v` → `2.46.7`, exit 0). The system tests also set `FAKE_SPICETIFY_STATE_DIR`, which the app passes on to the fake.
 
 ## 5. Real-Spotify acceptance checklist (milestones only; ask the owner first: Spotify restarts)
 1. `spicetify -v` works, and Spotify is the desktop build (`spicetify-ops` step 1).

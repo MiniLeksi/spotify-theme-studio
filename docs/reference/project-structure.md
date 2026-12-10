@@ -1,6 +1,6 @@
 # Reference: project structure
 
-*Reference · folders marked (planned) don't exist yet. Update this page when folders change. Last checked against the code: I-002 U-01.*
+*Reference · folders marked (planned) don't exist yet. Update this page when folders change. Last checked against the code: I-002 U-08.*
 
 ```
 spotify customizer/            ← repo root (note the space: always quote paths)
@@ -33,8 +33,16 @@ spotify customizer/            ← repo root (note the space: always quote paths
 │  ├─ capabilities/default.json  permissions granted to the "main" window
 │  ├─ icons/                   app icons (placeholder Tauri icons until I-007)
 │  └─ src/main.rs, src/lib.rs  entry + `run()`, `APP_TITLE`; commands/*.rs (planned, U-05)
-├─ tests/
+├─ tests/                      unit tests sit next to code as *.test.ts(x); everything else is here
 │  ├─ setup.ts                 Vitest setup (Testing Library cleanup)
-│  └─ integration/             cross-module tests (`npm run test:integration`); unit tests sit next to code as *.test.ts(x)
-└─ package.json, tsconfig.json, vite.config.ts (Vite + Vitest + coverage floors), eslint.config.js, .prettierrc.json, .prettierignore
+│  ├─ integration/             cross-module tests (`npm run test:integration`)
+│  ├─ e2e/                     Playwright owner journeys (`npm run test:e2e`)
+│  ├─ system/                  WebdriverIO + tauri-driver on the built app (`npm run test:system`); own tsconfig (Mocha globals)
+│  ├─ perf/                    budgets: budget.ts helpers + *.perf.test.ts (`npm run test:perf`)
+│  ├─ fixtures/fake-spicetify/ Rust stand-in for spicetify.exe; fake-spicetify.ts is its test helper
+│  └─ .tmp/                    (git-ignored) throwaway data folders made by the system tests
+├─ scripts/get-edgedriver.ps1  fetches the Edge WebDriver matching the installed WebView2
+├─ .tools/                     (git-ignored) downloaded test helpers (msedgedriver)
+└─ package.json, tsconfig.json, vite.config.ts (Vite + Vitest projects + coverage floors), playwright.config.ts,
+   eslint.config.js, .prettierrc.json, .prettierignore
 ```

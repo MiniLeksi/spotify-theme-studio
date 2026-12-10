@@ -1,0 +1,9 @@
+{
+  // Separate project because WebdriverIO's Mocha uses global describe/it, which must not leak into src/.
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "types": ["node", "@wdio/globals/types", "@wdio/mocha-framework"]
+  },
+  "include": ["./**/*.ts"],
+  "exclude": []
+}

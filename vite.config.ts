@@ -24,6 +24,16 @@ export default defineConfig({
         extends: true,
         test: { name: 'integration', include: ['tests/integration/**/*.test.{ts,tsx}'], environment: 'node' },
       },
+      {
+        // Budgets (testing.md §3). One file at a time so timings don't compete for the CPU.
+        extends: true,
+        test: {
+          name: 'perf',
+          include: ['tests/perf/**/*.perf.test.ts'],
+          environment: 'node',
+          fileParallelism: false,
+        },
+      },
     ],
     coverage: {
       provider: 'v8',

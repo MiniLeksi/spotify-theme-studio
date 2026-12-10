@@ -1,7 +1,6 @@
 # Reference: commands
 
-*Reference · checked against `package.json` in I-002 U-01. **Keep these names**, because CLAUDE.md and the hooks rely on them.
-`test:e2e`, `test:system`, `test:perf` and `test:all` arrive with I-002 U-08.*
+*Reference · checked against `package.json` in I-002 U-08. **Keep these names**, because CLAUDE.md and the hooks rely on them.*
 
 | Command | Does | Must pass before commit |
 |---|---|---|
@@ -12,6 +11,7 @@
 | `npm run format:check` | Prettier in check mode (code only; prose is ignored) | (part of check) |
 | `npm run rust:clippy` | `cargo clippy --all-targets -- -D warnings` on `src-tauri` | (part of check) |
 | `npm run rust:test` | `cargo test` on `src-tauri` (unit tests + doc examples) | (part of check) |
+| `npm run fake-spicetify:build` | Build the fake spicetify test program (`tests/fixtures/fake-spicetify`). Run automatically by `test:integration` and `coverage` | — |
 | `npm run vite:dev` / `npm run vite:build` | The UI alone in a browser (port 1420) / typecheck + build the UI to `dist/`. Tauri calls these itself | — |
 | `npm test` | Unit tests (Vitest) once | (part of check) |
 | `npm run test:watch` | Unit tests in watch mode | — |

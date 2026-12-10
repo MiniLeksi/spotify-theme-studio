@@ -1,0 +1,15 @@
+# A stand-in for spicetify.exe, used by integration and system tests (docs/reference/testing.md §4).
+# It is a real .exe (not a script) so the app spawns it exactly the way it spawns the real Spicetify.
+[package]
+name = "fake-spicetify"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "spicetify"
+path = "src/main.rs"
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"

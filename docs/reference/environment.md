@@ -31,6 +31,13 @@
 | Vitest + `@vitest/coverage-v8` | 5.1.2 | projects `unit` and `integration`; jsdom 31.1 for React tests |
 | ESLint / typescript-eslint / react-hooks plugin | 10.16 / 8.75 / 7.1.1 | `strictTypeChecked` + the layer rules as `no-restricted-imports` |
 | Prettier | 3.10.2 | code only (`.prettierignore` skips prose) |
+| Playwright (`@playwright/test`) | 1.65.2 | runs on the installed **Edge 158.0.4370.61** (`channel: 'msedge'`); no Playwright browser downloaded |
+| WebdriverIO (`@wdio/*`) | 10.2.0 | cli, local-runner, mocha-framework, spec-reporter, globals |
+| tauri-driver | **2.2.0** (newest stable; 3.0.0-alpha.1 skipped as a pre-release) | `cargo install tauri-driver --version 2.2.0 --locked` → `~/.cargo/bin`. Owner approved the download 2026-12-10 |
+| Edge WebDriver (msedgedriver) | 158.0.4370.61 = WebView2 runtime version | fetched by `scripts/get-edgedriver.ps1` into `.tools/` (git-ignored); Microsoft-signed check. Owner approved 2026-12-10 |
+
+npm 11 blocks package install scripts unless allowed. Left blocked on purpose: `edgedriver` and `geckodriver` (pulled in by WebdriverIO) would otherwise
+download browser drivers on install, which the owner never approved and we don't need. `esbuild` works without its script.
 
 ## Shell gotchas (observed)
 
