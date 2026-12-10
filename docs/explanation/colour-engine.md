@@ -35,6 +35,12 @@ WCAG 2.x contrast ratio. On failure, only L is moved, in small steps, toward mor
 passes. Hue and colourfulness are never touched, so the theme keeps its character. Each fix is reported so the UI
 can show a small "adjusted for readability" note.
 
+The direction is fixed by the theme's mode: in a dark theme, text only ever gets lighter and backgrounds only ever
+darker (the reverse in light mode). An earlier, more "local" idea (move each text colour away from whichever
+background it fails on) looked reasonable but could pull one background two ways at once and never finish; a
+property test over 300 random schemes caught it before it shipped. One direction per mode means every step helps
+every rule, so the fix always finishes.
+
 ## Wallpaper
 
 With wallpaper on, surfaces become translucent (alpha from the *dim* slider) over a blurred copy of the photo.
