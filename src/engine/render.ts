@@ -141,13 +141,26 @@ body,
 .main-nowPlayingBar-nowPlayingBar {
   background-color: var(--spice-player);
 }
+/* The player bar's play/pause button wears the accent too (owner, M1 check 2026-12-11: Spotify draws it white).
+   Its colour set may sit on the button or on a child, so both get the accent; the icon uses the label (rule C4). */
+.Root__now-playing-bar [data-testid="control-button-playpause"],
+.Root__now-playing-bar [data-testid="control-button-playpause"] * {
+  --background-base: var(--spice-button) !important;
+  --background-highlight: var(--spice-button-active) !important;
+  --background-press: var(--spice-button-active) !important;
+  --text-base: ${label} !important;
+  --essential-base: ${label} !important;
+}
 
 /* 5. Album-art areas follow the theme (owner's choice, visual-design.md §2): lyrics, headers and the Now Playing
       panel are painted in theme colours instead of colours taken from the cover. Spotify sets these inline, so
-      !important is needed. Text there is text-on-main and subtext-on-main, already covered by rules C1 and C2. */
+      !important is needed. Text there is text-on-main and subtext-on-main, already covered by rules C1 and C2.
+      Spotify 1.3.13 sets the lyrics colours inline on an element with a scrambled class name (observed in the
+      unpacked xpui at the M1 check), so it is matched by the inline value it carries, which survives updates. */
 .lyrics-lyrics-container,
 .lyrics-lyrics-background,
-.lyrics-lyrics-contentWrapper {
+.lyrics-lyrics-contentWrapper,
+[style*="--lyrics-color-background"] {
   --lyrics-color-active: var(--spice-text) !important;
   --lyrics-color-inactive: var(--spice-subtext) !important;
   --lyrics-color-passed: var(--spice-subtext) !important;

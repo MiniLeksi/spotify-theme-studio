@@ -28,7 +28,7 @@ No stock Spotify green was visible on any of the 7 screenshots `[observed]`.
 | Titles, names, headings | yellow | `text` `[observed]` |
 | Artist names, "Playlist • …", durations, icons | cyan | `subtext` `[observed]` |
 | Player bar (bottom) | brown | `player` (spike `user.css` section 4) `[observed]` |
-| Play button in player bar, progress bar fill, volume fill, toggle knobs | yellow | `text` (Spotify uses `--essential-base` = text colour for these) `[observed]` |
+| Play button in player bar, progress bar fill, volume fill, toggle knobs | yellow | `text` (Spotify uses `--essential-base` = text colour for these) `[observed]`. *Since the M1 check (2026-12-11) the player bar's play/pause button is given `button` instead, at the owner's request.* |
 | Big play button on a playlist, shuffle-on, saved ✓ ticks, settings toggles (on), "speaker" now-playing icon | orange | `button` via bright-accent set / `--essential-bright-accent` `[observed]` |
 | Settings toggles (off) | lavender | `button-disabled` via `--essential-subdued` `[observed]` |
 | Right-click menu, search box, home button circle, settings drop-downs | teal-blue | `main-elevated` via `--background-elevated-base` `[inferred]` |

@@ -16,7 +16,7 @@
 | `card` | Card hover background (Spicetify's own rule) | `.main-card-card:hover` (Spicetify) | `main` + small L step |
 | `shadow` | Card and button shadows | Spicetify's rules | Near-black, surface hue |
 | `selected-row` | Spicetify's rules only (rare) | — | Accent hue, **dark** tint in dark themes (light tint in light themes), so `text` stays readable on it (rule C5) |
-| `button` | Big play button, shuffle-on, saved ✓, toggles (on), now-playing icon, accent text | bright-accent set `--background-base`, `--text-bright-accent`, `--essential-bright-accent`, `--*-positive` | Accent |
+| `button` | Big play button, the player bar's play/pause button (owner, M1 check), shuffle-on, saved ✓, toggles (on), now-playing icon, accent text | bright-accent set `--background-base`, `--text-bright-accent`, `--essential-bright-accent`, `--*-positive` | Accent |
 | `button-active` | Pressed / hovered primary button | bright-accent set `--background-highlight`/`-press` | Accent, +L |
 | `button-disabled` | Toggles (off), subdued essentials | `--essential-subdued` | Surface hue, mid L, low C |
 | `tab-active` | Spicetify's rules only | — | `highlight` |
@@ -30,7 +30,9 @@ Also derived from `text` (not a role): the tinted backgrounds `--background-tint
 **Album-art areas** (lyrics view, the Now Playing panel gradients, playlist and album header colour, the Home header, the top bar while
 scrolling): stock Spotify colours them from the cover. By the owner's choice they **follow the theme** (visual-design.md §2): `render.ts`
 section 5 paints them with `main`, lyric lines with `text` / `subtext` (so rules C1 and C2 cover them). The lyrics variables
-(`--lyrics-color-*`) and these selectors are `[inferred]` from the class list; they are checked on real Spotify at the M1 acceptance check.
+(`--lyrics-color-*`) and these selectors are `[inferred]` from the class list. At the M1 check (2026-12-11) the lyrics background stayed stock: Spotify 1.3.13
+sets the lyrics colours inline on an element with a scrambled class name `[observed]` in the unpacked xpui, so the rule also matches
+`[style*="--lyrics-color-background"]` (the inline value it carries), proven in a real browser by `tests/e2e/user-css.spec.ts`.
 
 Light mode mirrors the L values: surfaces high, text low.
 
