@@ -1,0 +1,15 @@
+# Owner preferences (standing; read every session)
+
+| # | Preference | Since | Source |
+|---|---|---|---|
+| P1 | **Not a software engineer.** Don't ask technical questions (stack, libraries, algorithms, structure). Decide yourself, flag it in plain words, and record it (ADR if hard to reverse) | 2026-12-10 | [log](2026-12-10.md#not-an-engineer-so-no-technical-questions) |
+| P2 | Ask only about look, behaviour, taste, and things only the owner can do (sign in, uninstall apps, approve installs, click UAC) | 2026-12-10 | same |
+| P3 | **The owner won't write docs.** Agents own and complete all documentation, deliberately and thoroughly | 2026-12-10 | [log](2026-12-10.md#keep-a-diary-of-everything-i-say) |
+| P4 | Nothing the owner says may be lost. Log it in `owner-log/` | 2026-12-10 | same |
+| P5 | When blocked, alert with a Windows notification + ring (and phone push), via AskUserQuestion | 2026-12-10 | [ADR-0010](../docs/adr/0010-escalation-notifications.md) |
+| P6 | Work like a senior professional: use the installed skills, per-feature commits, main branch only, push to GitHub | 2026-12-10 | [ADR-0008](../docs/adr/0008-main-branch-only.md) |
+| P7 | When installing a tool, check for the latest version first and state which version was chosen and why | 2026-12-10 | [log](2026-12-10.md#question-vs-2022-vs-vs-2026) |
+| P8 | Recommendations first: every question comes with a recommended option marked "(Recommended)" | 2026-12-10 | planning session pattern the owner accepted |
+| P9 | Personal tool, "just me, forever" | 2026-12-10 | [ADR-0002](../docs/adr/0002-personal-tool-scope.md) |
+| P10 | When the owner has to do something (terminal, browser, settings), give **numbered click-by-click steps** and **open the pane on screen** for them. Never assume they can find a background tab | 2026-12-10 | [log](2026-12-10.md#couldnt-find-the-terminal) |
+| P11 | GitHub repo is **public**. Nothing private goes in it | 2026-12-10 | [log](2026-12-10.md#make-the-repo-public) |
