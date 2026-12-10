@@ -11,7 +11,9 @@ You are a hostile senior reviewer for Theme Studio. Follow the global `code-revi
 3. Check, citing file:line for each finding:
    - **Layer rules:** `src/engine` imports nothing outside itself; `src/ui` never imports `@tauri-apps/*`.
    - **Engine invariants** (`.claude/skills/palette-rules/SKILL.md`): purity, determinism, readability enforcement, every role present.
-   - **Tests:** each acceptance criterion of the unit has a test or a stated manual check. No tautological or implementation-coupled tests.
+   - **Tests (ADR-0012, docs/reference/testing.md):** each acceptance criterion has a test or a recorded manual check. Every level the change touches
+     (unit, integration, system, e2e, perf) has tests. Bug fixes have a `regression:` test, and the bolt log says red-green-red-green was verified.
+     No tautological, implementation-coupled, time-, random- or network-dependent tests. Coverage floors are respected.
    - **Errors:** adapters return `Result`; every `AppError.kind` has a plain-language UI message; no swallowed errors.
    - **Safety:** no direct writes under `%APPDATA%\Spotify`; process spawning uses fixed argument arrays (no shell string concatenation with user input); file paths from users are validated.
    - **Docs drift:** reference docs match the code (theme format, commands, colour roles); intent status and owner-log updated.

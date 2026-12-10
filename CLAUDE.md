@@ -39,9 +39,25 @@ Global skills you're expected to use (in `~/.claude/skills`): `code-quality`, `c
 Project skills (in `.claude/skills/`): `theme-studio-workflow`, `spicetify-ops`, `palette-rules`, `ask-the-human`, `owner-log`.
 Project subagent: `reviewer` (`.claude/agents/reviewer.md`). Run it on the diff before every commit.
 
-**Definition of done (per unit):** every acceptance criterion ticked and seen passing · `npm run check` green · reviewer reports
+**Definition of done (per unit):** every acceptance criterion ticked **with evidence** (a test name or recorded output, §4a) · `npm run check` green ·
+the higher test levels that the change touches are green (§4a) · reviewer reports
 no blockers · docs updated per `docs/README.md` · intent unit status and bolt log updated · owner-log entries have "Applied in" filled ·
 committed and pushed.
+
+## 4a. Testing: never assume the code works (ADR-0012, owner's explicit rule)
+Full reference: `docs/reference/testing.md`. Load the owner's testing skills: **`tdd`**, **`website-testing`**, **`debugging-protocol`**,
+**`verification-gates`** (plus `code-review` via the reviewer).
+- **Test at every level:** **unit** (Vitest, cargo test), **integration** (real modules together, mocked IPC, Rust with temp dirs + fake spicetify),
+  **system** (the real built app via WebdriverIO + tauri-driver, fake spicetify, temp data dir), **end-to-end** (Playwright owner journeys +
+  the real-Spotify acceptance checklist at milestones), **performance** (Vitest bench + hard budgets).
+- **Never assume it works.** Run it. Tick an acceptance criterion only with evidence: a test name, or the recorded output of a manual check in the bolt log.
+  "It compiles" and "it should work" are not evidence.
+- **Every bug, at any level: red → green → red → green** regression test (`docs/how-to/fix-a-bug-with-a-regression-test.md`):
+  failing test that reproduces it → fix → temporarily undo the fix and watch the test fail again → restore → green. Name: `regression: …`.
+- **Gates:** `npm run check` before every commit · `npm run test:e2e` + `npm run test:perf` before every commit touching UI or engine ·
+  `npm run test:system` after any Rust/IPC change · `npm run test:all` + the real-Spotify checklist (with the owner's OK) before every milestone tag.
+- **Coverage floors:** `src/engine` ≥ 95%, overall ≥ 80%. Tests are deterministic (seeded PRNG, fake timers, no network, no real Spotify below acceptance level).
+- A flaky test is a bug: fix it this session, or quarantine it with a logged reason. Never just re-run until green.
 
 ## 5. Hard rules (never break)
 1. **Never modify Spotify's files directly.** Only through `spicetify` (ADR-0001). Read `spicetify-ops` before any spicetify command.
@@ -96,8 +112,13 @@ A `UserPromptSubmit` hook reminds you on every owner message. Don't ignore it.
 | Command | Use |
 |---|---|
 | `npm run dev` | Run the app with hot reload |
-| `npm run check` | **The gate**: lint + typecheck + tests + clippy |
+| `npm run check` | **The gate**: lint + typecheck + unit + integration + clippy + cargo test |
 | `npm test` / `npm run test:watch` | Unit tests |
+| `npm run test:integration` | Integration tests |
+| `npm run test:e2e` | Playwright owner journeys |
+| `npm run test:system` | Built desktop app via tauri-driver |
+| `npm run test:perf` | Performance budgets |
+| `npm run test:all` | Everything above (before milestone tags) |
 | `npm run build` | Release installer (milestone tags only) |
 Details: `docs/reference/commands.md`. **Keep these script names.** The docs and skills depend on them.
 
@@ -110,8 +131,10 @@ Details: `docs/reference/commands.md`. **Keep these script names.** The docs and
 | PreToolUse AskUserQuestion | `notify.ps1 -Kind question` | Toast + ringtone |
 | Notification | `notify.ps1 -Kind attention` | Toast + normal sound |
 Hooks run through Git Bash (`"shell": "bash"`). The owner can silence the alerts with `THEME_STUDIO_QUIET=1`.
+If a hook error says **"Git Bash wasn't found"**, the Claude app was started before Git was installed. Every shell command is then blocked
+(the safe way to fail). Ask the owner to fully quit and reopen the Claude app. Don't edit the hook.
 **Agents must not edit `.claude/settings.json`.** Propose changes to the owner instead (the safety classifier blocks self-edits).
 
 ## 12. Environment facts
 See `docs/reference/environment.md`. Key points: Windows 10, PowerShell 5.1, Git, gh, Node 26, Rust 1.100 and VS 2022 C++ Build Tools are installed (2026-12-10).
-On 2026-12-10, Spotify was the **Microsoft Store build**, which must be replaced before any Spicetify work (I-001 U-01).
+Spotify: the owner switched to the **desktop build** (`%APPDATA%\Spotify\Spotify.exe`) on 2026-12-10, and the Store build is gone.

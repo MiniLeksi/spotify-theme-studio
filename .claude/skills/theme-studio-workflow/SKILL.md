@@ -23,7 +23,8 @@ Run this loop for **every** unit (`intents/I-NNN/U-NN`). Skipping a step is a de
 |---|---|
 | Any code | `code-quality`, `coding-standards`, `docs-and-comments` |
 | New module / interface | `codebase-design` |
-| Tests | `tdd` (red → green → refactor; engine is test-first, always) |
+| Tests | `tdd` (red → green → refactor; engine is test-first, always), `website-testing` (integration, system, e2e, performance, regression) |
+| Bug found (anywhere) | `debugging-protocol` + `docs/how-to/fix-a-bug-with-a-regression-test.md` (red → green → red → green) |
 | Choosing a library or technique | `tech-selection` (then an ADR if adopted) |
 | A trade-off with alternatives | `engineering-reasoning`, `transparent-reasoning` |
 | Something broken | `debugging-protocol` |
@@ -39,9 +40,13 @@ Run this loop for **every** unit (`intents/I-NNN/U-NN`). Skipping a step is a de
 - Keep the layer rules in `docs/explanation/architecture.md`: engine imports nothing, UI never calls Tauri directly.
 - Comment the *why*, not the what. Public functions get a doc comment with an example.
 
-## 4. Verify
-- `npm run check` green. For UI: `npm run dev` and actually look (the `run` skill helps). For Spicetify work: follow `spicetify-ops`.
-- Tick each acceptance-criterion checkbox only when you've seen it pass.
+## 4. Verify: never assume it works (ADR-0012, `docs/reference/testing.md`)
+- Decide which **levels** the unit touches, and write or extend tests at each one:
+  unit (always) · integration (crosses modules, IPC or files) · system (Rust/IPC/process changes) · e2e (any owner-visible flow) · perf (engine or UI hot paths).
+- Run: `npm run check` (always) · `npm run test:e2e` + `npm run test:perf` (UI/engine changes) · `npm run test:system` (Rust/IPC changes).
+- For UI: also `npm run dev` and actually look (the `run` skill helps). For Spicetify work: follow `spicetify-ops`.
+- **Any bug you hit** (including your own, mid-unit): red → green → red → green regression test before moving on.
+- Tick each acceptance-criterion checkbox only with **evidence**: write the test name, or the observed output, into the bolt log row.
 
 ## 5. Review
 - Spawn the `reviewer` subagent on `git diff`. Fix every blocker. Note any skipped nit in the bolt log with the reason.

@@ -12,6 +12,8 @@ or a photo, and applies the theme **only via the Spicetify CLI**. Start at `HAND
 2. Log every meaningful owner message in `owner-log/<date>.md` (format: `owner-log/README.md`). Nothing they say gets lost.
 3. **Main branch only.** One Conventional Commit per finished unit (`type(scope): summary`, body with why + `Refs: I-NNN/U-NN`). Push after each commit. No history rewriting.
 4. `npm run check` must be green before every commit. Engine code (`src/engine`) is test-first, pure and deterministic.
+   Never assume code works: test at unit, integration, system, e2e and performance level (`docs/reference/testing.md`).
+   Every bug gets a red → green → red → green regression test.
 5. Never touch Spotify's files directly, and never leave Spotify broken. Use `spicetify restore` if in doubt.
 6. Docs: Diátaxis in `docs/`, ADRs in `docs/adr/`, AI-DLC intents in `intents/`. Update them in the same commit as the code.
 7. Windows PowerShell 5.1; the repo path contains a space, so quote paths.
