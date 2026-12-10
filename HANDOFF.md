@@ -8,33 +8,33 @@ This is the entry point for every new Claude session on Theme Studio. Read it fu
 ## 1. Current state  *(update at the end of every session)*
 
 **As of 2026-12-10, end of the planning + environment session (Claude Opus 5.5):**
-- ✅ Design agreed with the owner → `docs/explanation/design.md`. 11 ADRs in `docs/adr/`. 5 intents in `intents/`.
+- ✅ Design agreed with the owner → `docs/explanation/design.md`. 12 ADRs in `docs/adr/`. 5 intents in `intents/`.
 - ✅ Docs skeleton (Diátaxis) is complete for everything that exists. Tutorials are scheduled for Phase B.
 - ✅ Owner log started (`owner-log/`), with every owner message from the planning session.
 - ✅ Tools installed and verified: Git 2.56, GitHub CLI 2.106, Node 26.15, Rust 1.100 (MSVC), VS 2022 C++ Build Tools.
 - ✅ Project-local `.claude/`: 5 skills, a `reviewer` agent, 4 hook scripts (all pipe-tested; toast and ring verified on the PC).
 - ✅ Git repo on `main`, pushed to the **public** GitHub repo https://github.com/MiniLeksi/spotify-theme-studio (owner chose public).
-- ⚠️ **`.claude/settings.json` is NOT in the repo yet.** The safety classifier won't let an agent write its own settings, so the owner
-  installs it (step 2.2 below). Until then, **no hooks are active**: no ring, no git-guard, no owner-log reminder.
-  The rules in CLAUDE.md still apply. **First thing Phase A does: check whether `.claude/settings.json` exists. If it doesn't, ask the owner.**
-- ⚠️ **Spotify is still the Microsoft Store build.** It blocks all Spicetify work (I-001 U-01).
+- ✅ The owner **switched to desktop Spotify** and **installed `.claude/settings.json`** (identical to the template). I-001 U-01 is done.
+- ✅ **Testing rule added** (owner's request): five test levels, never assume, red → green → red → green regressions.
+  See ADR-0012, `docs/reference/testing.md`, CLAUDE.md §4a, and the new unit I-002 U-08.
+- ✅ Leftover planning changes committed and pushed after the owner restarted the Claude app (hooks now run).
+  (the Claude app predates the Git install, so the hooks reported "Git Bash wasn't found" and safely blocked everything). **Step A0 commits them.**
+- ⚠️ If the hooks still say "Git Bash wasn't found", the owner must **fully quit and reopen the Claude app** (tray icon → Quit). Then start again.
 - ❌ No application code exists yet. Spicetify is not installed.
 
-**Next:** Phase A, Claude **Opus**, starting with I-001.
+**Next:** Phase A, Claude **Opus**, starting with A0.
 
 ---
 
-## 2. Owner: before starting Phase A (about 10 minutes)
+## 2. Owner: before starting Phase A
 
-1. **Switch Spotify to the desktop version:** follow `docs/how-to/switch-to-desktop-spotify.md`
-   (uninstall the Store app → install from spotify.com → log in).
-2. **Turn on the project hooks** (alerts, ringtone, git safety, diary reminder): run this once in PowerShell
-   (it copies the prepared settings file into the project):
+1. ✅ *Done 2026-12-10:* switch Spotify to the desktop version (`docs/how-to/switch-to-desktop-spotify.md`).
+2. ✅ *Done 2026-12-10:* turn on the project hooks (alerts, ringtone, git safety, diary reminder). For a fresh machine:
    ```powershell
    Copy-Item "C:\Users\GLOBAL\Music\spotify customizer\docs\reference\claude-settings.template.json" "C:\Users\GLOBAL\Music\spotify customizer\.claude\settings.json"
    ```
-   The Phase A session then commits it.
-3. Optional, so the ring reaches your phone: in the Claude app, turn on **Remote Control** for the session.
+3. **Fully quit and reopen the Claude app once** (tray icon → Quit), so it sees the newly installed Git. Without this, the safety hook blocks every command.
+4. Optional, so the ring reaches your phone: in the Claude app, turn on **Remote Control** for the session.
 
 ---
 
@@ -56,6 +56,9 @@ This is the entry point for every new Claude session on Theme Studio. Read it fu
 You are the Phase A (Opus) implementer for Theme Studio. Read HANDOFF.md, CLAUDE.md, owner-log/preferences.md,
 the newest owner-log entry and intents/README.md, then load the theme-studio-workflow skill and follow it.
 Work through the Phase A plan in HANDOFF.md section 4 in order, one unit at a time, one commit per unit, pushing after each.
+Never assume code works: test every unit at every level it touches (unit, integration, system, end-to-end, performance)
+using my testing skills (tdd, website-testing, debugging-protocol, verification-gates), and fix every bug with a
+red-green-red-green regression test (ADR-0012, docs/reference/testing.md).
 I am not a software engineer: decide technical questions yourself and record them; ask me only via AskUserQuestion.
 Log anything I say in owner-log. Stop at the Phase A exit gate and update HANDOFF.md for Phase B.
 ```
@@ -64,13 +67,14 @@ Log anything I say in owner-log. Stop at the Phase A exit gate and update HANDOF
 
 | # | Unit | What happens | Owner needed? |
 |---|---|---|---|
-| A0 | (pre-flight) | Check `.claude/settings.json` exists. If not, ask the owner to run step 2.2. Then commit it: `chore(claude): add project hooks settings`. Trigger one AskUserQuestion as a ring test ("Did your PC ring?"). Check tool versions against `docs/reference/environment.md` | yes (ring test) |
-| A1 | I-001 U-01 | Check desktop Spotify is installed and the Store build is gone. If not, ask the owner to do section 2.1 | maybe |
+| A0 | (pre-flight) | **(b) already done 2026-12-10 (leftovers committed and pushed)**. **(a)** If a shell command fails with "Git Bash wasn't found", ask the owner to fully quit and reopen the Claude app (§2.3), then stop. **(b)** `git status`: commit the planning session's leftovers as separate commits: `chore(claude): add project hooks settings` (`.claude/settings.json`); `docs(adr): add testing strategy ADR-0012 and testing reference` (ADR, `reference/testing.md`, the how-to, commands, architecture seams, indexes); `docs: require testing at every level in rules and workflow` (CLAUDE.md, AGENTS.md, workflow skill, reviewer); `docs(intents): add test harness unit and mark Spotify switch done` (intents, risks, environment); `docs(owner-log): log testing rule and Spotify switch`; `docs(handoff): update state after owner setup`. Push. **(c)** Ring test: one AskUserQuestion ("Did your PC ring?"). **(d)** Re-check tool versions and Spotify (`Get-AppxPackage *Spotify*` empty; record the Spotify version in `docs/reference/environment.md`) | yes (restart if needed, ring test) |
+| A1 | I-001 U-01 | ✅ Already done by the owner. A0(d) re-confirms it with commands | — |
 | A2 | I-001 U-02 | Install Spicetify (show the command, get the OK), `spicetify backup apply` | yes (OK + Spotify restart) |
 | A3 | I-001 U-03 | Garish test `color.ini`, apply, screenshot every screen, write `docs/explanation/spike-findings.md`, fix `colour-roles.md` | maybe (screenshots) |
 | A4 | I-001 U-04 | Wallpaper spike: data-URI photo behind translucent panels; record the selectors | — |
 | A5 | I-001 U-05 | `spicetify restore`, owner confirms music plays, commit `spike/` | yes |
-| A6 | I-002 U-01 | Scaffold Tauri 2 + React + TS + Vite + Vitest + ESLint + Prettier; `npm run check` incl. clippy | — |
+| A6 | I-002 U-01 | Scaffold Tauri 2 + React + TS + Vite + Vitest + ESLint + Prettier; `npm run check` incl. clippy + cargo test; unit + integration + coverage scripts | — |
+| A6b | I-002 U-08 | **Test harness:** Playwright (e2e), WebdriverIO + tauri-driver (system), Vitest bench (perf), fake spicetify, `test:all`. Smoke test per level, each proven to fail when broken | — |
 | A7 | I-002 U-02 | `colour.ts` + `contrast.ts`, test-first | — |
 | A8 | I-002 U-03 | `scheme.ts` + property tests. Copy the role table into the reference docs | — |
 | A9 | I-002 U-04 | `theme.ts` (schema/validator) + `render.ts` (color.ini/user.css) with snapshots | — |
@@ -82,7 +86,7 @@ Log anything I say in owner-log. Stop at the Phase A exit gate and update HANDOF
 | A15 | I-002 U-07 | Refine the I-003/4/5 units with real signatures and paths; write ADRs for Phase A decisions; update this file's Current state + Phase B section; update the README status | — |
 
 **Phase A exit gate** (all of these must be true; state them in the final HANDOFF update):
-`npm run check` green · M1 confirmed by the owner on real Spotify · `v0.1.0` tagged and pushed · the engine's public API
+`npm run test:all` green (unit, integration, system, e2e, perf) · coverage floors met · real-Spotify acceptance checklist done · M1 confirmed by the owner on real Spotify · `v0.1.0` tagged and pushed · the engine's public API
 documented in reference docs · Spotify left working · HANDOFF "Current state" says "Phase B ready".
 
 ---
@@ -97,6 +101,9 @@ You are the Phase B (Sonnet) implementer for Theme Studio. Read HANDOFF.md, CLAU
 the newest owner-log entry and intents/README.md, then load the theme-studio-workflow skill and follow it.
 Work through the Phase B plan in HANDOFF.md section 5 in order, one unit at a time, one commit per unit, pushing after each.
 Do not change the engine's public API, the theme file format or any ADR without asking me first (ADR-0011).
+Never assume code works: test every unit at every level it touches (unit, integration, system, end-to-end, performance)
+using my testing skills (tdd, website-testing, debugging-protocol, verification-gates), and fix every bug with a
+red-green-red-green regression test (ADR-0012, docs/reference/testing.md).
 I am not a software engineer: decide technical questions yourself and record them; ask me only via AskUserQuestion.
 Log anything I say in owner-log. Finish with the v1.0.0 release and a final HANDOFF update.
 ```
@@ -119,7 +126,9 @@ Log anything I say in owner-log. Finish with the v1.0.0 release and a final HAND
 | B12 | I-005 U-04 | Environment guide screen (Store Spotify / Spicetify missing) | — |
 | B13 | I-005 U-05 | `npm run build`, owner installs it → **M4 sign-off** → tag `v1.0.0`, README status "v1.0.0 released" | yes |
 
-**Phase B exit gate:** all intents `done` · `v1.0.0` tagged and pushed · every tutorial written · the owner uses the installed
+**Before each milestone tag in Phase B:** `npm run test:all` green, coverage floors met, real-Spotify acceptance checklist done with the owner's OK.
+
+**Phase B exit gate:** all intents `done` · `npm run test:all` green · `v1.0.0` tagged and pushed · every tutorial written · the owner uses the installed
 app (not dev mode) · HANDOFF "Current state" describes how to maintain the app (Spotify updates, Spicetify upgrades) · ideas
 backlog reviewed with the owner for a possible v2.
 
