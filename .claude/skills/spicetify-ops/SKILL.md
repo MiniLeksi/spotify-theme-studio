@@ -25,7 +25,7 @@ The owner uses this Spotify daily. Leaving it broken or unthemed-and-stuck is th
   ```
   Check the URL against spicetify.app's docs at that moment; don't trust this file blindly.
 - The installer ends with a Marketplace prompt that **defaults to Yes** when nobody answers. Don't run it unattended: run its same steps directly
-  (download `spicetify-<ver>-windows-x64.zip` from the GitHub release, unpack to `%LOCALAPPDATA%spicetify`, add that folder to the user PATH). Done this way on 2026-12-10.
+  (download `spicetify-<ver>-windows-x64.zip` from the GitHub release, unpack to `%LOCALAPPDATA%\spicetify`, add that folder to the user PATH). Done this way on 2026-12-10.
 - Then: close Spotify → `spicetify backup apply`. Record the version in `docs/reference/environment.md`.
 
 ## Applying our theme

@@ -28,7 +28,7 @@ Before building anything, prove on the owner's real PC that a theme made of `col
 
 ### U-02: Install Spicetify + back up stock Spotify · Phase A · status: done
 **Acceptance criteria:**
-- [x] `spicetify -v` prints a version. Record it in `docs/reference/environment.md`. Evidence: `2.46.7` (`%LOCALAPPDATA%spicetifyspicetify.exe -v`, 2026-12-10)
+- [x] `spicetify -v` prints a version. Record it in `docs/reference/environment.md`. Evidence: `2.46.7` (`%LOCALAPPDATA%\spicetify\spicetify.exe -v`, 2026-12-10)
 - [x] `spicetify backup apply` succeeds. Spotify opens normally. Evidence: exit 0, "Backed up app files … Applied additional modifications"; one warning "Could not detect Spotify build type in spotify.dll, skipping validation"; 7 Spotify processes running afterwards; owner then used Spotify normally (screenshots)
 **How:** get the owner's OK first (it downloads and runs Spicetify's official installer from spicetify.app). Show the exact command.
 Close Spotify before applying. Warn the owner that the music will stop.
