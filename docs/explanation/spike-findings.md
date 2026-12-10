@@ -57,3 +57,22 @@ Until then they stay as Spotify draws them, and the readability rules don't cove
   hashed classes change with every Spotify release, so the renderer keeps such overrides in one clearly marked, optional block.
 - ~200 other hard-coded `#1ed760` greens exist in chunk files for rarer screens (e.g. some badges and promos). None showed up on the 7 screens.
   They're a known, accepted gap (risk R1 residue).
+
+## Finding 5: a photo wallpaper works (I-001 U-04)
+Built by [`spike/build-wallpaper-spike.ps1`](../../spike/build-wallpaper-spike.ps1) from [`wallpaper.template.css`](../../spike/wallpaper.template.css) and a generated
+960×600 test picture ([`spike/wallpaper-test.jpg`](../../spike/wallpaper-test.jpg), 72 KB → `user.css` 99 KB). Owner's screenshots of Home, a playlist and the right-click menu `[observed]`:
+
+- **The picture shows, blurred, behind the library panel, the main view, the player bar and (faintly) the top bar.** Stripes and circles are recognisable through the purple panels.
+- Delivered as a **data URI** in `user.css`; no file access needed. Closes R6 (local file paths weren't needed, so they weren't tested).
+- Blur: `backdrop-filter: blur(12px)` on `.Root__top-container` blurs the `<body>` background for every panel at once. Strength was fine at 12 px on a 960 px picture.
+- Translucency comes from the token bridge using `rgba(var(--spice-rgb-<role>), alpha)`: `main` 0.55, `sidebar` frame 0.30, `player` 0.70, `highlight` 0.70.
+  The alpha is exactly the future **dim** slider.
+- Menus stay solid (`main-elevated` not made translucent), which keeps them readable. Hover rows in menus show `highlight-elevated` (brown) `[observed]`, confirming that mapping.
+- The selected track row turned gold: the text colour at 21 % (`--background-tinted-press`) `[inferred]`.
+- **Not see-through:** the playlist header (Spotify's own cover-art gradient, solid) and the Now Playing top card (album art). Same album-art areas as finding 3.
+- **Readability risk confirmed:** where the bright yellow circle sits behind yellow text (Home, "Made For" row) contrast visibly drops. This is exactly rule C6
+  (check text against the lightest photo colour under the dim overlay); the engine must enforce it.
+
+**Selectors used (version-fragile, Spotify 1.3.13.2972):** `body`, `.Root__top-container`, `.Root__nav-bar`, `.Root__now-playing-bar`, `.main-nowPlayingBar-nowPlayingBar`,
+`.encore-dark-theme`, `.encore-base-set`, `.encore-app-frame-set`, `.encore-muted-accent-set`, `.encore-bright-accent-set`. The stable-looking `Root__*` and `encore-*` names are preferred;
+the one hashed class (finding 4) is optional.

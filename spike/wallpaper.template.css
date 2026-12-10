@@ -1,0 +1,36 @@
+
+/* ---------------------------------------------------------------------------------------------
+ * 6. WALLPAPER SPIKE (I-001 U-04). Appended after sections 1-5 by spike/build-wallpaper-spike.ps1.
+ * Idea: the photo sits on <body> (embedded as a data URI, so Spotify needs no file access);
+ * the window frame blurs it with backdrop-filter; every panel colour becomes translucent
+ * (rgba of the --spice-rgb-* variables) so the photo shows through. Alpha = how much colour
+ * covers the photo (the future "dim" slider).
+ * ------------------------------------------------------------------------------------------- */
+body {
+  background: #000 url("__DATA_URI__") center / cover no-repeat fixed;
+}
+
+/* The frame: blur the photo behind everything, tint it lightly with the sidebar colour */
+.Root__top-container {
+  background-color: rgba(var(--spice-rgb-sidebar), 0.3) !important;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.Root__nav-bar {
+  background-color: transparent !important;
+}
+
+/* Panels: the token bridge again, but translucent */
+.encore-dark-theme,
+.encore-dark-theme .encore-base-set {
+  --background-base: rgba(var(--spice-rgb-main), 0.55);
+  --background-highlight: rgba(var(--spice-rgb-highlight), 0.7);
+}
+.encore-dark-theme .encore-app-frame-set,
+.encore-dark-theme .encore-muted-accent-set {
+  --background-base: rgba(var(--spice-rgb-sidebar), 0.3);
+}
+.Root__now-playing-bar,
+.main-nowPlayingBar-nowPlayingBar {
+  background-color: rgba(var(--spice-rgb-player), 0.7) !important;
+}

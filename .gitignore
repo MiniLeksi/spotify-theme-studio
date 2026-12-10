@@ -26,3 +26,6 @@ Desktop.ini
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Spike build output (regenerate with spike/build-wallpaper-spike.ps1)
+spike/ThemeStudioSpikeWallpaper/
