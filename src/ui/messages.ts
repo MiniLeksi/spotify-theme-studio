@@ -1,5 +1,109 @@
 // Every sentence the owner reads lives here, in plain language (CLAUDE.md §2), so wording can be
 // reviewed in one place and tests can look for the exact text.
 
+import type { AppErrorKind, Environment } from '../adapters';
+
 /** The app's name, shown as the window title and the main heading. Must match `APP_TITLE` in src-tauri/src/lib.rs. */
 export const APP_TITLE = 'Theme Studio';
+
+/** The command that installs Spicetify, shown with a copy button when it is missing (ADR-0007: the app never runs it). */
+export const SPICETIFY_INSTALL_COMMAND =
+  'iwr -useb https://raw.githubusercontent.com/spicetify/cli/main/install.ps1 | iex';
+
+export const TEXT = {
+  sources: { templates: 'Templates', colour: 'One colour', photo: 'Photo' },
+  comingSoon: 'Coming soon',
+  colourPanel: 'Your colour',
+  hexLabel: 'Colour code',
+  hexInvalid: 'Type six letters or digits, like 1db954.',
+  modeLabel: 'Spotify background',
+  dark: 'Dark',
+  light: 'Light',
+  previewLabel: 'Preview of Spotify with your colours',
+  apply: 'Apply',
+  applying: 'Applying… Spotify is restarting.',
+  applied: 'Done. Spotify restarted with your colours.',
+  checking: 'Checking Spotify and Spicetify…',
+  checkFailed: 'Couldn’t check Spotify and Spicetify. Close Theme Studio and open it again.',
+  copyFailed: 'Couldn’t copy. Select the command and press Ctrl+C.',
+  copy: 'Copy',
+  copied: 'Copied',
+} as const;
+
+/** One status light in the footer: whether it is ready, and what the owner sees. */
+export interface StatusLine {
+  ready: boolean;
+  label: string;
+  /** What to do when it is not ready. */
+  help?: string;
+  /** Show the Spicetify install command (with a copy button) under the help. */
+  showInstallCommand?: boolean;
+}
+
+/**
+ * The two status lights for an environment.
+ *
+ * @example
+ * statusLines({ spotify: 'desktop', spotifyVersion: '1.3.13', spicetifyVersion: null })[1].help;
+ * // 'Spicetify is needed to apply designs. Open PowerShell, paste this command, press Enter, then reopen Theme Studio.'
+ */
+export function statusLines(environment: Environment): [StatusLine, StatusLine] {
+  const spotify: StatusLine =
+    environment.spotify === 'desktop'
+      ? { ready: true, label: `Spotify ${shortVersion(environment.spotifyVersion)}`.trim() }
+      : environment.spotify === 'store'
+        ? {
+            ready: false,
+            label: 'Spotify (Microsoft Store)',
+            help: 'The Microsoft Store version of Spotify cannot be themed. Uninstall it and install Spotify from spotify.com.',
+          }
+        : {
+            ready: false,
+            label: 'Spotify not found',
+            help: 'Install Spotify from spotify.com, then reopen Theme Studio.',
+          };
+  const spicetify: StatusLine =
+    environment.spicetifyVersion === null
+      ? {
+          ready: false,
+          label: 'Spicetify missing',
+          help: 'Spicetify is needed to apply designs. Open PowerShell, paste this command, press Enter, then reopen Theme Studio.',
+          showInstallCommand: true,
+        }
+      : { ready: true, label: `Spicetify ${environment.spicetifyVersion}` };
+  return [spotify, spicetify];
+}
+
+/** `1.3.13.2972.g6a2b09af` → `1.3.13`: the build details mean nothing to the owner. */
+function shortVersion(version: string | null): string {
+  return version === null ? '' : version.split('.').slice(0, 3).join('.');
+}
+
+/** What went wrong, and what to do, for each kind of failure (docs/explanation/architecture.md, "Error model"). */
+export const ERROR_MESSAGES: Record<AppErrorKind, { message: string; action: string }> = {
+  'spicetify-missing': {
+    message: 'Spicetify isn’t installed, so the design can’t be applied.',
+    action: 'Install it with the command in the bar below, then try again.',
+  },
+  'spotify-store-version': {
+    message: 'This is the Microsoft Store version of Spotify, which can’t be themed.',
+    action: 'Install Spotify from spotify.com instead.',
+  },
+  'spotify-running-locked': {
+    message: 'Spotify was busy with its files.',
+    action: 'Close Spotify and press Apply again.',
+  },
+  'apply-failed': {
+    message: 'Spicetify couldn’t apply the design.',
+    action:
+      'If Spotify just updated, follow “Re-apply after a Spotify update” in the docs. Otherwise press Apply again.',
+  },
+  'file-io': {
+    message: 'Theme Studio couldn’t save its files.',
+    action: 'Check the disk isn’t full, then press Apply again.',
+  },
+  unknown: {
+    message: 'Something unexpected went wrong.',
+    action: 'Press Apply again. If it keeps happening, tell Claude what you did.',
+  },
+};

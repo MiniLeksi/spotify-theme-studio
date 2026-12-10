@@ -29,7 +29,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'perf',
-          include: ['tests/perf/**/*.perf.test.ts'],
+          include: ['tests/perf/**/*.perf.test.{ts,tsx}'],
           environment: 'node',
           fileParallelism: false,
         },

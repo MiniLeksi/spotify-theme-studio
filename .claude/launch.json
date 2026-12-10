@@ -4,8 +4,19 @@
     {
       "name": "prototypes",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["prototypes/serve.mjs"],
+      "runtimeArgs": [
+        "prototypes/serve.mjs"
+      ],
       "port": 4317
+    },
+    {
+      "name": "ui",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "vite:dev"
+      ],
+      "port": 1420
     }
   ]
 }

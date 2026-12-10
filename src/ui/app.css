@@ -1,0 +1,656 @@
+/* "Mixing desk" (docs/explanation/visual-design.md §1): dark graphite hardware, inset wells, hairlines, and one glow in the
+   colour being designed (the LED and the Apply button). Two radii only: 6 px for controls, 14 px for the window and preview.
+   Every value comes from the tokens below; `--seed` and `--on-seed` are set by App.tsx from the owner's colour. */
+
+:root {
+  --desk-900: #181a1d;
+  --desk-850: #1b1d20;
+  --desk-800: #202226;
+  --desk-700: #2c2f34;
+  --desk-line: #33363c;
+  --desk-well: #0f1012;
+  --desk-text: #d9dbe0;
+  --desk-muted: #9a9da6;
+  --ok: #3ddc84;
+  --off: #ff8a65;
+  --r-control: 6px;
+  --r-window: 14px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --display: 'Big Shoulders Display Variable', 'Bahnschrift', sans-serif;
+  --text: 'Figtree Variable', 'Segoe UI', sans-serif;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --fast: 180ms;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--desk-800);
+  color: var(--desk-text);
+  font: 400 15px/1.5 var(--text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--seed, var(--desk-text));
+  outline-offset: 2px;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* ---- Window frame: top strip, workbench, bottom strip ---- */
+
+.desk {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
+  min-width: 320px;
+}
+
+.strip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-5);
+  background: var(--desk-900);
+}
+
+.strip-top {
+  border-bottom: 1px solid var(--desk-line);
+  flex-wrap: wrap;
+}
+
+.strip-bottom {
+  border-top: 1px solid var(--desk-line);
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.led {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--seed);
+  box-shadow:
+    0 0 12px var(--seed),
+    0 0 3px var(--seed);
+  transition:
+    background var(--fast) var(--ease),
+    box-shadow var(--fast) var(--ease);
+}
+
+.logo {
+  margin: 0;
+  font: 800 28px/1 var(--display);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.sources {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: auto;
+}
+
+.source {
+  padding: var(--space-2) 14px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: transparent;
+  color: var(--desk-muted);
+  font-weight: 600;
+}
+
+.source:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.source-active {
+  background: var(--desk-700);
+  color: #fff;
+  box-shadow: inset 0 -2px 0 var(--seed);
+}
+
+.soon {
+  margin-left: var(--space-2);
+  color: var(--desk-muted);
+  font-size: 13px;
+}
+
+/* ---- Workbench: the colour panel and the stage with the preview ---- */
+
+.bench {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  min-height: 0;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: 18px;
+  background: var(--desk-850);
+  border-right: 1px solid var(--desk-line);
+  overflow-y: auto;
+}
+
+.panel-title {
+  margin: 0;
+  font: 600 20px/1 var(--display);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--desk-muted);
+}
+
+/* The big swatch is the native colour picker, dressed as a recessed well with the colour inside. */
+.swatch {
+  display: block;
+  padding: var(--space-2);
+  border-radius: var(--r-window);
+  background: var(--desk-well);
+  box-shadow: inset 0 1px 3px #000;
+}
+
+.swatch input {
+  display: block;
+  width: 100%;
+  height: 120px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-control);
+  background: none;
+  cursor: pointer;
+}
+
+.swatch input::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.swatch input::-webkit-color-swatch {
+  border: 0;
+  border-radius: var(--r-control);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field-label {
+  padding: 0;
+  color: var(--desk-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.well {
+  border-radius: var(--r-control);
+  background: var(--desk-well);
+  box-shadow: inset 0 1px 2px #000;
+}
+
+.hex {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 var(--space-3);
+  font: 600 18px/1 var(--display);
+  letter-spacing: 0.06em;
+  color: var(--desk-muted);
+}
+
+.hex input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: var(--desk-text);
+  font: inherit;
+  text-transform: uppercase;
+}
+
+.hex input:focus {
+  outline: none;
+}
+
+.hex:focus-within {
+  outline: 2px solid var(--seed);
+  outline-offset: 2px;
+}
+
+.field-error {
+  margin: -8px 0 0;
+  color: var(--off);
+  font-size: 13px;
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 8px;
+}
+
+.segment {
+  position: relative;
+  padding: 7px 0;
+  border-radius: var(--r-control);
+  color: var(--desk-muted);
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+
+.segment input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segment-on {
+  background: #34373d;
+  color: #fff;
+}
+
+.segment:has(input:focus-visible) {
+  outline: 2px solid var(--seed);
+  outline-offset: 1px;
+}
+
+.stage {
+  display: grid;
+  place-items: center;
+  padding: var(--space-5);
+  min-height: 0;
+  background: radial-gradient(circle at 50% 40%, #2a2d32, var(--desk-800) 70%);
+  overflow: auto;
+}
+
+/* ---- Bottom strip: status lights and Apply ---- */
+
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+  font-size: 14px;
+}
+
+.status-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.light {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.light-ok {
+  background: var(--ok);
+  box-shadow: 0 0 8px var(--ok);
+}
+
+.light-off {
+  background: var(--off);
+}
+
+.status-help {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-basis: 100%;
+  color: var(--desk-text);
+}
+
+.command {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.command code {
+  padding: 6px 10px;
+  border-radius: var(--r-control);
+  background: var(--desk-well);
+  box-shadow: inset 0 1px 2px #000;
+  font:
+    13px/1.4 Consolas,
+    monospace;
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+
+.small {
+  padding: 6px 12px;
+  border: 1px solid var(--desk-line);
+  border-radius: var(--r-control);
+  background: var(--desk-700);
+  font-weight: 600;
+}
+
+.apply-area {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-left: auto;
+}
+
+.apply-result {
+  margin: 0;
+  max-width: 46ch;
+  font-size: 14px;
+  text-align: right;
+}
+
+.apply {
+  padding: var(--space-3) 26px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: var(--seed);
+  color: var(--on-seed);
+  font: 800 18px/1 var(--display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: 0 0 24px color-mix(in oklab, var(--seed) 50%, transparent);
+  transition:
+    background var(--fast) var(--ease),
+    box-shadow var(--fast) var(--ease),
+    transform 120ms var(--ease);
+}
+
+.apply:hover:not(:disabled) {
+  box-shadow: 0 0 34px color-mix(in oklab, var(--seed) 70%, transparent);
+}
+
+.apply:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.apply:disabled {
+  cursor: not-allowed;
+  background: var(--desk-700);
+  color: var(--desk-muted);
+  box-shadow: none;
+}
+
+/* ---- The Spotify look-alike: painted only with Spicetify's colour names ---- */
+
+.spotify {
+  display: grid;
+  grid-template:
+    'side main' minmax(0, 1fr)
+    'player player' auto / 28% minmax(0, 1fr);
+  gap: var(--space-2);
+  width: min(100%, 980px);
+  aspect-ratio: 16 / 10;
+  padding: var(--space-2);
+  border-radius: var(--r-window);
+  background: var(--spice-shadow);
+  box-shadow:
+    0 0 0 6px #2a2d32,
+    0 8px 24px #0008;
+  color: var(--spice-text);
+  font:
+    400 13px/1.35 'Segoe UI',
+    sans-serif;
+  overflow: hidden;
+  user-select: none;
+}
+
+.sp-sidebar,
+.sp-main {
+  border-radius: 8px;
+  padding: var(--space-3);
+  overflow: hidden;
+}
+
+.sp-sidebar {
+  grid-area: side;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  background: var(--spice-sidebar);
+}
+
+.sp-main {
+  grid-area: main;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--spice-main);
+}
+
+.sp-text,
+.sp-subtext {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sp-text {
+  color: var(--spice-text);
+  font-weight: 600;
+}
+
+.sp-subtext {
+  color: var(--spice-subtext);
+  font-size: 12px;
+}
+
+.sp-lib-title {
+  margin: 0 0 var(--space-1);
+  font-weight: 700;
+}
+
+.sp-lib-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1);
+  border-radius: var(--r-control);
+  min-width: 0;
+}
+
+.sp-selected {
+  background: var(--spice-selected-row);
+}
+
+.sp-cover {
+  display: block;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, var(--spice-button), var(--spice-card));
+}
+
+.sp-header {
+  display: flex;
+  flex-direction: column;
+  margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) 0;
+  padding: var(--space-5) var(--space-3) var(--space-2);
+  background: linear-gradient(var(--spice-highlight), transparent);
+}
+
+.sp-title {
+  color: var(--spice-text);
+  font-size: clamp(20px, 3vw, 34px);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.sp-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.sp-play {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--spice-button);
+  color: var(--spice-label-on-button);
+  font-size: 15px;
+}
+
+.sp-chip {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--spice-main-elevated);
+  color: var(--spice-text);
+  font-size: 12px;
+}
+
+.sp-track {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 3px 6px;
+  border-radius: 4px;
+}
+
+.sp-playing {
+  background: var(--spice-highlight);
+}
+
+.sp-playing .sp-text {
+  color: var(--spice-button-active);
+}
+
+.sp-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-top: auto;
+}
+
+.sp-card {
+  padding: var(--space-2);
+  border-radius: var(--r-control);
+  background: var(--spice-card);
+}
+
+.sp-cover-big {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 1;
+  margin-bottom: 6px;
+}
+
+.sp-player {
+  grid-area: player;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  border-radius: 8px;
+  background: var(--spice-player);
+}
+
+.sp-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.sp-pause {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--spice-text);
+  color: var(--spice-player);
+  font-size: 10px;
+}
+
+.sp-progress {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--spice-button-disabled);
+}
+
+.sp-progress-fill {
+  display: block;
+  width: 38%;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--spice-button);
+}
+
+/* ---- Narrow windows: stack the colour panel above the preview ---- */
+
+@media (max-width: 760px) {
+  .bench {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .panel {
+    border-right: 0;
+    border-bottom: 1px solid var(--desk-line);
+  }
+
+  .swatch input {
+    height: 64px;
+  }
+
+  .sources {
+    margin-left: 0;
+  }
+
+  .spotify {
+    aspect-ratio: auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'main' 'player';
+  }
+
+  .sp-sidebar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

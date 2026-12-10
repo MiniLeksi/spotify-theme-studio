@@ -1,9 +1,9 @@
 // The one place the UI gets its adapters from (architecture.md, "Test seams"). Inside the desktop app the real ones;
 // in a plain browser (the Playwright journeys, `npm run vite:dev`) the in-memory fake, so the UI works without a PC behind it.
 
-import { createFakeAdapters } from './fake';
+import { createFakeAdapters, HEALTHY_ENVIRONMENT } from './fake';
 import { tauriAdapters } from './tauri';
-import type { Adapters } from './types';
+import type { Adapters, Environment } from './types';
 
 /** True inside the Tauri window (Tauri puts its bridge on the page before the UI's code runs). */
 export function insideTauri(scope: object = globalThis): boolean {
@@ -17,7 +17,29 @@ export function insideTauri(scope: object = globalThis): boolean {
  * const result = await adapters().detectEnvironment();
  */
 export function adapters(scope: object = globalThis): Adapters {
-  return insideTauri(scope) ? tauriAdapters : createFakeAdapters();
+  if (insideTauri(scope)) return tauriAdapters;
+  const search = 'location' in scope ? (scope as { location: { search: string } }).location.search : '';
+  return createFakeAdapters(fakeEnvironment(search));
+}
+
+/** The PCs a browser journey can pretend to be, chosen with `?pc=<name>` (the Playwright journeys use them). */
+const FAKE_PCS: Readonly<Record<string, Environment>> = {
+  'spicetify-missing': { ...HEALTHY_ENVIRONMENT, spicetifyVersion: null },
+  'store-spotify': { ...HEALTHY_ENVIRONMENT, spotify: 'store' },
+  'no-spotify': { spotify: 'missing', spotifyVersion: null, spicetifyVersion: null },
+};
+
+/**
+ * The fake PC for a page address's query string; a healthy one unless `pc` names another.
+ *
+ * @example
+ * fakeEnvironment('?pc=spicetify-missing').spicetifyVersion; // null
+ */
+export function fakeEnvironment(search: string): Environment {
+  const name = new URLSearchParams(search).get('pc');
+  // Own keys only: "constructor" or "toString" must not pick up an object built-in.
+  const pc = name !== null && Object.hasOwn(FAKE_PCS, name) ? FAKE_PCS[name] : undefined;
+  return pc ?? HEALTHY_ENVIRONMENT;
 }
 
 export type { Adapters, AppError, AppErrorKind, Environment, StoredDesign } from './types';

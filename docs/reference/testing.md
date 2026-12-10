@@ -50,7 +50,7 @@
 | `renderSpicetifyTheme` (color.ini + user.css) | < 1 ms |
 | `extractPalette` on 128×128 pixels | < 50 ms |
 | `schemeFromPhoto` | < 2 ms |
-| Preview update after a colour change (UI, Playwright) | < 50 ms to repaint |
+| Preview update after a colour change | < 50 ms input-to-paint, median of 15 in real Edge (`tests/e2e/one-colour.spec.ts`); the screen's own share (scheme + React update) < 16 ms (`tests/perf/preview.perf.test.tsx`, measured 1.3 ms) |
 | Photo drop → swatches shown (2 MP JPEG) | < 500 ms |
 | App cold start to interactive (system test) | < 2 s |
 | `renderSpicetifyTheme` with a wallpaper | < 30 ms, output `user.css` < 1.5 MB |
@@ -65,12 +65,14 @@
 | spicetify executable path | `THEME_STUDIO_SPICETIFY_BIN` | integration + system tests point it at `tests/fixtures/fake-spicetify/` |
 | Data directory: stands in for **both** `%APPDATA%` and `%LOCALAPPDATA%`, so designs (`<dir>\ThemeStudio\themes`), the Spicetify theme folder (`<dir>\spicetify\Themes\ThemeStudio`), "Spotify" (`<dir>\Spotify`) and Store packages (`<dir>\Packages`) all move into one throwaway folder (`src-tauri/src/places.rs`) | `THEME_STUDIO_DATA_DIR` | integration + system tests use a temp dir |
 | Adapters in the UI | `src/adapters/fake.ts` | e2e (Playwright) and UI unit tests |
+| Which PC the browser fake pretends to be | page address `?pc=spicetify-missing` / `store-spotify` / `no-spotify` (`fakeEnvironment`, `src/adapters/index.ts`) | e2e journeys for broken PCs |
 
-The fake spicetify writes each call's arguments to `calls.jsonl` (one `{"args":[…]}` per line) and returns the result from `scenario.json`
+The fake spicetify writes each call's arguments to `calls.jsonl` (one `{"args":[…]}` per line, each in a single write so fakes running at once never merge lines) and returns the result from `scenario.json`
 (success, "version not supported", crash…), so error paths can be tested. Format, keyed by the first argument:
 `{ "commands": { "apply": { "exit": 1, "stdout": "", "stderr": "error: …", "sleepMs": 0 } } }`. Unscripted commands answer like a
 healthy Spicetify 2.46.7 (`-v` → `2.46.7`, exit 0). The system tests also set `FAKE_SPICETIFY_STATE_DIR`, which the app passes on to the fake (child processes inherit it); the Rust
 integration tests give each run its own state folder with `Spicetify::with_env`, so they never change the test process's environment.
+The screen asks for Spicetify's version (`-v`) whenever it opens, so system tests that read `calls.jsonl` ignore `-v` calls. `tests/system/one-colour.spec.ts` drives the screen itself, with a pretend desktop Spotify (empty `Spotify.exe` + `prefs`) in the data folder for that file only.
 System tests call commands through the window's own IPC bridge (`tests/system/apply.spec.ts`); inside the page a failure must travel
 under a key other than `error`, because WebDriver reads a returned `error` field as its own failure (observed 2026-12-11).
 

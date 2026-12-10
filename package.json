@@ -31,6 +31,8 @@
     "node": ">=22.12.0"
   },
   "dependencies": {
+    "@fontsource-variable/big-shoulders-display": "5.3.1",
+    "@fontsource-variable/figtree": "5.3.1",
     "@tauri-apps/api": "2.13.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"

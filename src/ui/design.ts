@@ -1,0 +1,55 @@
+// Turning the One-colour controls into a design (I-002 U-06). Pure: the screen calls it on every colour change.
+
+import type { Mode } from '../engine/contrast';
+import { schemeFromSeed } from '../engine/scheme';
+import { SCHEMA_VERSION, type Theme } from '../engine/theme';
+
+/** What the One-colour panel holds. */
+export interface OneColourChoice {
+  /** `#rrggbb`, lowercase. */
+  seed: string;
+  mode: Mode;
+}
+
+/** The colour a new design starts from: Spotify's own green, so the first preview looks familiar. */
+export const START_CHOICE: OneColourChoice = { seed: '#1db954', mode: 'dark' };
+
+const HEX = /^#[0-9a-f]{6}$/;
+
+/**
+ * Reads what the owner typed in the hex field: `1DB954`, `#1db954` and ` #1Db954 ` all give `#1db954`; anything else `null`.
+ *
+ * @example
+ * normaliseHex('1DB954'); // '#1db954'
+ */
+export function normaliseHex(text: string): string | null {
+  const trimmed = text.trim().toLowerCase();
+  const hex = trimmed.startsWith('#') ? trimmed : `#${trimmed}`;
+  return HEX.test(hex) ? hex : null;
+}
+
+/**
+ * The design for a colour and a mode. Same choice, same id: Spicetify keeps one colour scheme per design, so applying
+ * the same colour twice reuses it. Readability is enforced by the engine; its notes become `adjustments`.
+ *
+ * @example
+ * oneColourDesign({ seed: '#1db954', mode: 'dark' }, '2026-12-11T01:00:00Z').id; // 'one-colour-1db954-da00'
+ */
+export function oneColourDesign(choice: OneColourChoice, now: string): Theme {
+  const scheme = schemeFromSeed(choice.seed, choice.mode);
+  const hex = choice.seed.slice(1);
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    id: `one-colour-${hex}-${choice.mode === 'dark' ? 'da00' : 'f100'}`,
+    name: `One colour ${choice.seed} (${choice.mode})`,
+    source: { kind: 'colour', seed: choice.seed, fill: choice.mode === 'dark' ? 'deep' : 'light' },
+    mode: choice.mode,
+    colours: scheme.colours,
+    parts: {},
+    fonts: [],
+    icons: {},
+    adjustments: scheme.adjustments.map((a) => a.note),
+    createdAt: now,
+    updatedAt: now,
+  };
+}

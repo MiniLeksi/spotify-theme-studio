@@ -44,3 +44,15 @@ Windows fonts (Segoe UI, Bahnschrift, …) are never copied: a design names them
 ## Icon packs
 
 Added by I-007 U-01.
+
+## Theme Studio's own window fonts
+
+Not for designs: these draw Theme Studio's own "Mixing desk" window (docs/explanation/visual-design.md §1). They come from npm as
+pinned dependencies and are bundled into the app by Vite, so the window needs no internet. The owner approved the download on 2026-12-11.
+
+| Font | Package | Version | Licence | Used for |
+|---|---|---|---|---|
+| Big Shoulders Display (variable) | `@fontsource-variable/big-shoulders-display` | 5.3.1 | OFL-1.1 | Logo, panel titles, the Apply button |
+| Figtree (variable) | `@fontsource-variable/figtree` | 5.3.1 | OFL-1.1 | All other text |
+
+Fallbacks if a file fails to load: Bahnschrift and Segoe UI (both ship with Windows).

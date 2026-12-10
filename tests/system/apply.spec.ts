@@ -33,14 +33,18 @@ async function command(name: string, args?: Record<string, unknown>): Promise<Ou
   return answer.ok ? answer : { ok: false, error: answer.failure };
 }
 
-/** The fake's recorded calls (one JSON line each), newest last. */
+/**
+ * The fake's recorded calls (one JSON line each), newest last, without version checks: the screen asks for the
+ * version (`-v`) whenever it opens (I-002 U-06), at a moment this file does not control.
+ */
 function fakeCalls(): string[][] {
   const file = `${fakeState}\\calls.jsonl`;
   if (!existsSync(file)) return [];
   return readFileSync(file, 'utf8')
     .split('\n')
     .filter((line) => line.length > 0)
-    .map((line) => (JSON.parse(line) as { args: string[] }).args);
+    .map((line) => (JSON.parse(line) as { args: string[] }).args)
+    .filter((args) => !(args.length === 1 && args[0] === '-v'));
 }
 
 describe('applying a design through the built app', () => {

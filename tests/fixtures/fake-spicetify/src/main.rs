@@ -47,7 +47,10 @@ fn default_reply(command: &str) -> Reply {
         "restore" => "success: Spotify is restored.\n",
         _ => "",
     };
-    Reply { stdout: stdout.to_owned(), ..Reply::default() }
+    Reply {
+        stdout: stdout.to_owned(),
+        ..Reply::default()
+    }
 }
 
 /// Exits with code 3 and a clear message: a test that forgot to set up the fake should fail loudly.
@@ -63,21 +66,32 @@ fn main() {
     };
 
     // 1. Record the call (append-only, one JSON object per line).
-    let line = serde_json::to_string(&Call { args: &args }).unwrap_or_else(|e| fail(&e.to_string()));
+    let line =
+        serde_json::to_string(&Call { args: &args }).unwrap_or_else(|e| fail(&e.to_string()));
     let mut calls = fs::OpenOptions::new()
         .create(true)
         .append(true)
         .open(dir.join("calls.jsonl"))
         .unwrap_or_else(|e| fail(&format!("cannot open calls.jsonl: {e}")));
-    writeln!(calls, "{line}").unwrap_or_else(|e| fail(&format!("cannot write calls.jsonl: {e}")));
+    // One write per record: `writeln!` writes the text and the line break separately, so two fakes running at once
+    // (the screen's version check and a test's command) could merge their records onto one line.
+    calls
+        .write_all(format!("{line}\n").as_bytes())
+        .unwrap_or_else(|e| fail(&format!("cannot write calls.jsonl: {e}")));
 
     // 2. Answer from the scenario (a broken scenario file is a test bug: fail loudly, don't guess).
     let scenario: Scenario = match fs::read_to_string(dir.join("scenario.json")) {
-        Ok(text) => serde_json::from_str(&text).unwrap_or_else(|e| fail(&format!("bad scenario.json: {e}"))),
+        Ok(text) => {
+            serde_json::from_str(&text).unwrap_or_else(|e| fail(&format!("bad scenario.json: {e}")))
+        }
         Err(_) => Scenario::default(),
     };
     let command = args.first().map(String::as_str).unwrap_or("");
-    let reply = scenario.commands.get(command).cloned().unwrap_or_else(|| default_reply(command));
+    let reply = scenario
+        .commands
+        .get(command)
+        .cloned()
+        .unwrap_or_else(|| default_reply(command));
 
     if reply.sleep_ms > 0 {
         thread::sleep(time::Duration::from_millis(reply.sleep_ms));

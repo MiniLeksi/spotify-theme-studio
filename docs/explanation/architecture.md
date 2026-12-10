@@ -54,7 +54,7 @@ The upper test levels run without the owner's Spotify. The Rust shell reads two 
 folder that stands in for both `%APPDATA%` and `%LOCALAPPDATA%`: designs, the Spicetify theme folder and "Spotify" all move there).
 The Rust modules take their folders and the Spicetify path as arguments; only `commands.rs` reads the environment. Integration and system tests point them at a fake spicetify
 and a temp dir. The UI gets its adapters through one injection point (`src/adapters/index.ts`), so Playwright e2e runs swap in
-`src/adapters/fake.ts`. See `docs/reference/testing.md` §4.
+`src/adapters/fake.ts` (`?pc=…` in the page address picks a broken PC to pretend to be). `main.tsx` creates the adapters once and hands them to `<App>`. See `docs/reference/testing.md` §4.
 
 ## Error model
 

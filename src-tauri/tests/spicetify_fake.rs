@@ -200,3 +200,28 @@ fn the_whole_apply_flow_writes_files_then_drives_spicetify() {
     );
     assert_eq!(fake.calls().last(), Some(&args(&["apply"])));
 }
+
+/// The app asks for the version whenever its screen opens, at the same moment a test may run another command, so two
+/// fakes can write calls.jsonl at once. Each record must stay whole on its own line.
+#[test]
+fn regression_parallel_fakes_never_merge_two_records_onto_one_line() {
+    let fake = Fake::new("parallel");
+    let spicetify = fake.spicetify();
+    std::thread::scope(|scope| {
+        for _ in 0..24 {
+            scope.spawn(|| {
+                for _ in 0..4 {
+                    spicetify.version().unwrap();
+                }
+            });
+        }
+    });
+    let text = fs::read_to_string(fake.state.join("calls.jsonl")).unwrap();
+    for line in text.lines() {
+        assert_eq!(
+            line, r#"{"args":["-v"]}"#,
+            "a record was cut or merged:\n{text}"
+        );
+    }
+    assert_eq!(text.lines().count(), 96);
+}

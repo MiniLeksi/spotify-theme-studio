@@ -1,16 +1,216 @@
-import { APP_TITLE } from './messages';
+// The "Mixing desk" window (docs/explanation/visual-design.md §1), M1 scope (I-002 U-06): One colour → live preview →
+// Apply. Templates and Photo are shown as coming soon. Everything the owner reads comes from messages.ts.
+
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import type { Adapters, AppError, Environment } from '../adapters';
+import { labelOn } from '../engine/contrast';
+import { renderSpicetifyTheme } from '../engine/render';
+import { normaliseHex, oneColourDesign, START_CHOICE, type OneColourChoice } from './design';
+import { APP_TITLE, ERROR_MESSAGES, SPICETIFY_INSTALL_COMMAND, statusLines, TEXT } from './messages';
+import { SpotifyPreview } from './SpotifyPreview';
+import './app.css';
+
+type Apply = { state: 'idle' } | { state: 'applying' } | { state: 'done' } | { state: 'failed'; error: AppError };
+type EnvironmentState = { state: 'checking' } | { state: 'known'; environment: Environment } | { state: 'failed' };
 
 /**
- * The app's root component. For now it only shows the app name; the "Mixing desk" shell
- * (docs/explanation/visual-design.md) replaces this in I-002 U-06.
+ * The app's root component. `adapters` is the one seam to the PC (fake in tests and in a plain browser). Create it once
+ * (main.tsx): a new object on every render would re-run the environment check forever.
  *
  * @example
- * createRoot(document.getElementById('root')!).render(<App />);
+ * createRoot(root).render(<App adapters={adapters()} />);
  */
-export function App() {
+export function App({ adapters }: { adapters: Adapters }) {
+  const [choice, setChoice] = useState<OneColourChoice>(START_CHOICE);
+  const [hexText, setHexText] = useState(START_CHOICE.seed.slice(1));
+  const [environment, setEnvironment] = useState<EnvironmentState>({ state: 'checking' });
+  const [apply, setApply] = useState<Apply>({ state: 'idle' });
+  const [copy, setCopy] = useState<'idle' | 'copied' | 'failed'>('idle');
+
+  // The design's timestamps are set when it is applied; the preview only needs the colours.
+  const design = useMemo(() => oneColourDesign(choice, new Date(0).toISOString()), [choice]);
+
+  useEffect(() => {
+    let live = true;
+    void adapters.detectEnvironment().then((result) => {
+      if (live) setEnvironment(result.ok ? { state: 'known', environment: result.value } : { state: 'failed' });
+    });
+    return () => {
+      live = false;
+    };
+  }, [adapters]);
+
+  const lines = environment.state === 'known' ? statusLines(environment.environment) : null;
+  const ready = lines !== null && lines.every((line) => line.ready);
+
+  function pickColour(seed: string) {
+    setChoice((c) => ({ ...c, seed }));
+    setHexText(seed.slice(1));
+    setApply({ state: 'idle' });
+  }
+
+  function typeHex(text: string) {
+    setHexText(text);
+    const hex = normaliseHex(text);
+    if (hex) pickColour(hex);
+  }
+
+  async function applyDesign() {
+    setApply({ state: 'applying' });
+    const now = new Date().toISOString();
+    const theme = { ...design, createdAt: now, updatedAt: now };
+    try {
+      const result = await adapters.applyTheme(theme.id, renderSpicetifyTheme(theme));
+      setApply(result.ok ? { state: 'done' } : { state: 'failed', error: result.error });
+    } catch (thrown) {
+      // Adapters never throw and a one-colour design is far below the size limit, but the screen must never stay
+      // stuck on "Applying…": anything unexpected becomes the plain "unknown" message.
+      setApply({ state: 'failed', error: { kind: 'unknown', detail: String(thrown) } });
+    }
+  }
+
+  async function copyCommand() {
+    try {
+      await navigator.clipboard.writeText(SPICETIFY_INSTALL_COMMAND);
+      setCopy('copied');
+    } catch {
+      // Windows can refuse the clipboard; the command stays selectable with one click (user-select: all).
+      setCopy('failed');
+    }
+  }
+
+  const seedStyle = { '--seed': choice.seed, '--on-seed': labelOn(choice.seed) } as CSSProperties;
+  const hexValid = normaliseHex(hexText) !== null;
+
   return (
-    <main>
-      <h1>{APP_TITLE}</h1>
-    </main>
+    <div className="desk" style={seedStyle}>
+      <header className="strip strip-top">
+        <span className="led" aria-hidden="true" />
+        <h1 className="logo">{APP_TITLE}</h1>
+        <nav className="sources" aria-label="Start from">
+          <button type="button" className="source" disabled aria-describedby="soon">
+            {TEXT.sources.templates}
+          </button>
+          <button type="button" className="source source-active" aria-current="page">
+            {TEXT.sources.colour}
+          </button>
+          <button type="button" className="source" disabled aria-describedby="soon">
+            {TEXT.sources.photo}
+          </button>
+          <span id="soon" className="soon">
+            {TEXT.comingSoon}
+          </span>
+        </nav>
+      </header>
+
+      <main className="bench">
+        <section className="panel" aria-labelledby="colour-title">
+          <h2 id="colour-title" className="panel-title">
+            {TEXT.colourPanel}
+          </h2>
+          <label className="swatch">
+            <input
+              type="color"
+              value={choice.seed}
+              onChange={(e) => {
+                pickColour(e.target.value);
+              }}
+              aria-label={TEXT.colourPanel}
+            />
+          </label>
+          <label className="field">
+            <span className="field-label">{TEXT.hexLabel}</span>
+            <span className="well hex">
+              <span aria-hidden="true">#</span>
+              <input
+                value={hexText}
+                onChange={(e) => {
+                  typeHex(e.target.value);
+                }}
+                maxLength={7}
+                spellCheck={false}
+                aria-invalid={!hexValid}
+                aria-describedby={hexValid ? undefined : 'hex-error'}
+              />
+            </span>
+          </label>
+          {!hexValid && (
+            <p id="hex-error" className="field-error">
+              {TEXT.hexInvalid}
+            </p>
+          )}
+          <fieldset className="field">
+            <legend className="field-label">{TEXT.modeLabel}</legend>
+            <div className="well segmented">
+              {(['dark', 'light'] as const).map((mode) => (
+                <label key={mode} className={choice.mode === mode ? 'segment segment-on' : 'segment'}>
+                  <input
+                    type="radio"
+                    name="mode"
+                    checked={choice.mode === mode}
+                    onChange={() => {
+                      setChoice((c) => ({ ...c, mode }));
+                      setApply({ state: 'idle' });
+                    }}
+                  />
+                  {mode === 'dark' ? TEXT.dark : TEXT.light}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </section>
+
+        <section className="stage">
+          <SpotifyPreview colours={design.colours} />
+        </section>
+      </main>
+
+      <footer className="strip strip-bottom">
+        <div className="status" aria-live="polite">
+          {lines === null ? (
+            <span className="status-line">{environment.state === 'checking' ? TEXT.checking : TEXT.checkFailed}</span>
+          ) : (
+            lines.map((line) => (
+              <span key={line.label} className="status-line">
+                <span className={line.ready ? 'light light-ok' : 'light light-off'} aria-hidden="true" />
+                {line.label}
+              </span>
+            ))
+          )}
+          {lines
+            ?.filter((line) => !line.ready)
+            .map((line) => (
+              <span key={`${line.label}-help`} className="status-help">
+                {line.help}
+                {line.showInstallCommand === true && (
+                  <span className="command">
+                    <code>{SPICETIFY_INSTALL_COMMAND}</code>
+                    <button type="button" className="small" onClick={() => void copyCommand()}>
+                      {copy === 'copied' ? TEXT.copied : TEXT.copy}
+                    </button>
+                    {copy === 'failed' && <span className="field-error">{TEXT.copyFailed}</span>}
+                  </span>
+                )}
+              </span>
+            ))}
+        </div>
+        <div className="apply-area">
+          <p className="apply-result" role="status">
+            {apply.state === 'applying' && TEXT.applying}
+            {apply.state === 'done' && TEXT.applied}
+            {apply.state === 'failed' &&
+              `${ERROR_MESSAGES[apply.error.kind].message} ${ERROR_MESSAGES[apply.error.kind].action}`}
+          </p>
+          <button
+            type="button"
+            className="apply"
+            disabled={!ready || apply.state === 'applying'}
+            onClick={() => void applyDesign()}
+          >
+            {TEXT.apply}
+          </button>
+        </div>
+      </footer>
+    </div>
   );
 }

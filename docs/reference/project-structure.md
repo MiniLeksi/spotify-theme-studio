@@ -21,15 +21,17 @@ spotify customizer/            ← repo root (note the space: always quote paths
 ├─ spike/                      M0 spike theme + wallpaper experiment (reference for render.ts)
 ├─ index.html                  Vite page entry (title "Theme Studio")
 ├─ src/                        TypeScript
-│  ├─ main.tsx                 mounts <App/> into #root
+│  ├─ main.tsx                 loads the window's two fonts, creates the adapters once, mounts <App/> into #root
+│  ├─ fonts.d.ts               type stub for the display-font package (it ships CSS only)
 │  ├─ engine/                  pure logic: random.ts, colour.ts, roles.ts, contrast.ts, scheme.ts, extract.ts (photo palette),
 │  │                           wallpaper.ts (looks + rule C6), parts.ts (catalogue), partStyles.ts, fonts.ts, icons.ts, search.ts,
 │  │                           result.ts, theme.ts (file format v1), render.ts (color.ini + user.css)
 │  │                           *.testkit.ts = test-only helpers; __snapshots__/ = reviewed renderer output files
 │  │                           flat folder; lint forbids imports from outside it, and any Tauri/React import
 │  ├─ adapters/                types.ts (the Adapters contract, AppError), tauri.ts (the only file that calls Tauri), fake.ts
-│  │                           (in-memory, for UI tests and Playwright), index.ts (`adapters()` picks one)
-│  └─ ui/                      React: App.tsx, messages.ts (all owner-facing text); screens/, components/, preview/ (planned)
+│  │                           (in-memory, for UI tests and Playwright), index.ts (`adapters()` picks one; `?pc=` picks the fake PC)
+│  └─ ui/                      React: App.tsx (Mixing-desk window, One colour), app.css (its tokens and styles), SpotifyPreview.tsx
+│                              (look-alike painted with --spice-<role>), design.ts (controls → design), messages.ts (all owner-facing text)
 │                              lint forbids importing @tauri-apps/* here
 ├─ src-tauri/                  Rust shell
 │  ├─ Cargo.toml               crate `theme-studio`, library `theme_studio_lib`
@@ -47,7 +49,7 @@ spotify customizer/            ← repo root (note the space: always quote paths
 │  ├─ integration/             cross-module tests (`npm run test:integration`)
 │  ├─ e2e/                     Playwright owner journeys (`npm run test:e2e`)
 │  ├─ system/                  WebdriverIO + tauri-driver on the built app (`npm run test:system`); own tsconfig (Mocha globals)
-│  ├─ perf/                    budgets: budget.ts helpers + *.perf.test.ts (`npm run test:perf`)
+│  ├─ perf/                    budgets: budget.ts helpers + *.perf.test.ts(x) (`npm run test:perf`)
 │  ├─ fixtures/fake-spicetify/ Rust stand-in for spicetify.exe; fake-spicetify.ts is its test helper
 │  ├─ fixtures/spotify-1.3.13.2972/classes.txt  Spotify's stable class names (from Spicetify's css-map), for the selector test
 │  └─ .tmp/                    (git-ignored) throwaway data folders made by the system tests
