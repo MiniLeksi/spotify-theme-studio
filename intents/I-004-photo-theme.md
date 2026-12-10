@@ -21,7 +21,7 @@ deterministic k-means++ with a fixed seed), and `schemeFromPhoto(swatches, { acc
 
 ### U-02: Wallpaper CSS renderer · Phase **A** · status: todo
 **Delivers:** `render.ts` extended. When `wallpaper.enabled`, `user.css` includes the spike-verified selectors with the data
-URI, blur, dim and the photo filters the owner picks in prototype 3 (I-002 U-09: e.g. black & white, duotone, grain, vivid, faded + vignette).
+URI, blur, dim and the six photo filters the owner chose (visual-design.md §3: original, black & white, duotone, film grain, vivid, faded + vignette); defaults blur 16 px, darken 55 %.
 The C6 check is in `contrast.ts` and uses the *filtered* photo colours.
 **Acceptance criteria:**
 - [ ] Snapshot test of `user.css`. A test proves C6 forces readability on a white photo.

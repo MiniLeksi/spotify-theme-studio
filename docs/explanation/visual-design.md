@@ -1,0 +1,53 @@
+# Visual design: what the owner chose
+
+*Explanation · chosen by the owner on 2026-12-10 from the prototypes in [`prototypes/`](../../prototypes/) (serve with `node prototypes/serve.mjs`, then open
+http://localhost:4317). Every UI unit (I-002 U-06, I-006, I-003, I-004, I-007) follows this page. Changing a choice needs the owner's OK (log it in the owner log).*
+
+## 1. Theme Studio's own window: "Mixing desk" (prototype 1, option B)
+
+**Concept:** *Theme Studio feels like a studio mixing console, because the owner is tuning their music player.* Dark graphite hardware,
+real-looking faders, and one small glowing light in the colour being designed.
+
+| Token | Value | Use |
+|---|---|---|
+| `--desk-900` | `#181a1d` | Header and footer strips |
+| `--desk-850` | `#1b1d20` | Side panels (source list, inspector) |
+| `--desk-800` | `#202226` | Window background |
+| `--desk-700` | `#2c2f34` | Active tab, raised controls |
+| `--desk-line` | `#33363c` | 1 px hairlines between panels |
+| `--desk-well` | `#0f1012` | Fader wells, segmented-control wells (inset shadow) |
+| `--desk-text` | `#d9dbe0` | Body text |
+| `--desk-muted` | `#9a9da6` | Labels, inactive tabs |
+| `--seed` | the colour being designed | LED, active-tab underline, Apply button, focus rings |
+| `--ok` | `#3ddc84` | Status lights (Spotify ready, Spicetify ready) |
+
+- **Type:** display **Big Shoulders Display** (600/800, uppercase, letter-spacing 0.04–0.06em) for the logo, panel titles and the Apply button;
+  text **Figtree** (400/600/700). Both are free (SIL Open Font License) and are **bundled with the app** (no internet needed at runtime).
+- **Shapes:** two radii only: 6 px (controls) and 14 px (window, preview). Depth language: inset wells + hairlines; one soft glow, only on the LED and the Apply button.
+- **Controls:** faders (horizontal sliders with a metal-look cap) for every continuous value; segmented switches for choices (Dark/Light, compare mode).
+- **Signature moment:** the LED and the Apply button glow in the colour being designed and follow it live as the owner picks.
+- **Motion:** 150–200 ms ease-out on tab/selection changes; fader caps move without animation (direct manipulation); respects reduced-motion.
+
+## 2. Generated themes on Spotify (prototype 2)
+
+- **Default colour fill: "Deep"** (2a, option A): near-black surfaces with a hint of the hue, text near-white, accent = the seed colour.
+  Rich and Light stay available as a per-design choice later, but new designs start Deep.
+- **Album-art areas follow the theme** (2b, option B): lyrics background and lines, the Now Playing card, playlist/album header gradients and the Home header
+  are painted in theme colours, not the per-song album colours. The renderer must override them (selectors: `lyrics-lyrics-*`, `main-entityHeader-*`,
+  `main-nowPlayingView-*` from Spicetify's css-map; see [spike-findings](spike-findings.md) finding 3). Readability rules then apply to these areas too.
+- 2c (Spotify font) was overtaken by the part editor: fonts are chosen per part (ADR-0014).
+
+## 3. Photo wallpaper (prototype 3)
+
+- **Filters offered** (3a): Original, Black & white, Duotone (theme colour), Film grain, Vivid, Faded + dark edges (vignette). All six were chosen.
+  Grain is also a slider. Prototype values: B&W `grayscale(1) contrast(1.1)`; Duotone `grayscale(1) contrast(1.2)` + theme colour in `mix-blend-mode: color`;
+  Grain = SVG fractal noise overlay at 35 %; Vivid `saturate(1.7) contrast(1.1)`; Faded `saturate(0.6) brightness(1.1) sepia(0.2)` + vignette.
+- **Defaults** (3b/3c): blur **16 px**, darken **55 %**. Readability (rule C6) can force darker; the UI says so when it does.
+
+## 4. The editor (prototype 4)
+
+- **Compare view is switchable between all three layouts** (4a): C "close-up of the part + one big preview" (default), A "three side by side",
+  B "before/after slider" (original via a toggle).
+- Click a part in the preview (dashed outline on hover, solid outline when selected) or pick it from the part list; the inspector shows only the controls that part allows.
+  "Keep change" commits to the current version; "Undo" drops the pending change.
+- Copying a part from another template shows three samples before accepting: the part in the source template, in the current design, and the result (4b).

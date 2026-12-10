@@ -36,16 +36,16 @@ Spotify restarts in a matching, readable theme. This also lays the foundation ev
 - [ ] If tauri-driver doesn't work on this Windows setup after two genuinely different attempts: write an ADR for the fallback (Rust integration harness + Playwright on the web UI) and continue.
 **Docs:** `reference/testing.md` (confirm tools, versions, commands), `reference/commands.md`.
 
-### U-09: Design prototypes for the owner to approve · Phase A · status: todo
+### U-09: Design prototypes for the owner to approve · Phase A · status: done
 *Owner's request (owner-log 2026-12-10, preference P14). Done right after the I-001 spike, before any real UI is built.*
 **Delivers:** `prototypes/` with static web pages the owner opens in the browser and picks from: 2–3 app layout/style directions
 (colours, fonts, shapes, motion), the preview mock styles, the photo look options (blur levels, dim levels, image filters such as
 grayscale, duotone, grain, saturation), and (added after the control-panel decision, ADR-0014) the **editor**: inspector on a clicked part,
 the compare view (original | current | change) and the copy-a-part-between-templates preview. Each page shows labelled options side by side.
 **Acceptance criteria:**
-- [ ] The owner has seen every prototype page (opened for them in the browser pane) and picked a direction for each topic (AskUserQuestion; answers in the owner log).
-- [ ] The chosen direction is written down in `docs/explanation/visual-design.md` (fonts, colours, spacing, motion, image filter presets) so U-06 and Phase B follow it.
-- [ ] Any image filter the owner wants that the theme format can't express yet becomes a planned change (I-004) rather than silently dropped.
+- [x] The owner has seen every prototype page (opened for them in the browser pane) and picked a direction for each topic (AskUserQuestion; answers in the owner log). Evidence: owner-log "Prototype picks" (6 answers; the owner also browsed the pages in the pane)
+- [x] The chosen direction is written down in `docs/explanation/visual-design.md` (fonts, colours, spacing, motion, image filter presets) so U-06 and Phase B follow it.
+- [x] Any image filter the owner wants that the theme format can't express yet becomes a planned change (I-004) rather than silently dropped. Evidence: all six filters listed in visual-design.md §3 and required by I-004 U-02; the format v1 `wallpaper.filter` field is a U-04 criterion
 
 ### U-02: Colour maths + contrast (TDD) · Phase A · status: todo
 **Delivers:** `src/engine/colour.ts` (hex ⇄ sRGB ⇄ linear ⇄ OKLab ⇄ OKLCH, gamut clamp) and `src/engine/contrast.ts`
@@ -70,6 +70,7 @@ so Phase B never changes the format: ADR-0011, ADR-0014) and `src/engine/render.
 - [ ] The validator rejects a missing role, a bad hex or an unknown mode, with readable messages.
 - [ ] The validator accepts and round-trips `parts`, `fonts`, `icons` (empty and filled), and rejects unknown part/icon ids with readable messages.
 - [ ] `render.ts` emits the Encore **token bridge** proven in the spike (spike-findings finding 1); snapshot-tested.
+- [ ] `render.ts` paints the album-art areas (lyrics, Now Playing card, entity/Home headers) in theme colours (owner choice, visual-design.md §2); snapshot-tested.
 
 ### U-05: Spicetify adapter + theme store · Phase A · status: todo
 **Delivers:** Rust commands `detect_environment` (Spotify desktop/store/missing + version, Spicetify present + version),
@@ -91,7 +92,7 @@ an Apply button with progress and result, and a status bar (Spotify ✓ / Spicet
 - [ ] Changing the colour updates the preview within 50 ms (no Apply needed).
 - [ ] Apply → Spotify restarts themed. The success message is plain language.
 - [ ] With Spicetify missing, the status bar explains what to do (ADR-0007).
-- [ ] UI follows the `frontend-distinctive-design` / `ui-design` skills: it must not look like a template.
+- [ ] UI follows `docs/explanation/visual-design.md` ("Mixing desk", owner's pick) and the `frontend-distinctive-design` / `ui-design` skills.
 - [ ] Playwright e2e: pick colour → preview changes → Apply → success message (fake adapters), plus the Spicetify-missing journey.
 - [ ] Perf: preview repaint < 50 ms after a colour change (`test:perf`). `npm run test:all` green.
 - [ ] Real-Spotify acceptance checklist (`reference/testing.md` §5) done with the owner's OK. Screenshots stored.
@@ -106,3 +107,4 @@ an Apply button with progress and result, and a status bar (Spotify ✓ / Spicet
 ## Bolt log
 | Date | Model | Units | Result | Commits |
 |---|---|---|---|---|
+| 2026-12-10 | Opus 5.5 (Phase A) | U-09 | Four prototype pages (app look, Spotify looks, photo looks, editor) served by `prototypes/serve.mjs`; owner picked all six topics. Bug found: "Original" filter dropped the blur because `blur(16px) none` is invalid CSS; fixed by composing one filter list, verified via computed styles of all 13 mocks. **Flagged exception:** prototype pages are throwaway (prototype mode, project-pipeline) and have no automated tests, so no regression test was written; the same composition rule is a required test in I-004 U-02. Review: inline, no blockers (serve.mjs only binds 127.0.0.1 and refuses paths outside its folder) | this commit |

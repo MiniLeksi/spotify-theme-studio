@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype 4 · The editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Nunito:wght@400;800&family=Barlow+Condensed:wght@500;700&family=Bebas+Neue&family=Playfair+Display:wght@500;800&family=Space+Mono:wght@400;700&family=Cinzel:wght@500;800&family=UnifrakturMaguntia&family=Pacifico&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+  .editor { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 20px; align-items: start; }
+  .inspector { position: sticky; top: 12px; background: #26272c; border: 1px solid #34353c; border-radius: 12px; padding: 16px; display: grid; gap: 12px; font-size: 14px; }
+  .inspector h3 { margin: 0; font-size: 18px; }
+  .inspector .hint { color: #9a9ca5; font-size: 13px; margin: 0; }
+  .inspector label { display: grid; gap: 4px; }
+  .inspector select, .inspector input[type=text] { background: #1c1d21; color: #fff; border: 1px solid #44464e; border-radius: 6px; padding: 6px 8px; font: inherit; }
+  .inspector .row { display: flex; gap: 8px; }
+  .inspector button { font: inherit; border-radius: 8px; padding: 8px 12px; border: 0; cursor: pointer; }
+  .inspector .keep { background: #e9e9ec; color: #111; font-weight: 700; }
+  .inspector .undo { background: #3a3c44; color: #fff; }
+  .parts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .parts button { background: #34363d; color: #ddd; border: 0; border-radius: 999px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+  .parts button.on { background: #9fc3ff; color: #111; }
+  /* Selection outline on the clicked part, only in the editable preview */
+  .editable [data-part] { cursor: pointer; }
+  .editable [data-part]:hover { outline: 1px dashed #9fc3ffaa; outline-offset: 2px; }
+  .editable [data-part].sel { outline: 2px solid #9fc3ff; outline-offset: 2px; }
+  .views { display: flex; gap: 6px; margin: 0 0 12px; }
+  .views button { background: #34363d; color: #ddd; border: 0; border-radius: 8px; padding: 8px 12px; cursor: pointer; font: inherit; font-size: 14px; }
+  .views button.on { background: #e9e9ec; color: #111; font-weight: 700; }
+  .triple { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .triple figure, .closeup figure { margin: 0; }
+  .triple figcaption, .closeup figcaption { font-size: 13px; color: #b9bac2; margin: 0 0 6px; font-weight: 600; }
+  .wipe { position: relative; }
+  .wipe .after { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--cut, 50%)); }
+  .wipe input { width: 100%; margin-top: 8px; }
+  .wipe .labels { display: flex; justify-content: space-between; font-size: 13px; color: #b9bac2; }
+  .closeup { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+  .closeup .chip { padding: 14px; border-radius: 10px; min-height: 64px; display: grid; align-content: center; }
+  .mix { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .mix .chip { padding: 16px; border-radius: 10px; }
+  @media (max-width: 1000px) { .editor { grid-template-columns: 1fr; } .triple, .closeup, .mix { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body class="proto">
+  <nav class="nav"><a href="index.html">All prototypes</a><a href="01-app-look.html">1 · App look</a><a href="02-spotify-looks.html">2 · Spotify looks</a><a href="03-photo-looks.html">3 · Photo looks</a><a href="04-editor.html"><b>4 · Editor</b></a></nav>
+  <h1>4 · The editor: restyle any part</h1>
+  <p class="lead">Click any part in the preview (song titles, artist names, headings, the play button, the player bar…), change it on the right,
+    and compare. "Keep" saves the change into your current version. This is a working sketch: try it.</p>
+
+  <h2>4a · How should the comparison look?</h2>
+  <p class="lead">Three ways to show original Spotify, your current version and the change you're making. Switch between them:</p>
+  <div class="views" id="views">
+    <button data-v="triple" class="on">A · Three side by side</button>
+    <button data-v="wipe">B · Before / after slider</button>
+    <button data-v="closeup">C · Close-up of the part + one big preview</button>
+  </div>
+  <div class="editor">
+    <div id="stage"></div>
+    <aside class="inspector" aria-label="Inspector">
+      <h3 id="partName">Song titles</h3>
+      <p class="hint">Click a part in the preview, or pick it here:</p>
+      <div class="parts" id="partList"></div>
+      <label>Font <select id="font"></select></label>
+      <p class="hint">In the app: ~20 built-in fonts, your Windows fonts, and a search box for any Google font.</p>
+      <label>Size <input type="range" id="size" min="70" max="200" value="100"></label>
+      <label>Weight <input type="range" id="weight" min="300" max="900" step="100" value="700"></label>
+      <label>Colour <input type="color" id="colour" value="#ffffff"></label>
+      <label>Corner roundness <input type="range" id="radius" min="0" max="28" value="6"></label>
+      <label>Spacing <input type="range" id="space" min="0" max="20" value="4"></label>
+      <label>Glow <input type="range" id="glow" min="0" max="20" value="0"></label>
+      <div class="row"><button class="keep" id="keep">Keep change</button><button class="undo" id="undo">Undo</button></div>
+    </aside>
+  </div>
+
+  <h2>4b · Copy one part from another template</h2>
+  <p class="lead">Example: you like the song titles from the "Gothic" template but want to keep everything else of yours. Before you accept, you see:</p>
+  <section class="mix" id="mix"></section>
+  <p class="lead" style="margin-top:12px">Then "Copy into my design". You can also switch a template off for single parts (they fall back to your own style, or Spotify's).</p>
+
+<script type="module">
+  import { makeScheme, applyVars, spotifyMock } from './shared.js';
+  const PARTS = { 'song-titles': 'Song titles', 'artist-names': 'Artist names & small text', 'big-headings': 'Big headings', 'headings': 'Section headings',
+    'library-names': 'Library names', 'card-titles': 'Card titles', 'tile-titles': 'Shortcut tiles', 'play-button': 'Play button', 'player-bar': 'Player bar',
+    'search-box': 'Search box', 'chips': 'Filter chips', 'cards': 'Cards', 'panels': 'Panels', 'lyrics': 'Lyrics', 'durations': 'Durations' };
+  const FONTS = ['(theme font)', 'Figtree', 'Nunito', 'Barlow Condensed', 'Bebas Neue', 'Playfair Display', 'Space Mono', 'Cinzel', 'UnifrakturMaguntia', 'Pacifico'];
+  const STOCK = { '--text': '#ffffff', '--subtext': '#b3b3b3', '--main': '#121212', '--main-elevated': '#1f1f1f', '--highlight': '#2a2a2a', '--sidebar': '#000000', '--player': '#000000', '--button': '#1ed760', '--button-fg': '#000000' };
+  const THEME = makeScheme('#c0213a', 'deep');
+  // Design state: kept styles per part, plus the change being made to the selected part.
+  const kept = { 'big-headings': { font: 'Cinzel', size: 120, weight: 800 } };
+  let sel = 'song-titles', pending = {};
+
+  function styleFor(s) {
+    const css = {};
+    if (s.font && s.font !== '(theme font)') css.fontFamily = `"${s.font}", sans-serif`;
+    if (s.size) css.fontSize = `${s.size / 100}em`;
+    if (s.weight) css.fontWeight = s.weight;
+    if (s.colour) css.color = s.colour;
+    if (s.radius != null) css.borderRadius = `${s.radius}px`;
+    if (s.space != null) css.padding = `${s.space / 2}px ${s.space}px`;
+    if (s.glow) css.textShadow = `0 0 ${s.glow}px currentColor`, css.boxShadow = `0 0 ${s.glow * 1.5}px color-mix(in oklab, currentColor 60%, transparent)`;
+    return css;
+  }
+  function paint(sp, vars, styles) {
+    applyVars(sp, vars);
+    sp.querySelectorAll('[data-part]').forEach((el) => el.removeAttribute('style'));
+    for (const [part, s] of Object.entries(styles)) sp.querySelectorAll(`[data-part="${part}"]`).forEach((el) => Object.assign(el.style, styleFor(s)));
+  }
+  const merged = () => ({ ...kept, [sel]: { ...(kept[sel] ?? {}), ...pending } });
+
+  // Build the three versions once; re-paint on every change.
+  const original = spotifyMock(), current = spotifyMock(), change = spotifyMock();
+  change.classList.add('editable');
+  change.addEventListener('click', (e) => { const p = e.target.closest('[data-part]'); if (p) select(p.dataset.part); });
+  let view = 'triple';
+  function layout() {
+    const stage = document.getElementById('stage'); stage.innerHTML = '';
+    const fig = (cap, el) => { const f = document.createElement('figure'); f.innerHTML = `<figcaption>${cap}</figcaption>`; f.append(el); return f; };
+    if (view === 'triple') {
+      const g = document.createElement('div'); g.className = 'triple';
+      g.append(fig('Original Spotify', original), fig('Your current version', current), fig('With your change (click parts here)', change));
+      stage.append(g);
+    } else if (view === 'wipe') {
+      const w = document.createElement('div'); w.className = 'wipe';
+      const after = document.createElement('div'); after.className = 'after'; after.append(change);
+      w.append(current, after);
+      const r = Object.assign(document.createElement('input'), { type: 'range', min: 0, max: 100, value: 50, ariaLabel: 'Before / after' });
+      r.oninput = () => after.style.setProperty('--cut', `${r.value}%`);
+      stage.append(w, Object.assign(document.createElement('div'), { className: 'labels', innerHTML: '<span>← current</span><span>with change →</span>' }), r);
+      stage.insertAdjacentHTML('beforeend', '<p class="hint" style="color:#9a9ca5;font-size:13px">Drag the slider. Original Spotify is one click away in a toggle (not shown).</p>');
+    } else {
+      const c = document.createElement('div'); c.className = 'closeup';
+      for (const [cap, vars, styles] of [['Original', STOCK, {}], ['Current', THEME, kept], ['Change', THEME, merged()]]) {
+        const chip = document.createElement('div'); chip.className = 'chip'; applyVars(chip, vars);
+        chip.style.background = 'var(--main)'; chip.style.color = 'var(--text)';
+        chip.innerHTML = `<span data-part="${sel}">${PARTS[sel]}</span>`;
+        Object.assign(chip.firstChild.style, styleFor(styles[sel] ?? {}));
+        c.append(fig(cap, chip));
+      }
+      stage.append(c, fig('Whole preview with your change (click parts here)', change));
+    }
+  }
+  function render() {
+    paint(original, STOCK, {});
+    paint(current, THEME, kept);
+    paint(change, THEME, merged());
+    change.querySelectorAll('[data-part]').forEach((el) => el.classList.toggle('sel', el.dataset.part === sel));
+    if (view === 'closeup') layout();
+  }
+  function select(part) {
+    sel = part; pending = {};
+    document.getElementById('partName').textContent = PARTS[part];
+    document.querySelectorAll('#partList button').forEach((b) => b.classList.toggle('on', b.dataset.p === part));
+    const s = kept[part] ?? {};
+    document.getElementById('font').value = s.font ?? '(theme font)';
+    document.getElementById('size').value = s.size ?? 100;
+    document.getElementById('weight').value = s.weight ?? 700;
+    document.getElementById('radius').value = s.radius ?? 6;
+    document.getElementById('space').value = s.space ?? 4;
+    document.getElementById('glow').value = s.glow ?? 0;
+    render();
+  }
+  const fontSel = document.getElementById('font');
+  FONTS.forEach((f) => fontSel.add(new Option(f, f)));
+  for (const id of ['font', 'size', 'weight', 'colour', 'radius', 'space', 'glow']) {
+    document.getElementById(id).addEventListener('input', (e) => { pending[id] = e.target.type === 'range' ? Number(e.target.value) : e.target.value; render(); });
+  }
+  document.getElementById('keep').onclick = () => { kept[sel] = { ...(kept[sel] ?? {}), ...pending }; pending = {}; render(); };
+  document.getElementById('undo').onclick = () => select(sel);
+  const pl = document.getElementById('partList');
+  for (const [k, n] of Object.entries(PARTS)) { const b = Object.assign(document.createElement('button'), { textContent: n }); b.dataset.p = k; b.onclick = () => select(k); pl.append(b); }
+  document.querySelectorAll('#views button').forEach((b) => b.onclick = () => {
+    view = b.dataset.v; document.querySelectorAll('#views button').forEach((x) => x.classList.toggle('on', x === b)); layout(); render();
+  });
+  layout(); select('song-titles');
+
+  // 4b: copy a part between templates
+  const GOTHIC = { vars: makeScheme('#5a1020', 'rich'), style: { font: 'UnifrakturMaguntia', size: 130, weight: 400 } };
+  const MINE = { vars: THEME, style: { font: 'Figtree', size: 100, weight: 700 } };
+  const mix = document.getElementById('mix');
+  for (const [cap, src, style] of [['Song titles in "Gothic" (copy from)', GOTHIC, GOTHIC.style], ['Song titles in your design now', MINE, MINE.style], ['Your design with Gothic\'s song titles', MINE, GOTHIC.style]]) {
+    const f = document.createElement('figure'); f.style.margin = 0;
+    f.innerHTML = `<figcaption style="font-size:13px;color:#b9bac2;margin:0 0 6px;font-weight:600">${cap}</figcaption>`;
+    const chip = document.createElement('div'); chip.className = 'chip'; applyVars(chip, src.vars);
+    chip.style.background = 'var(--main)'; chip.style.color = 'var(--text)';
+    chip.innerHTML = '<div>Join Me in Death</div><small style="color:var(--subtext)">HIM</small>';
+    Object.assign(chip.firstChild.style, styleFor(style));
+    f.append(chip); mix.append(f);
+  }
+</script>
+</body>
+</html>

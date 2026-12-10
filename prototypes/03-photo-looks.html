@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype 3 · Photo looks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+  .drop { border: 2px dashed #4a4c55; border-radius: 12px; padding: 14px 18px; color: #b9bac2; cursor: pointer; }
+  .drop.over { border-color: #9fc3ff; color: #fff; }
+  .play { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 22px; align-items: start; }
+  .play .knobs { display: grid; gap: 14px; background: #26272c; border: 1px solid #34353c; border-radius: 12px; padding: 16px; font-size: 14px; }
+  .play .knobs label { display: grid; gap: 4px; }
+  .play output { color: #fff; font-weight: 700; }
+  @media (max-width: 900px) { .play { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body class="proto">
+  <nav class="nav"><a href="index.html">All prototypes</a><a href="01-app-look.html">1 · App look</a><a href="02-spotify-looks.html">2 · Spotify looks</a><a href="03-photo-looks.html"><b>3 · Photo looks</b></a><a href="04-editor.html">4 · Editor</a></nav>
+  <h1>3 · Photo themes: picture behind Spotify</h1>
+  <p class="lead">When you use a photo, it can sit behind Spotify, blurred and darkened so text stays readable (we proved this works in the test).
+    The sample picture is drawn by the page. Use your own to see it for real: nothing is uploaded, it stays in this browser.</p>
+  <div class="controls">
+    <label class="drop" id="drop">Drop a photo here, or click to choose one <input type="file" id="file" accept="image/*" hidden></label>
+  </div>
+
+  <h2>Try it yourself</h2>
+  <div class="play">
+    <div id="playground"></div>
+    <div class="knobs">
+      <label>Blur <output id="oBlur">16 px</output><input type="range" id="blur" min="0" max="48" value="16"></label>
+      <label>Darken (how much colour covers the photo) <output id="oDim">55 %</output><input type="range" id="dim" min="10" max="90" value="55"></label>
+      <label>Grain <output id="oGrain">0 %</output><input type="range" id="grain" min="0" max="60" value="0"></label>
+      <label>Filter <select id="filter"></select></label>
+    </div>
+  </div>
+
+  <h2>3a · Picture style (filters)</h2>
+  <section class="options" id="filters"></section>
+  <h2>3b · How blurry?</h2>
+  <section class="options" id="blurs"></section>
+  <h2>3c · How dark over the picture?</h2>
+  <p class="lead">More darkening = easier to read, less photo. Text readability is always checked by the app; strong photos may force a darker setting.</p>
+  <section class="options" id="dims"></section>
+
+<script type="module">
+  import { makeScheme, applyVars, spotifyMock, samplePhotoDataUrl } from './shared.js';
+  // Filter presets: CSS filter on the photo + optional tint / grain / vignette layers.
+  const FILTERS = {
+    original: { name: 'Original', text: 'The photo as it is, only blurred and darkened.', filter: 'none' },
+    bw: { name: 'Black & white', text: 'Grey photo, so only your theme colours show. Calm, moody.', filter: 'grayscale(1) contrast(1.1)' },
+    duotone: { name: 'Duotone', text: 'The photo re-coloured in your theme colour, like a poster.', filter: 'grayscale(1) contrast(1.2)', tint: true },
+    grain: { name: 'Film grain', text: 'Fine noise over the photo, like old film. Hides blur smudges.', filter: 'contrast(1.05)', grain: 0.35 },
+    vivid: { name: 'Vivid', text: 'Stronger colours in the photo. Loud and bright.', filter: 'saturate(1.7) contrast(1.1)' },
+    faded: { name: 'Faded + dark edges', text: 'Washed-out colours and darker corners (vignette). Dreamy.', filter: 'saturate(0.6) brightness(1.1) sepia(0.2)', vignette: 0.8 },
+  };
+  let photo = samplePhotoDataUrl();
+  let seedHex = '#b4436c';
+  const all = []; // every mock with its settings, re-rendered when the photo changes
+
+  function wallMock(s) {
+    const sp = spotifyMock({});
+    sp.classList.add('has-wallpaper');
+    sp.insertAdjacentHTML('afterbegin', '<div class="wall"><div class="photo"></div><div class="tint"></div><div class="grain"></div><div class="vignette"></div></div>');
+    all.push([sp, s]);
+    return sp;
+  }
+  function paint(sp, s) {
+    const f = FILTERS[s.filter];
+    applyVars(sp, makeScheme(seedHex, 'deep'));
+    sp.style.setProperty('--photo', `url(${photo})`);
+    // One combined filter list: "blur(16px) none" would be invalid CSS and silently drop the blur.
+    sp.style.setProperty('--photo-filter', `blur(${s.blur}px)${f.filter === 'none' ? '' : ' ' + f.filter}`);
+    sp.style.setProperty('--dim', s.dim);
+    sp.style.setProperty('--tint', f.tint ? seedHex : 'transparent');
+    sp.style.setProperty('--grain', s.grain ?? f.grain ?? 0);
+    sp.style.setProperty('--vignette', f.vignette ?? 0);
+  }
+  const repaint = () => all.forEach(([sp, s]) => paint(sp, s));
+  function card(host, letter, name, text, s) {
+    const el = document.createElement('article');
+    el.className = 'option';
+    el.innerHTML = `<header><span class="letter">${letter}</span><h3>${name}</h3></header>`;
+    el.append(wallMock(s));
+    el.insertAdjacentHTML('beforeend', `<p>${text}</p>`);
+    document.getElementById(host).append(el);
+  }
+  const L = 'ABCDEF';
+  Object.entries(FILTERS).forEach(([k, f], i) => card('filters', L[i], f.name, f.text, { filter: k, blur: 16, dim: 0.55 }));
+  [[0, 'Sharp', 'No blur: the photo is crisp. Busiest look, hardest to read over.'], [8, 'Light', 'Shapes still recognisable.'], [16, 'Medium', 'Soft colour clouds with a hint of shapes.'], [32, 'Heavy', 'Pure colour glow, no shapes.']]
+    .forEach(([b, n, t], i) => card('blurs', L[i], `${n} (${b} px)`, t, { filter: 'original', blur: b, dim: 0.55 }));
+  [[0.3, 'Light', 'Lots of photo. Only for calm, dark photos.'], [0.55, 'Medium', 'Balanced.'], [0.8, 'Strong', 'Mostly theme colour, photo is a glow behind.']]
+    .forEach(([d, n, t], i) => card('dims', L[i], `${n} (${Math.round(d * 100)} %)`, t, { filter: 'original', blur: 16, dim: d }));
+
+  // Playground
+  const pg = { filter: 'original', blur: 16, dim: 0.55, grain: 0 };
+  document.getElementById('playground').append(wallMock(pg));
+  const sel = document.getElementById('filter');
+  for (const [k, f] of Object.entries(FILTERS)) sel.add(new Option(f.name, k));
+  const bind = (id, out, fmt, key, scale = 1) => {
+    const el = document.getElementById(id);
+    el.addEventListener('input', () => { pg[key] = el.value * scale; document.getElementById(out).textContent = fmt(el.value); repaint(); });
+  };
+  bind('blur', 'oBlur', (v) => `${v} px`, 'blur');
+  bind('dim', 'oDim', (v) => `${v} %`, 'dim', 0.01);
+  bind('grain', 'oGrain', (v) => `${v} %`, 'grain', 0.01);
+  sel.addEventListener('change', () => { pg.filter = sel.value; repaint(); });
+
+  // Own photo: read locally, pick a rough "most colourful common colour" as the theme seed (the real app uses proper k-means).
+  async function usePhoto(file) {
+    photo = await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(file); });
+    const img = new Image(); img.src = photo; await img.decode();
+    const cv = Object.assign(document.createElement('canvas'), { width: 48, height: 48 });
+    const g = cv.getContext('2d'); g.drawImage(img, 0, 0, 48, 48);
+    const d = g.getImageData(0, 0, 48, 48).data; let best = [0, 0, 0], score = -1;
+    for (let i = 0; i < d.length; i += 4) { const [r, gg, b] = [d[i], d[i + 1], d[i + 2]]; const s = Math.max(r, gg, b) - Math.min(r, gg, b) + (r + gg + b) / 12; if (s > score) { score = s; best = [r, gg, b]; } }
+    seedHex = '#' + best.map((v) => v.toString(16).padStart(2, '0')).join('');
+    repaint();
+  }
+  const drop = document.getElementById('drop'), file = document.getElementById('file');
+  file.addEventListener('change', () => file.files[0] && usePhoto(file.files[0]));
+  drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('over'); e.dataTransfer.files[0] && usePhoto(e.dataTransfer.files[0]); });
+  repaint();
+</script>
+</body>
+</html>

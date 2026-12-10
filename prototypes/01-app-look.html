@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype 1 · How Theme Studio itself looks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@400;600;700;800&family=Instrument+Sans:wght@400;600&family=Manrope:wght@400;600;700&family=Unbounded:wght@500;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+  .options.wide { grid-template-columns: 1fr; }
+  /* One app window per direction. Same parts in each, so only the style differs. */
+  .app { --seed: #c0213a; display: grid; grid-template: "head head head" auto "src prev tune" 1fr "foot foot foot" auto / 220px 1fr 210px; min-height: 560px; overflow: hidden; }
+  .app .head { grid-area: head; display: flex; align-items: center; gap: 24px; }
+  .app nav { display: flex; gap: 4px; }
+  .app nav span { cursor: default; }
+  .app .src { grid-area: src; display: flex; flex-direction: column; gap: 14px; }
+  .app .prev { grid-area: prev; display: grid; align-content: center; }
+  .app .tune { grid-area: tune; display: flex; flex-direction: column; gap: 14px; }
+  .app .foot { grid-area: foot; display: flex; align-items: center; gap: 18px; }
+  .app .foot .grow { flex: 1; }
+  .app .ring { aspect-ratio: 1; border-radius: 50%; background: conic-gradient(from 90deg, oklch(0.7 0.17 0), oklch(0.7 0.17 60), oklch(0.7 0.17 120), oklch(0.7 0.17 180), oklch(0.7 0.17 240), oklch(0.7 0.17 300), oklch(0.7 0.17 360)); position: relative; }
+  .app .ring::after { content: ""; position: absolute; inset: 22%; border-radius: 50%; background: var(--seed); }
+  .app .fader { display: grid; gap: 6px; font-size: 12px; }
+  .app .fader .track { height: 6px; position: relative; }
+  .app .fader .track::after { content: ""; position: absolute; top: 50%; left: var(--v, 50%); width: 14px; height: 14px; translate: -50% -50%; }
+  .app .seg { display: inline-flex; }
+  .app .seg span { padding: 6px 12px; font-size: 12px; }
+  .app .status { display: flex; gap: 14px; font-size: 13px; }
+  .app .apply { border: 0; cursor: pointer; font-weight: 800; }
+  .app .note { font-size: 12px; }
+
+  /* A · Swatch book: printed ink swatches on cool paper; the colour you choose is the ink. */
+  .dirA { background: #e8e9ed; color: #16181d; font-family: "Instrument Sans", sans-serif; border-radius: 4px; }
+  .dirA .head { padding: 18px 24px 0; border-bottom: 2px solid #16181d; }
+  .dirA .logo { font: 800 26px/1 "Bricolage Grotesque", sans-serif; letter-spacing: -0.02em; }
+  .dirA nav span { padding: 10px 14px; font-weight: 600; border: 2px solid transparent; border-bottom: 0; translate: 0 2px; }
+  .dirA nav span.on { background: #e8e9ed; border-color: #16181d; }
+  .dirA .src, .dirA .tune { padding: 20px; }
+  .dirA .src h4, .dirA .tune h4 { margin: 0; font: 800 18px/1.1 "Bricolage Grotesque", sans-serif; }
+  .dirA .strip { display: grid; grid-template-rows: repeat(6, 26px); border: 2px solid #16181d; }
+  .dirA .strip span { font-size: 11px; padding: 5px 8px; }
+  .dirA .prev { padding: 20px 8px; }
+  .dirA .fader .track { background: #16181d; height: 2px; }
+  .dirA .fader .track::after { background: var(--seed); border: 2px solid #16181d; border-radius: 0; }
+  .dirA .seg { border: 2px solid #16181d; }
+  .dirA .seg .on { background: #16181d; color: #e8e9ed; }
+  .dirA .foot { padding: 14px 24px; border-top: 2px solid #16181d; }
+  .dirA .apply { background: var(--seed); color: var(--seed-fg); padding: 14px 28px; font: 800 17px "Bricolage Grotesque", sans-serif; border: 2px solid #16181d; box-shadow: 4px 4px 0 #16181d; }
+  .dirA .ok { color: #1f6b3a; font-weight: 600; }
+
+  /* B · Mixing desk: graphite hardware, faders and one LED in your colour. */
+  .dirB { background: #202226; color: #d9dbe0; font-family: "Figtree", sans-serif; border-radius: 14px; border: 1px solid #3a3d44; }
+  .dirB .head { padding: 14px 20px; background: #181a1d; border-bottom: 1px solid #33363c; }
+  .dirB .logo { font: 800 28px/1 "Big Shoulders Display", sans-serif; text-transform: uppercase; letter-spacing: 0.04em; display: flex; gap: 10px; align-items: center; }
+  .dirB .led { width: 10px; height: 10px; border-radius: 50%; background: var(--seed); box-shadow: 0 0 12px var(--seed), 0 0 3px var(--seed); }
+  .dirB nav span { padding: 8px 14px; border-radius: 6px; font-weight: 600; color: #9a9da6; }
+  .dirB nav span.on { background: #2c2f34; color: #fff; box-shadow: inset 0 -2px 0 var(--seed); }
+  .dirB .src, .dirB .tune { padding: 18px; background: #1b1d20; }
+  .dirB .src { border-right: 1px solid #2e3136; } .dirB .tune { border-left: 1px solid #2e3136; }
+  .dirB .src h4, .dirB .tune h4 { margin: 0; font: 600 20px/1 "Big Shoulders Display", sans-serif; text-transform: uppercase; letter-spacing: 0.05em; color: #9a9da6; }
+  .dirB .prev { padding: 22px; background: radial-gradient(circle at 50% 40%, #2a2d32, #202226 70%); }
+  .dirB .ring { box-shadow: 0 0 0 6px #2a2d32, 0 8px 24px #0008; }
+  .dirB .fader .track { background: #0f1012; border-radius: 3px; box-shadow: inset 0 1px 2px #000; }
+  .dirB .fader .track::after { width: 22px; height: 12px; border-radius: 3px; background: linear-gradient(#e7e8ec, #9fa2aa); box-shadow: 0 2px 4px #000a; }
+  .dirB .seg { background: #0f1012; border-radius: 8px; padding: 3px; }
+  .dirB .seg span { border-radius: 6px; color: #9a9da6; }
+  .dirB .seg .on { background: #34373d; color: #fff; }
+  .dirB .foot { padding: 12px 20px; background: #181a1d; border-top: 1px solid #33363c; }
+  .dirB .status span::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #3ddc84; margin-right: 6px; box-shadow: 0 0 8px #3ddc84; }
+  .dirB .apply { background: var(--seed); color: var(--seed-fg); padding: 12px 26px; border-radius: 8px; font: 800 18px "Big Shoulders Display", sans-serif; letter-spacing: 0.06em; text-transform: uppercase; box-shadow: 0 0 24px color-mix(in oklab, var(--seed) 50%, transparent); }
+
+  /* C · Colour flood: you stand inside the colour you're making; panels are frosted glass. */
+  .dirC { background: radial-gradient(120% 90% at 70% 0%, color-mix(in oklab, var(--seed) 70%, #000), color-mix(in oklab, var(--seed) 18%, #050505) 70%); color: #fff; font-family: "Manrope", sans-serif; border-radius: 22px; }
+  .dirC .head { padding: 22px 28px 8px; }
+  .dirC .logo { font: 800 22px/1 "Unbounded", sans-serif; }
+  .dirC nav { background: #ffffff1a; border-radius: 999px; padding: 4px; }
+  .dirC nav span { padding: 8px 16px; border-radius: 999px; font-weight: 600; color: #ffffffb3; }
+  .dirC nav span.on { background: #fff; color: #111; }
+  .dirC .src, .dirC .tune { margin: 12px; padding: 18px; border-radius: 18px; background: #ffffff14; backdrop-filter: blur(14px); border: 1px solid #ffffff22; }
+  .dirC .src h4, .dirC .tune h4 { margin: 0; font: 500 15px/1.2 "Unbounded", sans-serif; }
+  .dirC .hex { font: 800 34px/1 "Unbounded", sans-serif; letter-spacing: -0.03em; }
+  .dirC .prev { padding: 12px; }
+  .dirC .prev .sp { box-shadow: 0 30px 60px #0009; }
+  .dirC .fader .track { background: #ffffff33; border-radius: 3px; }
+  .dirC .fader .track::after { border-radius: 50%; background: #fff; }
+  .dirC .seg { background: #ffffff1f; border-radius: 999px; padding: 3px; }
+  .dirC .seg span { border-radius: 999px; }
+  .dirC .seg .on { background: #fff; color: #111; }
+  .dirC .foot { padding: 6px 28px 22px; }
+  .dirC .status { color: #ffffffcc; }
+  .dirC .apply { background: #fff; color: #111; padding: 14px 30px; border-radius: 999px; font: 800 15px "Unbounded", sans-serif; }
+</style>
+</head>
+<body class="proto">
+  <nav class="nav"><a href="index.html">All prototypes</a><a href="01-app-look.html"><b>1 · App look</b></a><a href="02-spotify-looks.html">2 · Spotify looks</a><a href="03-photo-looks.html">3 · Photo looks</a><a href="04-editor.html">4 · Editor</a></nav>
+  <h1>1 · How Theme Studio itself should look</h1>
+  <p class="lead">Three different styles for the app window. Same parts in each: tabs, a colour picker on the left, the Spotify preview in the middle, fine-tune controls on the right, and the Apply button.
+    In all three, the app picks up the colour you're making. Try a colour:</p>
+  <div class="controls">
+    <label>Your colour <input type="color" id="seed" value="#c0213a"></label>
+    <span class="swatches" id="swatches"></span>
+  </div>
+  <section class="options wide" id="opts"></section>
+
+<template id="app">
+  <div class="app">
+    <header class="head"><div class="logo"><span class="led"></span>Theme Studio</div>
+      <nav><span>Templates</span><span class="on">One colour</span><span>Photo</span><span>My themes</span></nav></header>
+    <section class="src"><h4>Pick a colour</h4><div class="ring"></div><div class="hex"></div><div class="strip"></div></section>
+    <section class="prev"></section>
+    <section class="tune"><h4>Fine-tune</h4>
+      <div class="seg"><span class="on">Dark</span><span>Light</span></div>
+      <div class="fader">Colourfulness<div class="track" style="--v:62%"></div></div>
+      <div class="fader">Contrast<div class="track" style="--v:40%"></div></div>
+      <p class="note">✓ Text is readable everywhere</p></section>
+    <footer class="foot"><div class="status"><span>Spotify ready</span><span>Spicetify ready</span></div><div class="grow"></div><button class="apply">Apply to Spotify</button></footer>
+  </div>
+</template>
+
+<script type="module">
+  import { makeScheme, applyVars, spotifyMock, hexToOklch } from './shared.js';
+  const DIRS = [
+    ['A', 'Swatch book', 'dirA', 'Like a printer\'s ink swatch book: cool paper-grey, crisp black ink lines, square edges. Your colour is the ink: it fills the Apply button and the swatch strip. Calm and graphic.'],
+    ['B', 'Mixing desk', 'dirB', 'Like a studio mixing console: dark graphite, real-looking sliders (faders), a small glowing light in your colour. Feels like hardware for tuning your music player.'],
+    ['C', 'Colour flood', 'dirC', 'You stand inside the colour: the whole window glows in it, panels are frosted glass, big bold type. Most dramatic; changes the most as you pick colours.'],
+  ];
+  const opts = document.getElementById('opts');
+  for (const [letter, name, cls, text] of DIRS) {
+    const card = document.createElement('article');
+    card.className = 'option';
+    card.innerHTML = `<header><span class="letter">${letter}</span><h3>${name}</h3></header>`;
+    const app = document.getElementById('app').content.firstElementChild.cloneNode(true);
+    app.classList.add(cls);
+    app.querySelector('.prev').append(spotifyMock({ compact: true }));
+    card.append(app);
+    card.insertAdjacentHTML('beforeend', `<p>${text}</p>`);
+    opts.append(card);
+  }
+  function setSeed(hex) {
+    const { l } = hexToOklch(hex);
+    document.querySelectorAll('.app').forEach((app) => {
+      app.style.setProperty('--seed', hex);
+      app.style.setProperty('--seed-fg', l > 0.65 ? '#111' : '#fff');
+      app.querySelector('.hex').textContent = app.classList.contains('dirC') ? hex.toUpperCase() : '';
+      const strip = app.querySelector('.strip');
+      strip.innerHTML = app.classList.contains('dirA')
+        ? [0.92, 0.8, 0.68, 0.55, 0.4, 0.25].map((L) => `<span style="background:oklch(${L} ${Math.min(hexToOklch(hex).c, 0.2)} ${hexToOklch(hex).h});color:${L > 0.6 ? '#16181d' : '#fff'}">L ${Math.round(L * 100)}</span>`).join('')
+        : '';
+      applyVars(app.querySelector('.sp'), makeScheme(hex, 'deep'));
+    });
+  }
+  const seed = document.getElementById('seed');
+  seed.addEventListener('input', () => setSeed(seed.value));
+  const sw = document.getElementById('swatches');
+  for (const c of ['#c0213a', '#1db954', '#3a5bd9', '#e0a100', '#8a2be2', '#0e8f8f', '#ff6fa3', '#7a7a7a']) {
+    const b = Object.assign(document.createElement('button'), { title: c, ariaLabel: `Use ${c}` });
+    b.style.background = c; b.onclick = () => { seed.value = c; setSeed(c); };
+    sw.append(b);
+  }
+  setSeed(seed.value);
+</script>
+</body>
+</html>

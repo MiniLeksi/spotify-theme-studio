@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype 2 · How your Spotify looks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Nunito:wght@500;800&family=Barlow+Condensed:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+</head>
+<body class="proto">
+  <nav class="nav"><a href="index.html">All prototypes</a><a href="01-app-look.html">1 · App look</a><a href="02-spotify-looks.html"><b>2 · Spotify looks</b></a><a href="03-photo-looks.html">3 · Photo looks</a><a href="04-editor.html">4 · Editor</a></nav>
+  <h1>2 · How your Spotify looks with a theme</h1>
+  <p class="lead">These are pictures of Spotify drawn in the browser (a look-alike, not the real thing). Pick a colour and compare.
+    The real app double-checks every colour so text stays readable; these quick previews don't yet.</p>
+  <div class="controls">
+    <label>Your colour <input type="color" id="seed" value="#c0213a"></label>
+    <span class="swatches" id="swatches"></span>
+  </div>
+
+  <h2>2a · How strongly should the colour fill Spotify?</h2>
+  <p class="lead">The same colour, made into a theme three ways. You can still switch dark/light later; this is about the default feel.</p>
+  <section class="options" id="flavours"></section>
+
+  <h2>2b · Lyrics, Now Playing and playlist headers</h2>
+  <p class="lead">Real Spotify colours these from the album cover of the song (we saw dark red lyrics in the test). Keep that, or paint them in your theme?
+    Look at the top of the middle panel, the right panel and the red lyrics box.</p>
+  <section class="options" id="art"></section>
+
+  <h2>2c · Spotify's font (new idea, not planned yet)</h2>
+  <p class="lead">You mentioned fonts. Changing Spotify's own font isn't in the plan so far (only colours and wallpaper). If you want it, pick B or C and I'll add it.</p>
+  <section class="options" id="fonts"></section>
+
+<script type="module">
+  import { makeScheme, applyVars, spotifyMock } from './shared.js';
+  const groups = {
+    flavours: [
+      ['A', 'Deep', 'Near-black like normal Spotify, with a hint of your colour in every surface. Buttons in your colour. Most subtle and easiest on the eyes.', { flavour: 'deep' }],
+      ['B', 'Rich', 'The whole room is in your colour: dark, but clearly coloured surfaces (like the purple test, but tuned). Most "themed".', { flavour: 'rich' }],
+      ['C', 'Light', 'Pale surfaces tinted with your colour, dark text. Good in daylight.', { flavour: 'light' }],
+    ],
+    art: [
+      ['A', 'Keep album colours', 'Lyrics, the Now Playing card and playlist headers change with each song, like normal Spotify. The rest follows your theme.', { art: 'spotify' }],
+      ['B', 'Follow my theme', 'Everything stays in your theme colours, always. More consistent, but lyrics lose the per-song colour.', { art: 'theme' }],
+    ],
+    fonts: [
+      ['A', 'Keep Spotify\'s font', 'No change (as planned).', { font: '' }],
+      ['B', 'Rounded', 'A softer, rounder font everywhere in Spotify.', { font: '"Nunito", sans-serif' }],
+      ['C', 'Condensed', 'A narrow, poster-like font. Fits more text, feels more graphic.', { font: '"Barlow Condensed", sans-serif' }],
+    ],
+  };
+  const mocks = [];
+  for (const [id, items] of Object.entries(groups)) {
+    const host = document.getElementById(id);
+    for (const [letter, name, text, o] of items) {
+      const card = document.createElement('article');
+      card.className = 'option';
+      card.innerHTML = `<header><span class="letter">${letter}</span><h3>${name}</h3></header>`;
+      const sp = spotifyMock({ albumArtAreas: o.art ?? 'spotify' });
+      if (o.font) sp.style.fontFamily = o.font;
+      card.append(sp);
+      card.insertAdjacentHTML('beforeend', `<p>${text}</p>`);
+      host.append(card);
+      mocks.push([sp, o.flavour ?? 'deep']);
+    }
+  }
+  const seed = document.getElementById('seed');
+  const setSeed = (hex) => mocks.forEach(([sp, f]) => applyVars(sp, makeScheme(hex, f)));
+  seed.addEventListener('input', () => setSeed(seed.value));
+  for (const c of ['#c0213a', '#1db954', '#3a5bd9', '#e0a100', '#8a2be2', '#0e8f8f', '#ff6fa3', '#7a7a7a']) {
+    const b = Object.assign(document.createElement('button'), { title: c, ariaLabel: `Use ${c}` });
+    b.style.background = c; b.onclick = () => { seed.value = c; setSeed(c); };
+    document.getElementById('swatches').append(b);
+  }
+  setSeed(seed.value);
+</script>
+</body>
+</html>

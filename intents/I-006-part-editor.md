@@ -45,7 +45,7 @@ Encore tokens, `Root__*`) only; `render.ts` turns `theme.parts` into CSS. Theme 
 
 ### U-05: Compare view · Phase B · status: todo
 **Acceptance criteria:**
-- [ ] Original Spotify | current version | change being made, side by side (or as a toggle on narrow windows), for the selected part and the whole preview.
+- [ ] Compare view switchable between the three prototype layouts (owner pick): close-up + big preview (default), three side by side, before/after slider.
 - [ ] Playwright e2e: select part → change font → compare shows three different states.
 
 ### U-06: Real-Spotify check + tutorial + M2 · Phase B · status: todo
