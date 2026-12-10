@@ -19,11 +19,11 @@ Before building anything, prove on the owner's real PC that a theme made of `col
 
 ## Units
 
-### U-01: Owner switches to desktop Spotify · Phase A · status: done (re-confirm with the commands in A0)
+### U-01: Owner switches to desktop Spotify · Phase A · status: done (re-confirmed in A0)
 **Delivers:** Store build removed, spotify.com build installed.
 **Acceptance criteria:**
 - [x] `Test-Path "$env:APPDATA\Spotify\Spotify.exe"` → `True`. Evidence: file found at `C:\Users\GLOBAL\AppData\Roaming\Spotify\Spotify.exe` (2026-12-10, `[observed]` via file search)
-- [x] `Get-AppxPackage *Spotify*` → nothing. Evidence: no `SpotifyAB*` package data folder left (`[inferred]`; the shell was unavailable, so A0 re-runs the real command)
+- [x] `Get-AppxPackage *Spotify*` → nothing. Evidence: command run in A0 on 2026-12-10 returned no package (`[observed]`); Spotify.exe file version 1.3.13.2972
 **How:** the agent asks the owner (ask-the-human) to follow `docs/how-to/switch-to-desktop-spotify.md`. **The agent never uninstalls apps itself.**
 
 ### U-02: Install Spicetify + back up stock Spotify · Phase A · status: todo

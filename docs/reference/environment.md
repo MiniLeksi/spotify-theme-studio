@@ -7,7 +7,7 @@
 | OS | Windows 10 Pro 10.0.19045 | 2026-12-10 |
 | Shell | Windows PowerShell 5.1 (no `pwsh`, no `&&`) | 2026-12-10 |
 | Project folder | `C:\Users\GLOBAL\Music\spotify customizer` (contains a space) | 2026-12-10 |
-| Spotify | ~~Microsoft Store build~~ → owner switched to the **desktop build** at `%APPDATA%\Spotify\Spotify.exe`. The Store build's package data is gone. Record the version in A0 | 2026-12-10 |
+| Spotify | **Desktop build 1.3.13.2972** (file version of `%APPDATA%\Spotify\Spotify.exe`). `Get-AppxPackage *Spotify*` returns nothing: the Store build is gone `[observed]`. Spicetify v2.46.7's release notes list Windows support only up to Spotify 1.3.9, so this Spotify is newer than Spicetify officially supports `[doc]` | 2026-12-10 |
 | Claude hooks | `.claude/settings.json` installed by the owner (identical to the template). Needs a Claude app restart after the Git install, or the hooks report "Git Bash wasn't found" and block shell commands | 2026-12-10 |
 | Spicetify | not installed | 2026-12-10 |
 | WebView2 | installed | 2026-12-10 |
