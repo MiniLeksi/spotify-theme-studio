@@ -2,27 +2,22 @@
 // Chain: WebdriverIO → tauri-driver (port 4444) → msedgedriver → the app's WebView2.
 // The app runs against the fake spicetify and a throwaway data folder (test seams, testing.md §4),
 // so these tests can never touch the owner's Spotify or saved themes.
-import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
+import { spawn, type ChildProcess } from 'node:child_process';
 import { mkdirSync, rmSync } from 'node:fs';
 import { connect } from 'node:net';
 import { fileURLToPath } from 'node:url';
+import { runOrThrow } from './harness';
 
 const repo = fileURLToPath(new URL('../../', import.meta.url));
-const app = `${repo}src-tauri\\target\\debug\\theme-studio.exe`;
+// Its own build folder: Windows locks a running .exe, so a Theme Studio window the owner left open (built in
+// src-tauri/target/debug by `npm run dev` or by hand) would otherwise make the build fail (LNK1104, 2026-12-11).
+const target = `${repo}src-tauri\\target\\system-tests`;
+const app = `${target}\\debug\\theme-studio.exe`;
 const tmp = `${repo}tests\\.tmp\\system`;
 const fakeSpicetify = `${repo}tests\\fixtures\\fake-spicetify\\target\\debug\\spicetify.exe`;
 const DRIVER_PORT = 4444;
 
 let tauriDriver: ChildProcess | undefined;
-
-/** Runs a command to completion, streaming its output; throws with a clear message on failure. */
-function runOrThrow(what: string, command: string, args: string[]): string {
-  const result = spawnSync(command, args, { cwd: repo, encoding: 'utf8', shell: false, windowsHide: true });
-  if (result.status !== 0) {
-    throw new Error(`${what} failed (exit ${String(result.status)}):\n${result.stdout}\n${result.stderr}`);
-  }
-  return result.stdout.trim();
-}
 
 /** Resolves once something listens on the port (tauri-driver takes a moment to start). */
 async function waitForPort(port: number, timeoutMs: number): Promise<void> {
@@ -61,29 +56,28 @@ export const config: WebdriverIO.Config = {
     rmSync(tmp, { recursive: true, force: true });
     mkdirSync(`${tmp}\\data`, { recursive: true });
     mkdirSync(`${tmp}\\fake-spicetify`, { recursive: true });
-    runOrThrow('Building the app (tauri build --debug --no-bundle)', process.execPath, [
-      `${repo}node_modules\\@tauri-apps\\cli\\tauri.js`,
-      'build',
-      '--debug',
-      '--no-bundle',
-    ]);
-    runOrThrow('Building the fake spicetify', 'cargo', [
-      'build',
-      '--quiet',
-      '--manifest-path',
-      `${repo}tests\\fixtures\\fake-spicetify\\Cargo.toml`,
-    ]);
+    runOrThrow(
+      'Building the app (tauri build --debug --no-bundle)',
+      process.execPath,
+      [`${repo}node_modules\\@tauri-apps\\cli\\tauri.js`, 'build', '--debug', '--no-bundle'],
+      { cwd: repo, env: { ...process.env, CARGO_TARGET_DIR: target } },
+    );
+    runOrThrow(
+      'Building the fake spicetify',
+      'cargo',
+      ['build', '--quiet', '--manifest-path', `${repo}tests\\fixtures\\fake-spicetify\\Cargo.toml`],
+      { cwd: repo },
+    );
   },
 
   // tauri-driver starts the app; the app inherits these variables (the test seams).
   async beforeSession() {
-    const edgeDriver = runOrThrow('Getting the matching Edge WebDriver', 'powershell', [
-      '-NoProfile',
-      '-ExecutionPolicy',
-      'Bypass',
-      '-File',
-      `${repo}scripts\\get-edgedriver.ps1`,
-    ]);
+    const edgeDriver = runOrThrow(
+      'Getting the matching Edge WebDriver',
+      'powershell',
+      ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', `${repo}scripts\\get-edgedriver.ps1`],
+      { cwd: repo },
+    );
     tauriDriver = spawn('tauri-driver', ['--port', String(DRIVER_PORT), '--native-driver', edgeDriver], {
       stdio: ['ignore', 'inherit', 'inherit'],
       windowsHide: true,

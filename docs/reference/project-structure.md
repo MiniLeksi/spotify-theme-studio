@@ -48,7 +48,8 @@ spotify customizer/            ← repo root (note the space: always quote paths
 │  ├─ setup.ts                 Vitest setup (Testing Library cleanup)
 │  ├─ integration/             cross-module tests (`npm run test:integration`)
 │  ├─ e2e/                     Playwright owner journeys (`npm run test:e2e`)
-│  ├─ system/                  WebdriverIO + tauri-driver on the built app (`npm run test:system`); own tsconfig (Mocha globals)
+│  ├─ system/                  WebdriverIO + tauri-driver on the built app (`npm run test:system`); own tsconfig (Mocha globals);
+│  │                           harness.ts = setup helpers (a failed build stops the run); the app is built into src-tauri/target/system-tests/
 │  ├─ perf/                    budgets: budget.ts helpers + *.perf.test.ts(x) (`npm run test:perf`)
 │  ├─ fixtures/fake-spicetify/ Rust stand-in for spicetify.exe; fake-spicetify.ts is its test helper
 │  ├─ fixtures/spotify-1.3.13.2972/classes.txt  Spotify's stable class names (from Spicetify's css-map), for the selector test
