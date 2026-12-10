@@ -21,7 +21,7 @@ as the work, and the commit body carries `Refs: I-NNN/U-NN`.
 | Intent | Milestone | Phase | Status |
 |---|---|---|---|
 | [I-001 Foundation & spike](I-001-foundation-and-spike.md) | M0 | A (Opus) | **done** 2026-12-10 (M0) |
-| [I-002 One colour → whole Spotify](I-002-one-colour-theme.md) | M1 | A (Opus) | in-progress: U-09, U-01…U-05, U-08 done; U-06 UI built, M1 sign-off on real Spotify next |
+| [I-002 One colour → whole Spotify](I-002-one-colour-theme.md) | M1 | A (Opus) | in-progress: U-09, U-01…U-06, U-08 done (M1 signed off 2026-12-11); U-07 (Phase B contracts) and the `v0.1.0` tag wait for the owner |
 | [I-006 Part editor](I-006-part-editor.md) | M2 | A engine + B UI | in-progress: U-01, U-02 done (A11b, A11c) |
 | [I-003 Templates, My designs & mixing](I-003-templates-and-saved-themes.md) | M3 | B (Sonnet) | todo |
 | [I-004 My photo → matching Spotify](I-004-photo-theme.md) | M4 | A engine + B UI | in-progress: U-01, U-02 done (A10, A11) |

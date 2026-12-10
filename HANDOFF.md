@@ -7,9 +7,11 @@ This is the entry point for every new Claude session on Theme Studio. Read it fu
 
 ## 1. Current state  *(update at the end of every session)*
 
-**As of 2026-12-11 ~01:45, Phase A in progress (Claude Opus 5.5):**
-- ✅ A13 part 1 pushed: the Mixing-desk window (One colour, live preview, Dark/Light, Apply, status bar) with all test levels green (`test:all`). U-06 stays in-progress until the M1 sign-off.
-- **Next:** A13 part 2 = M1 sign-off: ask the owner before restarting Spotify, apply from the real app (`npm run dev`), run the real-Spotify checklist (`docs/reference/testing.md` §5), store screenshots, owner confirms; then `spicetify restore` or keep the theme as the owner prefers, A14 tag `v0.1.0`, A15 Phase B prep.
+**As of 2026-12-11 ~01:40, Phase A paused by the owner after A13 (Claude Opus 5.5):**
+- ✅ A13 done and pushed: the Mixing-desk window (One colour, live preview, Dark/Light, Apply, status bar); M1 checked on real Spotify by the owner, two gaps fixed (player-bar play button, lyrics background), owner signed off ("for now i think A13 is good").
+- ⏸ **Owner said: "finish A13 and stop for instructions".** Do not start A14 (tag `v0.1.0`) or A15 (Phase B prep) until the owner says so.
+- Spotify: **themed with the owner's design** `one-colour-1e1183-da00` (applied by the owner from the built app at 01:32), working. Spicetify config: `current_theme = ThemeStudio`, `color_scheme = one-colour-1e1183-da00`.
+- Screenshots of real Spotify are not stored (Claude may not capture Spotify; public repo). Evidence is the owner's answers in `owner-log/2026-12-11.md`.
 
 **As of 2026-12-11 ~00:50, Phase A in progress (Claude Opus 5.5, resumed automatically at 23:40):**
 - ✅ Done and pushed: A0–A12 (spike, prototypes, scaffold, test harness, colour maths, scheme, theme format v1 + renderer, photo palette, wallpaper + rule C6, parts catalogue + part styles, embedded fonts, icons, Rust commands + TS adapters, real apply/restore checked with the owner).
