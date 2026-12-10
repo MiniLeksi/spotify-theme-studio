@@ -1,7 +1,7 @@
 # I-005: Never stuck with a broken Spotify
 
 - Status: todo
-- Milestone: M4 (`v1.0.0`) · Phase: adapter A (Opus, inside I-002 U-05), UI B (Sonnet)
+- Milestone: M6 (`v1.0.0`) · Phase: adapter A (Opus, inside I-002 U-05), UI B (Sonnet)
 
 ## Intent
 Whatever happens (a Spotify update, a Spicetify problem, a bad theme), the owner can get back to a working Spotify in one

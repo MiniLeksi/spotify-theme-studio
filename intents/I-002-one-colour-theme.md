@@ -39,8 +39,9 @@ Spotify restarts in a matching, readable theme. This also lays the foundation ev
 ### U-09: Design prototypes for the owner to approve · Phase A · status: todo
 *Owner's request (owner-log 2026-12-10, preference P14). Done right after the I-001 spike, before any real UI is built.*
 **Delivers:** `prototypes/` with static web pages the owner opens in the browser and picks from: 2–3 app layout/style directions
-(colours, fonts, shapes, motion), the preview mock styles, and the photo look options (blur levels, dim levels, image filters such as
-grayscale, duotone, grain, saturation). Each page shows labelled options side by side.
+(colours, fonts, shapes, motion), the preview mock styles, the photo look options (blur levels, dim levels, image filters such as
+grayscale, duotone, grain, saturation), and (added after the control-panel decision, ADR-0014) the **editor**: inspector on a clicked part,
+the compare view (original | current | change) and the copy-a-part-between-templates preview. Each page shows labelled options side by side.
 **Acceptance criteria:**
 - [ ] The owner has seen every prototype page (opened for them in the browser pane) and picked a direction for each topic (AskUserQuestion; answers in the owner log).
 - [ ] The chosen direction is written down in `docs/explanation/visual-design.md` (fonts, colours, spacing, motion, image filter presets) so U-06 and Phase B follow it.
@@ -61,11 +62,14 @@ grayscale, duotone, grain, saturation). Each page shows labelled options side by
 - [ ] The role L/C table is copied into `reference/colour-roles.md`.
 
 ### U-04: Theme model + renderer · Phase A · status: todo
-**Delivers:** `src/engine/theme.ts` (type, validator, `schemaVersion` migration hook) and `src/engine/render.ts`
+**Delivers:** `src/engine/theme.ts` (type, validator, `schemaVersion` migration hook; **format v1 already carries `parts`, `fonts`, `icons` and wallpaper `filter` sections**
+so Phase B never changes the format: ADR-0011, ADR-0014) and `src/engine/render.ts`
 (`renderSpicetifyTheme(theme) → { colorIni, userCss }`; `color.ini` section = `theme.id`, hex without `#` if that's what Spicetify's format needs, as verified in the spike).
 **Acceptance criteria:**
 - [ ] Snapshot test of the `color.ini` output for a fixed theme.
 - [ ] The validator rejects a missing role, a bad hex or an unknown mode, with readable messages.
+- [ ] The validator accepts and round-trips `parts`, `fonts`, `icons` (empty and filled), and rejects unknown part/icon ids with readable messages.
+- [ ] `render.ts` emits the Encore **token bridge** proven in the spike (spike-findings finding 1); snapshot-tested.
 
 ### U-05: Spicetify adapter + theme store · Phase A · status: todo
 **Delivers:** Rust commands `detect_environment` (Spotify desktop/store/missing + version, Spicetify present + version),

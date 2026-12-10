@@ -1,18 +1,20 @@
-# I-003: Ready-made looks and my own saved themes
+# I-003: Ready-made designs, my own designs, and mixing them
 
 - Status: todo
-- Milestone: M2 (`v0.2.0`) · Phase: B (Sonnet)
-- Related ADRs: 0006 · *Phase A (I-002 U-07) refines these units with exact signatures before Phase B starts.*
+- Milestone: M3 (`v0.3.0`) · Phase: B (Sonnet)
+- Related ADRs: 0006, 0014 · *Phase A (I-002 U-07) refines these units with exact signatures before Phase B starts.*
 
 ## Intent
-The owner can pick from good-looking ready-made templates, and keep the themes they make, so they can switch
-between favourites in two clicks.
+The owner can pick from good-looking ready-made **full designs** (colours, fonts, shapes, icons), keep the designs they make, and switch between
+favourites in two clicks. Widened 2026-12-10 ([ADR-0014](../docs/adr/0014-design-control-panel.md)): templates are editable, the owner can create their own,
+apply a template whole or in layers (only colours / only fonts and shapes / only icons), switch a template off for chosen parts, and copy one part's
+style from template A into template B, seeing that part from A next to theirs before accepting.
 
 ## Units
 
 ### U-01: Built-in templates · Phase B · status: todo
 **Delivers:** `src/engine/templates.ts` with 8 templates (Midnight, Ember, Moss, Sakura, Ocean, Lilac, Graphite, Paper-light),
-each `{ id, name, seed, mode }` run through `schemeFromSeed`.
+each a full design (seed + mode for colours, plus part styles, fonts and optionally icons), colours run through `schemeFromSeed`.
 **Acceptance criteria:**
 - [ ] A test asserts all 8 pass readability with zero adjustments. Tune the seeds until they do.
 
@@ -27,15 +29,18 @@ each `{ id, name, seed, mode }` run through `schemeFromSeed`.
 - [ ] My themes lists saved themes with a mini preview. Apply, rename, and delete (with an undo toast lasting 5 s, not a confirm dialog) all work.
 - [ ] Damaged files are shown as "damaged", with only Delete available.
 
-### U-04: Fine-tune panel · Phase B · status: todo
+### U-04: Mix and match · Phase B · status: todo
+*(Replaces the old "fine-tune panel" unit: per-role and per-part editing now lives in [I-006](I-006-part-editor.md).)*
 **Acceptance criteria:**
-- [ ] Shows the role swatches. Clicking a swatch opens a colour picker for that role, and readability is re-enforced with the adjustment note shown.
-- [ ] A "Reset to generated" button.
+- [ ] Apply a template in layers: all / colours only / fonts and shapes only / icons only.
+- [ ] Switch a template off for chosen parts (those parts fall back to the layer below, finally to Spotify's own style).
+- [ ] Copy a part's style from template A to B: a side-by-side preview of that part (A's version, B's current version, B with the change) before accepting.
+- [ ] Edit a built-in template = save as a new own design (built-ins stay unchanged). "Reset to original" button.
 
 ### U-05: Tutorial "first-theme" · Phase B · status: todo
 **Acceptance criteria:**
 - [ ] `docs/tutorials/first-theme.md` with screenshots, following the tutorial rules in `docs/tutorials/README.md`.
-- [ ] The owner confirms M2 (ask-the-human). Tag `v0.2.0`.
+- [ ] The owner confirms M3 (ask-the-human). Tag `v0.3.0`.
 
 ## Bolt log
 | Date | Model | Units | Result | Commits |

@@ -1,8 +1,8 @@
 # I-004: Turn my photo into a matching Spotify
 
 - Status: todo
-- Milestone: M3 (`v0.3.0`) · Phase: engine A (Opus), UI B (Sonnet)
-- Related ADRs: 0003, 0005
+- Milestone: M4 (`v0.4.0`) · Phase: engine A (Opus), UI B (Sonnet)
+- Related ADRs: 0003, 0005, 0014
 
 ## Intent
 The owner drops in a photo they love. Spotify takes on its colours, stays readable, and can show the photo itself
@@ -21,7 +21,8 @@ deterministic k-means++ with a fixed seed), and `schemeFromPhoto(swatches, { acc
 
 ### U-02: Wallpaper CSS renderer · Phase **A** · status: todo
 **Delivers:** `render.ts` extended. When `wallpaper.enabled`, `user.css` includes the spike-verified selectors with the data
-URI, blur and dim. The C6 check is in `contrast.ts`.
+URI, blur, dim and the photo filters the owner picks in prototype 3 (I-002 U-09: e.g. black & white, duotone, grain, vivid, faded + vignette).
+The C6 check is in `contrast.ts` and uses the *filtered* photo colours.
 **Acceptance criteria:**
 - [ ] Snapshot test of `user.css`. A test proves C6 forces readability on a white photo.
 
@@ -33,12 +34,12 @@ URI, blur and dim. The C6 check is in `contrast.ts`.
 
 ### U-04: Wallpaper controls · Phase B · status: todo
 **Acceptance criteria:**
-- [ ] A toggle plus blur and dim sliders. The preview shows the wallpaper effect live.
+- [ ] A toggle plus blur and dim sliders and the chosen filter presets. The preview shows the wallpaper effect live.
 - [ ] The photo is re-encoded to JPEG ≤1920 px before embedding. The `user.css` size is logged and kept under 1.5 MB.
 
 ### U-05: Tutorial "photo-theme" + owner check · Phase B · status: todo
 **Acceptance criteria:**
-- [ ] `docs/tutorials/photo-theme.md`. The owner confirms M3. Tag `v0.3.0`.
+- [ ] `docs/tutorials/photo-theme.md`. The owner confirms M4. Tag `v0.4.0`.
 
 ## Bolt log
 | Date | Model | Units | Result | Commits |

@@ -73,14 +73,17 @@ Log anything I say in owner-log. Stop at the Phase A exit gate and update HANDOF
 | A3 | I-001 U-03 | Garish test `color.ini`, apply, screenshot every screen, write `docs/explanation/spike-findings.md`, fix `colour-roles.md` | maybe (screenshots) |
 | A4 | I-001 U-04 | Wallpaper spike: data-URI photo behind translucent panels; record the selectors | — |
 | A5 | I-001 U-05 | `spicetify restore`, owner confirms music plays, commit `spike/` | yes |
-| A5b | I-002 U-09 | **Design prototypes** (owner request): web pages with layout/style, colour, font, blur, dim and photo-filter options; the owner picks; write `docs/explanation/visual-design.md` | yes (approvals) |
+| A5b | I-002 U-09 | **Design prototypes** (owner request): web pages with layout/style, colour, font, blur, dim and photo-filter options, plus the editor (inspector, compare view, copy-a-part); the owner picks; write `docs/explanation/visual-design.md`. Serve with `node prototypes/serve.mjs` (launch config "prototypes") | yes (approvals) |
 | A6 | I-002 U-01 | Scaffold Tauri 2 + React + TS + Vite + Vitest + ESLint + Prettier; `npm run check` incl. clippy + cargo test; unit + integration + coverage scripts | — |
 | A6b | I-002 U-08 | **Test harness:** Playwright (e2e), WebdriverIO + tauri-driver (system), Vitest bench (perf), fake spicetify, `test:all`. Smoke test per level, each proven to fail when broken | — |
 | A7 | I-002 U-02 | `colour.ts` + `contrast.ts`, test-first | — |
 | A8 | I-002 U-03 | `scheme.ts` + property tests. Copy the role table into the reference docs | — |
-| A9 | I-002 U-04 | `theme.ts` (schema/validator) + `render.ts` (color.ini/user.css) with snapshots | — |
+| A9 | I-002 U-04 | `theme.ts` (schema/validator, **format v1 with parts, fonts, icons, wallpaper filter**: ADR-0014) + `render.ts` (color.ini/user.css incl. the Encore token bridge) with snapshots | — |
 | A10 | I-004 U-01 | `extract.ts`, photo palette (deterministic k-means in OKLab) + `schemeFromPhoto` | — |
 | A11 | I-004 U-02 | Wallpaper CSS renderer + rule C6 | — |
+| A11b | I-006 U-01 | Part catalogue (`parts.ts`, ≥ 20 parts, stable selectors only) + part styles in `render.ts` | — |
+| A11c | I-006 U-02 | Fonts in the renderer (`@font-face` data URIs) + bundled font list with licences | — |
+| A11d | I-007 U-01 | Icon catalogue + icon rendering (mask/background data URIs) | — |
 | A12 | I-002 U-05 | Rust commands + TS adapters: detect env, write files atomically, apply, restore, theme store | yes (Spotify restart for the manual test) |
 | A13 | I-002 U-06 | Minimal distinctive UI: One-colour tab, live preview, dark/light, Apply, status bar | yes (**M1 sign-off**) |
 | A14 | (milestone) | Tag `v0.1.0`, push tags | — |
@@ -93,6 +96,9 @@ documented in reference docs · Spotify left working · HANDOFF "Current state" 
 ---
 
 ## 5. Phase B: Claude **Sonnet** (features on a stable core)
+
+> ⚠️ **The plan table below predates [ADR-0014](docs/adr/0014-design-control-panel.md) (design control panel, six milestones). Step A15 rewrites it**
+> to the new order: I-006 part editor (M2) → I-003 templates & mixing (M3) → I-004 photo (M4) → I-007 icons & logo (M5) → I-005 safety (M6, `v1.0.0`).
 
 **Start only when HANDOFF "Current state" says "Phase B ready".**
 

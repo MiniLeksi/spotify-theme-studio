@@ -7,9 +7,10 @@ in the same commit.
 ---
 
 ## 1. The project in one paragraph
-Theme Studio is a personal Windows desktop app (Tauri 2 + React + TypeScript) that restyles the owner's Spotify desktop
-app. It makes a full, readable colour theme from a **template**, a **single colour**, or a **photo** (optionally showing the photo
-as a blurred wallpaper), previews it on a Spotify look-alike, and applies it **only through the Spicetify CLI**.
+Theme Studio is a personal Windows desktop app (Tauri 2 + React + TypeScript): a **design control panel** for the owner's Spotify desktop
+app (ADR-0014). It starts a design from a **template**, a **single colour**, or a **photo** (optionally as a blurred, filtered wallpaper), lets the owner
+restyle **individual parts** (fonts, sizes, colours, shapes) and **icons/logo**, previews it on a Spotify look-alike with a compare view, and applies it
+**only through the Spicetify CLI**.
 Design: `docs/explanation/design.md` · Architecture: `docs/explanation/architecture.md` · Plan and phase: `HANDOFF.md`.
 
 ## 2. Who you work for (read `owner-log/preferences.md` every session)
@@ -81,7 +82,7 @@ Full reference: `docs/reference/testing.md`. Load the owner's testing skills: **
   Body: what and **why**, then `Refs: I-NNN/U-NN`. **No AI attribution trailers.**
 - Commit **only with `npm run check` green** (docs-only commits excepted).
 - **Push after every commit:** `git push origin main`. Remote: **public** GitHub repo `MiniLeksi/spotify-theme-studio` (owner's choice), so never commit anything private (secrets, personal data, the owner's email). If a push fails, escalate (§7).
-- **Milestone tags:** `v0.1.0` (M1), `v0.2.0` (M2), `v0.3.0` (M3), `v1.0.0` (M4). Annotated, pushed with `git push --tags`.
+- **Milestone tags:** `v0.1.0` (M1), `v0.2.0` (M2), `v0.3.0` (M3), `v0.4.0` (M4), `v0.5.0` (M5), `v1.0.0` (M6) (ADR-0014). Annotated, pushed with `git push --tags`.
 
 ## 7. Asking the owner / escalating problems (ADR-0010, skill `ask-the-human`)
 - **Only use `AskUserQuestion`.** It triggers a Windows toast plus a ~25 s ringtone (hook). Never bury a question in chat text.

@@ -23,3 +23,4 @@ Rules:
 | [0011](0011-two-phase-model-split.md) | Build in two phases: Opus then Sonnet | Accepted | owner |
 | [0012](0012-testing-strategy.md) | Test at every level; never assume; red-green-red-green regressions | Accepted | owner (tools: Claude) |
 | [0013](0013-no-subagents-inline-review.md) | No subagents; the session reviews its own diff inline | Accepted | owner |
+| [0014](0014-design-control-panel.md) | Theme Studio is a design control panel (parts, fonts, icons, templates mixing) | Accepted | owner (technical consequences: Claude) |
