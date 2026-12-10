@@ -13,3 +13,4 @@
 | P9 | Personal tool, "just me, forever" | 2026-12-10 | [ADR-0002](../docs/adr/0002-personal-tool-scope.md) |
 | P10 | When the owner has to do something (terminal, browser, settings), give **numbered click-by-click steps** and **open the pane on screen** for them. Never assume they can find a background tab | 2026-12-10 | [log](2026-12-10.md#couldnt-find-the-terminal) |
 | P11 | GitHub repo is **public**. Nothing private goes in it | 2026-12-10 | [log](2026-12-10.md#make-the-repo-public) |
+| P12 | **Never assume code works.** Test at unit, integration, system, e2e and performance level. Every bug: red → green → red → green regression test. Use the owner's testing skills | 2026-12-10 | [log](2026-12-10.md#test-everything-never-assume), [ADR-0012](../docs/adr/0012-testing-strategy.md) |
