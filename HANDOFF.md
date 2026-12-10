@@ -7,6 +7,11 @@ This is the entry point for every new Claude session on Theme Studio. Read it fu
 
 ## 1. Current state  *(update at the end of every session)*
 
+**As of 2026-12-11 ~02:00, A14 done (Claude Opus 5.5, new session):**
+- ✅ `v0.1.0` tagged on d0ee645 and pushed, after `npm run test:all` exit 0 with a fresh build. Next: A15 (Phase B prep, exit gate).
+- Found and fixed before tagging (d0ee645): the system tests used to pass against an old copy of the app when its build failed (the owner's open Theme Studio window locked the program file). Now a failed build stops the run, and the tests build into their own folder.
+- Spotify untouched this session: still themed `one-colour-1e1183-da00`.
+
 **As of 2026-12-11 ~01:40, Phase A paused by the owner after A13 (Claude Opus 5.5):**
 - ✅ A13 done and pushed: the Mixing-desk window (One colour, live preview, Dark/Light, Apply, status bar); M1 checked on real Spotify by the owner, two gaps fixed (player-bar play button, lyrics background), owner signed off ("for now i think A13 is good").
 - ▶ **Owner, ~02:00: "open new session, continue working on phase A, ask if anything comes up".** Next: A14 (tag `v0.1.0`), then A15 (Phase B prep) and the Phase A exit gate.
@@ -95,7 +100,7 @@ Log anything I say in owner-log. Stop at the Phase A exit gate and update HANDOF
 | A11d | I-007 U-01 | ✅ Icon catalogue + icon rendering (mask/background data URIs) | — |
 | A12 | I-002 U-05 | ✅ Rust commands + TS adapters: detect env, write files atomically, apply, restore, theme store | yes (Spotify restart for the manual test) |
 | A13 | I-002 U-06 | Minimal distinctive UI: One-colour tab, live preview, dark/light, Apply, status bar | yes (**M1 sign-off**) |
-| A14 | (milestone) | Tag `v0.1.0`, push tags | — |
+| A14 | (milestone) | ✅ **Done 2026-12-11:** `v0.1.0` ("M1: one colour end-to-end") on d0ee645, pushed. The pre-tag `test:all` exposed a harness bug (system tests passed against an old exe when the build failed), fixed first in d0ee645 | — |
 | A15 | I-002 U-07 | Refine the I-003/4/5 units with real signatures and paths; write ADRs for Phase A decisions; update this file's Current state + Phase B section; update the README status | — |
 
 **Phase A exit gate** (all of these must be true; state them in the final HANDOFF update):

@@ -1,6 +1,6 @@
 # I-002: Pick one colour and Spotify turns that colour, readably
 
-- Status: in-progress (U-01…U-05, U-08, U-09 done; U-06 next)
+- Status: in-progress (U-01…U-06, U-08, U-09 done; `v0.1.0` tagged 2026-12-11; U-07 next)
 - Milestone: M1 (`v0.1.0`) · Phase: A (Opus)
 - Related ADRs: 0004, 0005, 0006
 
@@ -84,7 +84,7 @@ TS wrappers in `src/adapters/`, returning `Result<T, AppError>` per `explanation
 - [x] Test seams `THEME_STUDIO_SPICETIFY_BIN` and `THEME_STUDIO_DATA_DIR` are implemented. Rust integration tests cover apply/restore success **and** each scripted failure of the fake spicetify. Evidence: `places.rs` + `places::tests`; `src-tauri/tests/spicetify_fake.rs` (9: apply, restore, version, failed apply, failed config stops before apply, crash with stdout only, failed restore, detection survives a failing `-v`, whole flow)
 - [x] A system test drives the built app: apply → the fake spicetify received `config … color_scheme <id>` then `apply`, and the files exist in the temp data dir. Evidence: `tests/system/apply.spec.ts` `writes color.ini and user.css into the data folder, then has spicetify select the design and apply` + 5 more (failed apply reaches the page as `{kind, detail}`, restore, detection, design store, bad id refused); 7/7 system tests green
 
-### U-06: Minimal UI: One colour + preview + Apply · Phase A · status: done (M1 signed off by the owner 2026-12-11; the `v0.1.0` tag is A14, waiting for the owner's go-ahead)
+### U-06: Minimal UI: One colour + preview + Apply · Phase A · status: done (M1 signed off by the owner 2026-12-11; tagged `v0.1.0` on d0ee645)
 **Delivers:** App shell with the four tabs (only "One colour" active, the others show "coming soon"), a colour picker,
 a Spotify look-alike preview driven by CSS variables named exactly like the `color.ini` roles, a dark/light toggle,
 an Apply button with progress and result, and a status bar (Spotify ✓ / Spicetify ✓).
@@ -96,7 +96,7 @@ an Apply button with progress and result, and a status bar (Spotify ✓ / Spicet
 - [x] Playwright e2e: pick colour → preview changes → Apply → success message (fake adapters), plus the Spicetify-missing journey. *Evidence:* `tests/e2e/one-colour.spec.ts` (4 journeys) green.
 - [x] Perf: preview repaint < 50 ms after a colour change (`test:perf`). `npm run test:all` green. *Evidence:* `preview.perf.test.tsx` median 1.3 ms for the screen's share (budget 16 ms); e2e input-to-paint median < 50 ms in real Edge; `npm run test:all` exit 0 (282 unit, 112 integration, Rust 28 + 10 + 5, e2e 5, system 10, perf 13).
 - [x] Real-Spotify acceptance checklist (`reference/testing.md` §5) done with the owner's OK. *Evidence:* steps 1–2 checked (Spicetify 2.46.7, desktop Spotify, built app); step 3–4 done by the owner's eyes (two gaps found and fixed in c12dce8); restore + re-apply was shown in A12 and by the owner's second apply. **Screenshots not stored:** Claude may not capture the Spotify window, and the repo is public, so screenshots of the owner's Spotify (playlists, name) stay off it; the owner's answers are recorded in the owner log instead.
-- [x] **The owner confirms on their PC** (ask-the-human). Then tag `v0.1.0` and push the tag. *Evidence:* owner, 01:35: "for now i think A13 is good leave it like that for now". Tagging is A14 and waits for the owner, who asked to stop after A13.
+- [x] **The owner confirms on their PC** (ask-the-human). Then tag `v0.1.0` and push the tag. *Evidence:* owner, 01:35: "for now i think A13 is good leave it like that for now". Tagged `v0.1.0` (annotated, "M1: one colour end-to-end") on d0ee645 after `npm run test:all` exit 0 with a fresh build, and pushed (A14, 2026-12-11).
 
 ### U-07: Contracts for Phase B · Phase A · status: todo
 **Delivers:** I-003, I-004 and I-005 units refined with exact function signatures, component names and file paths from the real code.
