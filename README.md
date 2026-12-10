@@ -1,5 +1,7 @@
 # Theme Studio
 
+*EI TUK DOBAVI LOGO NA PROGRAMATA DA E PO KRASIVO*
+
 A design control panel for the Spotify desktop app on Windows. Start from a **template**, a **single colour**, or **your own photo**,
 then restyle any part you like: fonts and text sizes, colours, corner roundness and spacing, icons and the logo. Text stays readable no matter
 what you pick. With a photo, Spotify can also show it as a blurred, filtered wallpaper.
