@@ -23,6 +23,8 @@ test('pick a colour → the preview changes → Apply → a plain success messag
 
 test('Spicetify missing → the status bar says what to do, and Apply waits', async ({ page }) => {
   await page.goto('/?pc=spicetify-missing&start=colour');
+  // The guide covers the app first (guide.spec.ts); these checks are about the status bar underneath.
+  await page.getByRole('button', { name: 'Continue without applying' }).click();
   await expect(page.getByText('Spicetify missing')).toBeVisible();
   await expect(page.getByText(/Open PowerShell, paste this command, press Enter/)).toBeVisible();
   await expect(page.getByText(/spicetify\/cli\/main\/install\.ps1/)).toBeVisible();

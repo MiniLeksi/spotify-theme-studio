@@ -232,6 +232,32 @@ export const WELCOME_TEXT = {
   skip: 'Click anywhere to skip',
 } as const;
 
+/** The environment guide (I-005 U-04): shown when Spotify or Spicetify isn't ready. */
+export const GUIDE_TEXT = {
+  title: 'Let’s get Spotify ready',
+  intro: 'Theme Studio needs the desktop version of Spotify and a small helper called Spicetify. Here is what to do.',
+  storeHeading: 'Switch to the desktop version of Spotify',
+  storeSteps: [
+    'Close Spotify completely (right-click its icon near the clock, then Quit).',
+    'Open Start, then Settings, then Apps, find Spotify and press Uninstall.',
+    'Go to spotify.com/download and press the Download button (not the Microsoft Store link), then run the installer.',
+    'Log in. Your playlists come back by themselves; downloaded songs need downloading again.',
+  ],
+  missingHeading: 'Install Spotify',
+  missingSteps: ['Go to spotify.com/download and press the Download button.', 'Run the installer and log in.'],
+  spicetifyHeading: 'Install Spicetify',
+  spicetifySteps: [
+    'Open the Start menu, type PowerShell and press Enter.',
+    'Copy the line below, paste it into the blue window (right-click pastes) and press Enter.',
+    'When it stops, close that window and come back here.',
+  ],
+  copy: 'Copy',
+  copied: 'Copied',
+  copyFailed: 'Couldn’t copy. Select the line and press Ctrl+C.',
+  checkAgain: 'Check again',
+  continue: 'Continue without applying',
+} as const;
+
 /** The "Spotify updated" banner (I-005 U-01). */
 export const UPDATED_TEXT = {
   title: 'Spotify updated itself, so your design is gone.',

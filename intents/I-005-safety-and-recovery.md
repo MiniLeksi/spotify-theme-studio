@@ -36,9 +36,9 @@ Rules: [ADR-0007](../docs/adr/0007-spicetify-install-manual.md), [ADR-0016](../d
 - [x] Every screen shows failures only through `ERROR_MESSAGES` (never `AppError.detail`); a test per screen. Evidence: apply `App.test.tsx`, save `App.designs.test.tsx`, fonts `App.fonts.test.tsx`, picture `App.photo.test.tsx`, restore `App.restore.test.tsx`, and `errors.test.ts › no screen ever reads an error’s technical detail` (red with a planted `.detail` read, green after removing it).
 - [x] No raw stack traces or technical jargon in the UI. Evidence: `errors.test.ts › every failure message and next step is free of jargon, codes and stack traces`.
 
-### U-04: Environment screen · Phase B · status: todo
+### U-04: Environment screen · Phase B · status: done
 **Acceptance criteria:**
-- [ ] When Store Spotify is detected or Spicetify is missing, a friendly full-screen guide shows the steps from the how-to docs, with copy buttons.
+- [x] When Store Spotify is detected, Spotify or Spicetify is missing, a friendly full-screen guide shows the steps from the how-to docs, with a copy button, "Check again" and "Continue without applying". Evidence: `App.guide.test.tsx` (6 tests), e2e `guide.spec.ts` (3 tests), looked at in a screenshot.
 
 ### U-05: Release build + v1.0.0 · Phase B · status: todo
 **Acceptance criteria:**
@@ -51,3 +51,4 @@ Rules: [ADR-0007](../docs/adr/0007-spicetify-install-manual.md), [ADR-0016](../d
 | 2026-12-11 | Sonnet 5.5 | U-01 | Rust `last-apply.json` (written after a finished `spicetify_apply`; Spotify's version read from prefs, no extra process), command `read_last_apply`, adapter `readLastApply`, fake + `?pc=spotify-updated`, banner in `App.tsx` (re-applies the saved design with the remembered id, else the last applied one). **Decision:** Re-apply button only when a design is known; otherwise the banner says to pick one and press Apply. **Bug found by the system test:** my first version asked `spicetify -v` after apply (an extra recorded call, broke `one-colour.spec`); red → fixed by reading prefs directly → green. Review (inline): no blockers | this commit |
 | 2026-12-11 | Sonnet 5.5 | U-02 | Restore section at the bottom of My designs (`onRestore` prop, `DESIGNS_TEXT.restore*`). Review: failure goes through `ERROR_MESSAGES` only. No blockers | this commit |
 | 2026-12-11 | Sonnet 5.5 | U-03 | Guard test for all screens at once (+ per-screen behaviour tests already existed). No code change needed: the UI already never read `detail`. Review: no blockers | this commit |
+| 2026-12-11 | Sonnet 5.5 | U-04 | `EnvironmentGuide` (layer below the title bar, three situations, Check again re-runs `detectEnvironment`). **Decision:** the owner can dismiss it ("Continue without applying") so designing still works; the status-bar help stays. Existing tests that looked at the status bar now dismiss the guide first. The app never installs or uninstalls anything (CLAUDE.md §5.4). Review: no blockers | this commit |

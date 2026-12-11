@@ -66,6 +66,7 @@ import type { SoundPlayer } from './sounds';
 import { TitleBar } from './TitleBar';
 import { stepZoom } from './zoom';
 import { Welcome } from './Welcome';
+import { EnvironmentGuide } from './screens/EnvironmentGuide';
 import './app.css';
 
 type Apply =
@@ -111,6 +112,8 @@ export function App({
   const [apply, setApply] = useState<Apply>({ state: 'idle' });
   const [lastApply, setLastApply] = useState<LastApply | null>(null);
   const [updateHidden, setUpdateHidden] = useState(false);
+  const [guideHidden, setGuideHidden] = useState(false);
+  const [recheck, setRecheck] = useState(0);
   const [view, setView] = useState<View>(start);
   const [saved, setSaved] = useState<SavedEntry[]>([]);
   const [savedFailed, setSavedFailed] = useState(false);
@@ -195,7 +198,7 @@ export function App({
     return () => {
       live = false;
     };
-  }, [adapters]);
+  }, [adapters, recheck]);
 
   // Which design was applied on which Spotify version: read at the start and again after every finished apply.
   useEffect(() => {
@@ -523,6 +526,21 @@ export function App({
           name={OWNER_NAME}
           onDone={() => {
             setGreeting(false);
+          }}
+        />
+      )}
+      {environment.state === 'known' && !ready && !guideHidden && (
+        <EnvironmentGuide
+          environment={environment.environment}
+          copied={copy === 'copied'}
+          copyFailed={copy === 'failed'}
+          onCopy={() => void copyCommand()}
+          onCheckAgain={() => {
+            setEnvironment({ state: 'checking' });
+            setRecheck((n) => n + 1);
+          }}
+          onContinue={() => {
+            setGuideHidden(true);
           }}
         />
       )}

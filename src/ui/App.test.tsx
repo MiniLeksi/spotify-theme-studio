@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createFakeAdapters, HEALTHY_ENVIRONMENT } from '../adapters/fake';
 import { App } from './App';
-import { SPICETIFY_INSTALL_COMMAND, TEXT } from './messages';
+import { GUIDE_TEXT, SPICETIFY_INSTALL_COMMAND, TEXT } from './messages';
 
 afterEach(cleanup);
 
@@ -113,6 +113,8 @@ describe('App', () => {
     const writeText = vi.fn(() => Promise.resolve());
     Object.assign(navigator, { clipboard: { writeText } });
     render(<App adapters={createFakeAdapters({ ...HEALTHY_ENVIRONMENT, spicetifyVersion: null })} />);
+    // The guide (I-005 U-04) covers the app first; these checks are about the status bar underneath it.
+    fireEvent.click(await screen.findByRole('button', { name: GUIDE_TEXT.continue }));
     await screen.findByText('Spicetify missing');
     expect(screen.getByText(/Open PowerShell, paste this command, press Enter/)).toBeTruthy();
     expect(screen.getByText(SPICETIFY_INSTALL_COMMAND)).toBeTruthy();
@@ -128,6 +130,7 @@ describe('App', () => {
   it('says how to copy by hand when Windows refuses the clipboard', async () => {
     Object.assign(navigator, { clipboard: { writeText: () => Promise.reject(new Error('NotAllowedError')) } });
     render(<App adapters={createFakeAdapters({ ...HEALTHY_ENVIRONMENT, spicetifyVersion: null })} />);
+    fireEvent.click(await screen.findByRole('button', { name: GUIDE_TEXT.continue }));
     fireEvent.click(await screen.findByRole('button', { name: TEXT.copy }));
     await screen.findByText(TEXT.copyFailed);
   });
