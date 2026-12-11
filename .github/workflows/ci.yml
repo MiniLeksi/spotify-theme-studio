@@ -104,6 +104,49 @@ jobs:
         env:
           PERF_MARGIN: 2 # shared GitHub machines are slower and noisier than the owner's PC; a 50 ms budget measured 50.4 ms once
 
+  # The real built app driven through its window. Needs its own recipe: the runner is an administrator and the app's web view cannot be
+  # reached while the app runs elevated (found 2026-12-11, I-012), so everything is built as administrator and the tests run as a
+  # throwaway ordinary user (scripts/system-as-ordinary-user.ps1).
+  system:
+    name: Built-app tests
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            src-tauri -> target/system-tests
+            tests/fixtures/fake-spicetify
+      - run: npm ci
+      - name: Install tauri-driver where every user can reach it
+        shell: powershell
+        run: |
+          cargo install tauri-driver --locked
+          New-Item -ItemType Directory C:\tools\bin -Force | Out-Null
+          Copy-Item "$env:USERPROFILE\.cargo\bin\tauri-driver.exe" C:\tools\bin
+          [Environment]::SetEnvironmentVariable('Path', [Environment]::GetEnvironmentVariable('Path','Machine') + ';C:\tools\bin', 'Machine')
+      - name: Build the app, the fake spicetify and fetch the Edge driver (as administrator)
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:CARGO_TARGET_DIR = "$PWD\src-tauri\target\system-tests"
+          # The test build may talk to the local fake update server over plain http (the real app may not); a file, because PowerShell mangles quotes.
+          $cfg = Join-Path $env:RUNNER_TEMP 'insecure-update.json'
+          Set-Content $cfg '{"plugins":{"updater":{"dangerousInsecureTransportProtocol":true}}}'
+          node node_modules\@tauri-apps\cli\tauri.js build --debug --no-bundle --config $cfg
+          if ($LASTEXITCODE -ne 0) { throw 'app build failed' }
+          Remove-Item Env:CARGO_TARGET_DIR
+          cargo build --quiet --manifest-path tests\fixtures\fake-spicetify\Cargo.toml
+          if ($LASTEXITCODE -ne 0) { throw 'fake spicetify build failed' }
+          powershell -NoProfile -ExecutionPolicy Bypass -File scripts\get-edgedriver.ps1
+      - name: Run the built-app tests as an ordinary user
+        shell: powershell
+        run: scripts\system-as-ordinary-user.ps1
+
   perf:
     name: Performance budgets
     runs-on: windows-latest

@@ -21,7 +21,7 @@ A leftover `vite` dev server from an earlier session may still run on port 1420 
 The GitHub repo also has a `LICENSE` (MIT, added by Stefan Marinkov on GitHub); the README still says "all rights reserved". **Owner to decide which is right.**
 
 **Releases work (2026-12-11):** `v0.4.0` and `v0.4.1` are on GitHub. **The owner installed `v0.4.0` and the one-click update to `v0.4.1` worked (verified on their PC); the owner's PC now has 0.4.1 installed via the installer.** I-011 is done. Type CI/build-only changes `build`, not `fix`, or they make a release.
-**CI (I-012):** U-02 done: `scripts/verify-release.ts` + `installer-smoke.yml` (install/start/uninstall on a clean machine, passed by hand). Their glue in `release.yml` ran for real on `v0.5.0` (all green). U-01: `ci.yml` runs 6 parallel jobs, all green; the built-app job lives apart in `system.yml` (by hand or weekly) because ( the app window does not start on GitHub's runner, see the intent for the next ideas). Rust is the longest job (9 min cold).
+**CI (I-012):** U-02 done: `scripts/verify-release.ts` + `installer-smoke.yml` (install/start/uninstall on a clean machine, passed by hand). Their glue in `release.yml` ran for real on `v0.5.0` (all green). U-01: `ci.yml` runs 6 parallel jobs, all green; the built-app job is back in `ci.yml` (it runs the tests as an ordinary user: the runner's administrator rights were the cause).
 
 **Waiting on the owner (ask via AskUserQuestion when awake, never while asleep, P16):**
 1. **Install** the `setup.exe` from the Releases page once and say it works (I-005 U-05 / M6); then the update bar for `v0.4.1` shows by itself.
@@ -41,7 +41,7 @@ every bug gets a red → green → red → green regression test (ADR-0012) · *
 | # | Unit | What happens | Owner needed? |
 |---|---|---|---|
 | 1 | I-011 | owner installs `v0.4.0`, sees the update to `v0.4.1`, presses the button; then I-011 `done: true` | yes |
-| 1b | **I-012** | U-01 to U-03 done. Open: make the built-app job work on GitHub (WebDriver `DevToolsActivePort`; the app itself starts there), split the Rust job (9 min cold), and check the first real release run (verify + smoke glue) | no |
+| 1b | **I-012** | done except the watch item (one-off browser timeouts); then `done: true` | no |
 | 2 | **M6** I-005 U-05 | owner installs from the Releases page, confirms the Start-menu shortcut, signs off; Claude runs the Release workflow with `1.0.0`; README status "v1.0.0 released"; intents `done: true` | yes |
 | 3 | I-008 U-06 | **Logo**: put the owner's picture in the app | yes (picture; owner said later) |
 | 4 | I-008 U-07 | **Theme Studio button inside Spotify** (Spicetify extension + a link that opens the app; needs an ADR) | yes (OK first) |

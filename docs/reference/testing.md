@@ -49,7 +49,7 @@
 | `scripts/verify-release.ts <tag>` | the installer, its `.sig` and `latest.json` are all there, agree on the version and signature, and the signature verifies against the public key inside the app (a failing release is pulled back to a draft) | tests: `tests/integration/verify-release.test.ts` (one real-release fixture in `tests/fixtures/release/`) |
 | `installer-smoke.yml` → `scripts/smoke-installer.ps1 -Tag <tag>` | the real installer installs silently with no admin question, the app starts and keeps running, Windows lists the right version, and the silent uninstall removes it all. **Runs only on GitHub** (the script refuses to run elsewhere: it uninstalls the app). Run it by hand from the Actions tab for any tag | workflow |
 
-The built-app tests are **not in the release path yet** (`.github/workflows/system.yml`: by hand or weekly): on GitHub's machine WebDriver cannot attach to the app window (`DevToolsActivePort file doesn't exist`), although the app itself starts fine there (the smoke test proves it).
+The built-app tests (`system` job in `ci.yml`) run in the release path. On GitHub's machine the runner is an administrator and the app's web view cannot be reached while the app runs elevated (`DevToolsActivePort file doesn't exist`), so the job builds everything as administrator and runs `npm run test:system` as a throwaway ordinary user (`scripts/system-as-ordinary-user.ps1`, which refuses to run off GitHub). On your PC `npm run test:system` is unchanged.
 
 ## 3. Performance budgets (fail the test if exceeded; 2× margin allowed on slow CI machines via `PERF_MARGIN`)
 
