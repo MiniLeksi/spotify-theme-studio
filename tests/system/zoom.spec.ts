@@ -1,6 +1,6 @@
 // Zoom in the REAL built app (I-010 U-01): the + button must zoom the webview so the page's CSS width shrinks,
 // exactly like a browser. This only works while the capability `core:webview:allow-set-webview-zoom` is granted.
-import { $, browser, expect } from '@wdio/globals';
+import { $, browser } from '@wdio/globals';
 
 const width = () => browser.execute(() => window.innerWidth);
 
