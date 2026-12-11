@@ -24,7 +24,7 @@ The owner wants confidence that every release builds and the installed app reall
 ### U-02: Installer build tests · status: done
 - [x] Artifact names, `latest.json` shape and the signature are checked. Evidence: `tests/integration/verify-release.test.ts` (19 tests; two deliberate breakages of the checker were caught; the same check passes on the real `v0.4.0` and `v0.4.1` with their real installer bytes; the real signature's key id equals the key in `tauri.conf.json`).
 - [x] Silent install, start, uninstall on a clean machine. Evidence: Installer smoke test run 48872009972 on GitHub (all 14 checks `ok` for `v0.4.1`).
-- [ ] **Not yet seen in a real release run:** the glue in `release.yml` (verify step, pull-back-to-draft, smoke job) is checked for syntax only; the next `feat`/`fix` push is its first real run. Check that run and tick this.
+- [x] The glue in `release.yml` ran for real. Evidence: release run 48879174901 (`feat(ui): add glass menus…`): all 6 CI jobs, Build/sign/publish, the verify step and the Installer smoke test succeeded, and `v0.5.0` was published; `node scripts/verify-release.ts v0.5.0` also passes by hand.
 ### U-03: Many-records UI and performance · status: done
 - [x] Seed many designs and favourites and fonts. Evidence: `src/adapters/manyRecords.testkit.ts` (`?pc=many-records`; 3 tests: valid, distinct, longest names, one damaged file).
 - [x] Perf budgets. Evidence: `tests/perf/many-records.perf.test.tsx` (3 tests; red with a deliberately slow `readSaved`, green restored).
