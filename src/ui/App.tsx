@@ -702,6 +702,10 @@ export function App({
             }}
             onRename={renameSaved}
             onDelete={deleteSaved}
+            onRestore={async () => {
+              const result = await adapters.restoreSpotify();
+              return result.ok ? null : result.error;
+            }}
           />
         )}
         {view === 'settings' && (

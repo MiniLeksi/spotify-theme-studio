@@ -26,9 +26,9 @@ Rules: [ADR-0007](../docs/adr/0007-spicetify-install-manual.md), [ADR-0016](../d
 - [x] The version of the last apply is stored. On launch, a mismatch shows "Spotify updated — re-apply your theme" with a Re-apply button. Evidence: Rust `store::tests::remembers_the_last_apply_and_its_spotify_version`, `regression_a_damaged_last_apply_note_reads_as_none`; system `remembers the last finished apply, and a failed apply does not overwrite it`; `App.updated.test.tsx` (3 tests); e2e `update-banner.spec.ts`.
 - [x] Testable with a faked adapter that reports a different version. Evidence: `createFakeAdapters(env, lastApply)` and the fake PC `?pc=spotify-updated`.
 
-### U-02: Restore original Spotify · Phase B · status: todo
+### U-02: Restore original Spotify · Phase B · status: done
 **Acceptance criteria:**
-- [ ] A button in My themes → confirm dialog (it restarts Spotify) → `spicetify restore` → success message.
+- [x] A button in My designs → confirm (it restarts Spotify) → `spicetify restore` → success message. Evidence: `App.restore.test.tsx` (asks first, restores, failure shown plainly without detail); e2e `restore.spec.ts`; system `restores through spicetify`.
 
 ### U-03: Plain-language errors · Phase B · status: todo
 **Acceptance criteria:**
@@ -49,3 +49,4 @@ Rules: [ADR-0007](../docs/adr/0007-spicetify-install-manual.md), [ADR-0016](../d
 | Date | Model | Units | Result | Commits |
 |---|---|---|---|---|
 | 2026-12-11 | Sonnet 5.5 | U-01 | Rust `last-apply.json` (written after a finished `spicetify_apply`; Spotify's version read from prefs, no extra process), command `read_last_apply`, adapter `readLastApply`, fake + `?pc=spotify-updated`, banner in `App.tsx` (re-applies the saved design with the remembered id, else the last applied one). **Decision:** Re-apply button only when a design is known; otherwise the banner says to pick one and press Apply. **Bug found by the system test:** my first version asked `spicetify -v` after apply (an extra recorded call, broke `one-colour.spec`); red → fixed by reading prefs directly → green. Review (inline): no blockers | this commit |
+| 2026-12-11 | Sonnet 5.5 | U-02 | Restore section at the bottom of My designs (`onRestore` prop, `DESIGNS_TEXT.restore*`). Review: failure goes through `ERROR_MESSAGES` only. No blockers | this commit |

@@ -289,6 +289,14 @@ export const DESIGNS_TEXT = {
   damaged: 'Damaged: this file cannot be used.',
   damagedWhy: 'What is wrong',
   forName: (name: string) => `Actions for ${name}`,
+  restoreHeading: 'Go back to the original Spotify',
+  restoreHelp: 'Takes all of Theme Studio’s changes out of Spotify. Your saved designs stay here.',
+  restore: 'Restore original Spotify',
+  restoreAsk: 'This puts Spotify back to normal and restarts it, so your music stops for a moment. Go ahead?',
+  restoreYes: 'Yes, restore',
+  restoreNo: 'Not now',
+  restoring: 'Restoring… Spotify is restarting.',
+  restored: 'Done. Spotify is back to normal.',
 } as const;
 
 /** The Templates gallery and mixing (I-003 U-02, U-04). */

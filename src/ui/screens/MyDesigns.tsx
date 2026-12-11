@@ -1,7 +1,8 @@
 // My designs (I-009 U-02): save what the owner is making under a name, then switch between saved designs with one click.
 
 import { useState } from 'react';
-import { DESIGNS_TEXT as T } from '../messages';
+import type { AppError } from '../../adapters';
+import { DESIGNS_TEXT as T, ERROR_MESSAGES } from '../messages';
 import { checkName, type SavedEntry } from '../myDesigns';
 
 export type SaveOutcome = { ok: true; name: string } | { ok: false };
@@ -19,6 +20,7 @@ export function MyDesigns({
   onEdit,
   onRename,
   onDelete,
+  onRestore,
 }: {
   entries: SavedEntry[];
   loadFailed: boolean;
@@ -28,12 +30,15 @@ export function MyDesigns({
   onEdit: (id: string) => void;
   onRename: (id: string, name: string) => Promise<boolean>;
   onDelete: (id: string) => Promise<boolean>;
+  /** Puts Spotify back to normal (it restarts); resolves with the failure, or null when it worked. */
+  onRestore: () => Promise<AppError | null>;
 }) {
   const [name, setName] = useState('');
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const [renaming, setRenaming] = useState<{ id: string; text: string } | null>(null);
   const [renameError, setRenameError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
+  const [restore, setRestore] = useState<'idle' | 'asking' | 'working' | 'done' | AppError>('idle');
   const names = entries.flatMap((e) => ('theme' in e ? [e.theme.name] : []));
 
   async function save() {
@@ -243,6 +248,56 @@ export function MyDesigns({
           );
         })}
       </ul>
+
+      <section className="restore" aria-labelledby="restore-title">
+        <h3 id="restore-title" className="field-label">
+          {T.restoreHeading}
+        </h3>
+        <p>{T.restoreHelp}</p>
+        {restore === 'asking' ? (
+          <div className="design-actions" role="group" aria-label={T.restoreAsk}>
+            <span>{T.restoreAsk}</span>
+            <button
+              type="button"
+              className="small"
+              onClick={() => {
+                setRestore('working');
+                void onRestore().then((error) => {
+                  setRestore(error ?? 'done');
+                });
+              }}
+            >
+              {T.restoreYes}
+            </button>
+            <button
+              type="button"
+              className="small"
+              onClick={() => {
+                setRestore('idle');
+              }}
+            >
+              {T.restoreNo}
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            className="small"
+            disabled={restore === 'working'}
+            onClick={() => {
+              setRestore('asking');
+            }}
+          >
+            {T.restore}
+          </button>
+        )}
+        <p role="status" className={typeof restore === 'object' ? 'field-error' : 'field-label'}>
+          {restore === 'working' && T.restoring}
+          {restore === 'done' && T.restored}
+          {typeof restore === 'object' &&
+            `${ERROR_MESSAGES[restore.kind].message} ${ERROR_MESSAGES[restore.kind].action}`}
+        </p>
+      </section>
     </section>
   );
 }
