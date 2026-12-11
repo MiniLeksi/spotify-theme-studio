@@ -90,3 +90,26 @@ test('The studio with every menu open fits from 320 to 1440 px, also with large 
     expect(await sideways(page), `studio: spill at ${String(width)}`).toBeLessThanOrEqual(0);
   }
 });
+
+test("regression: the program's own colours (open menu, Apply, glow) do not change when a Spotify colour is picked", async ({
+  page,
+}) => {
+  await page.goto('/?start=colour');
+  // Colours ease in over 180 ms; measure the settled values, not a frame in the middle of a transition.
+  await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; }' });
+  const look = () =>
+    page.evaluate(() => {
+      const css = (sel: string, prop: 'backgroundImage' | 'boxShadow' | 'backgroundColor') =>
+        getComputedStyle(document.querySelector(sel) as Element)[prop];
+      return [
+        css('.dock-section-open .dock-toggle', 'backgroundImage'),
+        css('.apply', 'backgroundImage'),
+        css('.apply', 'boxShadow'),
+        css('.desk', 'backgroundImage'),
+        css('.stage', 'backgroundImage'),
+      ];
+    });
+  const before = await look();
+  await page.locator('input[type=color]').fill('#ff7a1a');
+  expect(await look()).toEqual(before);
+});

@@ -142,6 +142,17 @@ describe('the menus on the left', () => {
   });
 });
 
+describe('the program keeps its own theme', () => {
+  it("regression: picking a Spotify colour never recolours the program's own window", async () => {
+    await open('colour');
+    const desk = document.querySelector<HTMLElement>('.desk') as HTMLElement;
+    const before = desk.getAttribute('style') ?? '';
+    fireEvent.change(screen.getByRole('textbox', { name: TEXT.hexLabel }), { target: { value: 'FF7A1A' } });
+    expect(desk.getAttribute('style') ?? '').toBe(before);
+    expect(desk.style.getPropertyValue('--seed')).toBe(''); // the colour belongs to the Spotify preview only
+  });
+});
+
 describe('the bottom bar', () => {
   it('shows the Spotify and Spicetify versions as plain small text, with no dots', async () => {
     await open();

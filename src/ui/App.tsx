@@ -2,9 +2,8 @@
 // folds away) and one Spotify preview in the middle that shows the changes of every menu at once. Settings is the only other page.
 // Everything the owner reads comes from messages.ts.
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Adapters, AppError, Environment, LastApply, UpdateInfo, WindowControls } from '../adapters';
-import { labelOn } from '../engine/contrast';
 import { usedFonts } from '../engine/fonts';
 import { PARTS, type PartId } from '../engine/parts';
 import { enforcePartReadability } from '../engine/partStyles';
@@ -666,7 +665,6 @@ export function App({
     }
   }
 
-  const seedStyle = { '--seed': choice.seed, '--on-seed': labelOn(choice.seed) } as CSSProperties;
   const hexValid = normaliseHex(hexText) !== null;
 
   /** What the last Apply said, in plain words (shown beside the Apply button, and on Home beside "Apply again"). */
@@ -712,7 +710,7 @@ export function App({
   }
 
   return (
-    <div className={win ? 'desk desk-framed' : 'desk'} style={seedStyle}>
+    <div className={win ? 'desk desk-framed' : 'desk'}>
       {win && <TitleBar window={win} zoom={settings.zoom} onZoom={changeZoom} />}
       {win && greeting && settings.welcome && (
         <Welcome

@@ -6,7 +6,7 @@ http://localhost:4317). Every UI unit (I-002 U-06, I-006, I-003, I-004, I-007) f
 ## 1. Theme Studio's own window: "Mixing desk" (prototype 1, option B)
 
 **Concept:** *Theme Studio feels like a studio mixing console, because the owner is tuning their music player.* Dark graphite hardware,
-real-looking faders, and one small glowing light in the colour being designed.
+real-looking faders, (the glowing light was removed in I-014).
 
 | Token | Value | Use |
 |---|---|---|
@@ -18,15 +18,15 @@ real-looking faders, and one small glowing light in the colour being designed.
 | `--desk-well` | `#0f1012` | Fader wells, segmented-control wells (inset shadow) |
 | `--desk-text` | `#d9dbe0` | Body text |
 | `--desk-muted` | `#9a9da6` | Labels, inactive tabs |
-| `--seed` | the colour being designed | the soft glow behind the window, the lit (open) menu, the Apply button, focus rings |
+| `--accent` (older name `--seed`) | the app theme's text colour, **never** the colour being designed for Spotify (owner, 2026-12-12) | the soft glow behind the window, the lit (open) menu, the Apply button, focus rings |
 | `--ok` | `#3ddc84` | Status lights (Spotify ready, Spicetify ready) |
 
 - **Type:** display **Big Shoulders Display** (600/800, uppercase, letter-spacing 0.04–0.06em) for the logo, panel titles and the Apply button;
   text **Figtree** (400/600/700). Both are free (SIL Open Font License) and are **bundled with the app** (no internet needed at runtime).
 - **Shapes:** two radii only: 6 px (controls) and 14 px (window, preview). Depth language: inset wells + hairlines; one soft glow, only on the Apply button. The top bar is a house icon, the name and a gear icon (2026-12-12, I-014); the old LED dot is gone.
 - **Controls:** faders (horizontal sliders with a metal-look cap) for every continuous value; segmented switches for choices (Dark/Light, compare mode).
-- **Signature moment:** the Apply button and the tile icons take the colour being designed and follow it live as the owner picks.
-- **One page (I-015, 2026-12-12):** two near-black rounded cards (22 px) on a soft glow in the colour being designed, after the owner's reference picture. Left card: the **menus** (*Start a design*: One colour, Photo, Templates · *Fine-tune*: Part editor, Icons, Menus · *Yours*: My designs), each a row with a line icon (`src/ui/glyphs.tsx`), a short note of what is set in it, and a chevron; clicking drops it open in place (lit with a gradient like the reference's active item), clicking again folds it. Any number can be open, and folding never undoes a change. Middle card: *Live preview*, the Spotify look-alike showing every change at once, with **Compare** and the pill **Apply** (and its answer) at its top right. The Part editor swaps the preview for the compare view while it is open. Pills for buttons, round dark house and gear buttons in the top bar. The bottom bar shows the Spotify and Spicetify versions as small plain text (no dots; a line that is not ready turns orange). Scroll bars are slim, rounded and in the app theme's colours (lit in the design colour on hover). Styles: `src/ui/studio.css` (after `app.css`); component `src/ui/DockSection.tsx`.
+- **Signature moment:** the Spotify preview repaints live as the owner picks. The program's own window does not follow the colour (P25): it keeps its app theme.
+- **One page (I-015, 2026-12-12):** two near-black rounded cards (22 px) on a soft glow in the program's own theme colour, after the owner's reference picture. Left card: the **menus** (*Start a design*: One colour, Photo, Templates · *Fine-tune*: Part editor, Icons, Menus · *Yours*: My designs), each a row with a line icon (`src/ui/glyphs.tsx`), a short note of what is set in it, and a chevron; clicking drops it open in place (lit with a gradient like the reference's active item), clicking again folds it. Any number can be open, and folding never undoes a change. Middle card: *Live preview*, the Spotify look-alike showing every change at once, with **Compare** and the pill **Apply** (and its answer) at its top right. The Part editor swaps the preview for the compare view while it is open. Pills for buttons, round dark house and gear buttons in the top bar. The bottom bar shows the Spotify and Spicetify versions as small plain text (no dots; a line that is not ready turns orange). Scroll bars are slim, rounded and in the app theme's colours (lit in the design colour on hover). Styles: `src/ui/studio.css` (after `app.css`); component `src/ui/DockSection.tsx`.
 - **Motion:** 150–200 ms ease-out on tab/selection changes; fader caps move without animation (direct manipulation); respects reduced-motion.
 
 ## 2. Generated themes on Spotify (prototype 2)

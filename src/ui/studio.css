@@ -1,9 +1,16 @@
-/* The one-page studio (I-015, the owner's reference picture of 2026-12-12): a soft glow in the colour being designed behind two
+/* The one-page studio (I-015, the owner's reference picture of 2026-12-12): a soft glow in the program's own theme colour behind two
    near-black rounded cards. Left: the menus (each drops open and folds away). Middle: the Spotify preview with Apply at its top right.
-   Loaded after app.css, so it restyles the window shell and leaves the Spotify look-alike itself untouched. The colours still come
-   from the app theme's --desk-* variables and from --seed, so Settings' app themes keep working. */
+   Loaded after app.css, so it restyles the window shell and leaves the Spotify look-alike itself untouched. The colours come only
+   from the app theme's --desk-* variables (through --accent), so Settings' app themes keep working and the colour picked for
+   Spotify never recolours the program. */
 
 :root {
+  /* The program's own accent. It comes from the app theme (Settings), never from the colour being designed for Spotify: that colour
+     is only ever drawn inside the preview. --seed and --on-seed are the older names of these two, still used by app.css. */
+  --accent: var(--desk-text);
+  --on-accent: var(--desk-900);
+  --seed: var(--accent);
+  --on-seed: var(--on-accent);
   --card: var(--desk-well);
   --card-line: color-mix(in oklab, var(--desk-line) 70%, transparent);
   --r-card: 22px;
@@ -14,8 +21,8 @@
 
 .desk {
   background:
-    radial-gradient(900px 520px at 12% -8%, color-mix(in oklab, var(--seed, #888) 20%, transparent), transparent 65%),
-    radial-gradient(800px 480px at 100% 105%, color-mix(in oklab, var(--seed, #888) 13%, transparent), transparent 65%),
+    radial-gradient(900px 520px at 12% -8%, color-mix(in oklab, var(--accent) 9%, transparent), transparent 65%),
+    radial-gradient(800px 480px at 100% 105%, color-mix(in oklab, var(--accent) 6%, transparent), transparent 65%),
     linear-gradient(160deg, var(--desk-700), var(--desk-850) 55%, var(--desk-900));
 }
 
@@ -54,8 +61,8 @@
 }
 
 .bar-icon-active {
-  background: color-mix(in oklab, var(--seed, #888) 22%, var(--card));
-  border-color: color-mix(in oklab, var(--seed, #888) 55%, var(--card-line));
+  background: color-mix(in oklab, var(--accent) 12%, var(--card));
+  border-color: color-mix(in oklab, var(--accent) 35%, var(--card-line));
   box-shadow: none;
 }
 
@@ -163,8 +170,8 @@
 .dock-section-open > .dock-head .dock-toggle {
   background: linear-gradient(
     90deg,
-    color-mix(in oklab, var(--seed, #888) 38%, var(--desk-700)),
-    color-mix(in oklab, var(--seed, #888) 6%, transparent)
+    color-mix(in oklab, var(--accent) 16%, var(--desk-700)),
+    color-mix(in oklab, var(--accent) 6%, transparent)
   );
   color: #fff;
 }
@@ -292,7 +299,7 @@
   padding: 18px 20px 20px;
   overflow: hidden;
   background:
-    radial-gradient(520px 260px at 50% 0%, color-mix(in oklab, var(--seed, #888) 14%, transparent), transparent 70%),
+    radial-gradient(520px 260px at 50% 0%, color-mix(in oklab, var(--accent) 7%, transparent), transparent 70%),
     var(--card);
   border: 1px solid var(--card-line);
   border-radius: var(--r-card);
@@ -359,8 +366,8 @@
 }
 
 .tool-on {
-  border-color: color-mix(in oklab, var(--seed, #888) 60%, var(--card-line));
-  background: color-mix(in oklab, var(--seed, #888) 28%, var(--card));
+  border-color: color-mix(in oklab, var(--accent) 45%, var(--card-line));
+  background: color-mix(in oklab, var(--accent) 14%, var(--card));
 }
 
 .apply-area {
@@ -377,15 +384,15 @@
 .apply {
   padding: 11px 24px;
   border-radius: var(--r-pill);
-  background: linear-gradient(135deg, color-mix(in oklab, var(--seed, #888) 70%, #fff), var(--seed, #888));
+  background: linear-gradient(135deg, var(--accent), color-mix(in oklab, var(--accent) 78%, var(--desk-muted)));
   font: 700 calc(15px * var(--text-scale, 1)) / 1 var(--text);
   letter-spacing: 0.01em;
   text-transform: none;
-  box-shadow: 0 8px 24px -10px var(--seed, #888);
+  box-shadow: 0 8px 24px -12px color-mix(in oklab, var(--accent) 70%, transparent);
 }
 
 .apply:hover:not(:disabled) {
-  box-shadow: 0 10px 30px -8px var(--seed, #888);
+  box-shadow: 0 10px 30px -10px color-mix(in oklab, var(--accent) 80%, transparent);
 }
 
 /* ---- Narrow windows: the menus above, the preview below ---- */
@@ -449,7 +456,7 @@
 
 .desk {
   --scroll-thumb: color-mix(in oklab, var(--desk-muted) 38%, var(--desk-700));
-  --scroll-thumb-hover: color-mix(in oklab, var(--seed, #888) 55%, var(--desk-muted));
+  --scroll-thumb-hover: color-mix(in oklab, var(--accent) 55%, var(--desk-muted));
 }
 
 .desk ::-webkit-scrollbar {
