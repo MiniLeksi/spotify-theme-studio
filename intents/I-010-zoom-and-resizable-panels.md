@@ -15,7 +15,7 @@ The owner asked (2026-12-11) for zoom + and − buttons that scale the whole win
 ### U-01: Zoom buttons · status: built
 - [x] − 100 % + in the title bar and in Settings; Ctrl and + / − / 0; remembered; 50 % to 300 %. Evidence: `zoom.test.ts`, `App.zoom.test.tsx`, `TitleBar.test.tsx`, e2e `zoom.spec.ts` (CSS zoom in a plain page).
 - [x] The real window zooms its webview (`getCurrentWebview().setZoom`, permission `core:webview:allow-set-webview-zoom` added). Evidence: `windowControls.test.ts` (mocked).
-- [ ] **System test in the built app:** zoom in, check `window.innerWidth` shrinks (the layout reflows like a browser) and that removing the permission makes it fail (red → green → red → green). Not done yet.
+- [x] **System test in the built app:** zoom in, `window.innerWidth` shrinks and returns on zoom out. Evidence: `tests/system/zoom.spec.ts` green; red with `core:webview:allow-set-webview-zoom` removed ("zooming in did not shrink window.innerWidth"); green again after restoring it.
 
 ### U-02: Resizable left panel · status: built
 - [x] A drag edge (mouse, arrow keys, Home / double-click to reset) on the colour, photo and part-editor screens; width 200 to 720 px, remembered; the panel and its text scale with the width (`zoom: var(--panel-grow)`); hidden when the layout stacks (≤ 760 px). Evidence: `PanelResizer.test.tsx`, `App.zoom.test.tsx`, e2e `dragging the edge…`, `…keyboard in the part editor…`, `…phone width…`.

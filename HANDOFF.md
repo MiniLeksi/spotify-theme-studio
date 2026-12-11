@@ -32,7 +32,6 @@ every bug gets a red → green → red → green regression test (ADR-0012).
 | 1 | I-008 U-06 | **Logo**: put the owner's picture in the app (the ChatGPT prompt was already given) | yes (picture) |
 | 2 | I-008 U-07 | **Theme Studio button inside Spotify** (Spicetify extension + a link that opens the app; needs an ADR) | yes (OK first) |
 | 3 | I-008 U-08 | **App name**: owner picks from the list, changed in one place (`APP_TITLE`) | yes (pick) |
-| 3b | I-010 U-01 | **System test of the real zoom** (built app: zoom in, `innerWidth` shrinks; red-green-red-green by removing the `core:webview:allow-set-webview-zoom` permission); then ask the owner to look at zoom and the resizable panel | no |
 | 4 | **M4** I-004 sign-off | `npm run test:all`, real-Spotify check of a photo design with wallpaper (restarts Spotify), owner OK, tag `v0.4.0` | yes (Spotify restart, sign-off) |
 | 5 | **M5** I-007 U-02…U-05 | **Icons and logo**: ≥ 3 icon packs, upload (SVG cleaned by a new `sanitiseSvg`) and online icon search, desktop shortcut icon, tutorial `change-icons.md`, sign-off, tag `v0.5.0` | yes (sign-off) |
 | 6 | **M6** I-005 U-01…U-05 | **Never stuck**: "Spotify updated, re-apply" banner, Restore button, plain-language errors on every screen, environment guide screen, `npm run build` (installed app), sign-off, tag `v1.0.0`, README status "v1.0.0 released" | yes (sign-off) |
