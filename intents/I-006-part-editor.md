@@ -1,6 +1,6 @@
 # I-006: Click any part of Spotify and restyle it
 
-- Status: in-progress (U-01, U-02 done in Phase A; U-03…U-06 are Phase B, contract below)
+- Status: done (M2, `v0.2.0`, 2026-12-11); follow-up U-07 (force option) added at the owner's request
 - Milestone: M2 (`v0.2.0`) · Phase: engine A (Opus), UI B (Sonnet)
 - Related ADRs: 0001, 0005, 0011, 0014
 
@@ -70,10 +70,16 @@ through `enforcePartReadability`; the "Part editor" entry in the top strip.
 - [x] Compare view switchable between the three prototype layouts (owner pick): close-up + big preview (default), three side by side, before/after slider. Evidence: `App.compare.test.tsx` → `starts as close-up…`, `side by side shows three different states…`, `the slider layout overlays Original Spotify (or the kept version)…`, `Keep change makes the kept version follow the change; Undo drops a change`
 - [x] Playwright e2e: select part → change font → compare shows three different states. Evidence: e2e `compare: three layouts, and Keep / Undo…` (size change; font change is covered at unit level by `App.fonts.test.tsx` since the fake's font file is a stand-in) and `fonts: pick a built-in font…`
 
-### U-06: Real-Spotify check + tutorial + M2 · Phase B · status: todo
+### U-06: Real-Spotify check + tutorial + M2 · Phase B · status: done
 **Acceptance criteria:**
-- [ ] Real-Spotify acceptance checklist (`reference/testing.md` §5) extended with one screenshot per part group; done with the owner's OK.
-- [ ] `docs/tutorials/restyle-a-part.md`. The owner confirms M2. Tag `v0.2.0`.
+- [x] Real-Spotify acceptance checklist (`reference/testing.md` §5) done with the owner's OK. Evidence: two checks on 2026-12-11 (the first failed and led to the selector fix, see the bolt log); the second showed song titles in the chosen serif and purple, round player buttons purple, the big play button a clean green circle. Screenshots stay off the public repo; the owner's answers are in the owner log. Parts not covered by the owner's check (headings, tiles, lyrics, settings text, durations) stay `[inferred]` in `reference/parts.md`.
+- [x] `docs/tutorials/restyle-a-part.md`. The owner confirmed M2 ("yes it works", dialog 2026-12-11). Tag `v0.2.0`.
+
+### U-07: "Force" checkbox on every setting · Phase B · status: todo
+**Delivers:** a checkbox per part setting group (and for the global font) that makes the part win over Spotify's own styling on everything it covers (selector plus all descendants, `!important`). Needs one optional field on a part style (`force`), recorded in ADR-0019.
+**Acceptance criteria:**
+- [ ] Ticking "Force" on Everything's font makes every element inside Spotify's window use it (render test + real-Spotify check).
+- [ ] Unticked parts behave exactly as before (snapshots unchanged).
 
 ## Bolt log
 | Date | Model | Units | Result | Commits |
