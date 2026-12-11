@@ -20,12 +20,11 @@ Set it with `gh secret set TAURI_SIGNING_PRIVATE_KEY --repo MiniLeksi/spotify-th
 A leftover `vite` dev server from an earlier session may still run on port 1420 (not started by Claude; if e2e shows a blank page, `touch src/ui/App.tsx`).
 The GitHub repo also has a `LICENSE` (MIT, added by Stefan Marinkov on GitHub); the README still says "all rights reserved". **Owner to decide which is right.**
 
-**Release pipeline status (update):** the owner allowed it and the signing secret was set at 18:47 UTC on 2026-12-11. The run queued after that (for `0a385bb`) is the first that can sign; expect release `v0.4.0` with installer, `.sig` and `latest.json`. Check `gh run list` / the Releases page, tick I-011 U-04 only when the three files are there. (The run started before the secret may have failed at signing: that is expected.)
-
-**Release pipeline status (earlier):** the first run failed (a real bug, fixed in `fca1975`: version stamp now comes after the check); the signing secret is still missing, so the build step cannot pass yet. **Also fixed late:** the Photo sliders were only ~70 px wide (felt like they did not slide); name and value now share a line and the slider spans the panel (regression test in `panel-fit.spec.ts`).
+**Releases work (2026-12-11):** `v0.4.0` and `v0.4.1` are on GitHub (installer + `.sig` + `latest.json`), made by the pipeline; the signing secret is set. **The owner can now install `v0.4.0` from the Releases page and press Update now when the app offers `v0.4.1`.** Note: type CI/build-only changes `build`, not `fix`, or they make a release.
+**CI (I-012 U-01):** `ci.yml` runs 7 parallel jobs (all green except the quarantined built-app job: the app window does not start on GitHub's runner, see the intent for the next ideas). Rust is the longest job (9 min cold).
 
 **Waiting on the owner (ask via AskUserQuestion when awake, never while asleep, P16):**
-1. **Allow the signing secret** (above) so the first release can be made, then **install** the `setup.exe` from the Releases page once and say it works (I-005 U-05 / M6). After a second release the owner can see the update banner for real.
+1. **Install** the `setup.exe` from the Releases page once and say it works (I-005 U-05 / M6); then the update bar for `v0.4.1` shows by itself.
 2. **Sign-off for `v1.0.0`** after using the installed app (Claude then runs the Release workflow by hand with version `1.0.0`, flags the intents `done: true`).
 3. **Logo picture** (I-008 U-06, owner said it can wait), **OK for a Theme Studio button inside Spotify** (U-07, needs an ADR first), **pick of the app name** (U-08).
 4. Decide the licence line (above).
@@ -40,8 +39,8 @@ every bug gets a red → green → red → green regression test (ADR-0012) · *
 
 | # | Unit | What happens | Owner needed? |
 |---|---|---|---|
-| 1 | I-011 U-03/U-04 | set the signing secret, make the first release, check its three files, prove the next push makes a second one (and a docs-only push makes none) | yes (allow the secret) |
-| 1b | **I-012** | **owner's new request:** full parallel CI on GitHub, installer build tests, perf, many-records UI (`intents/I-012-ci-and-build-confidence.md`); the release job should wait for all of it | no |
+| 1 | I-011 | owner installs `v0.4.0`, sees the update to `v0.4.1`, presses the button; then I-011 `done: true` | yes |
+| 1b | **I-012** | **owner's request:** U-01 built (parallel CI); next: fix the built-app job on the runner, split Rust into clippy + tests, **U-02 installer build tests** (name, JSON, signature, silent install + start + uninstall), **U-03 many-records UI + perf** (200+ designs, 100+ favourites, long names) | no |
 | 2 | **M6** I-005 U-05 | owner installs from the Releases page, confirms the Start-menu shortcut, signs off; Claude runs the Release workflow with `1.0.0`; README status "v1.0.0 released"; intents `done: true` | yes |
 | 3 | I-008 U-06 | **Logo**: put the owner's picture in the app | yes (picture; owner said later) |
 | 4 | I-008 U-07 | **Theme Studio button inside Spotify** (Spicetify extension + a link that opens the app; needs an ADR) | yes (OK first) |
