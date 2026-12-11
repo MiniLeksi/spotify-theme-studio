@@ -495,3 +495,38 @@ describe('renderSpicetifyTheme: the force flag (ADR-0019)', () => {
     expect(css).not.toContain(BOOST);
   });
 });
+
+describe('glass menus in user.css (I-013, ADR-0021)', () => {
+  const css = (overrides: Partial<Theme> = {}) => renderSpicetifyTheme(spotifyGreen(overrides)).userCss;
+
+  it('regression: a design without the menus setting, and one set to Normal, render exactly the same text as before', () => {
+    expect(css({ menus: { style: 'normal', clarity: 0.5, blur: 10 } })).toBe(css());
+    expect(css()).not.toContain('Glass menus');
+  });
+
+  it('a frosted design gets the glass section, and nothing else in the file changes', () => {
+    const plain = css();
+    const glass = css({ menus: { style: 'frosted', clarity: 0.45, blur: 14 } });
+    expect(glass).toContain('/* 7b. Glass menus');
+    expect(glass).toContain('backdrop-filter: blur(14px)');
+    expect(glass.replace(/\n\/\* 7b\. Glass menus[\s\S]*?\n\}\n\.main-contextMenu-tippy,[\s\S]*?\n\}\n/, '')).toBe(
+      plain,
+    );
+  });
+
+  it('the glass section comes after the wallpaper and before the part styles, so the owner’s own menu colour (a part) still wins', () => {
+    const photo = renderSpicetifyTheme(
+      spotifyGreen({
+        menus: { style: 'tinted', clarity: 0.35, blur: 0 },
+        wallpaper: { enabled: true, image: 'images/a.jpg', blur: 16, dim: 0.55, filter: 'original', grain: 0 },
+        parts: { 'context-menu': { colour: '#ff0000' } },
+      }),
+      { wallpaper: 'data:image/jpeg;base64,AAAA' },
+    ).userCss;
+    const at = (text: string) => photo.indexOf(text);
+    expect(at('/* 7. Photo wallpaper')).toBeGreaterThan(-1);
+    expect(at('/* 7b. Glass menus')).toBeGreaterThan(at('/* 7. Photo wallpaper'));
+    expect(at('/* 7b. Glass menus')).toBeLessThan(at('/* 8. Part styles'));
+    expect(at('/* 8. Part styles')).toBeGreaterThan(-1);
+  });
+});

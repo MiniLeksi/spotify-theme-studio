@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { oneColourDesign, START_CHOICE, withParts } from './design';
+import { oneColourDesign, START_CHOICE, withMenus, withParts } from './design';
 
 const base = oneColourDesign(START_CHOICE, '2026-12-11T00:00:00.000Z');
 
@@ -21,5 +21,20 @@ describe('withParts', () => {
     const themed = withParts(base, {}, fonts);
     expect(themed.id).toBe(base.id);
     expect(themed.fonts).toEqual(fonts);
+  });
+});
+
+describe('withMenus (glass menus, I-013)', () => {
+  const base = oneColourDesign(START_CHOICE, '2026-12-11T10:00:00Z');
+
+  it('puts the chosen menu look on the design', () => {
+    const look = { style: 'frosted', clarity: 0.45, blur: 14 } as const;
+    expect(withMenus(base, look).menus).toEqual(look);
+  });
+
+  it('regression: choosing Normal on a design that was loaded with glass menus removes them (no old setting lingers)', () => {
+    const loaded = { ...base, menus: { style: 'tinted', clarity: 0.35, blur: 0 } } as typeof base;
+    const normal = withMenus(loaded, undefined);
+    expect('menus' in normal).toBe(false);
   });
 });

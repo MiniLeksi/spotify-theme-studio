@@ -12,6 +12,7 @@ Contrast is the WCAG 2.x ratio `(L1 + 0.05) / (L2 + 0.05)` on relative luminance
 | C4 | label on `button` (the engine picks black or white, whichever is higher: `labelOn`) | `button` | **4.5** (always met: the worst case, where black and white tie, is ≈ 4.58) |
 | C5 | `text` | `highlight`, `selected-row` background tint, checked at **full strength** (any translucent tint over `main` only adds contrast with `text`, so full strength is the worst case whatever opacity Spicetify uses) | **4.5** |
 | C6 | `text` **and** `subtext`, wallpaper on | every colour extracted from the photo, after the look's filter, under every layer text sits on: the frame (`sidebar` at `dim`), the main panel, the player bar and hover rows; film grain at both extremes (black and white at its strength), Faded's vignette at none and full | **7.0** (`text`), **4.5** (`subtext`) |
+| C7 | `text` **and** `subtext`, glass menus on | the menu colour (`main-elevated`, plus the accent wash for Tinted) composited at the menu's opacity over each design colour that can sit behind it (`main`, `sidebar`, `player`, `highlight`, `card`, `selected-row`; the photo is already kept readable by C6) | **7.0** (`text`), **4.5** (`subtext`). Fix: the engine makes the menu less see-through (`readableClarity`); it never changes colours. Artwork behind a menu cannot be modelled, so a menu is always at least 15 % opaque |
 
 ## Fixing algorithm
 

@@ -12,6 +12,8 @@ import { labelOn } from '../engine/contrast';
 import type { FontRef, Theme, WallpaperFilter } from '../engine/theme';
 import { GRAIN_MAX_ALPHA, photoFilterCss, VIGNETTE_ALPHA } from '../engine/wallpaper';
 import type { PreviewIcons } from './iconPacks';
+import type { MenuLook } from '../engine/menus';
+import { menuPreviewStyle } from './menuPreview';
 import { previewStyle } from './partPreview';
 import { TEXT } from './messages';
 
@@ -63,6 +65,8 @@ export interface PreviewParts {
   wallpaper?: PreviewWallpaper;
   /** The owner's chosen icons, drawn in their places (a plain stand-in is drawn where none is chosen). */
   icons?: PreviewIcons;
+  /** The glass look of pop-up menus (I-013); the menu is drawn see-through when it is Frosted or Tinted. */
+  menus?: MenuLook;
 }
 
 /**
@@ -80,6 +84,7 @@ export function SpotifyPreview({
   onSelect,
   wallpaper,
   icons = {},
+  menus,
   label = TEXT.previewLabel,
   testId = 'preview',
 }: { colours: Colours; label?: string; testId?: string } & PreviewParts) {
@@ -114,6 +119,8 @@ export function SpotifyPreview({
     );
   };
 
+  const glass = menuPreviewStyle(colours, menus);
+  const menuPart = part('context-menu');
   const root = part('everything');
   return (
     <div
@@ -238,7 +245,12 @@ export function SpotifyPreview({
           ))}
         </div>
         <div className="sp-extras">
-          <span className="sp-menu" {...part('context-menu')}>
+          <span
+            className={glass ? 'sp-menu sp-menu-glass' : 'sp-menu'}
+            {...menuPart}
+            style={{ ...glass, ...menuPart.style }}
+            data-glass={glass ? menus?.style : undefined}
+          >
             <span className="sp-text">Add to queue</span>
             <span className="sp-text">Share</span>
           </span>

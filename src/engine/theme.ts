@@ -5,6 +5,7 @@
 import { parseHex } from './colour';
 import type { Mode } from './contrast';
 import { isIconId, type IconId } from './icons';
+import { MENU_BLUR_MAX, MENU_CLARITY_MAX, MENU_STYLES, type MenuLook } from './menus';
 import { isPartId, type PartId } from './parts';
 import { err, ok, type Result } from './result';
 import { ROLES, type Colours } from './roles';
@@ -102,6 +103,8 @@ export interface Theme {
   mode: Mode;
   colours: Colours;
   wallpaper?: Wallpaper;
+  /** Glass menus (ADR-0021). Absent means Normal: the design renders exactly as it did before this field existed. */
+  menus?: MenuLook;
   parts: Partial<Record<PartId, PartStyle>>;
   fonts: FontRef[];
   icons: Partial<Record<IconId, IconRef>>;
@@ -270,6 +273,7 @@ export function parseTheme(input: unknown): Result<Theme, string[]> {
   const colours = c.object(raw, 'colours', 'colours');
   if (colours) for (const role of ROLES) c.hex(colours, role, `colours.${role}`);
   if (Object.hasOwn(raw, 'wallpaper')) checkWallpaper(c, raw);
+  if (Object.hasOwn(raw, 'menus')) checkMenus(c, raw);
   const fontIds = checkFonts(c, raw);
   checkParts(c, raw, fontIds);
   checkIcons(c, raw);
@@ -336,6 +340,14 @@ function checkWallpaper(c: Checker, raw: Json): void {
   c.number(w, 'dim', 'wallpaper.dim', 0, 0.9);
   c.oneOf(w, 'filter', 'wallpaper.filter', WALLPAPER_FILTERS);
   c.number(w, 'grain', 'wallpaper.grain', 0, 1);
+}
+
+function checkMenus(c: Checker, raw: Json): void {
+  const m = c.object(raw, 'menus', 'menus');
+  if (!m) return;
+  c.oneOf(m, 'style', 'menus.style', MENU_STYLES);
+  c.number(m, 'clarity', 'menus.clarity', 0, MENU_CLARITY_MAX);
+  c.number(m, 'blur', 'menus.blur', 0, MENU_BLUR_MAX);
 }
 
 /** Returns the ids of the fonts listed, so parts can be checked against them. */

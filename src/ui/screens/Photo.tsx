@@ -29,7 +29,7 @@ export interface PhotoScreenProps {
   onLook: (patch: Partial<WallpaperLook>) => void;
 }
 
-function Range(props: {
+export function Range(props: {
   label: string;
   value: number;
   min: number;

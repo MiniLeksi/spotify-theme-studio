@@ -10,13 +10,14 @@ import { enforcePartReadability } from '../engine/partStyles';
 import { renderSpicetifyTheme } from '../engine/render';
 import { serialiseTheme, type FontRef, type PartStyle, type Theme } from '../engine/theme';
 import { previewFontFaces } from './fontFaces';
-import { normaliseHex, oneColourDesign, START_CHOICE, withParts, type OneColourChoice } from './design';
+import { normaliseHex, oneColourDesign, START_CHOICE, withMenus, withParts, type OneColourChoice } from './design';
 import {
   APP_TITLE,
   ERROR_MESSAGES,
   APP_UPDATE_TEXT,
   UPDATED_TEXT,
   ICONS_TEXT,
+  MENUS_TEXT,
   COMPARE_TEXT,
   DESIGNS_TEXT,
   HOME_TEXT,
@@ -70,6 +71,8 @@ import { stepZoom } from './zoom';
 import { Welcome } from './Welcome';
 import { EnvironmentGuide } from './screens/EnvironmentGuide';
 import { Icons } from './screens/Icons';
+import { Menus } from './screens/Menus';
+import type { MenuLook } from '../engine/menus';
 import type { IconPainter } from './iconPainter';
 import { iconDataUri, parsePackAsset, previewIcons } from './iconPacks';
 import { ICON_IDS, type IconId } from '../engine/icons';
@@ -98,7 +101,7 @@ type EnvironmentState = { state: 'checking' } | { state: 'known'; environment: E
 const UPDATE_CHECK_MS = 6 * 60 * 60 * 1000;
 
 /** The screens the top bar switches between. */
-export type View = 'home' | 'templates' | 'photo' | 'colour' | 'parts' | 'icons' | 'designs' | 'settings';
+export type View = 'home' | 'templates' | 'photo' | 'colour' | 'parts' | 'icons' | 'menus' | 'designs' | 'settings';
 
 export function App({
   adapters,
@@ -144,6 +147,8 @@ export function App({
   const [kept, setKept] = useState<Theme['parts']>({});
   const [fonts, setFonts] = useState<FontRef[]>([]);
   const [icons, setIcons] = useState<Theme['icons']>({});
+  // Glass menus (I-013): like the icons, applied as chosen (not part of the change in progress). Undefined is Normal.
+  const [menus, setMenus] = useState<MenuLook | undefined>();
   const [fontFiles, setFontFiles] = useState<Record<string, string>>({});
   const [selected, setSelected] = useState<PartId>('song-titles');
   const [copy, setCopy] = useState<'idle' | 'copied' | 'failed'>('idle');
@@ -165,10 +170,16 @@ export function App({
     () => photoBuilt?.theme ?? baseOverride ?? oneColourDesign(choice, new Date(0).toISOString()),
     [choice, baseOverride, photoBuilt],
   );
-  const design = useMemo(() => ({ ...withParts(base, parts, fonts), icons }), [base, parts, fonts, icons]);
+  const design = useMemo(
+    () => withMenus({ ...withParts(base, parts, fonts), icons }, menus),
+    [base, parts, fonts, icons, menus],
+  );
   // Notes about the selected part only (the engine's wording starts with the part's name).
   // The icons are not part of the "change in progress" (they are applied as chosen), so the kept design wears them too.
-  const current = useMemo(() => ({ ...withParts(base, kept, fonts), icons }), [base, kept, fonts, icons]);
+  const current = useMemo(
+    () => withMenus({ ...withParts(base, kept, fonts), icons }, menus),
+    [base, kept, fonts, icons, menus],
+  );
   const original = useMemo(() => oneColourDesign(START_CHOICE, new Date(0).toISOString()), []);
   const pending = JSON.stringify(parts) !== JSON.stringify(kept);
   const partNotes = useMemo(
@@ -558,6 +569,7 @@ export function App({
       setKept(theme.parts);
       setFonts(theme.fonts);
       setIcons(theme.icons);
+      setMenus(theme.menus);
       setApply({ state: 'idle' });
       setView('photo');
       return;
@@ -579,6 +591,7 @@ export function App({
     setKept(theme.parts);
     setFonts(theme.fonts);
     setIcons(theme.icons);
+    setMenus(theme.menus);
     setApply({ state: 'idle' });
     setView('colour');
   }
@@ -749,6 +762,16 @@ export function App({
           </button>
           <button
             type="button"
+            className={view === 'menus' ? 'source source-active' : 'source'}
+            aria-current={view === 'menus' ? 'page' : undefined}
+            onClick={() => {
+              setView('menus');
+            }}
+          >
+            {MENUS_TEXT.nav}
+          </button>
+          <button
+            type="button"
             className={view === 'designs' ? 'source source-active' : 'source'}
             aria-current={view === 'designs' ? 'page' : undefined}
             onClick={() => {
@@ -776,7 +799,7 @@ export function App({
       </header>
 
       <main className="bench">
-        {(view === 'colour' || view === 'photo' || view === 'parts' || view === 'icons') && (
+        {(view === 'colour' || view === 'photo' || view === 'parts' || view === 'icons' || view === 'menus') && (
           <PanelResizer
             width={settings.panelWidth}
             onChange={(panelWidth) => {
@@ -833,6 +856,7 @@ export function App({
             {...(iconPainter ? { painter: iconPainter } : {})}
           />
         )}
+        {view === 'menus' && <Menus look={menus} colours={design.colours} onChange={setMenus} />}
         {view === 'designs' && (
           <MyDesigns
             entries={saved}
@@ -967,7 +991,7 @@ export function App({
 
         <section
           className="stage"
-          hidden={view !== 'colour' && view !== 'parts' && view !== 'photo' && view !== 'icons'}
+          hidden={view !== 'colour' && view !== 'parts' && view !== 'photo' && view !== 'icons' && view !== 'menus'}
         >
           {view === 'parts' ? (
             <div className="stage-column">
@@ -1011,6 +1035,7 @@ export function App({
               parts={design.parts}
               fonts={design.fonts}
               icons={shownIcons}
+              {...(design.menus ? { menus: design.menus } : {})}
               {...(photo && design.wallpaper?.enabled
                 ? {
                     wallpaper: {

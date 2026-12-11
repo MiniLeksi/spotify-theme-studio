@@ -3,7 +3,7 @@ done: false
 ---
 # I-013: Glass menus (see-through pop-up menus)
 
-- Status: planned, owner's look questions answered (2026-12-11); not started
+- Status: built, waiting for the owner's real-Spotify check (U-03)
 - Milestone: after M6 · Phase: B (Sonnet)
 - Related ADRs: ADR-0021 (the format addition, owner said yes), ADR-0018 (hooks from recorded fixtures), ADR-0005 (readability)
 
@@ -23,17 +23,19 @@ The owner (2026-12-11, idea X6) wants Spotify's "more options" three-dots menu a
 - The owner checks it in the real Spotify (the three dots, a right-click, with and without a photo wallpaper), because Spotify's own menu classes can differ from what the fixtures show.
 
 ## Units
-### U-01: The `menus` field, its CSS and its readability rule · status: todo
-- [ ] `Theme.menus` optional; `parseTheme` validates and explains; absent = unchanged output (snapshot of every template unchanged).
-- [ ] `renderSpicetifyTheme` emits the menu CSS (backdrop blur for frosted, tint for tinted) only when the style is not normal; recorded hooks for the menu classes added to the fixtures (ADR-0018).
-- [ ] Readability enforced for the worst backdrop; `adjustments` says when raised.
-- [ ] Docs: `theme-file-format.md`, `engine-api.md`.
-### U-02: The controls and the preview · status: todo
-- [ ] A Menus section: three choices, sliders, plain words; e2e journey; no sideways spill at any panel width and zoom (P22).
-- [ ] The preview look-alike shows the menu; compare view works.
+### U-01: The `menus` field, its CSS and its readability rule · status: done
+- [x] `Theme.menus` optional; `parseTheme` validates and explains; absent = unchanged output. Evidence: `theme.test.ts` ("menus …": round-trip, regression for old designs, 6 plain-word errors); `render.test.ts` ("regression: a design without the menus setting, and one set to Normal, render exactly the same text as before"; the existing snapshot is unchanged).
+- [x] `renderSpicetifyTheme` emits section 7b only for Frosted/Tinted, after the wallpaper and before the part styles. Evidence: `menus.test.ts`, `render.test.ts`. Hooks: `[data-encore-id="menu"]`, `.main-contextMenu-menu`, `.main-contextMenu-tippy(Wrapper)` are all in the recorded 1.3.13.2972 fixtures (the ADR-0018 integration test passes).
+- [x] Readability (new rule C7): `readableClarity`. Evidence: `menus.test.ts` (dark and light designs, clearest-that-works, never above the ask); red when the limit is ignored (4 tests failed), green restored. The UI says so with a note instead of silently changing the slider.
+- [x] Docs: `theme-file-format.md`, `engine-api.md`, `readability-rules.md` (C7).
+### U-02: The controls and the preview · status: done
+- [x] A Menus screen (top bar, beside Icons): three choices, See-through and Blur sliders (Blur for Frosted only), plain words. Evidence: `App.menus.test.tsx` (7 tests), `tests/e2e/menus.spec.ts` (real browser, screenshots looked at), `panel-fit.spec.ts` now covers the Menus screen at every width and zoom (P22).
+- [x] The look-alike shows the menu in the chosen look; the compare view too (`Compare.tsx`). Evidence: `menuPreview.test.ts`, `SpotifyPreview` `data-glass`.
+- [x] Regression: loading a glass design then choosing Normal leaves no old setting (`design.parts.test.ts` red with the bug put back, green restored).
 ### U-03: Real Spotify check · status: todo
 - [ ] The owner applies a design with each style, in the real Spotify, with and without a photo wallpaper, and signs off. Claude asks before restarting Spotify.
 
 ## Bolt log
 | Date | Model | Units | Result | Commits |
 |---|---|---|---|---|
+| 2026-12-11 | Sonnet 5.5 (Phase B) | U-01, U-02 | Engine (menus.ts, theme field, render section 7b, rule C7), Menus screen, preview, docs, tutorial. Tests first; engine and UI mutations caught. **Not checked in the real Spotify yet (U-03).** Review (inline): no blockers; should-fix noted: Spotify's real menu class names beyond the two hooks are unverified until the owner looks. | this commit |

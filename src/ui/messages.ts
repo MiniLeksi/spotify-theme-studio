@@ -237,6 +237,23 @@ export const WELCOME_TEXT = {
 } as const;
 
 /** The Icons screen (I-007 U-02). */
+/** The Menus screen's words (I-013). */
+export const MENUS_TEXT = {
+  nav: 'Menus',
+  title: 'Menus',
+  intro: 'Make Spotify’s pop-up menus (the three dots and the right-click menu) see-through.',
+  styleLabel: 'Menu style',
+  styles: { normal: 'Normal', frosted: 'Frosted glass', tinted: 'Tinted' },
+  hints: {
+    normal: 'Spotify’s menus keep their solid colour.',
+    frosted: 'See-through with a soft blur of what is behind.',
+    tinted: 'See-through, washed with the design’s accent colour.',
+  },
+  clarity: 'See-through',
+  blur: 'Blur',
+  raised: 'A little less see-through than you asked, so the text stays easy to read.',
+} as const;
+
 export const ICONS_TEXT = {
   nav: 'Icons',
   title: 'Icons',

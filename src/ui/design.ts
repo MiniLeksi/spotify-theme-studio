@@ -1,6 +1,7 @@
 // Turning the One-colour controls into a design (I-002 U-06). Pure: the screen calls it on every colour change.
 
 import type { Mode } from '../engine/contrast';
+import type { MenuLook } from '../engine/menus';
 import { enforcePartReadability } from '../engine/partStyles';
 import { schemeFromSeed } from '../engine/scheme';
 import { SCHEMA_VERSION, type Theme } from '../engine/theme';
@@ -65,4 +66,17 @@ export function oneColourDesign(choice: OneColourChoice, now: string): Theme {
 export function withParts(design: Theme, parts: Theme['parts'], fonts: Theme['fonts']): Theme {
   const fix = enforcePartReadability(parts, design.colours, design.mode);
   return { ...design, parts: fix.parts, fonts, adjustments: [...design.adjustments, ...fix.notes] };
+}
+
+/**
+ * The design with this menu look, replacing whatever menu look it carried (a loaded design may already have one). Undefined is
+ * Normal: the design then has no `menus` at all, so it renders exactly as designs did before glass menus (ADR-0021).
+ *
+ * @example
+ * withMenus(design, { style: 'frosted', clarity: 0.45, blur: 14 }).menus?.style; // 'frosted'
+ */
+export function withMenus(design: Theme, menus: MenuLook | undefined): Theme {
+  const copy: Theme = { ...design };
+  delete copy.menus;
+  return menus ? { ...copy, menus } : copy;
 }

@@ -33,6 +33,11 @@ Photos, fonts and icons used by a design are copied into Theme Studio's data fol
     "filter": "original",           // original | black-and-white | duotone | vivid | faded
     "grain": 0                      // 0–1 film grain strength: grey noise drawn at grain × 20 % opacity (readability-rules.md C6)
   },
+  "menus": {                        // optional (ADR-0021); absent = Normal, the design renders exactly as before
+    "style": "frosted",             // "normal" | "frosted" | "tinted"
+    "clarity": 0.45,                // 0–0.85: how see-through the menus are (the engine may lower it for readability, rule C7)
+    "blur": 14                      // px, 0–40; used by "frosted" only
+  },
   "parts": {                        // per-part looks; keys = part ids from src/engine/parts.ts; every field optional
     "song-titles": {
       "font": "inter",              // an id from "fonts" below

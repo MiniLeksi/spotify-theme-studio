@@ -4,7 +4,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { png } from './png';
 
-const VIEWS = ['colour', 'photo', 'parts', 'icons', 'designs', 'settings', 'templates', 'home'] as const;
+const VIEWS = ['colour', 'photo', 'parts', 'icons', 'menus', 'designs', 'settings', 'templates', 'home'] as const;
 
 async function problems(page: Page): Promise<string[]> {
   return page.evaluate(() => {

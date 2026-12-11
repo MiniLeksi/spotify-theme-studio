@@ -206,6 +206,18 @@ const parsed = parseTheme(JSON.parse(json));                  // ok, or the list
 | `parseTheme` | function | `parseTheme(input: unknown): Result<Theme, string[]>` | Every problem in plain words; "damaged" designs in My designs |
 | `serialiseTheme` | function | `serialiseTheme(theme: Theme): string` | Drops `builtIn`; pass the result to `saveDesign` |
 
+### `src/engine/menus.ts`
+| Export | Kind | Signature | Notes |
+|---|---|---|---|
+| `MENU_STYLES` | const | `['normal', 'frosted', 'tinted']` | Glass menus (I-013, [ADR-0021](../adr/0021-menu-style-on-designs.md)) |
+| `MenuStyle` | type | one of `MENU_STYLES` | |
+| `MenuLook` | interface | `{ style: MenuStyle; clarity: number; blur: number }` | The theme's optional `menus`; absent = Normal |
+| `MENU_DEFAULTS` | const | `{ frosted: { clarity: 0.45, blur: 14 }, tinted: { clarity: 0.35, blur: 0 } }` | First strengths when a look is picked |
+| `MENU_CLARITY_MAX` | const | `0.85` | The menu colour is always at least 15 % opaque |
+| `MENU_BLUR_MAX` | const | `40` | px |
+| `readableClarity` | function | `readableClarity(colours: Colours, look: MenuLook): number` | Rule C7: the clearest the look may be while text (7:1) and secondary text (4.5:1) stay readable over every colour the design can show behind the menu; never more than asked; 0 for Normal |
+| `renderMenuCss` | function | `renderMenuCss(colours: Colours, look: MenuLook): string` | Section 7b of `user.css`; empty for Normal. Used by `renderSpicetifyTheme` |
+
 ### `src/engine/mix.ts`
 | Export | Kind | Signature | Notes |
 |---|---|---|---|

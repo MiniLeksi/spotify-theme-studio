@@ -386,3 +386,44 @@ describe('the force flag on a part style (ADR-0019)', () => {
     expect(again.ok && again.value.parts['song-titles']?.force).toBe(true);
   });
 });
+
+describe('menus (glass menus, ADR-0021): one optional field, format stays v1', () => {
+  const withMenus = (menus: unknown): unknown => ({ ...minimal(), menus });
+
+  it('accepts and round-trips a frosted and a tinted look unchanged', () => {
+    for (const menus of [
+      { style: 'frosted', clarity: 0.45, blur: 14 },
+      { style: 'tinted', clarity: 0.35, blur: 0 },
+      { style: 'normal', clarity: 0, blur: 0 },
+    ]) {
+      const parsed = parseTheme(withMenus(menus));
+      expect(parsed.ok && parsed.value.menus).toEqual(menus);
+      const again = parseTheme(JSON.parse(serialiseTheme({ ...minimal(), menus } as Theme)));
+      expect(again.ok && again.value.menus).toEqual(menus);
+    }
+  });
+
+  it('regression: a design saved before glass menus still opens, has no menus, and is written back without them', () => {
+    const parsed = parseTheme(JSON.parse(serialiseTheme(minimal())));
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) {
+      expect('menus' in parsed.value).toBe(false);
+      expect(serialiseTheme(parsed.value)).not.toContain('menus');
+    }
+  });
+
+  it.each([
+    [
+      { style: 'glass', clarity: 0.4, blur: 5 },
+      'menus.style must be one of "normal", "frosted", "tinted", not "glass".',
+    ],
+    [{ style: 'frosted', clarity: 0.95, blur: 5 }, 'menus.clarity must be a number from 0 to 0.85, not 0.95.'],
+    [{ style: 'frosted', clarity: -0.1, blur: 5 }, 'menus.clarity must be a number from 0 to 0.85, not -0.1.'],
+    [{ style: 'frosted', clarity: 0.4, blur: 50 }, 'menus.blur must be a number from 0 to 40, not 50.'],
+    [{ clarity: 0.4, blur: 5 }, 'menus.style is missing.'],
+    [true, 'menus must be an object.'],
+  ])('explains a bad menus value in plain words: %j', (menus, message) => {
+    const parsed = parseTheme(withMenus(menus));
+    expect(parsed.ok ? [] : parsed.error).toContain(message);
+  });
+});

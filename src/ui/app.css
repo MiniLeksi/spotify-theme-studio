@@ -2174,3 +2174,11 @@ button {
 .sp-controls .sp-pause .sp-ico {
   color: var(--spice-player);
 }
+
+/* Glass menus (I-013): with a glass look the look-alike's menu floats over the cards so the glass has something to show through. */
+.sp-menu.sp-menu-glass {
+  position: relative;
+  z-index: 2;
+  margin-top: -7rem;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}

@@ -1,0 +1,87 @@
+// Glass menus (I-013, ADR-0021): the CSS for the owner's two see-through looks and the rule that keeps menu text readable.
+import { describe, expect, it } from 'vitest';
+import { contrastRatio } from './contrast';
+import { MENU_DEFAULTS, readableClarity, renderMenuCss, type MenuLook } from './menus';
+import { TEMPLATES } from './templates';
+
+const base = (TEMPLATES[0] as (typeof TEMPLATES)[number]).colours;
+const frosted: MenuLook = { style: 'frosted', ...MENU_DEFAULTS.frosted };
+const tinted: MenuLook = { style: 'tinted', ...MENU_DEFAULTS.tinted };
+
+const mix = (top: string, under: string, alpha: number): string => {
+  const p = (h: string, i: number) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16);
+  const c = (i: number) =>
+    Math.round(alpha * p(top, i) + (1 - alpha) * p(under, i))
+      .toString(16)
+      .padStart(2, '0');
+  return `#${c(0)}${c(1)}${c(2)}`;
+};
+
+describe('renderMenuCss', () => {
+  it('writes nothing for the Normal style, so existing designs render exactly as before', () => {
+    expect(renderMenuCss(base, { style: 'normal', clarity: 0.5, blur: 20 })).toBe('');
+  });
+
+  it('frosted glass: a see-through menu colour with the photo-style blur behind it, on both of Spotify’s menu hooks', () => {
+    const css = renderMenuCss(base, { style: 'frosted', clarity: 0.4, blur: 18 });
+    expect(css).toContain('[data-encore-id="menu"]');
+    expect(css).toContain('.main-contextMenu-menu');
+    expect(css).toContain('backdrop-filter: blur(18px)');
+    expect(css).toMatch(/background-color: rgba\(var\(--spice-rgb-main-elevated\), 0\.6\) !important/);
+  });
+
+  it('tinted: see-through in the design’s accent colour, with no blur', () => {
+    const css = renderMenuCss(base, { style: 'tinted', clarity: 0.35, blur: 30 });
+    expect(css).toContain('rgba(var(--spice-rgb-button),');
+    expect(css).not.toContain('blur(');
+    expect(css).toMatch(/rgba\(var\(--spice-rgb-main-elevated\), 0\.65\)/);
+  });
+
+  it('keeps the pop-up wrapper around the menu see-through too', () => {
+    expect(renderMenuCss(base, frosted)).toContain('.main-contextMenu-tippy');
+  });
+
+  it('never makes a menu more see-through than the readable limit, whatever the file asks for', () => {
+    const awful = { ...base, 'main-elevated': '#ffffff', sidebar: '#ffffff', main: '#ffffff' }; // text is light on white: unreadable at any clarity
+    const css = renderMenuCss(awful, { style: 'frosted', clarity: 0.85, blur: 10 });
+    expect(css).toMatch(/rgba\(var\(--spice-rgb-main-elevated\), 1\)/);
+  });
+});
+
+describe('readableClarity (the menu’s readability rule)', () => {
+  it('leaves a readable choice alone', () => {
+    expect(readableClarity(base, frosted)).toBe(frosted.clarity);
+    expect(readableClarity(base, tinted)).toBe(tinted.clarity);
+  });
+
+  it('is zero for the Normal style (nothing to adjust)', () => {
+    expect(readableClarity(base, { style: 'normal', clarity: 0.5, blur: 0 })).toBe(0);
+  });
+
+  it('lowers the clarity until text is readable even over the lightest backdrop the design can show', () => {
+    // Light text on a dark menu, over a pure white sidebar: a very clear menu would show white behind white text.
+    const colours = { ...base, text: '#ffffff', subtext: '#e0e0e0', 'main-elevated': '#202020', sidebar: '#ffffff' };
+    const got = readableClarity(colours, { style: 'frosted', clarity: 0.85, blur: 10 });
+    expect(got).toBeLessThan(0.85);
+    const at = (clarity: number) => mix(colours['main-elevated'], '#ffffff', 1 - clarity);
+    expect(contrastRatio(colours.text, at(got))).toBeGreaterThanOrEqual(7);
+    expect(contrastRatio(colours.subtext, at(got))).toBeGreaterThanOrEqual(4.5);
+    // …and it is the clearest that works: one step clearer fails.
+    const clearer = got + 0.01;
+    const fails = contrastRatio(colours.text, at(clearer)) < 7 || contrastRatio(colours.subtext, at(clearer)) < 4.5;
+    expect(fails).toBe(true);
+  });
+
+  it('works the same way for a light design (dark text; the worst backdrop is the darkest colour)', () => {
+    const colours = { ...base, text: '#000000', subtext: '#202020', 'main-elevated': '#f0f0f0', sidebar: '#000000' };
+    const got = readableClarity(colours, { style: 'frosted', clarity: 0.85, blur: 10 });
+    expect(got).toBeLessThan(0.85);
+    expect(contrastRatio(colours.text, mix('#f0f0f0', '#000000', 1 - got))).toBeGreaterThanOrEqual(7);
+  });
+
+  it('never returns more clarity than was asked for', () => {
+    for (const clarity of [0, 0.2, 0.5, 0.85]) {
+      expect(readableClarity(base, { style: 'frosted', clarity, blur: 5 })).toBeLessThanOrEqual(clarity);
+    }
+  });
+});
