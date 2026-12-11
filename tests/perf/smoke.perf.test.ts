@@ -1,6 +1,6 @@
 // Smoke test for the perf harness itself (I-002 U-08). The real budgets (testing.md §3) get their own
 // tests as the engine functions arrive (U-02 onwards).
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { expectWithinBudget, medianMs, perfMargin } from './budget';
 
 describe('perf harness', () => {
@@ -23,9 +23,18 @@ describe('perf harness', () => {
   });
 
   it('reads PERF_MARGIN and rejects nonsense instead of silently disabling budgets', () => {
-    expect(perfMargin(undefined)).toBe(1);
+    expect(perfMargin('')).toBe(1);
     expect(perfMargin('2')).toBe(2);
     expect(() => perfMargin('0.5')).toThrow(/PERF_MARGIN/);
     expect(() => perfMargin('fast')).toThrow(/PERF_MARGIN/);
+  });
+
+  it('regression: with no argument it reads the environment, whatever the machine has set', () => {
+    // CI sets PERF_MARGIN=2; a test that assumed "unset" failed there (2026-12-11).
+    vi.stubEnv('PERF_MARGIN', '');
+    expect(perfMargin()).toBe(1);
+    vi.stubEnv('PERF_MARGIN', '3');
+    expect(perfMargin()).toBe(3);
+    vi.unstubAllEnvs();
   });
 });
