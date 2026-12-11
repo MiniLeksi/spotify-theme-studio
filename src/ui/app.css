@@ -2057,11 +2057,15 @@ button {
   min-width: 0;
 }
 
+/* A slider needs room to slide: the name and the value share the first line, the slider has the whole width below. */
 .panel .slider-row {
-  grid-template-columns: minmax(3.5em, 6em) minmax(0, 1fr) minmax(3em, 4.5em);
+  grid-template-columns: minmax(0, 1fr) auto;
+  row-gap: var(--space-1);
 }
 
 .panel .slider-row input[type='range'] {
+  grid-column: 1 / -1;
+  grid-row: 2;
   min-width: 0;
   width: 100%;
 }

@@ -68,3 +68,31 @@ for (const view of VIEWS) {
     }
   });
 }
+
+test('regression: the Photo sliders are long enough to slide with the mouse at the normal panel width, text size and zoom', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1300, height: 900 });
+  for (const font of ['figtree', 'typewriter']) {
+    await page.addInitScript((f) => {
+      window.localStorage.setItem(
+        'theme-studio.settings',
+        JSON.stringify({ welcome: false, font: f, textSize: 'large' }),
+      );
+    }, font);
+    await page.goto('/?start=photo');
+    await page.getByLabel('Choose a picture').setInputFiles({
+      name: 'a.png',
+      mimeType: 'image/png',
+      buffer: png(96, 64, [200, 40, 40], [30, 60, 160]),
+    });
+    await page.getByRole('checkbox', { name: /Show my picture/ }).check();
+    for (const name of [/Blur/, /Darken/, /grain/i]) {
+      const box = await page.getByRole('slider', { name }).boundingBox();
+      expect(box?.width ?? 0, `${font} ${String(name)}`).toBeGreaterThanOrEqual(140);
+    }
+    await page.evaluate(() => {
+      window.localStorage.clear();
+    });
+  }
+});

@@ -20,6 +20,8 @@ Set it with `gh secret set TAURI_SIGNING_PRIVATE_KEY --repo MiniLeksi/spotify-th
 A leftover `vite` dev server from an earlier session may still run on port 1420 (not started by Claude; if e2e shows a blank page, `touch src/ui/App.tsx`).
 The GitHub repo also has a `LICENSE` (MIT, added by Stefan Marinkov on GitHub); the README still says "all rights reserved". **Owner to decide which is right.**
 
+**Release pipeline status:** the first run failed (a real bug, fixed in `fca1975`: version stamp now comes after the check); the signing secret is still missing, so the build step cannot pass yet. **Also fixed late:** the Photo sliders were only ~70 px wide (felt like they did not slide); name and value now share a line and the slider spans the panel (regression test in `panel-fit.spec.ts`).
+
 **Waiting on the owner (ask via AskUserQuestion when awake, never while asleep, P16):**
 1. **Allow the signing secret** (above) so the first release can be made, then **install** the `setup.exe` from the Releases page once and say it works (I-005 U-05 / M6). After a second release the owner can see the update banner for real.
 2. **Sign-off for `v1.0.0`** after using the installed app (Claude then runs the Release workflow by hand with version `1.0.0`, flags the intents `done: true`).
@@ -37,6 +39,7 @@ every bug gets a red → green → red → green regression test (ADR-0012) · *
 | # | Unit | What happens | Owner needed? |
 |---|---|---|---|
 | 1 | I-011 U-03/U-04 | set the signing secret, make the first release, check its three files, prove the next push makes a second one (and a docs-only push makes none) | yes (allow the secret) |
+| 1b | **I-012** | **owner's new request:** full parallel CI on GitHub, installer build tests, perf, many-records UI (`intents/I-012-ci-and-build-confidence.md`); the release job should wait for all of it | no |
 | 2 | **M6** I-005 U-05 | owner installs from the Releases page, confirms the Start-menu shortcut, signs off; Claude runs the Release workflow with `1.0.0`; README status "v1.0.0 released"; intents `done: true` | yes |
 | 3 | I-008 U-06 | **Logo**: put the owner's picture in the app | yes (picture; owner said later) |
 | 4 | I-008 U-07 | **Theme Studio button inside Spotify** (Spicetify extension + a link that opens the app; needs an ADR) | yes (OK first) |

@@ -34,5 +34,6 @@ as the work, and the commit body carries `Refs: I-NNN/U-NN`.
 | [I-009 Home, My designs, favourites](I-009-home-my-designs-favourites.md) | with M3 | B (Sonnet) | **done** 2026-12-11 |
 | [I-010 Zoom and resizable left panel](I-010-zoom-and-resizable-panels.md) | with M4 | B (Sonnet) | built and system-tested in the real app; owner confirmed zoom and panel work (2026-12-11) |
 | [I-011 Releases and one-click updates](I-011-releases-and-one-click-updates.md) | M6 | B (Sonnet) | in progress (U-01, U-02 done; pipeline next) |
+| [I-012 CI and build confidence](I-012-ci-and-build-confidence.md) | M6 | B (Sonnet) | todo (requested 2026-12-11) |
 
 New intent? Copy [`_template.md`](_template.md).
