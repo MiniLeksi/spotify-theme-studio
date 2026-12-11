@@ -29,3 +29,4 @@ Rules:
 | [0017](0017-window-fonts-from-fontsource.md) | Ship the app window's fonts inside the app, from the Fontsource npm packages | Accepted | Claude (download approved by the owner) |
 | [0018](0018-spotify-hooks-from-recorded-fixtures.md) | Reach Spotify's parts only through hooks recorded from the owner's Spotify version (extends ADR-0014) | Accepted | Claude |
 | [0019](0019-force-option-on-part-styles.md) | A `force` option on part styles (one optional field, format stays v1) | Accepted | owner (shape: Claude) |
+| [0020](0020-releases-and-one-click-updates.md) | Releases on GitHub for every feature commit, one-click self-update (narrows ADR-0002) | Accepted | owner (shape: Claude) |
