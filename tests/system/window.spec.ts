@@ -19,8 +19,11 @@ describe('Theme Studio title bar', () => {
     await $('[aria-label="Maximize"]').click();
     await expect($('[aria-label="Restore"]')).toBeDisplayed();
     const maximised = await browser.getWindowSize();
-    expect(maximised.width).toBeGreaterThanOrEqual(before.width);
-    expect(maximised.width * maximised.height).toBeGreaterThan(before.width * before.height - 1);
+    // "Fills the screen": on a small screen (GitHub's machine is 1024 wide, the app opens 1280 wide) the maximised window is
+    // smaller than the opening one, so the comparison is against what the screen can hold (a few pixels of window border allowed).
+    const room = await browser.execute(() => ({ w: window.screen.availWidth, h: window.screen.availHeight }));
+    expect(maximised.width).toBeGreaterThanOrEqual(Math.min(before.width, room.w) - 16);
+    expect(maximised.height).toBeGreaterThanOrEqual(Math.min(before.height, room.h) - 16);
 
     await $('[aria-label="Restore"]').click();
     await expect($('[aria-label="Maximize"]')).toBeDisplayed();
