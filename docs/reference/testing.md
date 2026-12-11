@@ -41,6 +41,16 @@
 - **Test names describe behaviour:** `"keeps subtext readable on a white photo wallpaper"`, not `"test3"`.
 - No tautological tests (asserting the mock returns what you told it to) and no tests coupled to implementation details (`tdd` skill).
 
+### GitHub CI and the release checks (I-012)
+`.github/workflows/ci.yml` runs every level above in parallel jobs on a clean Windows machine (static, unit, integration, Rust, browser journeys in 2 shards, performance, built-app). `release.yml` publishes only when they are green. After publishing, two more checks read the release back:
+
+| Check | What it proves | Where |
+|---|---|---|
+| `scripts/verify-release.ts <tag>` | the installer, its `.sig` and `latest.json` are all there, agree on the version and signature, and the signature verifies against the public key inside the app (a failing release is pulled back to a draft) | tests: `tests/integration/verify-release.test.ts` (one real-release fixture in `tests/fixtures/release/`) |
+| `installer-smoke.yml` → `scripts/smoke-installer.ps1 -Tag <tag>` | the real installer installs silently with no admin question, the app starts and keeps running, Windows lists the right version, and the silent uninstall removes it all. **Runs only on GitHub** (the script refuses to run elsewhere: it uninstalls the app). Run it by hand from the Actions tab for any tag | workflow |
+
+The built-app job (`system`) is **not blocking yet**: on GitHub's machine WebDriver cannot attach to the app window (`DevToolsActivePort file doesn't exist`), although the app itself starts fine there (the smoke test proves it).
+
 ## 3. Performance budgets (fail the test if exceeded; 2× margin allowed on slow CI machines via `PERF_MARGIN`)
 
 | What | Budget |

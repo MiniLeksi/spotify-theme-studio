@@ -20,8 +20,8 @@ Set it with `gh secret set TAURI_SIGNING_PRIVATE_KEY --repo MiniLeksi/spotify-th
 A leftover `vite` dev server from an earlier session may still run on port 1420 (not started by Claude; if e2e shows a blank page, `touch src/ui/App.tsx`).
 The GitHub repo also has a `LICENSE` (MIT, added by Stefan Marinkov on GitHub); the README still says "all rights reserved". **Owner to decide which is right.**
 
-**Releases work (2026-12-11):** `v0.4.0` and `v0.4.1` are on GitHub (installer + `.sig` + `latest.json`), made by the pipeline; the signing secret is set. **The owner can now install `v0.4.0` from the Releases page and press Update now when the app offers `v0.4.1`.** Note: type CI/build-only changes `build`, not `fix`, or they make a release.
-**CI (I-012 U-01):** `ci.yml` runs 7 parallel jobs (all green except the quarantined built-app job: the app window does not start on GitHub's runner, see the intent for the next ideas). Rust is the longest job (9 min cold).
+**Releases work (2026-12-11):** `v0.4.0` and `v0.4.1` are on GitHub. **The owner installed `v0.4.0` and the one-click update to `v0.4.1` worked (verified on their PC); the owner's PC now has 0.4.1 installed via the installer.** I-011 is done. Type CI/build-only changes `build`, not `fix`, or they make a release.
+**CI (I-012):** U-02 done: `scripts/verify-release.ts` + `installer-smoke.yml` (install/start/uninstall on a clean machine, passed by hand). Their glue in `release.yml` is **unexercised until the next feat/fix release: check that run.** U-01: `ci.yml` runs 7 parallel jobs (all green except the quarantined built-app job: the app window does not start on GitHub's runner, see the intent for the next ideas). Rust is the longest job (9 min cold).
 
 **Waiting on the owner (ask via AskUserQuestion when awake, never while asleep, P16):**
 1. **Install** the `setup.exe` from the Releases page once and say it works (I-005 U-05 / M6); then the update bar for `v0.4.1` shows by itself.
@@ -40,7 +40,7 @@ every bug gets a red → green → red → green regression test (ADR-0012) · *
 | # | Unit | What happens | Owner needed? |
 |---|---|---|---|
 | 1 | I-011 | owner installs `v0.4.0`, sees the update to `v0.4.1`, presses the button; then I-011 `done: true` | yes |
-| 1b | **I-012** | **owner's request:** U-01 built (parallel CI); next: fix the built-app job on the runner, split Rust into clippy + tests, **U-02 installer build tests** (name, JSON, signature, silent install + start + uninstall), **U-03 many-records UI + perf** (200+ designs, 100+ favourites, long names) | no |
+| 1b | **I-012** | **owner's request:** U-01 built (parallel CI); next: fix the built-app job on the runner, split Rust into clippy + tests, **U-03 many-records UI + perf** (200+ designs, 100+ favourites, long names) | no |
 | 2 | **M6** I-005 U-05 | owner installs from the Releases page, confirms the Start-menu shortcut, signs off; Claude runs the Release workflow with `1.0.0`; README status "v1.0.0 released"; intents `done: true` | yes |
 | 3 | I-008 U-06 | **Logo**: put the owner's picture in the app | yes (picture; owner said later) |
 | 4 | I-008 U-07 | **Theme Studio button inside Spotify** (Spicetify extension + a link that opens the app; needs an ADR) | yes (OK first) |

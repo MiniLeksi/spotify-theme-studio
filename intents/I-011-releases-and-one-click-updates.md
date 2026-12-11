@@ -1,9 +1,9 @@
 ---
-done: false
+done: true
 ---
 # I-011: Download Theme Studio once, then update it with one click
 
-- Status: built, released twice; waiting for the owner's own install-and-update try
+- Status: done (2026-12-11)
 - Milestone: M6 (replaces the hand-built installer step of I-005 U-05) · Phase: B (Sonnet)
 - Related ADRs: ADR-0020 (decision), ADR-0002 (narrowed by it), ADR-0016 (adapters seam)
 
@@ -39,7 +39,7 @@ The owner (2026-12-11) wants the installer as a download on GitHub, a new versio
 ### U-04: First release proven · status: done
 - [x] A real release exists with the installer, its signature and a valid `latest.json`. Evidence: `v0.4.0` (2026-12-11 19:01 UTC) and `v0.4.1` (20:23 UTC) on the Releases page, each with `Theme.Studio_<v>_x64-setup.exe`, `.sig`, `latest.json` (`latest.json` served from `releases/latest/download/` says 0.4.1, platforms `windows-x86_64` and `windows-x86_64-nsis`).
 - [x] A push with no feature or fix makes no release. Evidence: the `build(build)` push (run 48862662877) ended with "Build, sign and publish" skipped.
-- [ ] **Still to see with eyes:** install `v0.4.0` from the Releases page, then watch it offer `v0.4.1` and update with one click (the owner can do this now). Only then set `done: true` on this intent.
+- [x] **Seen with real eyes:** Claude installed `v0.4.0` on the owner's PC (their request); the owner pressed Update now and it worked. Evidence: Windows installed-apps entry and the program file both say 0.4.1, and the app had been restarted by the updater (process start 22:39, 2026-12-11).
 
 ## Bolt log
 | Date | Model | Units | Result | Commits |

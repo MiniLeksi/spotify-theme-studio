@@ -108,14 +108,29 @@ jobs:
           uploadUpdaterJson: true
           updaterJsonPreferNsis: true
 
-      # A release the app cannot update from is worse than none: fail loudly when a file the updater needs is missing.
-      - name: Check the release has everything the app needs
+      # A release the app cannot update from is worse than none. This reads the published files back, checks that the installer, its
+      # signature and latest.json agree, and that the signature verifies against the key built into the app (scripts/verify-release.ts).
+      - name: Check the release is complete and correctly signed
+        id: verify
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: v${{ needs.version.outputs.version }}
-        run: |
-          gh release view "$TAG" --json assets --jq '.assets[].name' | tee assets.txt
-          grep -q 'setup.exe$' assets.txt || { echo "the installer is missing"; exit 1; }
-          grep -q '\.sig$' assets.txt || { echo "the signature is missing"; exit 1; }
-          grep -qx 'latest.json' assets.txt || { echo "latest.json is missing"; exit 1; }
+        run: node scripts/verify-release.ts "$TAG"
+
+      # If the check fails the release is pulled back to a draft, so it is no longer "latest" and no installed app is offered it.
+      - name: Pull back a bad release
+        if: failure() && steps.verify.conclusion == 'failure'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: v${{ needs.version.outputs.version }}
+        run: gh release edit "$TAG" --draft=true
+
+  # Installs the published release on a clean machine, starts it and uninstalls it (installer-smoke.yml).
+  smoke:
+    name: Installer smoke test
+    needs: [version, release]
+    uses: ./.github/workflows/installer-smoke.yml
+    with:
+      tag: v${{ needs.version.outputs.version }}

@@ -109,7 +109,7 @@ describe('checkRelease: the files of one release agree with each other', () => {
 
   it('reports an update file without the Windows installer entry the app asks for', () => {
     const r = good();
-    const j = JSON.parse(r.latestJson);
+    const j = JSON.parse(r.latestJson) as { platforms: Record<string, unknown> };
     delete j.platforms['windows-x86_64-nsis'];
     delete j.platforms['windows-x86_64'];
     r.latestJson = JSON.stringify(j);
