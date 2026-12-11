@@ -2037,3 +2037,43 @@ button {
   border: 1px solid var(--desk-line);
   border-radius: 8px;
 }
+
+/* ---- Everything in a left panel fits it (owner, 2026-12-11, P22) ----
+   A <fieldset> and a grid/flex child default to "at least as wide as my content", so one long label or a row of
+   buttons made the whole panel scroll sideways. Letting them shrink and wrap makes the content follow the panel width,
+   and use the extra room when the panel is dragged wider. */
+.panel > *,
+.panel fieldset,
+.panel .field,
+.panel label,
+.panel .check,
+.panel .slider-row,
+.panel .segmented,
+.panel .segment {
+  min-width: 0;
+}
+
+.panel .slider-row {
+  grid-template-columns: minmax(3.5em, 6em) minmax(0, 1fr) minmax(3em, 4.5em);
+}
+
+.panel .slider-row input[type='range'] {
+  min-width: 0;
+  width: 100%;
+}
+
+.panel .segmented-wrap .segment {
+  flex: 1 1 7em;
+  overflow-wrap: anywhere;
+}
+
+.panel .check {
+  overflow-wrap: anywhere;
+}
+
+.panel p,
+.panel .note,
+.panel .field-label,
+.panel .field-error {
+  overflow-wrap: anywhere;
+}
