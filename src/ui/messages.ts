@@ -226,13 +226,13 @@ export const RESIZE_TEXT = {
   hint: 'Drag, or use the left and right arrow keys. Double-click or press Home to go back to the normal width.',
 } as const;
 
-/** The owner's first name, for the welcome (the owner asked for "Hi Johnny", 2026-12-11). */
+/** The owner's first name, for the welcome ("Hello Johnny": asked for as "Hi Johnny" on 2026-12-11, changed on 2026-12-12). */
 export const OWNER_NAME = 'Johnny';
 
-/** The gothic welcome (I-008 U-04). */
+/** The welcome (I-008 U-04, calmed on 2026-12-12). */
 export const WELCOME_TEXT = {
   label: 'Welcome',
-  greeting: (name: string) => `Hi ${name}`,
+  greeting: (name: string) => `Hello ${name}`,
   skip: 'Click anywhere to skip',
 } as const;
 

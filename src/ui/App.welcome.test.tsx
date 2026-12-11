@@ -19,9 +19,9 @@ const open = async () => {
 const welcome = () => screen.queryByRole('region', { name: WELCOME_TEXT.label });
 
 describe('welcome in the app', () => {
-  it('greets "Hi Johnny" when the app opens', async () => {
+  it('greets "Hello Johnny" when the app opens', async () => {
     await open();
-    expect(welcome()?.textContent).toContain('Hi Johnny');
+    expect(welcome()?.textContent).toContain('Hello Johnny');
   });
 
   it('a click anywhere skips it, and it stays gone', async () => {

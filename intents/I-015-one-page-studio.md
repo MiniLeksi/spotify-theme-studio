@@ -35,9 +35,13 @@ The owner (2026-12-12, chat, with a reference picture of a dark, rounded, glassy
 ### U-03: The program keeps its own theme · status: done
 - [x] Picking a Spotify colour changes nothing in the program's window. Evidence: `App.studio.test.tsx` "regression: picking a Spotify colour never recolours the program's own window" (red → green → red → green, 2026-12-12) and the e2e of the same name in `home.spec.ts`; screenshot with a pink Spotify design and a neutral window.
 
+### U-04: Calmer welcome · status: done
+- [x] "Hello Johnny", no drips, in the app theme's colours and font. Evidence: `Welcome.test.tsx` (greeting; "regression: no blood drips"), `App.welcome.test.tsx`, e2e "the welcome wears the program's theme" (`zoom.spec.ts`), `responsive.spec.ts` welcome tests, system `window.spec.ts` ("Hello Johnny" in the real app).
+
 ## Bolt log
 | Date | Model | Units | Result | Commits |
 |---|---|---|---|---|
 | 2026-12-12 | Sonnet 5.5 | U-01 | Built as above. Gates: `npm run check` green (751 unit, 205 integration, Rust), e2e 83 pass, perf 18 pass. **The system tests (`tests/system`) were updated for the new navigation but could not be run**: a copy of the test-build app (started 00:34, not by this session) holds `src-tauri\target\system-tests\debug\theme-studio.exe` open, so the rebuild fails. Run `npm run test:system` once it is closed. Review (inline, `code-review` + reviewer checklist): no blockers. Should-fix noted: the Home page and its tile CSS are removed (deliberate), the house icon now only returns from Settings (it has no page of its own); `Compare` closes with a second press only after Part editor was folded. Nits: `.source/.sources/.soon` CSS from the old top bar is still unused. | this commit |
 | 2026-12-12 | Sonnet 5.5 | U-02 | Built as above. Review (inline): no blockers. A not-ready line is now coloured (`status-line-off`) because the dot was its only signal. Scroll bars are styled for every scroll area of the window, the preview's own too. | this commit |
 | 2026-12-12 | Sonnet 5.5 | U-03 | Bug in my first version: the window used `--seed` (the Spotify colour) for glow, open menu, Apply, focus rings. `--accent` now comes from the app theme (`--desk-text`); `--seed`/`--on-seed` stay as aliases of it for old CSS. Gothic themes keep their own tint through the `--desk-*` colours; their `glow` colour is not used (option to offer the owner). Review: no blockers. | this commit |
+| 2026-12-12 | Sonnet 5.5 | U-04 | Built as above. All gates green including the built-app tests (9 spec files) after the owner let me close the old test copy. Review: no blockers; the welcome's gothic Playfair look and `--glow` glow are gone on purpose. | this commit |

@@ -110,3 +110,15 @@ test('at phone width the edge is hidden and the panel stacks as before; zoomed i
   const spill = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(spill).toBeLessThanOrEqual(0);
 });
+
+test("the welcome wears the program's theme: its colours and font, no drips", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.localStorage.setItem('theme-studio.settings', JSON.stringify({ theme: 'blood-moon', font: 'typewriter' }));
+  });
+  await page.goto('/');
+  const words = page.locator('.welcome-text');
+  await expect(words).toHaveText('Hello Johnny');
+  await expect(page.locator('.drip')).toHaveCount(0);
+  await expect(words).toHaveCSS('color', 'rgb(241, 223, 227)'); // Blood moon's text colour (--desk-text)
+  expect(await words.evaluate((el) => getComputedStyle(el).fontFamily)).toContain('Consolas'); // the app font from Settings
+});

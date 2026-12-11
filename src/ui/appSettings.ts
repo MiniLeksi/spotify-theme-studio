@@ -137,7 +137,7 @@ export interface AppSettings {
   theme: string;
   textSize: TextSizeId;
   font: string;
-  /** Show the "Hi Johnny" welcome when the app opens. */
+  /** Show the "Hello Johnny" welcome when the app opens. */
   welcome: boolean;
   /** The duck quack and the surprise sounds. */
   sounds: boolean;

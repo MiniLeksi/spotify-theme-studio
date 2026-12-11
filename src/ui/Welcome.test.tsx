@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// The gothic welcome (I-008 U-04): "Hi Johnny" with a glow and blood drips; any click or key skips it; it never blocks clicks.
+// The welcome (I-008 U-04, calmed on 2026-12-12): "Hello Johnny" in the app theme's colours, no drips; any click or key skips it; it never blocks clicks.
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WELCOME_TEXT as T } from './messages';
@@ -14,10 +14,15 @@ afterEach(() => {
 });
 
 describe('Welcome', () => {
-  it('greets the owner by name, with drips under the words', () => {
+  it('greets the owner by name with "Hello"', () => {
     render(<Welcome name="Johnny" onDone={() => undefined} />);
-    expect(screen.getByRole('region', { name: T.label }).textContent).toContain('Hi Johnny');
-    expect(document.querySelectorAll('.drip').length).toBeGreaterThanOrEqual(5);
+    expect(screen.getByRole('region', { name: T.label }).textContent).toContain('Hello Johnny');
+    expect(screen.getByRole('region', { name: T.label }).textContent).not.toContain('Hi ');
+  });
+
+  it('regression: no blood drips under the words', () => {
+    render(<Welcome name="Johnny" onDone={() => undefined} />);
+    expect(document.querySelectorAll('.drip')).toHaveLength(0);
   });
 
   it('goes away by itself after a few seconds', () => {

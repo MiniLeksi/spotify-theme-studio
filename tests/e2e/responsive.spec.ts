@@ -146,24 +146,21 @@ test('the window draws its own title bar: three buttons, Maximize turns into Res
   expect(await sideways(page)).toBeLessThanOrEqual(0);
 });
 
-test('welcome: "Hi Johnny" with drips shows on open, lets clicks through, and a click skips it', async ({ page }) => {
+test('welcome: "Hello Johnny" shows on open, lets clicks through, and a click skips it', async ({ page }) => {
   await page.goto('/?start=colour');
   const welcome = page.getByRole('region', { name: 'Welcome' });
-  await expect(welcome).toContainText('Hi Johnny');
-  await expect(welcome.locator('.drip').first()).toBeAttached();
+  await expect(welcome).toContainText('Hello Johnny');
+  await expect(welcome.locator('.drip')).toHaveCount(0);
   // Clicking a button underneath works at once (the overlay never blocks) and also skips the welcome.
   await page.getByRole('button', { name: 'Settings' }).click();
   await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
   await expect(welcome).toBeHidden();
 });
 
-test('welcome with reduced motion: nothing animates, the drips hang still', async ({ page }) => {
+test('welcome with reduced motion: nothing animates', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/?start=colour');
-  const drip = page.locator('.drip').first();
-  expect(await drip.evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
-  expect(await drip.evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThan(5);
-  expect(await page.locator('.welcome-text').evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
+  expect(await page.locator('.welcome').evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
 });
 
 test('welcome fits a 320 px window', async ({ page }) => {
