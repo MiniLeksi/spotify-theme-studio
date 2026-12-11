@@ -1,8 +1,8 @@
 # The real built app driven through its window (WebdriverIO + tauri-driver + Edge WebDriver), on GitHub's Windows machine.
-# NOT part of the release path yet (I-012): on GitHub's machine WebDriver cannot attach to the app's web view ("DevToolsActivePort file
-# doesn't exist") although the app itself starts there, and the failing job took 9 minutes on every push. These tests pass on the owner's
-# PC (npm run test:system). Run it by hand from the Actions tab, or weekly, while the cause is being found; when it is green, move the job
-# back into ci.yml.
+# Cause found 2026-12-11 (I-012): the runner is an administrator, and the app's web view cannot be reached while the app runs
+# elevated; for an ordinary user it works at once. So everything is built as administrator and the tests run as a throwaway
+# ordinary user (scripts/system-as-ordinary-user.ps1). Run it by hand from the Actions tab, or weekly, until it has proved
+# itself; then move the job back into ci.yml.
 name: Built-app tests
 
 on:
@@ -32,6 +32,27 @@ jobs:
             src-tauri -> target/system-tests
             tests/fixtures/fake-spicetify
       - run: npm ci
-      - name: Install tauri-driver
-        run: cargo install tauri-driver --locked
-      - run: npm run test:system
+      - name: Install tauri-driver where every user can reach it
+        shell: powershell
+        run: |
+          cargo install tauri-driver --locked
+          New-Item -ItemType Directory C:\tools\bin -Force | Out-Null
+          Copy-Item "$env:USERPROFILE\.cargo\bin\tauri-driver.exe" C:\tools\bin
+          [Environment]::SetEnvironmentVariable('Path', [Environment]::GetEnvironmentVariable('Path','Machine') + ';C:\tools\bin', 'Machine')
+      - name: Build the app, the fake spicetify and fetch the Edge driver (as administrator)
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:CARGO_TARGET_DIR = "$PWD\src-tauri\target\system-tests"
+          # The test build may talk to the local fake update server over plain http (the real app may not); a file, because PowerShell mangles quotes.
+          $cfg = Join-Path $env:RUNNER_TEMP 'insecure-update.json'
+          Set-Content $cfg '{"plugins":{"updater":{"dangerousInsecureTransportProtocol":true}}}'
+          node node_modules\@tauri-apps\cli\tauri.js build --debug --no-bundle --config $cfg
+          if ($LASTEXITCODE -ne 0) { throw 'app build failed' }
+          Remove-Item Env:CARGO_TARGET_DIR
+          cargo build --quiet --manifest-path tests\fixtures\fake-spicetify\Cargo.toml
+          if ($LASTEXITCODE -ne 0) { throw 'fake spicetify build failed' }
+          powershell -NoProfile -ExecutionPolicy Bypass -File scripts\get-edgedriver.ps1
+      - name: Run the built-app tests as an ordinary user
+        shell: powershell
+        run: scripts\system-as-ordinary-user.ps1

@@ -61,6 +61,8 @@ export const config: WebdriverIO.Config = {
     mkdirSync(`${tmp}\\data\\Spotify`, { recursive: true });
     writeFileSync(`${tmp}\\data\\Spotify\\Spotify.exe`, '');
     writeFileSync(`${tmp}\\data\\Spotify\\prefs`, 'app.last-launched-version="1.3.13.2972.g6a2b09af"\n');
+    // On GitHub the build is done beforehand as administrator and the tests run as an ordinary user (scripts/system-as-ordinary-user.ps1).
+    if (process.env['THEME_STUDIO_PREBUILT']) return;
     runOrThrow(
       'Building the app (tauri build --debug --no-bundle)',
       process.execPath,
