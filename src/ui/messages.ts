@@ -243,6 +243,23 @@ export const ICONS_TEXT = {
   use: 'Use',
   switchOn: (name: string) => `Use a new ${name} icon`,
   unavailable: 'Not available on this Spotify yet',
+  choosePicture: (name: string) => `Choose a picture for ${name}`,
+  picturePanel: (name: string) => `New picture for ${name}`,
+  close: 'Done',
+  upload: 'Upload a picture (SVG, PNG or WebP, up to 1 MB)',
+  stencil: 'Colour it like my theme',
+  stencilHelp: 'Tick this for a one-colour shape. Untick it to keep the picture’s own colours.',
+  searchLabel: 'Search free icons online',
+  search: 'Search',
+  searching: 'Searching…',
+  noHits: 'No free icon with that name. Try another word.',
+  chooseHit: (id: string) => `Use ${id}`,
+  licenceNote: 'Every icon listed is free to use without credit.',
+  badKind: 'Only SVG, PNG and WebP pictures work as icons.',
+  tooBig: 'That picture is too big. Pick one under 1 MB.',
+  svgRefused: 'That SVG can’t be used because',
+  saved: 'Done. The icon is in your design; press Apply to see it in Spotify.',
+  picture: 'Your picture',
 } as const;
 
 /** The environment guide (I-005 U-04): shown when Spotify or Spicetify isn't ready. */

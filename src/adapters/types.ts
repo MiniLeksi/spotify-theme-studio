@@ -52,6 +52,16 @@ export interface LastApply {
   spotifyVersion: string | null;
 }
 
+/** One online icon search result: its id (`set:name`), the set's plain name and its licence. Only open licences are listed. */
+export interface IconHit {
+  id: string;
+  setName: string;
+  licence: string;
+}
+
+/** The kinds of picture that can be an icon. */
+export type IconFileKind = 'svg' | 'png' | 'webp';
+
 /** Everything the UI can ask of the PC. Every method resolves (never rejects) with a `Result`. */
 export interface Adapters {
   /** Which Spotify is installed, and the Spotify and Spicetify versions. */
@@ -76,6 +86,12 @@ export interface Adapters {
   downloadGoogleFont(family: string, weights: number[]): Promise<Result<FontRef, AppError>>;
   /** A file under `assets/` or `images/` in the data folder as a base64 data URI, for `RenderAssets`. */
   readAsset(path: string): Promise<Result<string, AppError>>;
+  /** Saves an icon picture (base64) as `assets/icons/<sha256>.<kind>` and returns that path. Pictures that are not what they say, or too big, are `refused`. */
+  saveIconFile(base64: string, kind: IconFileKind): Promise<Result<string, AppError>>;
+  /** Open-licence icons whose name matches `query`. Needs the internet (`offline` error). */
+  searchIcons(query: string): Promise<Result<IconHit[], AppError>>;
+  /** The SVG text of one icon from `searchIcons` (clean it with `sanitiseSvg` before saving). */
+  fetchIconSvg(id: string): Promise<Result<string, AppError>>;
   /**
    * Saves a photo the window already shrank to a JPEG (base64, no `data:` prefix) as `images/<sha256>.jpg` and returns that
    * path. The same picture always gives the same path. Anything that is not a JPEG, or is too big, is `refused`.

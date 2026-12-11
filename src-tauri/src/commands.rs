@@ -103,6 +103,24 @@ pub fn read_asset(path: String) -> Result<String, AppError> {
     crate::assets::read_asset(&places()?, &path)
 }
 
+/// Saves an uploaded or found icon (base64) as `assets/icons/<sha256>.<kind>` and returns that path.
+#[tauri::command(async)]
+pub fn save_icon_file(base64: String, kind: String) -> Result<String, AppError> {
+    crate::assets::save_icon_file(&places()?, &base64, &kind)
+}
+
+/// Open-licence icons whose name matches `query`.
+#[tauri::command(async)]
+pub fn search_icons(query: String) -> Result<Vec<crate::icons::IconHit>, AppError> {
+    crate::icons::search_icons(&query, &crate::google::fetch_online)
+}
+
+/// The SVG text of one icon from the search (the page cleans it before saving).
+#[tauri::command(async)]
+pub fn fetch_icon_svg(id: String) -> Result<String, AppError> {
+    crate::icons::fetch_icon_svg(&id, &crate::google::fetch_online)
+}
+
 /// Saves a shrunken JPEG (base64) as `images/<sha256>.jpg` and returns that path.
 #[tauri::command(async)]
 pub fn save_image(jpeg_base64: String) -> Result<String, AppError> {

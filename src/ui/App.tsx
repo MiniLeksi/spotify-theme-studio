@@ -742,7 +742,7 @@ export function App({
           />
         )}
         {view === 'templates' && <Templates templates={TEMPLATES} onUse={useTemplate} />}
-        {view === 'icons' && <Icons icons={icons} onChange={setIcons} />}
+        {view === 'icons' && <Icons adapters={adapters} icons={icons} onChange={setIcons} />}
         {view === 'designs' && (
           <MyDesigns
             entries={saved}

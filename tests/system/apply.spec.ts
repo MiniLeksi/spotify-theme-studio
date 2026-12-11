@@ -93,7 +93,7 @@ describe('applying a design through the built app', () => {
     expect((await command('spicetify_apply', { id: 'system-test-0003' })).ok).toBe(true);
     expect(await command('read_last_apply')).toEqual({
       ok: true,
-      value: { id: 'system-test-0003', spotifyVersion: null, appliedAt: expect.any(Number) },
+      value: { id: 'system-test-0003', spotifyVersion: '1.3.13.2972.g6a2b09af', appliedAt: expect.any(Number) },
     });
     writeFileSync(`${fakeState}\\scenario.json`, JSON.stringify({ commands: { apply: { exit: 1, stderr: 'boom' } } }));
     expect((await command('spicetify_apply', { id: 'system-test-0004' })).ok).toBe(false);
@@ -105,10 +105,10 @@ describe('applying a design through the built app', () => {
     expect(fakeCalls()).toEqual([['restore']]);
   });
 
-  it("sees the fake spicetify's version and no Spotify in the empty data folder", async () => {
+  it("sees the fake spicetify's version and the pretend desktop Spotify in the data folder", async () => {
     expect(await command('detect_environment')).toEqual({
       ok: true,
-      value: { spotify: 'missing', spotifyVersion: null, spicetifyVersion: '2.46.7' },
+      value: { spotify: 'desktop', spotifyVersion: '1.3.13.2972.g6a2b09af', spicetifyVersion: '2.46.7' },
     });
   });
 
@@ -136,6 +136,38 @@ describe('applying a design through the built app', () => {
       expect(answer.ok).toBe(false);
       expect(!answer.ok && (answer.error as { kind: string }).kind).toBe('refused');
     }
+  });
+
+  it('saves an icon picture, reads it back, and refuses pictures that are not what they say', async () => {
+    const svg = Buffer.from('<svg viewBox="0 0 24 24"><path d="M0 0h24v24H0z"/></svg>').toString('base64');
+    const saved = await command('save_icon_file', { base64: svg, kind: 'svg' });
+    expect(saved).toEqual({ ok: true, value: expect.stringMatching(/^assets\/icons\/[0-9a-f]{64}\.svg$/) });
+    const path = saved.ok ? String(saved.value) : '';
+    expect(existsSync(`${tmp}data\\ThemeStudio\\${path.replaceAll('/', '\\')}`)).toBe(true);
+    expect(await command('read_asset', { path })).toEqual({
+      ok: true,
+      value: `data:image/svg+xml;base64,${svg}`,
+    });
+    const script = Buffer.from('<svg><script>x()</script></svg>').toString('base64');
+    for (const [base64, kind] of [
+      [script, 'svg'],
+      [svg, 'png'],
+      [svg, 'exe'],
+    ]) {
+      const answer = await command('save_icon_file', { base64, kind });
+      expect(answer.ok).toBe(false);
+      expect(!answer.ok && (answer.error as { kind: string }).kind).toBe('refused');
+    }
+  });
+
+  it('refuses an icon search or icon name that could change the web address, before touching the internet', async () => {
+    const search = await command('search_icons', { query: 'a&b=c' });
+    expect(search).toEqual({
+      ok: false,
+      error: { kind: 'refused', detail: expect.stringContaining('not something to search') },
+    });
+    const one = await command('fetch_icon_svg', { id: 'mdi:../x' });
+    expect(one).toEqual({ ok: false, error: { kind: 'refused', detail: expect.stringContaining('not an icon name') } });
   });
 
   it('lists the fonts Windows has installed', async () => {

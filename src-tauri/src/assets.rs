@@ -245,9 +245,106 @@ pub fn save_image(places: &Places, jpeg_base64: &str) -> Result<String, AppError
     Ok(relative)
 }
 
+/// The biggest picture file accepted as an icon (SVG, PNG or WebP).
+pub const MAX_ICON_BYTES: usize = 1024 * 1024;
+
+/// Saves an icon the owner chose (uploaded, or found online) as `assets/icons/<sha256>.<kind>` and returns that relative path.
+/// `kind` is `svg`, `png` or `webp` and must match what the bytes really are. The page cleans an SVG with the engine's
+/// `sanitiseSvg` first; as a second lock this refuses any SVG that still mentions a script or a `javascript:` address.
+///
+/// ```no_run
+/// # use theme_studio_lib::{assets::save_icon_file, places::Places};
+/// # let places = Places::from_env(|_| Some("D:/tmp".into())).unwrap();
+/// let path = save_icon_file(&places, "PHN2Zy8+", "svg").unwrap();
+/// assert!(path.starts_with("assets/icons/") && path.ends_with(".svg"));
+/// ```
+pub fn save_icon_file(places: &Places, base64: &str, kind: &str) -> Result<String, AppError> {
+    let refuse = |why: &str| AppError::new(ErrorKind::Refused, why.to_owned());
+    let bytes = decode_base64(base64).ok_or_else(|| refuse("the picture is not valid base64"))?;
+    if bytes.len() > MAX_ICON_BYTES {
+        return Err(refuse("the picture is too big"));
+    }
+    let genuine = match kind {
+        "png" => bytes.starts_with(&[0x89, b'P', b'N', b'G']),
+        "webp" => bytes.len() > 12 && &bytes[..4] == b"RIFF" && &bytes[8..12] == b"WEBP",
+        "svg" => std::str::from_utf8(&bytes).is_ok_and(|text| {
+            let lower = text.to_ascii_lowercase();
+            lower.contains("<svg") && !lower.contains("<script") && !lower.contains("javascript:")
+        }),
+        _ => return Err(refuse("only SVG, PNG and WebP pictures can be icons")),
+    };
+    if !genuine {
+        return Err(refuse("the file is not the kind of picture it says it is"));
+    }
+    let relative = format!("assets/icons/{}.{kind}", sha256_hex(&bytes));
+    let target = resolve(places, &relative)?;
+    if !target.exists() {
+        crate::files::write_atomic(&target, &bytes)?;
+    }
+    Ok(relative)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn saves_an_icon_under_its_hash_and_reads_it_back() {
+        let (p, dir) = places("icon-save");
+        let svg = "<svg viewBox=\"0 0 24 24\"><path d=\"M0 0\"/></svg>";
+        let path = save_icon_file(&p, &base64(svg.as_bytes()), "svg").unwrap();
+        assert!(
+            path.starts_with("assets/icons/") && path.ends_with(".svg"),
+            "{path}"
+        );
+        assert_eq!(
+            path,
+            save_icon_file(&p, &base64(svg.as_bytes()), "svg").unwrap()
+        );
+        assert!(
+            read_asset(&p, &path)
+                .unwrap()
+                .starts_with("data:image/svg+xml;base64,")
+        );
+        let png = [0x89, b'P', b'N', b'G', 1, 2, 3];
+        assert!(
+            save_icon_file(&p, &base64(&png), "png")
+                .unwrap()
+                .ends_with(".png")
+        );
+        let mut webp = b"RIFF\0\0\0\0WEBPVP8 ".to_vec();
+        webp.extend_from_slice(&[0; 8]);
+        assert!(
+            save_icon_file(&p, &base64(&webp), "webp")
+                .unwrap()
+                .ends_with(".webp")
+        );
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn refuses_icons_that_lie_about_their_kind_or_could_run_code() {
+        let (p, dir) = places("icon-refuse");
+        let refused = |bytes: &[u8], kind: &str| {
+            save_icon_file(&p, &base64(bytes), kind).unwrap_err().kind == ErrorKind::Refused
+        };
+        assert!(refused(b"<svg><script>x()</script></svg>", "svg"));
+        assert!(refused(b"<svg><a href=\"JavaScript:x()\"/></svg>", "svg"));
+        assert!(refused(b"just text", "svg"));
+        assert!(refused(b"<svg/>", "png"));
+        assert!(refused(&[0x89, b'P', b'N', b'G'], "webp"));
+        assert!(refused(b"<svg/>", "exe"));
+        assert!(refused(&[0xff, 0xfe, 0x00], "svg"));
+        assert!(refused(&vec![0x89; MAX_ICON_BYTES + 1], "png"));
+        assert!(save_icon_file(&p, "not base64!", "svg").is_err());
+        assert!(
+            !dir.join("ThemeStudio")
+                .join("assets")
+                .join("icons")
+                .exists()
+        );
+        std::fs::remove_dir_all(dir).unwrap();
+    }
 
     fn places(name: &str) -> (Places, PathBuf) {
         let dir = std::env::temp_dir().join(format!("ts-assets-{name}-{}", std::process::id()));

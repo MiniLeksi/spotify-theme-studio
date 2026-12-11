@@ -3,7 +3,7 @@
 // The app runs against the fake spicetify and a throwaway data folder (test seams, testing.md §4),
 // so these tests can never touch the owner's Spotify or saved themes.
 import { spawn, type ChildProcess } from 'node:child_process';
-import { mkdirSync, rmSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { connect } from 'node:net';
 import { fileURLToPath } from 'node:url';
 import { runOrThrow } from './harness';
@@ -56,6 +56,11 @@ export const config: WebdriverIO.Config = {
     rmSync(tmp, { recursive: true, force: true });
     mkdirSync(`${tmp}\\data`, { recursive: true });
     mkdirSync(`${tmp}\\fake-spicetify`, { recursive: true });
+    // A pretend desktop Spotify (an empty Spotify.exe and a prefs file) for the whole run: without one the app's guide
+    // (I-005 U-04) would cover the window and block every click.
+    mkdirSync(`${tmp}\\data\\Spotify`, { recursive: true });
+    writeFileSync(`${tmp}\\data\\Spotify\\Spotify.exe`, '');
+    writeFileSync(`${tmp}\\data\\Spotify\\prefs`, 'app.last-launched-version="1.3.13.2972.g6a2b09af"\n');
     runOrThrow(
       'Building the app (tauri build --debug --no-bundle)',
       process.execPath,

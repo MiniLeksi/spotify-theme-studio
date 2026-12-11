@@ -55,5 +55,15 @@ export function fakeEnvironment(search: string): Environment {
   return pc ?? HEALTHY_ENVIRONMENT;
 }
 
-export type { Adapters, AppError, AppErrorKind, Environment, GoogleFontHit, LastApply, StoredDesign } from './types';
+export type {
+  Adapters,
+  AppError,
+  AppErrorKind,
+  Environment,
+  GoogleFontHit,
+  IconFileKind,
+  IconHit,
+  LastApply,
+  StoredDesign,
+} from './types';
 export type { WindowControls } from './windowControls';

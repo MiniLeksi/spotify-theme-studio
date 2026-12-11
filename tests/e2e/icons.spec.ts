@@ -25,3 +25,33 @@ test('the Icons screen fits from 320 to 1440 px with no sideways spill', async (
     expect(spill, `width ${String(width)}`).toBeLessThanOrEqual(0);
   }
 });
+
+test('upload an SVG for Play, and find a free icon online for the heart', async ({ page }) => {
+  await page.goto('/?start=icons');
+  await expect(page.getByText('Spicetify 2.46.7')).toBeVisible();
+  await page.getByRole('button', { name: 'Choose a picture for Play' }).click();
+  await page.getByLabel('Upload a picture (SVG, PNG or WebP, up to 1 MB)').setInputFiles({
+    name: 'mine.svg',
+    mimeType: 'image/svg+xml',
+    buffer: Buffer.from('<svg viewBox="0 0 24 24"><path d="M3 3h18v18H3z"/></svg>'),
+  });
+  await expect(page.getByText(/The icon is in your design/)).toBeVisible();
+  await page.getByRole('button', { name: 'Choose a picture for Save (heart / plus)' }).click();
+  await page.getByRole('textbox', { name: 'Search free icons online' }).fill('heart');
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await page.getByRole('button', { name: 'Use mdi:heart', exact: true }).click();
+  await expect(page.getByText(/The icon is in your design/)).toBeVisible();
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Done. Spotify restarted' })).toBeVisible();
+});
+
+test('a script hidden in an SVG is refused', async ({ page }) => {
+  await page.goto('/?start=icons');
+  await page.getByRole('button', { name: 'Choose a picture for Play' }).click();
+  await page.getByLabel('Upload a picture (SVG, PNG or WebP, up to 1 MB)').setInputFiles({
+    name: 'evil.svg',
+    mimeType: 'image/svg+xml',
+    buffer: Buffer.from('<svg viewBox="0 0 1 1"><script>alert(1)</script></svg>'),
+  });
+  await expect(page.getByText(/That SVG can’t be used because/)).toBeVisible();
+});

@@ -246,7 +246,9 @@ const parsed = parseTheme(JSON.parse(json));                  // ok, or the list
 | `StoredDesign` | interface | `{ id: string; json: string }` | |
 | `GoogleFontHit` | interface | `{ family: string; category: string; weights: number[] }` | One Google Fonts search result (I-006 U-04) |
 | `LastApply` | interface | `{ id: string; spotifyVersion: string \| null }` | The last finished apply (I-005 U-01); Rust note `%APPDATA%\ThemeStudio\last-apply.json` |
-| `Adapters` | interface | `detectEnvironment()`, `applyTheme(id, files)`, `readLastApply()`, `restoreSpotify()`, `saveDesign(id, json)`, `listDesigns()`, `deleteDesign(id)`, `listWindowsFonts()`, `searchGoogleFonts(query)`, `downloadGoogleFont(family, weights)`, `readAsset(path)`, `saveImage(jpegBase64)`; each `Promise<Result<…, AppError>>` | Rust commands: `detect_environment`, `write_theme_files` + `spicetify_apply` (also writes the last-apply note), `read_last_apply`, `spicetify_restore`, `save_theme`, `list_themes`, `delete_theme`, `list_windows_fonts`, `search_google_fonts`, `download_google_font`, `read_asset`, `save_image` |
+| `IconHit` | interface | `{ id: string; setName: string; licence: string }` | One online icon search result; only open licences (I-007 U-03) |
+| `IconFileKind` | type | `'svg' \| 'png' \| 'webp'` | |
+| `Adapters` | interface | `detectEnvironment()`, `applyTheme(id, files)`, `readLastApply()`, `restoreSpotify()`, `saveDesign(id, json)`, `listDesigns()`, `deleteDesign(id)`, `listWindowsFonts()`, `searchGoogleFonts(query)`, `downloadGoogleFont(family, weights)`, `readAsset(path)`, `saveIconFile(base64, kind)`, `searchIcons(query)`, `fetchIconSvg(id)`, `saveImage(jpegBase64)`; each `Promise<Result<…, AppError>>` | Rust commands: `detect_environment`, `write_theme_files` + `spicetify_apply` (also writes the last-apply note), `read_last_apply`, `spicetify_restore`, `save_theme`, `list_themes`, `delete_theme`, `list_windows_fonts`, `search_google_fonts`, `download_google_font`, `read_asset`, `save_icon_file`, `search_icons`, `fetch_icon_svg`, `save_image` |
 
 ### `src/adapters/tauri.ts`
 | Export | Kind | Signature | Notes |
@@ -264,7 +266,9 @@ const parsed = parseTheme(JSON.parse(json));                  // ok, or the list
 | `FAKE_GOOGLE_FONTS` | const | the fake's small Google catalogue (`GoogleFontHit[]`) | |
 | `FAKE_FONT_URI` | const | a tiny stand-in font data URI | |
 | `FAKE_IMAGE_URI` | const | a tiny stand-in JPEG data URI (what the fake `readAsset` gives for `images/…`) | |
-| `createFakeAdapters` | function | `createFakeAdapters(environment?: Environment): FakeAdapters` | Unit tests and Playwright |
+| `FAKE_ICON_HITS` | const | the fake's online icon library (`IconHit[]`) | |
+| `FAKE_ICON_SVG` | const | the SVG the fake sends for any of them | |
+| `createFakeAdapters` | function | `createFakeAdapters(environment?: Environment, lastApply?: LastApply \| null): FakeAdapters` | Unit tests and Playwright |
 
 ### `src/adapters/windowControls.ts`
 | Export | Kind | Signature | Notes |

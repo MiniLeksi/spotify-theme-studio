@@ -10,6 +10,7 @@ import {
   type AppError,
   type Environment,
   type GoogleFontHit,
+  type IconHit,
   type LastApply,
   type StoredDesign,
 } from './types';
@@ -66,6 +67,9 @@ export const tauriAdapters: Adapters = {
   searchGoogleFonts: (query) => call<GoogleFontHit[]>('search_google_fonts', { query }),
   downloadGoogleFont: (family, weights) => call<FontRef>('download_google_font', { family, weights }),
   readAsset: (path) => call<string>('read_asset', { path }),
+  saveIconFile: (base64, kind) => call<string>('save_icon_file', { base64, kind }),
+  searchIcons: (query) => call<IconHit[]>('search_icons', { query }),
+  fetchIconSvg: (id) => call<string>('fetch_icon_svg', { id }),
   saveImage: (jpegBase64) => call<string>('save_image', { jpegBase64 }),
 };
 

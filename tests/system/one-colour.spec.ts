@@ -2,19 +2,15 @@
 // picks a colour and presses Apply, and the Rust side writes the theme files and runs the fake spicetify. A pretend
 // desktop Spotify (an empty Spotify.exe and a prefs file) is placed in the throwaway data folder for this file only.
 import { $, browser, expect } from '@wdio/globals';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const tmp = fileURLToPath(new URL('../.tmp/system/', import.meta.url));
-const spotifyDir = `${tmp}data\\Spotify`;
 const themeDir = `${tmp}data\\spicetify\\Themes\\ThemeStudio`;
 const fakeState = `${tmp}fake-spicetify`;
 
 describe('the One-colour screen in the built app', () => {
   before(async () => {
-    mkdirSync(spotifyDir, { recursive: true });
-    writeFileSync(`${spotifyDir}\\Spotify.exe`, '');
-    writeFileSync(`${spotifyDir}\\prefs`, 'app.last-launched-version="1.3.13.2972.g6a2b09af"\n');
     rmSync(`${fakeState}\\calls.jsonl`, { force: true });
     rmSync(`${fakeState}\\scenario.json`, { force: true });
     // The page checked the PC when it opened; reload so it sees the pretend Spotify.
@@ -25,10 +21,6 @@ describe('the One-colour screen in the built app', () => {
     await expect($('.welcome')).not.toBeExisting();
     // The app opens on Home; this journey starts at the colour screen.
     await $('button=One colour').click();
-  });
-
-  after(() => {
-    rmSync(spotifyDir, { recursive: true, force: true });
   });
 
   it('shows both status lights ready', async () => {

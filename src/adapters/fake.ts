@@ -4,7 +4,16 @@
 import type { SpicetifyFiles } from '../engine/render';
 import { err, ok, type Result } from '../engine/result';
 import type { FontRef } from '../engine/theme';
-import type { Adapters, AppError, Environment, GoogleFontHit, LastApply, StoredDesign } from './types';
+import type {
+  Adapters,
+  AppError,
+  Environment,
+  GoogleFontHit,
+  IconFileKind,
+  IconHit,
+  LastApply,
+  StoredDesign,
+} from './types';
 
 /** One request the UI made, in order. */
 export type FakeCall =
@@ -19,7 +28,10 @@ export type FakeCall =
   | { method: 'searchGoogleFonts'; query: string }
   | { method: 'downloadGoogleFont'; family: string; weights: number[] }
   | { method: 'readAsset'; path: string }
-  | { method: 'saveImage'; jpegBase64: string };
+  | { method: 'saveImage'; jpegBase64: string }
+  | { method: 'saveIconFile'; base64: string; kind: IconFileKind }
+  | { method: 'searchIcons'; query: string }
+  | { method: 'fetchIconSvg'; id: string };
 
 /** The fake, with its controls. */
 export interface FakeAdapters extends Adapters {
@@ -54,6 +66,17 @@ export const FAKE_FONT_URI = 'data:font/woff2;base64,d09GMgABAAAAAA';
 /** A tiny stand-in for a saved photo (starts like a real JPEG); the engine only checks the data URI's shape. */
 export const FAKE_IMAGE_URI = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQ';
 
+/** The fake's small online icon library. */
+export const FAKE_ICON_HITS: IconHit[] = [
+  { id: 'mdi:heart', setName: 'Material Design Icons', licence: 'Apache-2.0' },
+  { id: 'mdi:heart-outline', setName: 'Material Design Icons', licence: 'Apache-2.0' },
+  { id: 'tabler:play', setName: 'Tabler Icons', licence: 'MIT' },
+];
+
+/** What the fake sends for any icon of its library. */
+export const FAKE_ICON_SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 21l-9-9a5 5 0 0 1 9-4a5 5 0 0 1 9 4z"/></svg>';
+
 /** A short stand-in for a SHA-256: 64 hex characters that depend on the text (not secure, only stable). */
 function fakeHash(text: string): string {
   let h = 2166136261;
@@ -81,6 +104,8 @@ export function createFakeAdapters(
   const calls: FakeCall[] = [];
   const failures = new Map<FakeCall['method'], AppError>();
   const designs = new Map<string, string>();
+  /** Icon files saved so far: path → data URI. */
+  const iconFiles = new Map<string, string>();
   const answer = <T>(call: FakeCall, value: () => T): Promise<Result<T, AppError>> => {
     calls.push(call);
     const failure = failures.get(call.method);
@@ -126,7 +151,34 @@ export function createFakeAdapters(
       }));
     },
     readAsset: (path) =>
-      answer({ method: 'readAsset', path }, () => (path.startsWith('images/') ? FAKE_IMAGE_URI : FAKE_FONT_URI)),
+      answer({ method: 'readAsset', path }, () =>
+        path.startsWith('images/') ? FAKE_IMAGE_URI : (iconFiles.get(path) ?? FAKE_FONT_URI),
+      ),
+    saveIconFile: (base64, kind) => {
+      if (!['svg', 'png', 'webp'].includes(kind)) {
+        calls.push({ method: 'saveIconFile', base64, kind });
+        return Promise.resolve(err({ kind: 'refused', detail: 'only SVG, PNG and WebP pictures can be icons' }));
+      }
+      return answer({ method: 'saveIconFile', base64, kind }, () => {
+        const path = `assets/icons/${fakeHash(base64)}.${kind}`;
+        iconFiles.set(path, `data:image/${kind === 'svg' ? 'svg+xml' : kind};base64,${base64}`);
+        return path;
+      });
+    },
+    searchIcons: (query) =>
+      answer({ method: 'searchIcons', query }, () =>
+        query.trim() === ''
+          ? []
+          : FAKE_ICON_HITS.filter((h) => h.id.includes(query.trim().toLowerCase().replace(/\s+/g, '-'))),
+      ),
+    fetchIconSvg: (id) => {
+      calls.push({ method: 'fetchIconSvg', id });
+      if (!FAKE_ICON_HITS.some((h) => h.id === id)) {
+        return Promise.resolve(err({ kind: 'refused', detail: `no icon called ${id}` }));
+      }
+      const failure = failures.get('fetchIconSvg');
+      return Promise.resolve(failure ? err(failure) : ok(FAKE_ICON_SVG));
+    },
     saveImage: (jpegBase64) =>
       jpegBase64.startsWith('/9j/')
         ? answer({ method: 'saveImage', jpegBase64 }, () => `images/${fakeHash(jpegBase64)}.jpg`)

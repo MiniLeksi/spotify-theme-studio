@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createFakeAdapters, type FakeAdapters } from '../adapters/fake';
 import { ICON_CATALOGUE, ICON_IDS, ICONS } from '../engine/icons';
 import { App } from './App';
-import { DESIGNS_TEXT as D, ICONS_TEXT as I, TEXT } from './messages';
+import { DESIGNS_TEXT as D, ERROR_MESSAGES, ICONS_TEXT as I, TEXT } from './messages';
 
 beforeEach(() => {
   window.localStorage.clear();
@@ -102,5 +102,111 @@ describe('Icons screen', () => {
     fireEvent.click(within(screen.getByRole('listitem', { name: 'Chunky' })).getByRole('button', { name: D.edit }));
     fireEvent.click(await screen.findByRole('button', { name: /^Icons$/ }));
     expect(pack('Solid').getAttribute('aria-checked')).toBe('true');
+  });
+});
+
+describe('own pictures and online icons', () => {
+  const file = (name: string, content: BlobPart, type: string) => new File([content], name, { type });
+  const SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 3h18v18H3z"/></svg>';
+  const choose = (name: string) => fireEvent.click(screenUi().getByRole('button', { name: I.choosePicture(name) }));
+  const upload = (f: File) => {
+    fireEvent.change(screenUi().getByLabelText(I.upload), { target: { files: [f] } });
+  };
+  const saves = (fake: FakeAdapters) => fake.calls.filter((c) => c.method === 'saveIconFile');
+
+  it('an uploaded SVG is cleaned, saved, shown, and drawn in the stencil style for just that icon', async () => {
+    const fake = await open();
+    choose(ICONS.play);
+    upload(file('mine.svg', SVG, 'image/svg+xml'));
+    await waitFor(() => {
+      expect(saves(fake)).toHaveLength(1);
+    });
+    await applyNow(fake);
+    const css = appliedCss(fake);
+    expect(css).toContain('/* Play */');
+    expect(css).not.toContain('/* Pause */');
+    expect(css).toMatch(/mask: url\("data:image\/svg\+xml;base64,/);
+  });
+
+  it('an SVG with a script is refused in plain words and nothing is saved', async () => {
+    const fake = await open();
+    choose(ICONS.play);
+    upload(file('evil.svg', '<svg viewBox="0 0 1 1"><script>alert(1)</script></svg>', 'image/svg+xml'));
+    expect(await screen.findByText(new RegExp(I.svgRefused))).toBeTruthy();
+    expect(saves(fake)).toHaveLength(0);
+  });
+
+  it('a file that is not SVG, PNG or WebP, or is over 1 MB, is refused before anything is saved', async () => {
+    const fake = await open();
+    choose(ICONS.play);
+    upload(file('a.exe', 'MZ', 'application/octet-stream'));
+    expect(await screen.findByText(I.badKind)).toBeTruthy();
+    upload(file('big.png', new Uint8Array(1_100_000), 'image/png'));
+    expect(await screen.findByText(I.tooBig)).toBeTruthy();
+    expect(saves(fake)).toHaveLength(0);
+  });
+
+  it('a PNG becomes a full-colour picture when "colour it like my theme" is off', async () => {
+    const fake = await open();
+    choose(ICONS.heart);
+    fireEvent.click(screenUi().getByRole('checkbox', { name: I.stencil }));
+    upload(file('h.png', new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2]), 'image/png'));
+    await waitFor(() => {
+      expect(saves(fake)).toHaveLength(1);
+    });
+    await applyNow(fake);
+    expect(appliedCss(fake)).toMatch(/background: url\("data:image\/png;base64,/);
+  });
+
+  it('a failed save is shown only through the plain error messages', async () => {
+    const fake = await open();
+    fake.fail('saveIconFile', { kind: 'file-io', detail: 'SECRET-PATH' });
+    choose(ICONS.play);
+    upload(file('mine.svg', SVG, 'image/svg+xml'));
+    await screen.findByText(new RegExp(ERROR_MESSAGES['file-io'].message));
+    expect(document.body.textContent).not.toContain('SECRET-PATH');
+  });
+
+  it('searching online lists open-licence icons, and one click saves the cleaned SVG as that icon', async () => {
+    const fake = await open();
+    choose(ICONS.heart);
+    fireEvent.change(screenUi().getByRole('textbox', { name: I.searchLabel }), { target: { value: 'heart' } });
+    fireEvent.click(screenUi().getByRole('button', { name: I.search }));
+    const hit = await screenUi().findByRole('button', { name: I.chooseHit('mdi:heart') });
+    expect(screenUi().getAllByText(/Apache-2\.0/).length).toBeGreaterThan(0);
+    fireEvent.click(hit);
+    await waitFor(() => {
+      expect(saves(fake)).toHaveLength(1);
+    });
+    await applyNow(fake);
+    expect(appliedCss(fake)).toContain('/* Save (heart / plus) */');
+  });
+
+  it('searching while offline says so plainly', async () => {
+    const fake = await open();
+    fake.fail('searchIcons', { kind: 'offline', detail: 'SECRET-NET' });
+    choose(ICONS.heart);
+    fireEvent.change(screenUi().getByRole('textbox', { name: I.searchLabel }), { target: { value: 'heart' } });
+    fireEvent.click(screenUi().getByRole('button', { name: I.search }));
+    await screen.findByText(new RegExp(ERROR_MESSAGES.offline.message));
+    expect(document.body.textContent).not.toContain('SECRET-NET');
+  });
+
+  it('a design with an uploaded icon keeps it: saved, then applied again from the saved design', async () => {
+    const fake = await open();
+    choose(ICONS.play);
+    upload(file('mine.svg', SVG, 'image/svg+xml'));
+    await waitFor(() => {
+      expect(saves(fake)).toHaveLength(1);
+    });
+    fireEvent.click(screen.getByRole('button', { name: D.nav }));
+    fireEvent.change(screen.getByRole('textbox', { name: D.nameLabel }), { target: { value: 'Mine' } });
+    fireEvent.click(screen.getByRole('button', { name: D.save }));
+    await screen.findByText(D.saved('Mine'));
+    fireEvent.click(within(screen.getByRole('listitem', { name: 'Mine' })).getByRole('button', { name: D.apply }));
+    await waitFor(() => {
+      expect(appliedCss(fake)).toContain('/* Play */');
+    });
+    expect(fake.calls.some((c) => c.method === 'readAsset' && c.path.startsWith('assets/icons/'))).toBe(true);
   });
 });

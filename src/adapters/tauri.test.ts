@@ -71,6 +71,20 @@ describe('tauriAdapters', () => {
     expect(mockedInvoke.mock.calls.at(-1)).toEqual(['read_last_apply', undefined]);
   });
 
+  it('icon requests call their commands with camelCase arguments', async () => {
+    mockedInvoke.mockResolvedValueOnce('assets/icons/abc.svg');
+    expect(await tauriAdapters.saveIconFile('PHN2Zy8+', 'svg')).toEqual({ ok: true, value: 'assets/icons/abc.svg' });
+    mockedInvoke.mockResolvedValueOnce([{ id: 'mdi:heart', setName: 'Material Design Icons', licence: 'Apache-2.0' }]);
+    expect((await tauriAdapters.searchIcons('heart')).ok).toBe(true);
+    mockedInvoke.mockResolvedValueOnce('<svg/>');
+    expect(await tauriAdapters.fetchIconSvg('mdi:heart')).toEqual({ ok: true, value: '<svg/>' });
+    expect(mockedInvoke.mock.calls.slice(-3)).toEqual([
+      ['save_icon_file', { base64: 'PHN2Zy8+', kind: 'svg' }],
+      ['search_icons', { query: 'heart' }],
+      ['fetch_icon_svg', { id: 'mdi:heart' }],
+    ]);
+  });
+
   it('never throws: every failure arrives as a Result', async () => {
     mockedInvoke.mockRejectedValue(new Error('IPC bridge gone'));
     for (const run of [
@@ -80,6 +94,9 @@ describe('tauriAdapters', () => {
       () => tauriAdapters.listDesigns(),
       () => tauriAdapters.deleteDesign('ocean-3f2a'),
       () => tauriAdapters.readLastApply(),
+      () => tauriAdapters.saveIconFile('x', 'svg'),
+      () => tauriAdapters.searchIcons('x'),
+      () => tauriAdapters.fetchIconSvg('a:b'),
     ]) {
       expect(await run()).toEqual({ ok: false, error: { kind: 'unknown', detail: 'IPC bridge gone' } });
     }

@@ -30,6 +30,26 @@ describe('createFakeAdapters', () => {
     expect(await updated.readLastApply()).toEqual({ ok: true, value: { id: 'amber-0001', spotifyVersion: '1.0.0' } });
   });
 
+  it('saves icon files under a name made from their content, and reads them back', async () => {
+    const fake = createFakeAdapters();
+    const saved = await fake.saveIconFile('PHN2Zy8+', 'svg');
+    expect(saved.ok && saved.value).toMatch(/^assets\/icons\/[0-9a-f]{64}\.svg$/);
+    expect(await fake.saveIconFile('PHN2Zy8+', 'svg')).toEqual(saved);
+    const path = saved.ok ? saved.value : '';
+    expect(await fake.readAsset(path)).toEqual({ ok: true, value: 'data:image/svg+xml;base64,PHN2Zy8+' });
+    expect((await fake.saveIconFile('x', 'exe' as 'svg')).ok).toBe(false);
+  });
+
+  it('searches icons by name and hands out an SVG for one', async () => {
+    const fake = createFakeAdapters();
+    const found = await fake.searchIcons('heart');
+    expect(found.ok && found.value.map((h) => h.id)).toContain('mdi:heart');
+    expect(await fake.searchIcons('   ')).toEqual({ ok: true, value: [] });
+    const svg = await fake.fetchIconSvg('mdi:heart');
+    expect(svg.ok && svg.value).toMatch(/^<svg /);
+    expect((await fake.fetchIconSvg('nope:nothing')).ok).toBe(false);
+  });
+
   it('keeps saved designs for its lifetime, sorted by id', async () => {
     const fake = createFakeAdapters();
     await fake.saveDesign('ocean-3f2a', '{"n":1}');

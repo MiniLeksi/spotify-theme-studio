@@ -11,6 +11,7 @@ pub mod error;
 pub mod files;
 pub mod fonts;
 pub mod google;
+pub mod icons;
 pub mod places;
 pub mod spicetify;
 pub mod store;
@@ -59,6 +60,9 @@ pub fn run() {
             commands::download_google_font,
             commands::read_asset,
             commands::save_image,
+            commands::save_icon_file,
+            commands::search_icons,
+            commands::fetch_icon_svg,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Theme Studio");
