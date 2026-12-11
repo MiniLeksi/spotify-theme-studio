@@ -1,9 +1,9 @@
 ---
-done: false
+done: true
 ---
 # I-009: A home to come back to: Home page, My designs, favourites
 
-- Status: in progress (U-01, U-02 done; U-03 favourites next)
+- Status: **done** 2026-12-11 (U-01 to U-03)
 - Milestone: with M3 (I-003 U-03 "My themes" is the same feature as U-02 here; build them as one) · Phase: B
 - Related ADRs: 0014 (design control panel), 0019 (force option)
 
@@ -34,11 +34,11 @@ those, and (3) open the app on a **Home page**, not on "pick a colour". (Owner m
 - [x] A saved design applies with one click; rename and delete work, delete asks first. (The preview on the card is a four-colour strip, not a full mini preview.) Evidence: `Apply on a saved design applies that design…`, `rename works…`, `delete asks first…`.
 - [x] Tested at unit, e2e (`home.spec.ts` journey) and system level (the real data folder, `designs.spec.ts`). The saved files themselves are covered by the existing Rust store tests.
 
-### U-03: Favourites and "Favourites only" filters · status: todo
+### U-03: Favourites and "Favourites only" filters · status: done
 **Acceptance criteria:**
-- [ ] A star on every font in the font picker (built-in, This PC, Google) and on colours the owner has used; starred items are remembered.
-- [ ] "Favourites only" filter in the font picker and the colour area; empty state explains how to star something.
-- [ ] Starring is keyboard-operable and labelled for screen readers.
+- [x] A star on every font in the font picker (built-in, This PC, Google) and on colours the owner has used; starred items are remembered. Evidence: `App.favourites.test.tsx` › `every built-in font has a star…`, `works for fonts on this PC and for Google results…`, `stars are remembered after the app is opened again`, `a colour that was applied is offered again…`; mutation (save removed) turned two tests red, restored green.
+- [x] "Favourites only" filter in the font picker and the colour area; empty state explains how to star something. Evidence: `"Favourites only" lists just the starred fonts…`, `with nothing starred, "Favourites only" says how to star a colour`; e2e `star a font and a colour, filter…`.
+- [x] Starring is keyboard-operable and labelled for screen readers. Evidence: `the star is a real button…` (unit), e2e `the stars can be reached and pressed with the keyboard` (Space), `aria-pressed` + a label that says what the press does.
 
 ## Open questions
 - None for now (look-and-feel decisions go to the owner with a preview when U-01 is built).
@@ -47,3 +47,4 @@ those, and (3) open the app on a **Home page**, not on "pick a colour". (Owner m
 | Date | Model | Units | Result | Commits |
 |---|---|---|---|---|
 | 2026-12-11 | Sonnet 5.5 (Phase B) | U-01, U-02 | `Home` and `MyDesigns` screens, `myDesigns.ts` (slug + 4-hex ids, name checks, reading files incl. damaged ones), `lastApplied.ts`; `App` got `start` (Home in the real app, colour in small tests; `?start=` for browser tests) and `applyTheme(theme)` shared by Apply, saved designs and Apply again. **Decisions:** delete asks inline ("Delete … for good? Yes/Keep it") instead of an undo toast, simpler and safe; Edit works for colour-made designs only until templates/photos exist; last-applied lives in the window storage. **Found while testing:** WebDriver's `clear()` sends no input event, so the welcome ending mid-typing restored old text in a system test (not a real-typing bug); the test now dismisses the welcome first. Mutation: delete without calling the adapter → `delete asks first…` red, restored. Review (inline): no blockers; nit: cards show a colour strip, not a full mini preview | this commit |
+| 2026-12-11 | Sonnet 5.5 (Phase B) | U-03 | `favourites.ts` (load/save defensive, toggle, `rememberColour` last 8 applied colours, `usedColours`), `Star`, `ColourPicks`, stars and a filter in `FontPicker`. **Decisions:** fonts are starred by family name (one star across Built in / This PC / Google); "colours the owner has used" = the colour in use + the last 8 applied + starred; the Google filter applies to the shown search results (no offline list of Google fonts to filter). Review (inline): no blockers; nit: no star on whole saved designs (they already live in My designs) | this commit |

@@ -22,6 +22,9 @@ export interface InspectorProps {
   onPickFont: (font: FontRef) => void;
   /** Extra controls under the part's own (the mixing tools, I-003 U-04). */
   extra?: ReactNode;
+  /** Font families the owner starred, and how to star or un-star one (I-009 U-03). */
+  favouriteFonts: readonly string[];
+  onToggleFavouriteFont: (family: string) => void;
 }
 
 /** A starting point for a control the owner switches on, so it shows something sensible at once. */
@@ -119,6 +122,8 @@ export function Inspector({
   fonts,
   onPickFont,
   extra,
+  favouriteFonts,
+  onToggleFavouriteFont,
 }: InspectorProps) {
   const spec = PART_CATALOGUE[selected];
   const allows = (p: PartProperty) => spec.allows.includes(p);
@@ -167,7 +172,13 @@ export function Inspector({
               clear('font');
             }}
           >
-            <FontPicker adapters={adapters} current={fonts.find((f) => f.id === current.font)} onPick={onPickFont} />
+            <FontPicker
+              adapters={adapters}
+              current={fonts.find((f) => f.id === current.font)}
+              onPick={onPickFont}
+              favourites={favouriteFonts}
+              onToggleFavourite={onToggleFavouriteFont}
+            />
           </Row>
         )}
         {allows('size') && (

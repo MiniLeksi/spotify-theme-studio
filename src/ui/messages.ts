@@ -296,3 +296,17 @@ export const MIX_TEXT = {
   switchOff: "Use Spotify's own style for this part",
   switchOffHint: 'Switches this part off in your design: Spotify draws it its own way.',
 } as const;
+
+/** Favourites (I-009 U-03): stars on fonts and colours, and the "Favourites only" filter. */
+export const FAV_TEXT = {
+  only: 'Favourites only',
+  starFont: (family: string) => `Add ${family} to favourites`,
+  unstarFont: (family: string) => `Remove ${family} from favourites`,
+  emptyFonts: 'No favourite fonts yet. Press the star next to a font to add it here.',
+  coloursHeading: 'Your colours',
+  coloursHint: 'The colour you are using, colours you applied lately, and your favourites.',
+  starColour: (hex: string) => `Add ${hex} to favourites`,
+  unstarColour: (hex: string) => `Remove ${hex} from favourites`,
+  chooseColour: (hex: string) => `Use ${hex}`,
+  emptyColours: 'No favourite colours yet. Press the star next to a colour to add it here.',
+} as const;

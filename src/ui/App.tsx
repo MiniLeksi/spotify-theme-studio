@@ -31,10 +31,19 @@ import { TEMPLATES } from '../engine/templates';
 import { Home } from './screens/Home';
 import { Inspector } from './screens/Inspector';
 import { MyDesigns } from './screens/MyDesigns';
+import { ColourPicks } from './screens/ColourPicks';
 import { PartMix } from './screens/PartMix';
 import { Settings } from './screens/Settings';
 import { Templates } from './screens/Templates';
 import { choiceOf, newDesignId, readSaved, renamed, savedDesign, type SavedEntry } from './myDesigns';
+import {
+  loadFavourites,
+  rememberColour,
+  saveFavourites,
+  toggleColour,
+  toggleFont,
+  type Favourites,
+} from './favourites';
 import { loadLastApplied, saveLastApplied } from './lastApplied';
 import { loadSettings, saveSettings, settingsVariables, type AppSettings } from './appSettings';
 import { SpotifyPreview } from './SpotifyPreview';
@@ -86,6 +95,12 @@ export function App({
   const [savedFailed, setSavedFailed] = useState(false);
   const [last, setLast] = useState<Theme | undefined>(() => loadLastApplied(window.localStorage));
   const [settings, setSettings] = useState<AppSettings>(() => loadSettings(window.localStorage));
+  const [favourites, setFavourites] = useState<Favourites>(() => loadFavourites(window.localStorage));
+  /** Changes the favourites and remembers them. */
+  function changeFavourites(next: Favourites) {
+    setFavourites(next);
+    saveFavourites(window.localStorage, next);
+  }
   // The welcome belongs to the app shell: it shows only when the window is given its own title bar (not in the small UI tests).
   const [greeting, setGreeting] = useState(true);
   const [parts, setParts] = useState<Theme['parts']>({});
@@ -239,6 +254,13 @@ export function App({
       setApply(result.ok ? { state: 'done' } : { state: 'failed', error: result.error });
       if (result.ok) {
         saveLastApplied(window.localStorage, theme);
+        const used =
+          theme.source.kind === 'colour'
+            ? theme.source.seed
+            : theme.source.kind === 'template'
+              ? theme.source.seed
+              : undefined;
+        if (used) changeFavourites(rememberColour(favourites, used));
         setLast(theme);
       }
     } catch (thrown) {
@@ -424,6 +446,10 @@ export function App({
       <main className="bench">
         {view === 'parts' && (
           <Inspector
+            favouriteFonts={favourites.fonts}
+            onToggleFavouriteFont={(family) => {
+              changeFavourites(toggleFont(favourites, family));
+            }}
             extra={
               <PartMix
                 part={selected}
@@ -517,6 +543,14 @@ export function App({
               {TEXT.hexInvalid}
             </p>
           )}
+          <ColourPicks
+            favourites={favourites}
+            current={choice.seed}
+            onUse={pickColour}
+            onToggle={(hex) => {
+              changeFavourites(toggleColour(favourites, hex));
+            }}
+          />
           <fieldset className="field">
             <legend className="field-label">{TEXT.modeLabel}</legend>
             <div className="well segmented">

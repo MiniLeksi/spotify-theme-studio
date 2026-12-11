@@ -5,7 +5,8 @@ import { useEffect, useState } from 'react';
 import type { Adapters, AppError, GoogleFontHit } from '../../adapters';
 import { BUNDLED_FONTS } from '../../engine/fonts';
 import type { FontRef } from '../../engine/theme';
-import { ERROR_MESSAGES, FONT_TEXT as T } from '../messages';
+import { ERROR_MESSAGES, FAV_TEXT as V, FONT_TEXT as T } from '../messages';
+import { Star } from './Star';
 
 type Tab = 'bundled' | 'windows' | 'google';
 
@@ -33,19 +34,37 @@ export interface FontPickerProps {
   /** The font the part uses now. */
   current: FontRef | undefined;
   onPick: (font: FontRef) => void;
+  /** Font families the owner starred. */
+  favourites: readonly string[];
+  onToggleFavourite: (family: string) => void;
 }
 
 /**
  * @example
  * <FontPicker adapters={adapters} current={font} onPick={(font) => setPartFont(font)} />
  */
-export function FontPicker({ adapters, current, onPick }: FontPickerProps) {
+export function FontPicker({ adapters, current, onPick, favourites, onToggleFavourite }: FontPickerProps) {
   const [tab, setTab] = useState<Tab>('bundled');
   const [windows, setWindows] = useState<string[] | null>(null);
   const [query, setQuery] = useState('');
   const [hits, setHits] = useState<GoogleFontHit[] | null>(null);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  const [onlyStarred, setOnlyStarred] = useState(false);
+  const shown = (family: string) => !onlyStarred || favourites.includes(family);
+  const star = (family: string) => (
+    <Star
+      on={favourites.includes(family)}
+      onLabel={V.unstarFont(family)}
+      offLabel={V.starFont(family)}
+      onToggle={() => {
+        onToggleFavourite(family);
+      }}
+    />
+  );
+  const bundled = BUNDLED_FONTS.filter((f) => shown(f.family));
+  const installed = windows?.filter(shown);
+  const found = hits?.filter((h) => shown(h.family));
 
   useEffect(() => {
     if (tab !== 'windows' || windows !== null) return;
@@ -105,10 +124,26 @@ export function FontPicker({ adapters, current, onPick }: FontPickerProps) {
           </label>
         ))}
       </div>
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={onlyStarred}
+          onChange={(e) => {
+            setOnlyStarred(e.target.checked);
+          }}
+        />
+        {V.only}
+      </label>
+      {onlyStarred &&
+        (tab === 'bundled'
+          ? bundled.length === 0
+          : tab === 'windows'
+            ? installed?.length === 0
+            : found?.length === 0) && <p className="font-note">{V.emptyFonts}</p>}
       {tab === 'bundled' && (
         <ul className="font-list" aria-label={T.tabs.bundled}>
-          {BUNDLED_FONTS.map((f) => (
-            <li key={f.id}>
+          {bundled.map((f) => (
+            <li key={f.id} className="font-item">
               <button
                 type="button"
                 className="font-row"
@@ -119,6 +154,7 @@ export function FontPicker({ adapters, current, onPick }: FontPickerProps) {
               >
                 {f.family}
               </button>
+              {star(f.family)}
             </li>
           ))}
         </ul>
@@ -126,8 +162,8 @@ export function FontPicker({ adapters, current, onPick }: FontPickerProps) {
       {tab === 'windows' && (
         <ul className="font-list" aria-label={T.tabs.windows}>
           {windows === null && message === '' && <li className="font-note">{T.loading}</li>}
-          {windows?.map((family) => (
-            <li key={family}>
+          {installed?.map((family) => (
+            <li key={family} className="font-item">
               <button
                 type="button"
                 className="font-row"
@@ -139,6 +175,7 @@ export function FontPicker({ adapters, current, onPick }: FontPickerProps) {
               >
                 {family}
               </button>
+              {star(family)}
             </li>
           ))}
         </ul>
@@ -164,8 +201,8 @@ export function FontPicker({ adapters, current, onPick }: FontPickerProps) {
             {T.search}
           </button>
           <ul className="font-list" aria-label={T.tabs.google}>
-            {hits?.map((hit) => (
-              <li key={hit.family}>
+            {found?.map((hit) => (
+              <li key={hit.family} className="font-item">
                 <button
                   type="button"
                   className="font-row"
@@ -176,6 +213,7 @@ export function FontPicker({ adapters, current, onPick }: FontPickerProps) {
                   {hit.family}
                   <span className="font-kind">{hit.category}</span>
                 </button>
+                {star(hit.family)}
               </li>
             ))}
           </ul>

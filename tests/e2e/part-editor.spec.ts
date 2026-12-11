@@ -65,11 +65,11 @@ test('fonts: pick a built-in font, a Windows font and a searched Google font; th
   await page.getByRole('radio', { name: 'Song titles' }).check();
   const title = page.getByTestId('preview').locator('[data-part="song-titles"]').first();
 
-  await page.getByRole('button', { name: 'Fraunces' }).click();
+  await page.getByRole('button', { name: 'Fraunces', exact: true }).click();
   await expect(title).toHaveCSS('font-family', /Fraunces/);
 
   await page.getByText('This PC', { exact: true }).click();
-  await page.getByRole('button', { name: 'Georgia' }).click();
+  await page.getByRole('button', { name: 'Georgia', exact: true }).click();
   await expect(title).toHaveCSS('font-family', /Georgia/);
 
   await page.getByText('Google', { exact: true }).click();
@@ -119,7 +119,7 @@ test('force: the checkbox is there for every part and ticking it reaches Apply',
   await expect(page.getByText('Spicetify 2.46.7')).toBeVisible();
   await page.getByRole('button', { name: 'Part editor' }).click();
   await page.getByRole('radio', { name: 'Everything (default for all text)' }).check();
-  await page.getByRole('button', { name: 'Fraunces' }).click();
+  await page.getByRole('button', { name: 'Fraunces', exact: true }).click();
   const box = page.getByRole('checkbox', { name: /Force: override Spotify/ });
   await box.check();
   await expect(box).toBeChecked();

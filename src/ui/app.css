@@ -1624,3 +1624,61 @@ button {
   opacity: 0.45;
   cursor: default;
 }
+
+/* ---- Favourites (I-009 U-03) ---- */
+
+.star {
+  flex: none;
+  min-width: 28px;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  color: var(--desk-muted);
+  font-size: calc(16px * var(--text-scale, 1));
+  line-height: 1;
+  cursor: pointer;
+}
+
+.star-on {
+  color: var(--seed);
+}
+
+.font-item,
+.colour-item {
+  display: flex;
+  align-items: center;
+}
+
+.font-item .font-row {
+  flex: 1;
+  min-width: 0;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--desk-muted);
+  font-size: calc(13px * var(--text-scale, 1));
+}
+
+.colour-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.colour-chip {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 2px solid var(--desk-line);
+  border-radius: 50%;
+}
+
+.colour-chip[aria-pressed='true'] {
+  border-color: var(--desk-text);
+}
