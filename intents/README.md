@@ -32,5 +32,6 @@ as the work, and the commit body carries `Refs: I-NNN/U-NN`.
 | [I-005 Never stuck with a broken Spotify](I-005-safety-and-recovery.md) | M6 | A adapter + B UI | todo |
 | [I-008 App shell & personality](I-008-app-shell-and-personality.md) | owner wish list | B (Sonnet) | in-progress: U-01 to U-05 done; U-06 logo, U-07 Spotify button, U-08 name wait for the owner |
 | [I-009 Home, My designs, favourites](I-009-home-my-designs-favourites.md) | with M3 | B (Sonnet) | **done** 2026-12-11 |
+| [I-010 Zoom and resizable left panel](I-010-zoom-and-resizable-panels.md) | with M4 | B (Sonnet) | built; system test and owner look left |
 
 New intent? Copy [`_template.md`](_template.md).

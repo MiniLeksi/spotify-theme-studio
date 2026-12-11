@@ -1,7 +1,7 @@
 // The "Mixing desk" window (docs/explanation/visual-design.md §1), M1 scope (I-002 U-06): One colour → live preview →
 // Apply. Templates and Photo are shown as coming soon. Everything the owner reads comes from messages.ts.
 
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { Adapters, AppError, Environment, WindowControls } from '../adapters';
 import { labelOn } from '../engine/contrast';
 import { usedFonts } from '../engine/fonts';
@@ -45,6 +45,7 @@ import {
 import { Inspector } from './screens/Inspector';
 import { MyDesigns } from './screens/MyDesigns';
 import { ColourPicks } from './screens/ColourPicks';
+import { PanelResizer } from './screens/PanelResizer';
 import { PartMix } from './screens/PartMix';
 import { Settings } from './screens/Settings';
 import { Templates } from './screens/Templates';
@@ -62,6 +63,7 @@ import { loadSettings, saveSettings, settingsVariables, type AppSettings } from 
 import { SpotifyPreview } from './SpotifyPreview';
 import type { SoundPlayer } from './sounds';
 import { TitleBar } from './TitleBar';
+import { stepZoom } from './zoom';
 import { Welcome } from './Welcome';
 import './app.css';
 
@@ -199,6 +201,45 @@ export function App({
     }
     saveSettings(window.localStorage, settings);
   }, [settings]);
+
+  // Zoom: the window zooms like a browser (webview zoom); without a window to ask, the page zooms itself. 100 % at the start asks
+  // for nothing, because a fresh window already is at 100 %.
+  const appliedZoom = useRef(1);
+  useEffect(() => {
+    if (settings.zoom === appliedZoom.current) return;
+    appliedZoom.current = settings.zoom;
+    if (win) void win.setZoom(settings.zoom);
+    else if (settings.zoom === 1) document.documentElement.style.removeProperty('zoom');
+    else document.documentElement.style.setProperty('zoom', String(settings.zoom));
+  }, [settings.zoom, win]);
+  function changeZoom(change: 'in' | 'out' | 'reset') {
+    surprise();
+    setSettings((s) => ({ ...s, zoom: change === 'reset' ? 1 : stepZoom(s.zoom, change === 'in' ? 1 : -1) }));
+  }
+  // Ctrl and + / − / 0, like a browser.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (!event.ctrlKey || event.altKey) return;
+      const change =
+        event.key === '=' || event.key === '+'
+          ? 'in'
+          : event.key === '-'
+            ? 'out'
+            : event.key === '0'
+              ? 'reset'
+              : undefined;
+      if (!change) return;
+      event.preventDefault();
+      setSettings((s) => ({
+        ...s,
+        zoom: change === 'reset' ? 1 : stepZoom(s.zoom, change === 'in' ? 1 : -1),
+      }));
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+    };
+  }, []);
 
   // Sounds: nothing may play before the owner's first click or key press, and one Settings switch mutes everything.
   useEffect(() => {
@@ -453,7 +494,7 @@ export function App({
 
   return (
     <div className={win ? 'desk desk-framed' : 'desk'} style={seedStyle}>
-      {win && <TitleBar window={win} />}
+      {win && <TitleBar window={win} zoom={settings.zoom} onZoom={changeZoom} />}
       {win && greeting && settings.welcome && (
         <Welcome
           name={OWNER_NAME}
@@ -548,6 +589,14 @@ export function App({
       </header>
 
       <main className="bench">
+        {(view === 'colour' || view === 'photo' || view === 'parts') && (
+          <PanelResizer
+            width={settings.panelWidth}
+            onChange={(panelWidth) => {
+              setSettings((s) => ({ ...s, panelWidth }));
+            }}
+          />
+        )}
         {view === 'parts' && (
           <Inspector
             favouriteFonts={favourites.fonts}

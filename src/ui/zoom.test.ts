@@ -1,0 +1,60 @@
+import { describe, expect, it } from 'vitest';
+import {
+  DEFAULT_PANEL_WIDTH,
+  MAX_PANEL_WIDTH,
+  MIN_PANEL_WIDTH,
+  ZOOM_STEPS,
+  clampPanelWidth,
+  panelGrow,
+  stepZoom,
+  zoomPercent,
+} from './zoom';
+
+describe('zoom steps', () => {
+  it('run from 50 % to 300 %, ascending, and include 100 %', () => {
+    expect(ZOOM_STEPS[0]).toBe(0.5);
+    expect(ZOOM_STEPS.at(-1)).toBe(3);
+    expect(ZOOM_STEPS).toContain(1);
+    expect([...ZOOM_STEPS].sort((a, b) => a - b)).toEqual([...ZOOM_STEPS]);
+  });
+
+  it('one press of + goes to the next step up, − to the next step down', () => {
+    expect(stepZoom(1, 1)).toBe(1.1);
+    expect(stepZoom(1, -1)).toBe(0.9);
+    expect(stepZoom(1.1, 1)).toBe(1.25);
+  });
+
+  it('stops at both ends', () => {
+    expect(stepZoom(3, 1)).toBe(3);
+    expect(stepZoom(0.5, -1)).toBe(0.5);
+  });
+
+  it('a value between steps (an old or odd saved value) moves to the nearest step in that direction', () => {
+    expect(stepZoom(1.05, 1)).toBe(1.1);
+    expect(stepZoom(1.05, -1)).toBe(1);
+    expect(stepZoom(99, -1)).toBe(3);
+  });
+
+  it('is shown as a whole percent', () => {
+    expect(zoomPercent(1)).toBe('100 %');
+    expect(zoomPercent(0.67)).toBe('67 %');
+    expect(zoomPercent(1.1)).toBe('110 %');
+  });
+});
+
+describe('panel width', () => {
+  it('is kept between the minimum and the maximum, as a whole number', () => {
+    expect(clampPanelWidth(0)).toBe(MIN_PANEL_WIDTH);
+    expect(clampPanelWidth(10_000)).toBe(MAX_PANEL_WIDTH);
+    expect(clampPanelWidth(300.6)).toBe(301);
+    expect(clampPanelWidth(Number.NaN)).toBe(DEFAULT_PANEL_WIDTH);
+  });
+
+  it('the text grows with the width, never below normal and never past 1.75 times', () => {
+    expect(panelGrow(DEFAULT_PANEL_WIDTH)).toBe(1);
+    expect(panelGrow(MIN_PANEL_WIDTH)).toBe(1);
+    expect(panelGrow(DEFAULT_PANEL_WIDTH * 1.5)).toBeCloseTo(1.5, 5);
+    expect(panelGrow(MAX_PANEL_WIDTH)).toBeLessThanOrEqual(1.75);
+    expect(panelGrow(MAX_PANEL_WIDTH)).toBeGreaterThan(1.5);
+  });
+});

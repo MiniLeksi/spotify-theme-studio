@@ -59,8 +59,44 @@ describe('settings variables', () => {
   });
 });
 
+describe('zoom and panel width settings', () => {
+  it('start at 100 % and the normal panel width', () => {
+    expect(DEFAULT_SETTINGS.zoom).toBe(1);
+    expect(DEFAULT_SETTINGS.panelWidth).toBe(260);
+  });
+  it('are remembered', () => {
+    const storage = memory();
+    saveSettings(storage, { ...DEFAULT_SETTINGS, zoom: 1.5, panelWidth: 400 });
+    expect(loadSettings(storage)).toMatchObject({ zoom: 1.5, panelWidth: 400 });
+  });
+  it('regression: odd saved values are put back in range, or to the default when they are not numbers', () => {
+    const load = (o: object) => loadSettings(memory(JSON.stringify(o)));
+    expect(load({ zoom: 99 }).zoom).toBe(3);
+    expect(load({ zoom: 0.01 }).zoom).toBe(0.5);
+    expect(load({ zoom: 'big' }).zoom).toBe(1);
+    expect(load({ panelWidth: 5000 }).panelWidth).toBe(720);
+    expect(load({ panelWidth: 12 }).panelWidth).toBe(200);
+    expect(load({ panelWidth: null }).panelWidth).toBe(260);
+  });
+  it('set the panel width, how much its text grows, and the app text scale as CSS variables', () => {
+    const wide = settingsVariables({ ...DEFAULT_SETTINGS, panelWidth: 390, textSize: 'large' });
+    expect(wide['--panel-width']).toBe('390px');
+    expect(Number(wide['--panel-grow'])).toBeCloseTo(1.5, 5);
+    expect(wide['--app-text-scale']).toBe(String(TEXT_SIZES.large));
+    expect(settingsVariables(DEFAULT_SETTINGS)['--panel-grow']).toBe('1');
+  });
+});
+
 describe('remembering settings', () => {
-  const chosen: AppSettings = { theme: 'blood-moon', textSize: 'small', font: 'serif', welcome: false, sounds: false };
+  const chosen: AppSettings = {
+    theme: 'blood-moon',
+    textSize: 'small',
+    font: 'serif',
+    welcome: false,
+    sounds: false,
+    zoom: 1.25,
+    panelWidth: 340,
+  };
 
   it('saves and loads the same choice', () => {
     const storage = memory();

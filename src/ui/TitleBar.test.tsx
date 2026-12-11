@@ -54,4 +54,37 @@ describe('TitleBar', () => {
     expect(buttons.map((b) => b.getAttribute('type'))).toEqual(['button', 'button', 'button']);
     expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual([T.minimize, T.maximize, T.close]);
   });
+
+  it('has zoom out, the current zoom and zoom in when asked to; the buttons report what was pressed', async () => {
+    const pressed: string[] = [];
+    render(
+      <TitleBar
+        window={createFakeWindow()}
+        zoom={1.25}
+        onZoom={(change) => {
+          pressed.push(change);
+        }}
+      />,
+    );
+    await screen.findByRole('button', { name: T.maximize });
+    fireEvent.click(screen.getByRole('button', { name: T.zoomOut }));
+    fireEvent.click(screen.getByRole('button', { name: T.zoomIn }));
+    fireEvent.click(screen.getByRole('button', { name: T.zoomReset }));
+    expect(pressed).toEqual(['out', 'in', 'reset']);
+    expect(screen.getByRole('button', { name: T.zoomReset }).textContent).toBe('125 %');
+  });
+
+  it('the zoom buttons stop at the ends', async () => {
+    const { rerender } = render(<TitleBar window={createFakeWindow()} zoom={3} onZoom={() => undefined} />);
+    await screen.findByRole('button', { name: T.maximize });
+    expect(screen.getByRole('button', { name: T.zoomIn })).toHaveProperty('disabled', true);
+    rerender(<TitleBar window={createFakeWindow()} zoom={0.5} onZoom={() => undefined} />);
+    expect(screen.getByRole('button', { name: T.zoomOut })).toHaveProperty('disabled', true);
+  });
+
+  it('has no zoom buttons when it is not given a way to zoom', async () => {
+    render(<TitleBar window={createFakeWindow()} />);
+    await screen.findByRole('button', { name: T.maximize });
+    expect(screen.queryByRole('button', { name: T.zoomIn })).toBeNull();
+  });
 });

@@ -192,6 +192,13 @@ export const SETTINGS_TEXT = {
   textSize: 'Text size',
   sizes: { small: 'Small', medium: 'Medium', large: 'Large' },
   font: 'App font',
+  zoom: 'Zoom',
+  zoomHint:
+    'Makes everything in the window bigger or smaller, buttons and text too. Ctrl and + or −, or Ctrl 0 to go back to 100 %. You can also drag the edge of the left panel to make it wider.',
+  zoomIn: 'Zoom in',
+  zoomOut: 'Zoom out',
+  zoomReset: 'Back to 100 %',
+  panelReset: 'Left panel: normal width',
   welcome: 'Say hello when the app opens',
   sounds: 'Sounds (a duck quacks when you apply, plus a few surprises)',
   reset: 'Back to the original look',
@@ -203,6 +210,16 @@ export const TITLEBAR_TEXT = {
   maximize: 'Maximize',
   restore: 'Restore',
   close: 'Close',
+  zoomIn: 'Zoom in',
+  zoomOut: 'Zoom out',
+  zoomReset: 'Zoom back to 100 %',
+  zoomGroup: 'Zoom',
+} as const;
+
+/** The drag edge of the left panel (I-010). */
+export const RESIZE_TEXT = {
+  label: 'Resize the left panel',
+  hint: 'Drag, or use the left and right arrow keys. Double-click or press Home to go back to the normal width.',
 } as const;
 
 /** The owner's first name, for the welcome (the owner asked for "Hi Johnny", 2026-12-11). */

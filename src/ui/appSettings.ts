@@ -1,6 +1,8 @@
 // The app's own look (I-008 U-02): which app theme, how big the text, which font. These change Theme Studio's window,
 // never the owner's Spotify design. Remembered in the window's own storage (`localStorage`), so no PC access is needed.
 
+import { clampPanelWidth, DEFAULT_PANEL_WIDTH, panelGrow } from './zoom';
+
 /** The colours one app theme sets. Names follow the CSS variables in app.css (`--desk-900` …). */
 export interface AppThemeColours {
   desk900: string;
@@ -139,6 +141,10 @@ export interface AppSettings {
   welcome: boolean;
   /** The duck quack and the surprise sounds. */
   sounds: boolean;
+  /** Window zoom, 1 = 100 % (buttons, text and spacing all scale). */
+  zoom: number;
+  /** Width of the left panel in px; its text grows with it. */
+  panelWidth: number;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -147,6 +153,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   font: 'figtree',
   welcome: true,
   sounds: true,
+  zoom: 1,
+  panelWidth: DEFAULT_PANEL_WIDTH,
 };
 
 /** The CSS variables a choice sets on the window's root element. */
@@ -164,6 +172,9 @@ export function settingsVariables(settings: AppSettings): Record<string, string>
     '--desk-muted': c.muted,
     '--glow': c.glow,
     '--text-scale': String(TEXT_SIZES[settings.textSize]),
+    '--app-text-scale': String(TEXT_SIZES[settings.textSize]),
+    '--panel-width': `${String(clampPanelWidth(settings.panelWidth))}px`,
+    '--panel-grow': String(panelGrow(clampPanelWidth(settings.panelWidth))),
     '--text': font.stack,
   };
 }
@@ -198,7 +209,13 @@ export function loadSettings(storage: SettingsStorage): AppSettings {
       : DEFAULT_SETTINGS.textSize;
   const welcome = typeof saved.welcome === 'boolean' ? saved.welcome : DEFAULT_SETTINGS.welcome;
   const sounds = typeof saved.sounds === 'boolean' ? saved.sounds : DEFAULT_SETTINGS.sounds;
-  return { theme, textSize: size, font, welcome, sounds };
+  const zoom =
+    typeof saved.zoom === 'number' && Number.isFinite(saved.zoom)
+      ? Math.min(3, Math.max(0.5, saved.zoom))
+      : DEFAULT_SETTINGS.zoom;
+  const panelWidth =
+    typeof saved.panelWidth === 'number' ? clampPanelWidth(saved.panelWidth) : DEFAULT_SETTINGS.panelWidth;
+  return { theme, textSize: size, font, welcome, sounds, zoom, panelWidth };
 }
 
 /** Remembers the settings. A storage that refuses is ignored: the choice then lasts until the window closes. */

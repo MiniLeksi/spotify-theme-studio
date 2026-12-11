@@ -262,10 +262,11 @@ const parsed = parseTheme(JSON.parse(json));                  // ok, or the list
 ### `src/adapters/windowControls.ts`
 | Export | Kind | Signature | Notes |
 |---|---|---|---|
-| `WindowControls` | interface | `minimize()`, `toggleMaximize()`, `close()`, `isMaximized()`; each `Promise`, never rejects | Not part of `Adapters`: these move the window, they do not read or write the PC |
+| `WindowControls` | interface | `minimize()`, `toggleMaximize()`, `close()`, `isMaximized()`, `setZoom(factor)`; each `Promise`, never rejects | Not part of `Adapters`: these move the window, they do not read or write the PC |
 | `tauriWindow` | const | `WindowControls` | `@tauri-apps/api/window`; permissions in `src-tauri/capabilities/default.json` |
-| `FakeWindow` | interface | `WindowControls` + `calls` | |
+| `FakeWindow` | interface | `WindowControls` + `calls` + `zooms` | |
 | `createFakeWindow` | function | `createFakeWindow(): FakeWindow` | Remembers what was asked; flips maximised on each toggle |
+| `cssZoomWindow` | function | `cssZoomWindow(base: WindowControls, root?: HTMLElement): WindowControls` | For a plain browser: zoom is CSS `zoom` on the page; the real app zooms its webview |
 
 ### `src/adapters/index.ts`
 | Export | Kind | Signature | Notes |

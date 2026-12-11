@@ -1,10 +1,14 @@
+// @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { getCurrentWebview } from '@tauri-apps/api/webview';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { windowControls } from './index';
-import { createFakeWindow, tauriWindow } from './windowControls';
+import { createFakeWindow, cssZoomWindow, tauriWindow } from './windowControls';
 
 vi.mock('@tauri-apps/api/window', () => ({ getCurrentWindow: vi.fn() }));
+vi.mock('@tauri-apps/api/webview', () => ({ getCurrentWebview: vi.fn() }));
 const mockedWindow = vi.mocked(getCurrentWindow);
+const mockedWebview = vi.mocked(getCurrentWebview);
 
 function nativeWindow(over: Record<string, unknown> = {}) {
   const native = {
@@ -20,6 +24,7 @@ function nativeWindow(over: Record<string, unknown> = {}) {
 
 beforeEach(() => {
   mockedWindow.mockReset();
+  mockedWebview.mockReset();
 });
 
 describe('tauriWindow', () => {
@@ -41,6 +46,35 @@ describe('tauriWindow', () => {
     });
     await expect(tauriWindow.minimize()).resolves.toBeUndefined();
     expect(await tauriWindow.isMaximized()).toBe(false);
+  });
+});
+
+describe('zoom', () => {
+  it('the real window zooms the whole webview, like a browser', async () => {
+    const setZoom = vi.fn().mockResolvedValue(undefined);
+    mockedWebview.mockReturnValue({ setZoom } as unknown as ReturnType<typeof getCurrentWebview>);
+    await tauriWindow.setZoom(1.25);
+    expect(setZoom).toHaveBeenCalledWith(1.25);
+  });
+  it('a zoom call that fails never throws into the UI', async () => {
+    mockedWebview.mockReturnValue({
+      setZoom: vi.fn().mockRejectedValue(new Error('denied')),
+    } as unknown as ReturnType<typeof getCurrentWebview>);
+    await expect(tauriWindow.setZoom(2)).resolves.toBeUndefined();
+  });
+  it('the fake remembers the zoom levels asked for', async () => {
+    const fake = createFakeWindow();
+    await fake.setZoom(1.5);
+    await fake.setZoom(1);
+    expect(fake.zooms).toEqual([1.5, 1]);
+  });
+  it('in a plain browser the page itself is zoomed (CSS), 1 clears it', async () => {
+    const root = document.createElement('html');
+    const win = cssZoomWindow(createFakeWindow(), root);
+    await win.setZoom(1.5);
+    expect(root.style.getPropertyValue('zoom')).toBe('1.5');
+    await win.setZoom(1);
+    expect(root.style.getPropertyValue('zoom')).toBe('');
   });
 });
 

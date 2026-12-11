@@ -1,6 +1,7 @@
 // The app's own settings (I-008 U-02): theme, text size, font. These restyle Theme Studio's window only.
 
-import { APP_FONTS, APP_THEMES, TEXT_SIZES, type AppSettings, type TextSizeId } from '../appSettings';
+import { APP_FONTS, APP_THEMES, DEFAULT_SETTINGS, TEXT_SIZES, type AppSettings, type TextSizeId } from '../appSettings';
+import { DEFAULT_PANEL_WIDTH, stepZoom, ZOOM_STEPS, zoomPercent } from '../zoom';
 import { SETTINGS_TEXT } from '../messages';
 
 /**
@@ -61,6 +62,58 @@ export function Settings({ settings, onChange }: { settings: AppSettings; onChan
         </div>
       </fieldset>
 
+      <fieldset className="field zoom-field">
+        <legend className="field-label">{SETTINGS_TEXT.zoom}</legend>
+        <p className="field-label">{SETTINGS_TEXT.zoomHint}</p>
+        <div className="zoom-row">
+          <button
+            type="button"
+            className="small"
+            aria-label={SETTINGS_TEXT.zoomOut}
+            disabled={settings.zoom <= ZOOM_STEPS[0]}
+            onClick={() => {
+              onChange({ ...settings, zoom: stepZoom(settings.zoom, -1) });
+            }}
+          >
+            −
+          </button>
+          <output className="zoom-value" aria-live="polite">
+            {zoomPercent(settings.zoom)}
+          </output>
+          <button
+            type="button"
+            className="small"
+            aria-label={SETTINGS_TEXT.zoomIn}
+            disabled={settings.zoom >= (ZOOM_STEPS[ZOOM_STEPS.length - 1] ?? 3)}
+            onClick={() => {
+              onChange({ ...settings, zoom: stepZoom(settings.zoom, 1) });
+            }}
+          >
+            +
+          </button>
+          <button
+            type="button"
+            className="small"
+            disabled={settings.zoom === 1}
+            onClick={() => {
+              onChange({ ...settings, zoom: 1 });
+            }}
+          >
+            {SETTINGS_TEXT.zoomReset}
+          </button>
+        </div>
+        <button
+          type="button"
+          className="small"
+          disabled={settings.panelWidth === DEFAULT_PANEL_WIDTH}
+          onClick={() => {
+            onChange({ ...settings, panelWidth: DEFAULT_PANEL_WIDTH });
+          }}
+        >
+          {SETTINGS_TEXT.panelReset}
+        </button>
+      </fieldset>
+
       <fieldset className="field">
         <legend className="field-label">{SETTINGS_TEXT.font}</legend>
         <div className="font-choices">
@@ -106,13 +159,7 @@ export function Settings({ settings, onChange }: { settings: AppSettings; onChan
         type="button"
         className="small"
         onClick={() => {
-          onChange({
-            theme: APP_THEMES[0].id,
-            textSize: 'medium',
-            font: APP_FONTS[0].id,
-            welcome: true,
-            sounds: true,
-          });
+          onChange(DEFAULT_SETTINGS);
         }}
       >
         {SETTINGS_TEXT.reset}

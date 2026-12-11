@@ -5,12 +5,22 @@
 import { useEffect, useState } from 'react';
 import type { WindowControls } from '../adapters';
 import { APP_TITLE, TITLEBAR_TEXT } from './messages';
+import { ZOOM_STEPS, zoomPercent } from './zoom';
 
 /**
  * @example
  * <TitleBar window={windowControls()} />
  */
-export function TitleBar({ window: win }: { window: WindowControls }) {
+export function TitleBar({
+  window: win,
+  zoom,
+  onZoom,
+}: {
+  window: WindowControls;
+  /** The current zoom (1 = 100 %). With `onZoom`, the bar shows − 100 % + buttons. */
+  zoom?: number;
+  onZoom?: (change: 'in' | 'out' | 'reset') => void;
+}) {
   const [maximized, setMaximized] = useState(false);
 
   // The bar can be maximised by a double-click or a Windows snap too, so follow every resize, not just our button.
@@ -35,6 +45,42 @@ export function TitleBar({ window: win }: { window: WindowControls }) {
       <span className="titlebar-name" data-tauri-drag-region>
         {APP_TITLE}
       </span>
+      {onZoom && zoom !== undefined && (
+        <div className="zoom-buttons" role="group" aria-label={TITLEBAR_TEXT.zoomGroup}>
+          <button
+            type="button"
+            className="window-button zoom-button"
+            aria-label={TITLEBAR_TEXT.zoomOut}
+            disabled={zoom <= ZOOM_STEPS[0]}
+            onClick={() => {
+              onZoom('out');
+            }}
+          >
+            −
+          </button>
+          <button
+            type="button"
+            className="window-button zoom-level"
+            aria-label={TITLEBAR_TEXT.zoomReset}
+            onClick={() => {
+              onZoom('reset');
+            }}
+          >
+            {zoomPercent(zoom)}
+          </button>
+          <button
+            type="button"
+            className="window-button zoom-button"
+            aria-label={TITLEBAR_TEXT.zoomIn}
+            disabled={zoom >= (ZOOM_STEPS[ZOOM_STEPS.length - 1] ?? 3)}
+            onClick={() => {
+              onZoom('in');
+            }}
+          >
+            +
+          </button>
+        </div>
+      )}
       <div className="window-buttons">
         <button
           type="button"
