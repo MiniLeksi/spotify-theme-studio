@@ -91,6 +91,17 @@ export function Settings({ settings, onChange }: { settings: AppSettings; onChan
         {SETTINGS_TEXT.welcome}
       </label>
 
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={settings.sounds}
+          onChange={(e) => {
+            onChange({ ...settings, sounds: e.target.checked });
+          }}
+        />
+        {SETTINGS_TEXT.sounds}
+      </label>
+
       <button
         type="button"
         className="small"
@@ -100,6 +111,7 @@ export function Settings({ settings, onChange }: { settings: AppSettings; onChan
             textSize: 'medium',
             font: APP_FONTS[0].id,
             welcome: true,
+            sounds: true,
           });
         }}
       >

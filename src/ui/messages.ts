@@ -193,6 +193,7 @@ export const SETTINGS_TEXT = {
   sizes: { small: 'Small', medium: 'Medium', large: 'Large' },
   font: 'App font',
   welcome: 'Say hello when the app opens',
+  sounds: 'Sounds (a duck quacks when you apply, plus a few surprises)',
   reset: 'Back to the original look',
 } as const;
 

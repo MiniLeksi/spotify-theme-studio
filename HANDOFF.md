@@ -7,6 +7,9 @@ This is the entry point for every new Claude session on Theme Studio. Read it fu
 
 ## 1. Current state  *(update at the end of every session)*
 
+**As of 2026-12-11 (later, Phase B, Sonnet): I-008 U-01 to U-05 are done** (responsive window and tests, Settings with 5 app themes + text size + font + welcome and sounds switches, own title bar, gothic "Hi Johnny", duck quack and surprise sounds). Not yet checked by the owner: how the sounds sound, and the title bar / welcome in the real built app (system tests pass).
+*Left of the plan, in order:* I-008 U-06 logo (needs the owner's picture), U-07 Spotify launcher icon (needs the owner's OK), U-08 name pick; then **I-009 + M3** (Home page, My designs / Save as, favourites, I-003 templates, tag v0.3.0); then M4 photo (v0.4.0), M5 icons/logo (v0.5.0), M6 safety/recovery and release (v1.0.0). Every download/install asks the owner first (P19).
+
 **As of 2026-12-11 (Phase B, Sonnet): M2 is DONE and tagged `v0.2.0`; the "force" checkbox is built (I-006 U-07, commit 4f3f4f0).**
 *For the owner, in plain words:* the part editor works on real Spotify (you checked it). Every part now has a "Force" tick box that makes your choice beat Spotify's own styling; the global font has it too. You checked "Force" on real Spotify and the global font reached everything in the window. Your big wish list (resizable window, Settings, gothic themes, custom title bar, "Hi Johnny", sounds, Spotify launcher icon) is planned as I-008; the logo prompt and name ideas are in the chat.
 *For the next session:* next is I-008 / M3 (B5-B9, I-003 templates), in the order of section 5. Rules: ask before any download or install (P19); never touch the engine API, file format or ADRs without asking (ADR-0011; ADR-0019 was owner-requested). Open question: the Spotify launcher icon needs your OK first (it changes Spotify through Spicetify).

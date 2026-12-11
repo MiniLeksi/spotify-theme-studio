@@ -27,6 +27,7 @@ import { Inspector } from './screens/Inspector';
 import { Settings } from './screens/Settings';
 import { loadSettings, saveSettings, settingsVariables, type AppSettings } from './appSettings';
 import { SpotifyPreview } from './SpotifyPreview';
+import type { SoundPlayer } from './sounds';
 import { TitleBar } from './TitleBar';
 import { Welcome } from './Welcome';
 import './app.css';
@@ -47,9 +48,18 @@ type EnvironmentState = { state: 'checking' } | { state: 'known'; environment: E
  * @example
  * createRoot(root).render(<App adapters={adapters()} window={windowControls()} />);
  *
+ * `sounds` is optional too: without it the app is silent (the unit tests).
  * `window` is optional: without it the app draws no title bar of its own (the unit tests).
  */
-export function App({ adapters, window: win }: { adapters: Adapters; window?: WindowControls }) {
+export function App({
+  adapters,
+  window: win,
+  sounds,
+}: {
+  adapters: Adapters;
+  window?: WindowControls;
+  sounds?: SoundPlayer;
+}) {
   const [choice, setChoice] = useState<OneColourChoice>(START_CHOICE);
   const [hexText, setHexText] = useState(START_CHOICE.seed.slice(1));
   const [environment, setEnvironment] = useState<EnvironmentState>({ state: 'checking' });
@@ -124,10 +134,32 @@ export function App({ adapters, window: win }: { adapters: Adapters; window?: Wi
     saveSettings(window.localStorage, settings);
   }, [settings]);
 
+  // Sounds: nothing may play before the owner's first click or key press, and one Settings switch mutes everything.
+  useEffect(() => {
+    if (!sounds) return;
+    const unlock = () => {
+      sounds.unlock();
+    };
+    window.addEventListener('pointerdown', unlock, { once: true });
+    window.addEventListener('keydown', unlock, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('keydown', unlock);
+    };
+  }, [sounds]);
+  useEffect(() => {
+    sounds?.setEnabled(settings.sounds);
+  }, [sounds, settings.sounds]);
+  /** A small chance of a silly sound after an ordinary action. */
+  const surprise = () => {
+    sounds?.surprise();
+  };
+
   const lines = environment.state === 'known' ? statusLines(environment.environment) : null;
   const ready = lines !== null && lines.every((line) => line.ready);
 
   function pickColour(seed: string) {
+    surprise();
     setChoice((c) => ({ ...c, seed }));
     setHexText(seed.slice(1));
     setApply({ state: 'idle' });
@@ -140,6 +172,7 @@ export function App({ adapters, window: win }: { adapters: Adapters; window?: Wi
   }
 
   async function applyDesign() {
+    sounds?.play('quack');
     setApply({ state: 'applying' });
     const now = new Date().toISOString();
     const theme = { ...design, createdAt: now, updatedAt: now };
@@ -251,7 +284,15 @@ export function App({ adapters, window: win }: { adapters: Adapters; window?: Wi
             onPickFont={pickFont}
           />
         )}
-        {view === 'settings' && <Settings settings={settings} onChange={setSettings} />}
+        {view === 'settings' && (
+          <Settings
+            settings={settings}
+            onChange={(next) => {
+              surprise();
+              setSettings(next);
+            }}
+          />
+        )}
         <section className="panel" hidden={view !== 'colour'} aria-labelledby="colour-title">
           <h2 id="colour-title" className="panel-title">
             {TEXT.colourPanel}
@@ -297,6 +338,7 @@ export function App({ adapters, window: win }: { adapters: Adapters; window?: Wi
                     name="mode"
                     checked={choice.mode === mode}
                     onChange={() => {
+                      surprise();
                       setChoice((c) => ({ ...c, mode }));
                       setApply({ state: 'idle' });
                     }}
@@ -317,6 +359,7 @@ export function App({ adapters, window: win }: { adapters: Adapters; window?: Wi
                   className="small"
                   disabled={!pending}
                   onClick={() => {
+                    surprise();
                     setKept(parts);
                   }}
                 >

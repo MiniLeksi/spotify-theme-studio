@@ -3,6 +3,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { adapters, windowControls } from './adapters';
 import { App } from './ui/App';
+import { createSoundPlayer } from './ui/sounds';
 // The window's own fonts, bundled so the app needs no internet (owner approved the download, 2026-12-11).
 import '@fontsource-variable/big-shoulders-display';
 import '@fontsource-variable/figtree';
@@ -14,6 +15,10 @@ if (!root) throw new Error('index.html is missing <div id="root">');
 
 createRoot(root).render(
   <StrictMode>
-    <App adapters={adapters()} window={windowControls()} />
+    <App
+      adapters={adapters()}
+      window={windowControls()}
+      sounds={createSoundPlayer({ makeContext: () => new AudioContext(), random: Math.random, now: Date.now })}
+    />
   </StrictMode>,
 );

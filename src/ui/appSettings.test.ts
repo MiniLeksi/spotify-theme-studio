@@ -60,7 +60,7 @@ describe('settings variables', () => {
 });
 
 describe('remembering settings', () => {
-  const chosen: AppSettings = { theme: 'blood-moon', textSize: 'small', font: 'serif', welcome: false };
+  const chosen: AppSettings = { theme: 'blood-moon', textSize: 'small', font: 'serif', welcome: false, sounds: false };
 
   it('saves and loads the same choice', () => {
     const storage = memory();

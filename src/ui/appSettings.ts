@@ -137,6 +137,8 @@ export interface AppSettings {
   font: string;
   /** Show the "Hi Johnny" welcome when the app opens. */
   welcome: boolean;
+  /** The duck quack and the surprise sounds. */
+  sounds: boolean;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -144,6 +146,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   textSize: 'medium',
   font: 'figtree',
   welcome: true,
+  sounds: true,
 };
 
 /** The CSS variables a choice sets on the window's root element. */
@@ -194,7 +197,8 @@ export function loadSettings(storage: SettingsStorage): AppSettings {
       ? (saved.textSize as TextSizeId)
       : DEFAULT_SETTINGS.textSize;
   const welcome = typeof saved.welcome === 'boolean' ? saved.welcome : DEFAULT_SETTINGS.welcome;
-  return { theme, textSize: size, font, welcome };
+  const sounds = typeof saved.sounds === 'boolean' ? saved.sounds : DEFAULT_SETTINGS.sounds;
+  return { theme, textSize: size, font, welcome, sounds };
 }
 
 /** Remembers the settings. A storage that refuses is ignored: the choice then lasts until the window closes. */

@@ -1,6 +1,6 @@
 # I-008: An app that feels like mine: responsive, themed, gothic, playful
 
-- Status: in progress (U-01 to U-04 done)
+- Status: in progress (U-01 to U-05 done; U-06 logo needs the owner's picture, U-07 needs the owner's OK, U-08 name pick)
 - Milestone: between M3 and M4 (owner wish list, 2026-12-11; not in the ADR-0014 plan) · Phase: B
 - Related ADRs: 0002 (personal tool), 0014, 0019 (force option), 0020 (Spotify launcher, when decided)
 
@@ -41,10 +41,10 @@ design is applied, plus surprise easter eggs), a logo, and a small button inside
 **Acceptance criteria:**
 - [x] "Hi Johnny" appears on open with a glow and blood-drip effect; skippable; static with reduced motion. Evidence: `Welcome.test.tsx`, `App.welcome.test.tsx`, e2e `welcome: …` (shows, lets clicks through, skips; reduced motion → `animation-name: none`, drips hang still; fits 320 px). Looked at in a real-browser screenshot.
 
-### U-05: Sounds and easter eggs · status: todo
+### U-05: Sounds and easter eggs · status: done (owner has not listened yet)
 **Acceptance criteria:**
-- [ ] Synthesised duck quack on Apply and on the other buttons that apply a design; a Sounds on/off setting; surprise sounds on other actions.
-- [ ] No sound before the owner's first click (browser rule); every sound is under 1.5 s and quiet by default.
+- [x] Synthesised duck quack on Apply (and any later button that applies a design: use `sounds.play('quack')`); a Sounds on/off setting; surprise sounds on other actions. Evidence: `App.sounds.test.tsx` (quack on Apply, surprises on actions, switch remembered), `sounds.test.ts` (player). How it sounds: not checked by ear yet.
+- [x] No sound before the owner's first click; every sound is under 1.5 s and quiet. Evidence: `sounds.test.ts` › `makes no sound before the first click…`, `… shorter than 1.5 s and quiet` for each of the 7 sounds.
 
 ### U-06: Logo · status: todo
 **Acceptance criteria:**
@@ -65,3 +65,4 @@ design is applied, plus surprise easter eggs), a logo, and a small button inside
 | 2026-12-11 | Sonnet 5.5 (Phase B) | U-02 | `appSettings.ts` (5 themes, 3 sizes, 4 fonts, load/save), `screens/Settings.tsx`, a Settings button next to Part editor; the choice is written as CSS variables on `<html>` and every font size is `calc(Npx * var(--text-scale))`. **Decision (technical):** remembered in the window's `localStorage`, not a file: no Rust change, no new adapter, and a settings file would add nothing for one owner. **Bug found by looking at it in the browser pane:** the preview drew over the Settings screen (`.stage{display:grid}` beats `hidden`); regression test `the Settings screen replaces the preview…` went red, `.stage[hidden]{display:none}`, green. Mutation: removing the save call → `remembers the choice` red, restored → green. Large text + gothic theme fit at 320–1440 px (e2e). Review (inline): no blockers | this commit |
 | 2026-12-11 | Sonnet 5.5 (Phase B) | U-03 | `decorations: false` in `tauri.conf.json`; capabilities add minimise, toggle-maximise, close, start-dragging, is-maximised. UI side: `TitleBar` (drag region + three real buttons with SVG icons), `WindowControls` seam in `src/adapters/windowControls.ts` (real, fake, and `windowControls()` chooser; deliberately not part of `Adapters`). The app draws the bar only when given a window (`App window=…`), so older unit tests are untouched. **Mutation:** removing `allow-toggle-maximize` made the two maximise system tests red; restored, green. Double-click maximise is Tauri's own drag-region behaviour and works in the real app (system test). Review (inline): no blockers; nit: resize-follow listens on `window` resize (fine for snap and double-click) | this commit |
 | 2026-12-11 | Sonnet 5.5 (Phase B) | U-04 | `Welcome` overlay: glowing Playfair Display lettering (already bundled; a true blackletter font would need a download, to ask the owner), eight CSS drips that grow and end in a drop, glow colour follows the app theme. **Decision:** it never blocks (`pointer-events:none`) and any click/key skips it, so it cannot trap the owner or the system tests. New setting "Say hello when the app opens" (default on). Review (inline): no blockers; nit: "Click anywhere to skip" overlaps the preview when the window is short | this commit |
+| 2026-12-11 | Sonnet 5.5 (Phase B) | U-05 | `sounds.ts`: declarative recipes (wave, pitch glide, filter) played with Web Audio; the player is injectable (fake audio context in tests). Quack on Apply; 6 surprises with a 12 % chance, 8 s cooldown; unlock on first pointer/key; Sounds switch in Settings. Regression test: a browser without audio never crashes. **Not verifiable by me:** how it sounds (headless); the owner should listen and say if the quack needs changing. Review (inline): no blockers | this commit |
