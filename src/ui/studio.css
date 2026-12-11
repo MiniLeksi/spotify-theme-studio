@@ -66,6 +66,27 @@
   box-shadow: none;
 }
 
+/* ---- Banners (a new version of the app, Spotify updated): light strip, dark pill buttons with light words ---- */
+
+.update-banner {
+  font-size: calc(14px * var(--text-scale, 1));
+}
+
+.update-banner .small,
+.update-banner .small:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--desk-900);
+  color: var(--desk-text);
+}
+
+.update-banner .small:hover:not(:disabled) {
+  background: var(--desk-800);
+}
+
+.update-banner .small:focus-visible {
+  outline-color: var(--on-accent);
+}
+
 /* ---- Workbench: menus on the left, preview in the middle ---- */
 
 .bench {

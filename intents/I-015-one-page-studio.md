@@ -41,6 +41,10 @@ The owner (2026-12-12, chat, with a reference picture of a dark, rounded, glassy
 ### U-05: A wider panel gives real room · status: done
 - [x] Dragging the left panel wider spreads text onto fewer rows, with only a little text growth (max 1.35×). Evidence: `zoom.test.ts` "regression: a wider panel really gets more room" (red before: growth was up to 1.75×), e2e "dragging the edge of the left panel really widens it" (a wrapped sentence got shorter; red before), `panel-fit.spec.ts` (still no spill at 200–720 px).
 
+### U-06: Banners readable, layout steady · status: done
+- [x] The banner's buttons and words are readable (≥ 4.5:1) in every app theme. Evidence: e2e "regression: the banner's buttons are readable in the … theme" (5 themes, red before: contrast 1.2 to 1.4).
+- [x] With a banner showing the window lays out as without it. Evidence: e2e "regression: with the update bar showing, the window lays out exactly as without it" (red before: the top bar took 22 px too much; the workbench was exactly the banner's height taller once closed). Cause: `.desk` was a grid with a fixed number of rows.
+
 ## Bolt log
 | Date | Model | Units | Result | Commits |
 |---|---|---|---|---|
@@ -49,3 +53,4 @@ The owner (2026-12-12, chat, with a reference picture of a dark, rounded, glassy
 | 2026-12-12 | Sonnet 5.5 | U-03 | Bug in my first version: the window used `--seed` (the Spotify colour) for glow, open menu, Apply, focus rings. `--accent` now comes from the app theme (`--desk-text`); `--seed`/`--on-seed` stay as aliases of it for old CSS. Gothic themes keep their own tint through the `--desk-*` colours; their `glow` colour is not used (option to offer the owner). Review: no blockers. | this commit |
 | 2026-12-12 | Sonnet 5.5 | U-04 | Built as above. All gates green including the built-app tests (9 spec files) after the owner let me close the old test copy. Review: no blockers; the welcome's gothic Playfair look and `--glow` glow are gone on purpose. | this commit |
 | 2026-12-12 | Sonnet 5.5 | U-05 | Built as above. Supersedes the I-010 rule "panel text grows with width" (up to 1.75×). Gates: check, e2e 85, perf. Review: no blockers. | this commit |
+| 2026-12-12 | Sonnet 5.5 | U-06 | Built as above. Both bugs came from my own first version (pill buttons; a fixed-row grid that the update banners were never part of). Review: no blockers. | this commit |

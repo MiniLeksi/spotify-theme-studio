@@ -57,12 +57,22 @@ button {
 
 /* ---- Window frame: top strip, workbench, bottom strip ---- */
 
+/* A column, not a grid with a fixed number of rows: the title bar, the banners (update, Spotify updated), the top bar and the bottom bar
+   take what they need, and the workbench takes ALL the rest, however many banners are showing. (A grid with fixed rows pushed every
+   row down by one whenever a banner appeared: the owner saw the app "weirdly looking" until the banner was closed, 2026-12-12.) */
 .desk {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  display: flex;
+  flex-direction: column;
   height: 100%;
   min-width: 320px;
+}
+
+.desk > * {
+  flex: none;
+}
+
+.desk > .bench {
+  flex: 1 1 0;
 }
 
 .strip {
@@ -1182,10 +1192,6 @@ button {
 
 /* ---- The window's own title bar (I-008 U-03) ---- */
 
-.desk-framed {
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
-}
-
 .titlebar {
   display: flex;
   align-items: center;
@@ -1879,8 +1885,8 @@ button {
   gap: 12px;
   flex-wrap: wrap;
   padding: 10px 16px;
-  background: var(--seed);
-  color: var(--on-seed);
+  background: var(--accent, var(--desk-text));
+  color: var(--on-accent, var(--desk-900));
 }
 
 .update-banner > div {
