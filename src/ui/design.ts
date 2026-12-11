@@ -1,6 +1,7 @@
 // Turning the One-colour controls into a design (I-002 U-06). Pure: the screen calls it on every colour change.
 
 import type { Mode } from '../engine/contrast';
+import { enforcePartReadability } from '../engine/partStyles';
 import { schemeFromSeed } from '../engine/scheme';
 import { SCHEMA_VERSION, type Theme } from '../engine/theme';
 
@@ -52,4 +53,16 @@ export function oneColourDesign(choice: OneColourChoice, now: string): Theme {
     createdAt: now,
     updatedAt: now,
   };
+}
+
+/**
+ * A design with the owner's part styles and fonts. Part colours are made readable here (the same engine check the
+ * renderer repeats at write time) and the plain-language notes are added to the design's own `adjustments`.
+ *
+ * @example
+ * withParts(design, { 'song-titles': { size: 18 } }, []).parts['song-titles']; // { size: 18 }
+ */
+export function withParts(design: Theme, parts: Theme['parts'], fonts: Theme['fonts']): Theme {
+  const fix = enforcePartReadability(parts, design.colours, design.mode);
+  return { ...design, parts: fix.parts, fonts, adjustments: [...design.adjustments, ...fix.notes] };
 }

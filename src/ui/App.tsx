@@ -4,9 +4,13 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import type { Adapters, AppError, Environment } from '../adapters';
 import { labelOn } from '../engine/contrast';
+import { PARTS, type PartId } from '../engine/parts';
+import { enforcePartReadability } from '../engine/partStyles';
 import { renderSpicetifyTheme } from '../engine/render';
-import { normaliseHex, oneColourDesign, START_CHOICE, type OneColourChoice } from './design';
-import { APP_TITLE, ERROR_MESSAGES, SPICETIFY_INSTALL_COMMAND, statusLines, TEXT } from './messages';
+import type { PartStyle, Theme } from '../engine/theme';
+import { normaliseHex, oneColourDesign, START_CHOICE, withParts, type OneColourChoice } from './design';
+import { APP_TITLE, ERROR_MESSAGES, INSPECTOR_TEXT, SPICETIFY_INSTALL_COMMAND, statusLines, TEXT } from './messages';
+import { Inspector } from './screens/Inspector';
 import { SpotifyPreview } from './SpotifyPreview';
 import './app.css';
 
@@ -25,10 +29,27 @@ export function App({ adapters }: { adapters: Adapters }) {
   const [hexText, setHexText] = useState(START_CHOICE.seed.slice(1));
   const [environment, setEnvironment] = useState<EnvironmentState>({ state: 'checking' });
   const [apply, setApply] = useState<Apply>({ state: 'idle' });
+  const [view, setView] = useState<'colour' | 'parts'>('colour');
+  const [parts, setParts] = useState<Theme['parts']>({});
+  const [selected, setSelected] = useState<PartId>('song-titles');
   const [copy, setCopy] = useState<'idle' | 'copied' | 'failed'>('idle');
 
   // The design's timestamps are set when it is applied; the preview only needs the colours.
-  const design = useMemo(() => oneColourDesign(choice, new Date(0).toISOString()), [choice]);
+  const base = useMemo(() => oneColourDesign(choice, new Date(0).toISOString()), [choice]);
+  const design = useMemo(() => withParts(base, parts, []), [base, parts]);
+  // Notes about the selected part only (the engine's wording starts with the part's name).
+  const partNotes = useMemo(
+    () => enforcePartReadability(parts, base.colours, base.mode).notes.filter((n) => n.startsWith(PARTS[selected])),
+    [parts, base, selected],
+  );
+
+  function editPart(style: PartStyle | undefined) {
+    setParts((current) => {
+      const rest = Object.fromEntries(Object.entries(current).filter(([id]) => id !== selected));
+      return style === undefined ? rest : { ...rest, [selected]: style };
+    });
+    setApply({ state: 'idle' });
+  }
 
   useEffect(() => {
     let live = true;
@@ -91,11 +112,28 @@ export function App({ adapters }: { adapters: Adapters }) {
           <button type="button" className="source" disabled aria-describedby="soon">
             {TEXT.sources.templates}
           </button>
-          <button type="button" className="source source-active" aria-current="page">
+          <button
+            type="button"
+            className={view === 'colour' ? 'source source-active' : 'source'}
+            aria-current={view === 'colour' ? 'page' : undefined}
+            onClick={() => {
+              setView('colour');
+            }}
+          >
             {TEXT.sources.colour}
           </button>
           <button type="button" className="source" disabled aria-describedby="soon">
             {TEXT.sources.photo}
+          </button>
+          <button
+            type="button"
+            className={view === 'parts' ? 'source source-active' : 'source'}
+            aria-pressed={view === 'parts'}
+            onClick={() => {
+              setView(view === 'parts' ? 'colour' : 'parts');
+            }}
+          >
+            {INSPECTOR_TEXT.partEditor}
           </button>
           <span id="soon" className="soon">
             {TEXT.comingSoon}
@@ -104,7 +142,16 @@ export function App({ adapters }: { adapters: Adapters }) {
       </header>
 
       <main className="bench">
-        <section className="panel" aria-labelledby="colour-title">
+        {view === 'parts' && (
+          <Inspector
+            selected={selected}
+            style={parts[selected]}
+            notes={partNotes}
+            onSelect={setSelected}
+            onChange={editPart}
+          />
+        )}
+        <section className="panel" hidden={view === 'parts'} aria-labelledby="colour-title">
           <h2 id="colour-title" className="panel-title">
             {TEXT.colourPanel}
           </h2>
@@ -161,7 +208,13 @@ export function App({ adapters }: { adapters: Adapters }) {
         </section>
 
         <section className="stage">
-          <SpotifyPreview colours={design.colours} />
+          <SpotifyPreview
+            colours={design.colours}
+            parts={design.parts}
+            fonts={design.fonts}
+            selected={view === 'parts' ? selected : null}
+            onSelect={view === 'parts' ? setSelected : undefined}
+          />
         </section>
       </main>
 

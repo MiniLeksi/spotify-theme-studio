@@ -107,3 +107,33 @@ export const ERROR_MESSAGES: Record<AppErrorKind, { message: string; action: str
     action: 'Press Apply again. If it keeps happening, tell Claude what you did.',
   },
 };
+
+/** The part editor's words (I-006). */
+export const INSPECTOR_TEXT = {
+  partEditor: 'Part editor',
+  title: 'Parts',
+  partList: 'Pick a part, or click it in the preview',
+  controlsFor: 'Changes for',
+  useDefault: 'Back to normal',
+  resetPart: 'Reset this part',
+  size: 'Size',
+  weight: 'Boldness',
+  colour: 'Colour',
+  radius: 'Corner roundness',
+  pill: 'Fully round',
+  spacing: 'Inner spacing',
+  border: 'Border',
+  addBorder: 'Add a border',
+  width: 'Thickness',
+  lineStyle: 'Line style',
+  solid: 'Solid',
+  dashed: 'Dashed',
+  dotted: 'Dotted',
+  shadow: 'Shadow',
+  addShadow: 'Add a shadow',
+  blur: 'Softness',
+  down: 'Distance down',
+  strength: 'Strength',
+  glow: 'Glow',
+  addGlow: 'Add a glow',
+} as const;

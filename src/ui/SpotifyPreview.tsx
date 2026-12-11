@@ -1,10 +1,15 @@
 // A Spotify look-alike painted only with Spicetify's colour names (`--spice-<role>`, the same names as color.ini), so what
 // the owner sees here is what the roles will do in Spotify. Changing a colour only changes custom properties: one style
 // recalculation, no re-layout (the < 50 ms preview budget).
+// Part editor (I-006 U-03): every element that stands for a part carries `data-part="<PartId>"`. Clicking one selects it,
+// and the element is drawn from the part's own `PartStyle` (partPreview.ts), because the real selectors only exist in Spotify.
 
-import type { CSSProperties } from 'react';
+import type { CSSProperties, MouseEvent } from 'react';
+import { isPartId, type PartId } from '../engine/parts';
 import { ROLES, type Colours } from '../engine/roles';
 import { labelOn } from '../engine/contrast';
+import type { FontRef, Theme } from '../engine/theme';
+import { previewStyle } from './partPreview';
 import { TEXT } from './messages';
 
 /** `{ '--spice-text': '#f3f6f3', … }` for every role. */
@@ -19,74 +24,152 @@ const TRACKS = [
   ['Night Drive', 'Neon Coast', '3:42'],
   ['Paper Moons', 'The Lanterns', '4:05'],
   ['Slow Burn', 'Ivy Hale', '2:58'],
-  ['Undertow', 'Glass Harbour', '3:31'],
 ] as const;
 
+/** What the preview needs to draw the owner's part choices. All optional: without them it shows the theme's normal look. */
+export interface PreviewParts {
+  parts?: Theme['parts'];
+  fonts?: readonly FontRef[];
+  /** The part to outline. */
+  selected?: PartId | null;
+  /** Called when the owner clicks a part; without it the preview is only a picture. */
+  onSelect?: (id: PartId) => void;
+}
+
 /**
- * The preview. Decorative (it reads as one image to assistive technology, with a label), so it has no focusable parts.
+ * The preview. With `onSelect` the owner can click any part (the part list in the inspector is the keyboard way in); without
+ * it the preview is one labelled picture.
  *
  * @example
- * <SpotifyPreview colours={design.colours} />
+ * <SpotifyPreview colours={design.colours} parts={design.parts} fonts={design.fonts} selected="song-titles" onSelect={pick} />
  */
-export function SpotifyPreview({ colours }: { colours: Colours }) {
+export function SpotifyPreview({
+  colours,
+  parts = {},
+  fonts = [],
+  selected = null,
+  onSelect,
+  label = TEXT.previewLabel,
+  testId = 'preview',
+}: { colours: Colours; label?: string; testId?: string } & PreviewParts) {
+  /** The marker, the selection outline and the part's own look for one element. */
+  const part = (id: PartId) => ({
+    'data-part': id,
+    'data-selected': selected === id ? 'true' : undefined,
+    style: previewStyle(id, parts[id], fonts),
+  });
+
+  function click(event: MouseEvent<HTMLElement>) {
+    if (!onSelect || !(event.target instanceof Element)) return;
+    const id = event.target.closest('[data-part]')?.getAttribute('data-part');
+    if (id && isPartId(id)) onSelect(id);
+  }
+
+  const root = part('everything');
   return (
     <div
-      className="spotify"
-      style={spiceVariables(colours)}
+      className={onSelect ? 'spotify spotify-pickable' : 'spotify'}
+      {...root}
+      style={{ ...spiceVariables(colours), ...root.style }}
       role="img"
-      aria-label={TEXT.previewLabel}
-      data-testid="preview"
+      aria-label={label}
+      data-testid={testId}
+      onClick={click}
     >
-      <aside className="sp-sidebar">
+      <aside className="sp-sidebar" {...part('panels')}>
         <p className="sp-lib-title">Your Library</p>
         {['Liked Songs', 'Late Night Mix', 'Road Trip', 'Focus Flow'].map((name, i) => (
           <div className={i === 1 ? 'sp-lib-row sp-selected' : 'sp-lib-row'} key={name}>
             <span className="sp-cover" />
             <span>
-              <span className="sp-text">{name}</span>
+              <span className="sp-text" {...part('library-names')}>
+                {name}
+              </span>
               <span className="sp-subtext">Playlist</span>
             </span>
           </div>
         ))}
       </aside>
-      <section className="sp-main">
+      <section className="sp-main" {...part('panels')}>
+        <nav className="sp-nav" {...part('nav-bar')}>
+          <span className="sp-search" {...part('search-box')}>
+            What do you want to play?
+          </span>
+          <span className="sp-chip" {...part('chips')}>
+            All
+          </span>
+          <span className="sp-chip" {...part('chips')}>
+            Music
+          </span>
+        </nav>
         <header className="sp-header">
           <span className="sp-subtext">Playlist</span>
-          <span className="sp-title">Late Night Mix</span>
+          <span className="sp-title" {...part('big-headings')}>
+            Late Night Mix
+          </span>
           <span className="sp-subtext">24 songs, 1 hr 32 min</span>
         </header>
         <div className="sp-actions">
-          <span className="sp-play" aria-hidden="true">
+          <span className="sp-play" aria-hidden="true" {...part('play-button')}>
             ▶
           </span>
-          <span className="sp-chip">Shuffle</span>
+          <span className="sp-tile" {...part('tiles')}>
+            <span className="sp-text" {...part('tile-titles')}>
+              Liked Songs
+            </span>
+          </span>
         </div>
         {TRACKS.map(([title, artist, time], i) => (
           <div className={i === 0 ? 'sp-track sp-playing' : 'sp-track'} key={title}>
             <span className="sp-subtext">{i + 1}</span>
             <span>
-              <span className="sp-text">{title}</span>
-              <span className="sp-subtext">{artist}</span>
+              <span className="sp-text" {...part('song-titles')}>
+                {title}
+              </span>
+              <span className="sp-subtext" {...part('artist-names')}>
+                {artist}
+              </span>
             </span>
-            <span className="sp-subtext">{time}</span>
+            <span className="sp-subtext" {...part('durations')}>
+              {time}
+            </span>
           </div>
         ))}
+        <span className="sp-shelf-title" {...part('headings')}>
+          Made for you
+        </span>
         <div className="sp-cards">
           {['Daily Mix 1', 'Discover Weekly', 'Release Radar'].map((name) => (
-            <div className="sp-card" key={name}>
+            <div className="sp-card" key={name} {...part('cards')}>
               <span className="sp-cover sp-cover-big" />
-              <span className="sp-text">{name}</span>
+              <span className="sp-text" {...part('card-titles')}>
+                {name}
+              </span>
               <span className="sp-subtext">Made for you</span>
             </div>
           ))}
         </div>
+        <div className="sp-extras">
+          <span className="sp-menu" {...part('context-menu')}>
+            <span className="sp-text">Add to queue</span>
+            <span className="sp-text">Share</span>
+          </span>
+          <span className="sp-lyrics" {...part('lyrics')}>
+            Turn the lights down low
+          </span>
+          <span className="sp-settings" {...part('settings-text')}>
+            Show desktop notifications
+          </span>
+        </div>
       </section>
-      <footer className="sp-player">
+      <footer className="sp-player" {...part('player-bar')}>
         <span>
-          <span className="sp-text">Night Drive</span>
+          <span className="sp-text" {...part('now-playing-title')}>
+            Night Drive
+          </span>
           <span className="sp-subtext">Neon Coast</span>
         </span>
-        <span className="sp-controls">
+        <span className="sp-controls" {...part('round-buttons')}>
           <span className="sp-subtext">⏮</span>
           <span className="sp-pause">❚❚</span>
           <span className="sp-subtext">⏭</span>

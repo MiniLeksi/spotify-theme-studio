@@ -20,3 +20,4 @@
 | P16 | **While the owner sleeps: never ring the PC or the phone.** No AskUserQuestion (it rings) and no push notifications; write questions into HANDOFF "Current state" and ask them when the owner is back | 2026-12-11 | [log](2026-12-11.md#overnight-instructions-chat-0230) |
 | P17 | Overnight (2026-12-11 until the owner wakes up), Spotify may be opened, closed and restarted without asking. Everything else that needs the owner waits for the morning | 2026-12-11 | same |
 | P18 | **Stop at phase boundaries.** Finish Phase A, then stop; start Phase B only when the owner says so | 2026-12-11 | same |
+| P19 | **Ask before installing anything** (tools, npm packages, font or icon downloads), naming the newest version and why | 2026-12-11 | [log](2026-12-11.md#ask-before-installing-chat-during-b1) |
