@@ -3,7 +3,7 @@ done: false
 ---
 # I-007: My own icons and logo in Spotify
 
-- Status: in-progress (U-01 done)
+- Status: in-progress (U-01 to U-04 done; U-05 waits for the owner's real-Spotify check)
 - Milestone: M5 (`v0.5.0`) · Phase: engine A (Opus), UI + adapters B (Sonnet)
 - Related ADRs: 0001, 0011, 0014
 
@@ -50,9 +50,10 @@ Exact signatures: [engine-api.md](../docs/reference/engine-api.md). Rules: [ADR-
 - [x] The app can set a custom icon on a Theme Studio-made Spotify shortcut (desktop / Start menu) and put the original back. Spotify.exe is untouched (a test checks its hash before/after in the system test). Evidence: Rust `shortcut::tests` (6: ICO wrapping, refusals, only our files are removed, the owner's own shortcut and `Spotify.exe` untouched); system test `makes Theme Studio's own Spotify shortcuts…` (real PowerShell makes both shortcuts, Windows reports target and icon, hash of `Spotify.exe` equal before and after, the owner's own shortcut file unchanged); `App.icons.test.tsx` › Spotify shortcut icon (4); e2e with a real canvas.
 - [x] The UI explains plainly that the running window's own icon may still show Spotify's. Evidence: `shortcutWindowNote` shown on the screen (test `makes the shortcut from the logo icon, says what it did, and warns…`).
 
-### U-05: Tutorial + M5 · Phase B · status: todo
+### U-05: Tutorial + M5 · Phase B · status: in-progress (tutorial written; real-Spotify check and tag wait for the owner)
 **Acceptance criteria:**
-- [ ] `docs/tutorials/change-icons.md`. Real-Spotify check with the owner. Tag `v0.5.0`.
+- [x] `docs/tutorials/change-icons.md` written (every step matches the screens as tested).
+- [ ] Real-Spotify check with the owner (restarts Spotify; the icon selectors are `[inferred]` until then). Tag `v0.5.0`.
 
 ## Bolt log
 | Date | Model | Units | Result | Commits |

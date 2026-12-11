@@ -28,10 +28,10 @@ as the work, and the commit body carries `Refs: I-NNN/U-NN`.
 | [I-006 Part editor](I-006-part-editor.md) | M2 | A engine + B UI | **done** 2026-12-11 (M2, `v0.2.0`); U-07 (force option) done, checked on real Spotify |
 | [I-003 Templates, My designs & mixing](I-003-templates-and-saved-themes.md) | M3 | B (Sonnet) | **done** 2026-12-11 (M3, `v0.3.0`) |
 | [I-004 My photo → matching Spotify](I-004-photo-theme.md) | M4 | A engine + B UI | built; waiting for the real-Spotify check and sign-off (`v0.4.0`) |
-| [I-007 Icons and logo](I-007-icons-and-logo.md) | M5 | A engine + B UI | in-progress: U-01 done (A11d) |
-| [I-005 Never stuck with a broken Spotify](I-005-safety-and-recovery.md) | M6 | A adapter + B UI | todo |
+| [I-007 Icons and logo](I-007-icons-and-logo.md) | M5 | A engine + B UI | in-progress: U-01 to U-04 done; U-05 (real-Spotify check, `v0.5.0`) waits for the owner |
+| [I-005 Never stuck with a broken Spotify](I-005-safety-and-recovery.md) | M6 | A adapter + B UI | in-progress: U-01 to U-04 done; U-05 (installer, owner install, `v1.0.0`) waits |
 | [I-008 App shell & personality](I-008-app-shell-and-personality.md) | owner wish list | B (Sonnet) | in-progress: U-01 to U-05 done; U-06 logo, U-07 Spotify button, U-08 name wait for the owner |
 | [I-009 Home, My designs, favourites](I-009-home-my-designs-favourites.md) | with M3 | B (Sonnet) | **done** 2026-12-11 |
-| [I-010 Zoom and resizable left panel](I-010-zoom-and-resizable-panels.md) | with M4 | B (Sonnet) | built; system test and owner look left |
+| [I-010 Zoom and resizable left panel](I-010-zoom-and-resizable-panels.md) | with M4 | B (Sonnet) | built and system-tested in the real app; waiting for the owner's look |
 
 New intent? Copy [`_template.md`](_template.md).

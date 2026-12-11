@@ -3,7 +3,7 @@ done: false
 ---
 # I-005: Never stuck with a broken Spotify
 
-- Status: todo
+- Status: in-progress (U-01 to U-04 done; U-05 waits: the installer build needs a download, and the owner installs it)
 - Milestone: M6 (`v1.0.0`) · Phase: adapter A (Opus, inside I-002 U-05), UI B (Sonnet)
 
 ## Intent
@@ -40,7 +40,7 @@ Rules: [ADR-0007](../docs/adr/0007-spicetify-install-manual.md), [ADR-0016](../d
 **Acceptance criteria:**
 - [x] When Store Spotify is detected, Spotify or Spicetify is missing, a friendly full-screen guide shows the steps from the how-to docs, with a copy button, "Check again" and "Continue without applying". Evidence: `App.guide.test.tsx` (6 tests), e2e `guide.spec.ts` (3 tests), looked at in a screenshot.
 
-### U-05: Release build + v1.0.0 · Phase B · status: todo
+### U-05: Release build + v1.0.0 · Phase B · status: blocked: needs the owner (download approval for the installer tool, install, sign-off)
 **Acceptance criteria:**
 - [ ] `npm run build` produces an installer. The owner installs it, a Start-menu shortcut works, and the owner confirms.
 - [ ] README "Status" updated. Tag `v1.0.0`.
