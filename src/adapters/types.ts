@@ -15,6 +15,7 @@ export const APP_ERROR_KINDS = [
   'file-io',
   'offline',
   'refused',
+  'update-failed',
   'unknown',
 ] as const;
 
@@ -59,6 +60,12 @@ export interface IconHit {
   licence: string;
 }
 
+/** A newer version of Theme Studio itself that is ready to install. */
+export interface UpdateInfo {
+  /** For example `0.6.0`. */
+  version: string;
+}
+
 /** The kinds of picture that can be an icon. */
 export type IconFileKind = 'svg' | 'png' | 'webp';
 
@@ -70,6 +77,10 @@ export interface Adapters {
   applyTheme(id: string, files: SpicetifyFiles): Promise<Result<void, AppError>>;
   /** The last finished apply, or null when nothing was applied yet. A new Spotify version means an update wiped it. */
   readLastApply(): Promise<Result<LastApply | null, AppError>>;
+  /** Is a newer version of Theme Studio published? `null`: this one is the newest. Never installs anything. */
+  checkForUpdate(): Promise<Result<UpdateInfo | null, AppError>>;
+  /** Downloads and installs the newest version, then reopens the app. Only the owner's click may call this. */
+  installUpdate(): Promise<Result<void, AppError>>;
   /** Puts Spotify back to normal. Spotify restarts. */
   restoreSpotify(): Promise<Result<void, AppError>>;
   /** Saves a design's file text (from `serialiseTheme`) under its id. */

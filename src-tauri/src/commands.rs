@@ -153,3 +153,15 @@ pub fn shortcut_icon_active() -> Result<bool, AppError> {
 pub fn save_image(jpeg_base64: String) -> Result<String, AppError> {
     crate::assets::save_image(&places()?, &jpeg_base64)
 }
+
+/// Is a newer version of Theme Studio published? `None`: this is the newest.
+#[tauri::command]
+pub async fn check_for_update(app: tauri::AppHandle) -> Result<Option<crate::updates::UpdateInfo>, AppError> {
+    crate::updates::check(&app).await
+}
+
+/// Installs the newest version and reopens the app. Only the **Update now** button calls this.
+#[tauri::command]
+pub async fn install_update(app: tauri::AppHandle) -> Result<(), AppError> {
+    crate::updates::install(&app).await
+}

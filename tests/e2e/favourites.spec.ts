@@ -34,6 +34,7 @@ test('nothing spills sideways with favourites at phone width', async ({ page }) 
   await page.setViewportSize({ width: 320, height: 700 });
   for (const view of ['colour', 'parts']) {
     await page.goto(`/?start=${view}`);
+    await expect(page.getByText('Spicetify 2.46.7')).toBeVisible(); // measure the finished page, not a half-loaded one
     const spill = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );

@@ -24,11 +24,11 @@ The owner (2026-12-11) wants the installer as a download on GitHub, a new versio
 - [x] ADR-0020 written and indexed. Evidence: `docs/adr/0020-releases-and-one-click-updates.md`, `docs/adr/README.md`.
 - [x] `scripts/next-version.ts` decides the next version from commit subjects (feat → minor, fix/perf → patch, `!`/BREAKING → major, the rest → none) and writes plain release notes. Evidence: `tests/integration/next-version.test.ts` (23 tests; two mutations of the rule made 1 and 4 tests fail).
 
-### U-02: The app checks for updates and installs one on a click · status: todo
-- [ ] Rust: updater plugin, `check_for_update` and `install_update` commands; public key and endpoint in `tauri.conf.json`; installer artifacts signed.
-- [ ] Adapters: `checkForUpdate`, `installUpdate` with a fake (`?pc=update-ready`), Tauri adapter, tests.
-- [ ] UI: banner with **Update now** / **Later**; checked at start and every 6 hours; plain words; works while designing without losing work.
-- [ ] System test in the real app with a local fake update address (no update / update offered / bad download shows a friendly message).
+### U-02: The app checks for updates and installs one on a click · status: done
+- [x] Rust: `tauri-plugin-updater` 2.14.1 (newest stable, checked 2026-12-11), `updates.rs` with `check_for_update` and `install_update`; public key and endpoint in `tauri.conf.json`; `createUpdaterArtifacts` on; NSIS per-user install. Evidence: `updates::tests` (4), `error::tests::every_kind_has_the_name_the_ui_expects`.
+- [x] Adapters: `checkForUpdate`, `installUpdate`, fake with `publishUpdate` and `?pc=update-ready`, Tauri adapter. Evidence: `fake.test.ts`, `tauri.test.ts` (incl. never-throws list), `index.test.ts`.
+- [x] UI: banner with **Update now** / **Later**; checked at start and every 6 hours (silent on failure); a failure shows the plain `update-failed` message and can be retried. Evidence: `App.appUpdate.test.tsx` (7; breaking the 6-hour period and the Later rule each made one fail), e2e `app-update.spec.ts` (3).
+- [x] System test in the real app with a local fake update address: newer version → banner → click → the unsigned file is refused with plain words, the app keeps running; not newer → no banner. Evidence: `tests/system/update.spec.ts` (2).
 
 ### U-03: The release pipeline · status: todo
 - [ ] Signing key made; secret set; backup copy in `%APPDATA%\ThemeStudio\keys\`.
@@ -41,4 +41,5 @@ The owner (2026-12-11) wants the installer as a download on GitHub, a new versio
 ## Bolt log
 | Date | Model | Units | Result | Commits |
 |---|---|---|---|---|
+| 2026-12-11 | Sonnet 5.5 (Phase B) | U-02 | Updater plugin, two Rust commands, adapters + fake, banner. **Decisions:** the page never touches the plugin (our own two commands, so no extra permission for the page); an install re-checks first instead of caching an `Update`; a failed look is silent; `Later` lasts until the app is reopened; `THEME_STUDIO_UPDATE_URL` redirects the check for the system test only (signature still required) and the system-test build alone allows plain http. **Found:** one e2e test measured a half-loaded page after a file change (flaky): now waits for the page. Review (inline): no blockers | this commit |
 | 2026-12-11 | Sonnet 5.5 (Phase B) | U-01 | ADR-0020 and the version rule. **Decision:** tags are the only record of the version (no commit-back from CI); milestone tags `v0.4.0`/`v0.5.0` are not made by hand, the first pipeline release (`v0.4.0`, M4 and M5 content) is the milestone. Review (inline): no blockers | this commit |

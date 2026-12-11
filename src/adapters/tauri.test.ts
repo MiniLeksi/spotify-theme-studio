@@ -71,6 +71,17 @@ describe('tauriAdapters', () => {
     expect(mockedInvoke.mock.calls.at(-1)).toEqual(['read_last_apply', undefined]);
   });
 
+  it('update requests call their commands; "nothing newer" is null and install returns nothing', async () => {
+    mockedInvoke.mockResolvedValueOnce({ version: '0.6.0' });
+    expect(await tauriAdapters.checkForUpdate()).toEqual({ ok: true, value: { version: '0.6.0' } });
+    expect(mockedInvoke.mock.calls.at(-1)).toEqual(['check_for_update', undefined]);
+    mockedInvoke.mockResolvedValueOnce(null);
+    expect(await tauriAdapters.checkForUpdate()).toEqual({ ok: true, value: null });
+    mockedInvoke.mockResolvedValueOnce(null);
+    expect(await tauriAdapters.installUpdate()).toEqual({ ok: true, value: undefined });
+    expect(mockedInvoke.mock.calls.at(-1)).toEqual(['install_update', undefined]);
+  });
+
   it('icon requests call their commands with camelCase arguments', async () => {
     mockedInvoke.mockResolvedValueOnce('assets/icons/abc.svg');
     expect(await tauriAdapters.saveIconFile('PHN2Zy8+', 'svg')).toEqual({ ok: true, value: 'assets/icons/abc.svg' });
@@ -113,6 +124,8 @@ describe('tauriAdapters', () => {
       () => tauriAdapters.setShortcutIcon('x'),
       () => tauriAdapters.resetShortcutIcon(),
       () => tauriAdapters.shortcutIconActive(),
+      () => tauriAdapters.checkForUpdate(),
+      () => tauriAdapters.installUpdate(),
     ]) {
       expect(await run()).toEqual({ ok: false, error: { kind: 'unknown', detail: 'IPC bridge gone' } });
     }

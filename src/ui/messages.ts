@@ -110,6 +110,10 @@ export const ERROR_MESSAGES: Record<AppErrorKind, { message: string; action: str
     message: 'Theme Studio can’t use that one.',
     action: 'Pick another. Only free fonts that allow copying are accepted.',
   },
+  'update-failed': {
+    message: 'The new version couldn’t be installed.',
+    action: 'Your current version still works. Try again in a little while.',
+  },
   unknown: {
     message: 'Something unexpected went wrong.',
     action: 'Press Apply again. If it keeps happening, tell Claude what you did.',
@@ -305,6 +309,14 @@ export const UPDATED_TEXT = {
   reapply: 'Re-apply my design',
   noDesign: 'Pick a design and press Apply to put it back.',
   dismiss: 'Hide this',
+} as const;
+
+/** The words for updating Theme Studio itself (I-011, ADR-0020). */
+export const APP_UPDATE_TEXT = {
+  title: 'A new version of Theme Studio is ready.',
+  now: 'Update now',
+  later: 'Later',
+  installing: 'Updating… Theme Studio will close and open again in a moment.',
 } as const;
 
 /** The Home page's words (I-009 U-01). */

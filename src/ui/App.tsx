@@ -2,7 +2,7 @@
 // Apply. Templates and Photo are shown as coming soon. Everything the owner reads comes from messages.ts.
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import type { Adapters, AppError, Environment, LastApply, WindowControls } from '../adapters';
+import type { Adapters, AppError, Environment, LastApply, UpdateInfo, WindowControls } from '../adapters';
 import { labelOn } from '../engine/contrast';
 import { usedFonts } from '../engine/fonts';
 import { PARTS, type PartId } from '../engine/parts';
@@ -14,6 +14,7 @@ import { normaliseHex, oneColourDesign, START_CHOICE, withParts, type OneColourC
 import {
   APP_TITLE,
   ERROR_MESSAGES,
+  APP_UPDATE_TEXT,
   UPDATED_TEXT,
   ICONS_TEXT,
   COMPARE_TEXT,
@@ -93,6 +94,9 @@ type EnvironmentState = { state: 'checking' } | { state: 'known'; environment: E
  * `sounds` is optional too: without it the app is silent (the unit tests).
  * `window` is optional: without it the app draws no title bar of its own (the unit tests).
  */
+/** How often an open app looks for a newer version of itself (ADR-0020): every 6 hours. */
+const UPDATE_CHECK_MS = 6 * 60 * 60 * 1000;
+
 /** The screens the top bar switches between. */
 export type View = 'home' | 'templates' | 'photo' | 'colour' | 'parts' | 'icons' | 'designs' | 'settings';
 
@@ -325,6 +329,30 @@ export function App({
       live = false;
     };
   }, [adapters]);
+
+  // Theme Studio's own updates (ADR-0020): looked for at start and every 6 hours; nothing is installed without the click.
+  const [appUpdate, setAppUpdate] = useState<UpdateInfo | null>(null);
+  const [appUpdateLater, setAppUpdateLater] = useState<string | null>(null);
+  const [appUpdateState, setAppUpdateState] = useState<'idle' | 'installing' | { failed: AppError }>('idle');
+  useEffect(() => {
+    let live = true;
+    const look = () => {
+      void adapters.checkForUpdate().then((result) => {
+        if (live && result.ok) setAppUpdate(result.value); // a failed look is silent: the next one tries again
+      });
+    };
+    look();
+    const timer = window.setInterval(look, UPDATE_CHECK_MS);
+    return () => {
+      live = false;
+      window.clearInterval(timer);
+    };
+  }, [adapters]);
+  async function installAppUpdate() {
+    setAppUpdateState('installing');
+    const result = await adapters.installUpdate();
+    if (!result.ok) setAppUpdateState({ failed: result.error });
+  }
 
   const lines = environment.state === 'known' ? statusLines(environment.environment) : null;
   const ready = lines !== null && lines.every((line) => line.ready);
@@ -595,6 +623,37 @@ export function App({
         />
       )}
       <style>{previewFontFaces(fonts, fontFiles)}</style>
+      {appUpdate !== null && appUpdate.version !== appUpdateLater && (
+        <div className="update-banner" role="status">
+          <div>
+            <strong>{APP_UPDATE_TEXT.title}</strong> {appUpdateState === 'installing' && APP_UPDATE_TEXT.installing}
+            {typeof appUpdateState === 'object' &&
+              `${ERROR_MESSAGES[appUpdateState.failed.kind].message} ${ERROR_MESSAGES[appUpdateState.failed.kind].action}`}
+          </div>
+          {appUpdateState !== 'installing' && (
+            <>
+              <button
+                type="button"
+                className="small"
+                onClick={() => {
+                  void installAppUpdate();
+                }}
+              >
+                {APP_UPDATE_TEXT.now}
+              </button>
+              <button
+                type="button"
+                className="small"
+                onClick={() => {
+                  setAppUpdateLater(appUpdate.version);
+                }}
+              >
+                {APP_UPDATE_TEXT.later}
+              </button>
+            </>
+          )}
+        </div>
+      )}
       {spotifyUpdated && (
         <div className="update-banner" role="status">
           <div>

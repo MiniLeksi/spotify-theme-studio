@@ -34,6 +34,12 @@ describe('adapters', () => {
     );
   });
 
+  it('lets a browser journey pretend a newer version of the app is published', async () => {
+    const pc = adapters({ location: { search: '?pc=update-ready' } });
+    expect(await pc.checkForUpdate()).toEqual({ ok: true, value: { version: '9.9.9' } });
+    expect(await adapters({ location: { search: '' } }).checkForUpdate()).toEqual({ ok: true, value: null });
+  });
+
   it('works where there is no page address at all', async () => {
     expect((await adapters({}).detectEnvironment()).ok).toBe(true);
   });

@@ -16,6 +16,7 @@ pub mod places;
 pub mod shortcut;
 pub mod spicetify;
 pub mod store;
+pub mod updates;
 
 /// The window title the owner sees. Kept in one place so the system test (I-002 U-08) and
 /// `tauri.conf.json` can be checked against the same value.
@@ -29,6 +30,7 @@ pub const APP_TITLE: &str = "Theme Studio";
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             // Logs only in debug builds: release builds of a personal tool don't need a log file.
             if cfg!(debug_assertions) {
@@ -67,6 +69,8 @@ pub fn run() {
             commands::set_shortcut_icon,
             commands::reset_shortcut_icon,
             commands::shortcut_icon_active,
+            commands::check_for_update,
+            commands::install_update,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Theme Studio");

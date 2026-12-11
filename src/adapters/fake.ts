@@ -13,6 +13,7 @@ import type {
   IconHit,
   LastApply,
   StoredDesign,
+  UpdateInfo,
 } from './types';
 
 /** One request the UI made, in order. */
@@ -34,7 +35,9 @@ export type FakeCall =
   | { method: 'fetchIconSvg'; id: string }
   | { method: 'setShortcutIcon'; pngBase64: string }
   | { method: 'resetShortcutIcon' }
-  | { method: 'shortcutIconActive' };
+  | { method: 'shortcutIconActive' }
+  | { method: 'checkForUpdate' }
+  | { method: 'installUpdate' };
 
 /** The fake, with its controls. */
 export interface FakeAdapters extends Adapters {
@@ -44,6 +47,8 @@ export interface FakeAdapters extends Adapters {
   fail(method: FakeCall['method'], error: AppError): void;
   /** Makes `method` succeed again. */
   succeed(method: FakeCall['method']): void;
+  /** Publishes a newer version of the app, as if a release appeared while the app was open. */
+  publishUpdate(update: UpdateInfo): void;
 }
 
 /** A healthy PC: desktop Spotify 1.3.13 with Spicetify 2.46.7 (the owner's, 2026-12-10). */
@@ -102,8 +107,10 @@ function fakeHash(text: string): string {
 export function createFakeAdapters(
   environment: Environment = HEALTHY_ENVIRONMENT,
   startLastApply: LastApply | null = null,
+  startUpdate: UpdateInfo | null = null,
 ): FakeAdapters {
   let lastApply = startLastApply;
+  let pendingUpdate = startUpdate;
   let shortcutIcon = false;
   const calls: FakeCall[] = [];
   const failures = new Map<FakeCall['method'], AppError>();
@@ -119,6 +126,9 @@ export function createFakeAdapters(
     calls,
     fail: (method, error) => failures.set(method, error),
     succeed: (method) => failures.delete(method),
+    publishUpdate: (update) => {
+      pendingUpdate = update;
+    },
     detectEnvironment: () => answer({ method: 'detectEnvironment' }, () => environment),
     applyTheme: (id, files) =>
       answer({ method: 'applyTheme', id, files }, () => {
@@ -178,6 +188,17 @@ export function createFakeAdapters(
         shortcutIcon = false;
       }),
     shortcutIconActive: () => answer({ method: 'shortcutIconActive' }, () => shortcutIcon),
+    checkForUpdate: () => answer({ method: 'checkForUpdate' }, () => pendingUpdate),
+    installUpdate: () => {
+      calls.push({ method: 'installUpdate' });
+      const failure = failures.get('installUpdate');
+      if (failure) return Promise.resolve(err(failure));
+      if (pendingUpdate === null) {
+        return Promise.resolve(err({ kind: 'update-failed', detail: 'no newer version is published' }));
+      }
+      pendingUpdate = null; // the real app closes and reopens as the new version; the fake just forgets the update
+      return Promise.resolve(ok(undefined));
+    },
     searchIcons: (query) =>
       answer({ method: 'searchIcons', query }, () =>
         query.trim() === ''

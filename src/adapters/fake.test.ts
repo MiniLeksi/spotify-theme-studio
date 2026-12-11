@@ -30,6 +30,17 @@ describe('createFakeAdapters', () => {
     expect(await updated.readLastApply()).toEqual({ ok: true, value: { id: 'amber-0001', spotifyVersion: '1.0.0' } });
   });
 
+  it('offers a newer version of the app only when the PC was set up with one, and takes it once installed', async () => {
+    const current = createFakeAdapters();
+    expect(await current.checkForUpdate()).toEqual({ ok: true, value: null });
+    const behind = createFakeAdapters(HEALTHY_ENVIRONMENT, null, { version: '9.9.9' });
+    expect(await behind.checkForUpdate()).toEqual({ ok: true, value: { version: '9.9.9' } });
+    expect(await behind.installUpdate()).toEqual({ ok: true, value: undefined });
+    expect(await behind.checkForUpdate()).toEqual({ ok: true, value: null });
+    expect(behind.calls.map((c) => c.method)).toEqual(['checkForUpdate', 'installUpdate', 'checkForUpdate']);
+    expect(await createFakeAdapters().installUpdate()).toMatchObject({ ok: false, error: { kind: 'update-failed' } });
+  });
+
   it('saves icon files under a name made from their content, and reads them back', async () => {
     const fake = createFakeAdapters();
     const saved = await fake.saveIconFile('PHN2Zy8+', 'svg');

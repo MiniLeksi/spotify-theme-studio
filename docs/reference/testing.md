@@ -64,8 +64,9 @@
 |---|---|---|
 | spicetify executable path | `THEME_STUDIO_SPICETIFY_BIN` | integration + system tests point it at `tests/fixtures/fake-spicetify/` |
 | Data directory: stands in for **both** `%APPDATA%` and `%LOCALAPPDATA%`, so designs (`<dir>\ThemeStudio\themes`), the Spicetify theme folder (`<dir>\spicetify\Themes\ThemeStudio`), "Spotify" (`<dir>\Spotify`) and Store packages (`<dir>\Packages`) all move into one throwaway folder (`src-tauri/src/places.rs`) | `THEME_STUDIO_DATA_DIR` | integration + system tests use a temp dir |
+| Where the app looks for updates: another `latest.json` address (an update must still be signed with the app's key, so this cannot install anything unsigned; the system-test build also allows plain http, only for that build) | `THEME_STUDIO_UPDATE_URL` | `tests/system/update.spec.ts` serves a fake one |
 | Adapters in the UI | `src/adapters/fake.ts` | e2e (Playwright) and UI unit tests |
-| Which PC the browser fake pretends to be | page address `?pc=spicetify-missing` / `store-spotify` / `no-spotify` (`fakeEnvironment`, `src/adapters/index.ts`) | e2e journeys for broken PCs |
+| Which PC the browser fake pretends to be | page address `?pc=spicetify-missing` / `store-spotify` / `no-spotify` / `spotify-updated` / `update-ready` (`fakeEnvironment`, `src/adapters/index.ts`) | e2e journeys for broken PCs |
 
 The fake spicetify writes each call's arguments to `calls.jsonl` (one `{"args":[…]}` per line, each in a single write so fakes running at once never merge lines) and returns the result from `scenario.json`
 (success, "version not supported", crash…), so error paths can be tested. Format, keyed by the first argument:

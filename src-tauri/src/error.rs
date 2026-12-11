@@ -24,6 +24,8 @@ pub enum ErrorKind {
     Offline,
     /// A request the app refuses on purpose: an unknown font, or one whose licence does not allow copying it.
     Refused,
+    /// An update could not be found, downloaded, verified or installed (not just a missing connection).
+    UpdateFailed,
     /// Anything else, including a request the UI should never send (a malformed theme id).
     Unknown,
 }
@@ -87,6 +89,7 @@ mod tests {
             ErrorKind::FileIo,
             ErrorKind::Offline,
             ErrorKind::Refused,
+            ErrorKind::UpdateFailed,
             ErrorKind::Unknown,
         ]
         .iter()
@@ -102,6 +105,7 @@ mod tests {
                 "file-io",
                 "offline",
                 "refused",
+                "update-failed",
                 "unknown"
             ]
         );

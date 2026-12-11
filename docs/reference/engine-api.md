@@ -239,7 +239,7 @@ const parsed = parseTheme(JSON.parse(json));                  // ok, or the list
 ### `src/adapters/types.ts`
 | Export | Kind | Signature | Notes |
 |---|---|---|---|
-| `APP_ERROR_KINDS` | const | `['spicetify-missing', 'spotify-store-version', 'spotify-running-locked', 'apply-failed', 'file-io', 'offline', 'refused', 'unknown']` | Same names as `ErrorKind` in Rust (`src-tauri/src/error.rs`) |
+| `APP_ERROR_KINDS` | const | `['spicetify-missing', 'spotify-store-version', 'spotify-running-locked', 'apply-failed', 'file-io', 'offline', 'refused', 'update-failed', 'unknown']` | Same names as `ErrorKind` in Rust (`src-tauri/src/error.rs`) |
 | `AppErrorKind` | type | one of `APP_ERROR_KINDS` | |
 | `AppError` | interface | `{ kind: AppErrorKind; detail: string }` | `detail` is for logs, never shown raw |
 | `Environment` | interface | `{ spotify: 'desktop' \| 'store' \| 'missing'; spotifyVersion: string \| null; spicetifyVersion: string \| null }` | |
@@ -247,8 +247,9 @@ const parsed = parseTheme(JSON.parse(json));                  // ok, or the list
 | `GoogleFontHit` | interface | `{ family: string; category: string; weights: number[] }` | One Google Fonts search result (I-006 U-04) |
 | `LastApply` | interface | `{ id: string; spotifyVersion: string \| null }` | The last finished apply (I-005 U-01); Rust note `%APPDATA%\ThemeStudio\last-apply.json` |
 | `IconHit` | interface | `{ id: string; setName: string; licence: string }` | One online icon search result; only open licences (I-007 U-03) |
+| `UpdateInfo` | interface | `{ version: string }` | A newer version of Theme Studio itself that is ready to install (I-011, ADR-0020) |
 | `IconFileKind` | type | `'svg' \| 'png' \| 'webp'` | |
-| `Adapters` | interface | `detectEnvironment()`, `applyTheme(id, files)`, `readLastApply()`, `restoreSpotify()`, `saveDesign(id, json)`, `listDesigns()`, `deleteDesign(id)`, `listWindowsFonts()`, `searchGoogleFonts(query)`, `downloadGoogleFont(family, weights)`, `readAsset(path)`, `saveIconFile(base64, kind)`, `searchIcons(query)`, `fetchIconSvg(id)`, `setShortcutIcon(pngBase64)`, `resetShortcutIcon()`, `shortcutIconActive()`, `saveImage(jpegBase64)`; each `Promise<Result<…, AppError>>` | Rust commands: `detect_environment`, `write_theme_files` + `spicetify_apply` (also writes the last-apply note), `read_last_apply`, `spicetify_restore`, `save_theme`, `list_themes`, `delete_theme`, `list_windows_fonts`, `search_google_fonts`, `download_google_font`, `read_asset`, `save_icon_file`, `search_icons`, `fetch_icon_svg`, `set_shortcut_icon`, `reset_shortcut_icon`, `shortcut_icon_active`, `save_image` |
+| `Adapters` | interface | `detectEnvironment()`, `applyTheme(id, files)`, `readLastApply()`, `checkForUpdate()`, `installUpdate()`, `restoreSpotify()`, `saveDesign(id, json)`, `listDesigns()`, `deleteDesign(id)`, `listWindowsFonts()`, `searchGoogleFonts(query)`, `downloadGoogleFont(family, weights)`, `readAsset(path)`, `saveIconFile(base64, kind)`, `searchIcons(query)`, `fetchIconSvg(id)`, `setShortcutIcon(pngBase64)`, `resetShortcutIcon()`, `shortcutIconActive()`, `saveImage(jpegBase64)`; each `Promise<Result<…, AppError>>` | Rust commands: `detect_environment`, `write_theme_files` + `spicetify_apply` (also writes the last-apply note), `read_last_apply`, `check_for_update`, `install_update`, `spicetify_restore`, `save_theme`, `list_themes`, `delete_theme`, `list_windows_fonts`, `search_google_fonts`, `download_google_font`, `read_asset`, `save_icon_file`, `search_icons`, `fetch_icon_svg`, `set_shortcut_icon`, `reset_shortcut_icon`, `shortcut_icon_active`, `save_image` |
 
 ### `src/adapters/tauri.ts`
 | Export | Kind | Signature | Notes |
@@ -260,7 +261,7 @@ const parsed = parseTheme(JSON.parse(json));                  // ok, or the list
 | Export | Kind | Signature | Notes |
 |---|---|---|---|
 | `FakeCall` | type | one record per request, e.g. `{ method: 'applyTheme'; id; files }` | |
-| `FakeAdapters` | interface | `Adapters & { calls; fail(method, error); succeed(method) }` | |
+| `FakeAdapters` | interface | `Adapters & { calls; fail(method, error); succeed(method); publishUpdate(update) }` | |
 | `HEALTHY_ENVIRONMENT` | const | desktop Spotify 1.3.13 + Spicetify 2.46.7 | |
 | `FAKE_WINDOWS_FONTS` | const | the Windows fonts the fake PC has | |
 | `FAKE_GOOGLE_FONTS` | const | the fake's small Google catalogue (`GoogleFontHit[]`) | |
@@ -268,7 +269,7 @@ const parsed = parseTheme(JSON.parse(json));                  // ok, or the list
 | `FAKE_IMAGE_URI` | const | a tiny stand-in JPEG data URI (what the fake `readAsset` gives for `images/…`) | |
 | `FAKE_ICON_HITS` | const | the fake's online icon library (`IconHit[]`) | |
 | `FAKE_ICON_SVG` | const | the SVG the fake sends for any of them | |
-| `createFakeAdapters` | function | `createFakeAdapters(environment?: Environment, lastApply?: LastApply \| null): FakeAdapters` | Unit tests and Playwright |
+| `createFakeAdapters` | function | `createFakeAdapters(environment?: Environment, lastApply?: LastApply \| null, update?: UpdateInfo \| null): FakeAdapters` | Unit tests and Playwright |
 
 ### `src/adapters/windowControls.ts`
 | Export | Kind | Signature | Notes |

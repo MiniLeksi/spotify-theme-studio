@@ -13,6 +13,7 @@ import {
   type IconHit,
   type LastApply,
   type StoredDesign,
+  type UpdateInfo,
 } from './types';
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
@@ -73,6 +74,8 @@ export const tauriAdapters: Adapters = {
   setShortcutIcon: async (pngBase64) => mapVoid(await call<null>('set_shortcut_icon', { pngBase64 })),
   resetShortcutIcon: async () => mapVoid(await call<null>('reset_shortcut_icon')),
   shortcutIconActive: () => call<boolean>('shortcut_icon_active'),
+  checkForUpdate: () => call<UpdateInfo | null>('check_for_update'),
+  installUpdate: async () => mapVoid(await call<null>('install_update')),
   saveImage: (jpegBase64) => call<string>('save_image', { jpegBase64 }),
 };
 

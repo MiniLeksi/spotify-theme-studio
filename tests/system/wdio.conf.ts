@@ -6,7 +6,7 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { connect } from 'node:net';
 import { fileURLToPath } from 'node:url';
-import { runOrThrow } from './harness';
+import { runOrThrow, UPDATE_PORT } from './harness';
 
 const repo = fileURLToPath(new URL('../../', import.meta.url));
 // Its own build folder: Windows locks a running .exe, so a Theme Studio window the owner left open (built in
@@ -64,7 +64,15 @@ export const config: WebdriverIO.Config = {
     runOrThrow(
       'Building the app (tauri build --debug --no-bundle)',
       process.execPath,
-      [`${repo}node_modules\\@tauri-apps\\cli\\tauri.js`, 'build', '--debug', '--no-bundle'],
+      [
+        `${repo}node_modules\\@tauri-apps\\cli\\tauri.js`,
+        'build',
+        '--debug',
+        '--no-bundle',
+        // This test build may talk to the local fake update server over plain http; the real app may not.
+        '--config',
+        JSON.stringify({ plugins: { updater: { dangerousInsecureTransportProtocol: true } } }),
+      ],
       { cwd: repo, env: { ...process.env, CARGO_TARGET_DIR: target } },
     );
     runOrThrow(
@@ -91,6 +99,7 @@ export const config: WebdriverIO.Config = {
         THEME_STUDIO_DATA_DIR: `${tmp}\\data`,
         THEME_STUDIO_SPICETIFY_BIN: fakeSpicetify,
         FAKE_SPICETIFY_STATE_DIR: `${tmp}\\fake-spicetify`,
+        THEME_STUDIO_UPDATE_URL: `http://127.0.0.1:${String(UPDATE_PORT)}/latest.json`,
       },
     });
     await waitForPort(DRIVER_PORT, 15_000);

@@ -29,3 +29,6 @@ export function runOrThrow(
   }
   return result.stdout.trim();
 }
+
+/** The port of the fake update server in `update.spec.ts`; `wdio.conf.ts` hands the matching address to the app. */
+export const UPDATE_PORT = 4017;
