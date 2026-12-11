@@ -144,6 +144,9 @@ export const INSPECTOR_TEXT = {
   strength: 'Strength',
   glow: 'Glow',
   addGlow: 'Add a glow',
+  force: 'Force: override Spotify’s own styling',
+  forceHint:
+    'Beats any rule Spotify has for this part. Text and icons are changed everywhere inside it; for Everything, the whole window including pop-ups. Use it when a change does not show up.',
 } as const;
 
 /** The font picker's words (I-006 U-04). */

@@ -1040,3 +1040,21 @@ button {
   padding: 7px 4px;
   white-space: nowrap;
 }
+
+.force {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  font-size: 13px;
+}
+
+.force input {
+  margin-top: 3px;
+  accent-color: var(--seed);
+}
+
+.force-hint {
+  display: block;
+  color: var(--desk-muted);
+  font-size: 12px;
+}

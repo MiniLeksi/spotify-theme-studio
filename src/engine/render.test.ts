@@ -433,3 +433,41 @@ describe('renderSpicetifyTheme: icons (I-007 U-01)', () => {
     ).toThrow('The icon "Play" must be a base64 SVG, PNG or WebP data URI.');
   });
 });
+
+describe('renderSpicetifyTheme: the force flag (ADR-0019)', () => {
+  const font: FontRef = { id: 'bahnschrift', family: 'Bahnschrift', source: 'windows', weights: [400, 700] };
+  const themed = (parts: Theme['parts']) => spotifyGreen({ parts, fonts: [font] });
+  const BOOST = ':not(#\\#)';
+
+  it('a forced global font reaches the whole page, pop-ups outside Spotify’s main container included, with ID-level strength', () => {
+    const css = renderSpicetifyTheme(themed({ everything: { font: 'bahnschrift', force: true } })).userCss;
+    expect(css).toContain(`html body${BOOST},\nhtml body *${BOOST} {`);
+    expect(css).toMatch(/html body \*:not\(#\\#\) \{\n {2}font-family: "Bahnschrift", sans-serif !important;/);
+  });
+
+  it('a forced text part is made stronger than any class-based rule Spotify has, on itself and inside it', () => {
+    const css = renderSpicetifyTheme(themed({ 'song-titles': { size: 20, force: true } })).userCss;
+    expect(css).toContain(
+      `html body .main-trackList-rowMainContentTitle${BOOST},\nhtml body .main-trackList-rowMainContentTitle *${BOOST} {`,
+    );
+  });
+
+  it('a forced surface is made stronger on itself only: its children keep their own looks', () => {
+    const css = renderSpicetifyTheme(themed({ cards: { radius: 20, force: true } })).userCss;
+    expect(css).toContain(`html body [data-encore-id="card"]${BOOST},\nhtml body .main-card-cardContainer${BOOST} {`);
+    expect(css).not.toContain('.main-card-cardContainer *');
+  });
+
+  it('regression: without force the CSS is exactly what it was before the flag existed', () => {
+    const plain = renderSpicetifyTheme(themed({ 'song-titles': { size: 20 } })).userCss;
+    const off = renderSpicetifyTheme(themed({ 'song-titles': { size: 20, force: false } })).userCss;
+    expect(off).toBe(plain);
+    expect(plain).not.toContain(BOOST);
+    expect(plain).toContain('.main-trackList-rowMainContentTitle,\n.main-trackList-rowMainContentTitle * {');
+  });
+
+  it('a switched-off part ignores force', () => {
+    const css = renderSpicetifyTheme(themed({ 'song-titles': { off: true, size: 20, force: true } })).userCss;
+    expect(css).not.toContain(BOOST);
+  });
+});

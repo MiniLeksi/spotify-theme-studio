@@ -30,6 +30,9 @@ on the **One colour** tab (the start colour, Spotify green, is fine).
 7. **Apply.** Press **Apply**. Spotify restarts.
    *You see:* "Done. Spotify restarted with your colours." and Spotify's song titles in your font and size.
 
+**If a change doesn't show up somewhere,** tick **Force: override Spotify's own styling** under the controls and Apply again. It beats any rule Spotify has for that part
+(for **Everything** it reaches the whole window, pop-ups included). Untick it to go back.
+
 **If something looks wrong:** use **Back to normal** next to a control, or **Reset this part**, and Apply again. To remove everything, see
 [restore the original Spotify](../how-to/restore-original-spotify.md).
 

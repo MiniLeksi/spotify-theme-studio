@@ -359,3 +359,30 @@ describe('serialiseTheme', () => {
     expect(text.endsWith('\n')).toBe(true);
   });
 });
+
+describe('the force flag on a part style (ADR-0019)', () => {
+  const withForce = (force: unknown) => {
+    const theme = JSON.parse(JSON.stringify(minimal())) as { parts: Record<string, unknown> };
+    theme.parts['song-titles'] = { size: 18, force };
+    return theme;
+  };
+
+  it('accepts force: true and force: false', () => {
+    for (const force of [true, false]) {
+      const result = parseTheme(withForce(force));
+      expect(result.ok && result.value.parts['song-titles']?.force).toBe(force);
+    }
+  });
+
+  it('rejects anything else with a readable message', () => {
+    const result = parseTheme(withForce('yes'));
+    expect(!result.ok && result.error.some((m) => m.includes('parts.song-titles.force'))).toBe(true);
+  });
+
+  it('survives writing and reading the file again', () => {
+    const parsed = parseTheme(withForce(true));
+    if (!parsed.ok) throw new Error('not valid');
+    const again = parseTheme(JSON.parse(serialiseTheme(parsed.value)));
+    expect(again.ok && again.value.parts['song-titles']?.force).toBe(true);
+  });
+});

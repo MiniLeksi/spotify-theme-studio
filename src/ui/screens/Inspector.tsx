@@ -115,7 +115,9 @@ export function Inspector({ selected, style, notes, onSelect, onChange, adapters
     onChange({ ...current, ...patch, off: undefined });
   };
   const clear = (key: keyof PartStyle) => {
-    const rest: PartStyle = Object.fromEntries(Object.entries(current).filter(([k]) => k !== key));
+    const rest: PartStyle = Object.fromEntries(
+      Object.entries(current).filter(([k, v]) => k !== key && v !== undefined),
+    );
     onChange(Object.keys(rest).length === 0 ? undefined : rest);
   };
   const { border, shadow, glow } = current;
@@ -418,6 +420,20 @@ export function Inspector({ selected, style, notes, onSelect, onChange, adapters
             )}
           </Row>
         )}
+        <label className="force">
+          <input
+            type="checkbox"
+            checked={current.force === true}
+            onChange={(e) => {
+              if (e.target.checked) edit({ force: true });
+              else clear('force');
+            }}
+          />
+          <span>
+            {T.force}
+            <span className="force-hint">{T.forceHint}</span>
+          </span>
+        </label>
         {notes.map((note) => (
           <p key={note} className="note" role="status">
             {note}

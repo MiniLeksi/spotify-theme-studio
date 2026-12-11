@@ -63,6 +63,11 @@ export interface PartStyle {
   glow?: { blur: number; colour: string; opacity: number };
   /** Template id this style was copied from (informational, for the mixing UI). */
   from?: string;
+  /**
+   * Force (ADR-0019): this part beats any rule Spotify has for it, however specific, and for text and icons reaches everything
+   * inside it (for `everything`: the whole page, pop-ups included). Unset or `false` = the normal, gentler rule.
+   */
+  force?: boolean;
 }
 
 /** A font the design uses. Windows fonts are referenced by name; all others are embedded from `file`. */
@@ -385,6 +390,7 @@ function checkParts(c: Checker, raw: Json, fontIds: Set<string>): void {
       continue;
     }
     if (Object.hasOwn(style, 'off')) c.boolean(style, 'off', `${path}.off`);
+    if (Object.hasOwn(style, 'force')) c.boolean(style, 'force', `${path}.force`);
     if (Object.hasOwn(style, 'font') && !(typeof style.font === 'string' && fontIds.has(style.font))) {
       c.fail(`${path}.font ${show(style.font)} is not one of this theme's fonts.`);
     }

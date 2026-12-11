@@ -16,6 +16,8 @@ is renewed, see testing.md).
 | button | the fill; the label is black or white, whichever reads better (C4) | `box-shadow` | the fill reaches 3:1 on its background |
 | surface | the background colour | `box-shadow` | moving the surface's lightness until main text is 7:1 and secondary text 4.5:1 on it |
 
+**Force** (ADR-0019): a part with `force: true` is written as `html body <selector>:not(#\#)` (ID-level strength); text and icons also get `… *`; `everything` becomes `html body, html body *` (whole window, pop-ups too); surfaces and buttons are forced on themselves only.
+
 All part rules use `!important` (the owner's choice for a part must beat Spotify's own text styles), and text parts also style
 their children (`X, X *`), where Spotify often puts the text itself. Properties a part doesn't allow are never written, even if a
 file contains them. Colours are made readable again when the CSS is written, so a hand-edited file can't produce unreadable text.

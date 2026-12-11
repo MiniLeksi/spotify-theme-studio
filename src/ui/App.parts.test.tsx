@@ -104,3 +104,41 @@ describe('part editor', () => {
     expect(screen.getByTestId('preview').className).not.toMatch(/pickable/);
   });
 });
+
+describe('force checkbox (ADR-0019)', () => {
+  it('is offered for every part, off by default, and Reset clears it', async () => {
+    await openEditor();
+    for (const id of PART_IDS) {
+      fireEvent.click(screen.getByRole('radio', { name: PARTS[id] }));
+      expect(screen.getByRole('checkbox', { name: new RegExp(T.force) }), id).toHaveProperty('checked', false);
+    }
+    fireEvent.click(screen.getByRole('radio', { name: PARTS['song-titles'] }));
+    fireEvent.click(screen.getByRole('checkbox', { name: new RegExp(T.force) }));
+    expect(screen.getByRole('checkbox', { name: new RegExp(T.force) })).toHaveProperty('checked', true);
+    fireEvent.click(screen.getByRole('button', { name: T.resetPart }));
+    expect(screen.getByRole('checkbox', { name: new RegExp(T.force) })).toHaveProperty('checked', false);
+  });
+
+  it('Everything + a font + force: Apply writes the whole-page rule', async () => {
+    const fake = await openEditor();
+    fireEvent.click(screen.getByRole('radio', { name: PARTS.everything }));
+    fireEvent.click(screen.getByRole('button', { name: 'Fraunces' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: new RegExp(T.force) }));
+    fireEvent.click(screen.getByRole('button', { name: TEXT.apply }));
+    await screen.findByText(TEXT.applied);
+    const call = fake.calls.find((c) => c.method === 'applyTheme');
+    const css = call?.method === 'applyTheme' ? call.files.userCss : '';
+    expect(css).toContain('html body *:not(#\\#)');
+    expect(css).toContain('font-family: "Fraunces", sans-serif !important');
+  });
+
+  it('ticking force alone is kept as a change, and unticking it removes the part again', async () => {
+    await openEditor();
+    fireEvent.click(screen.getByRole('radio', { name: PARTS.cards }));
+    const box = () => screen.getByRole('checkbox', { name: new RegExp(T.force) });
+    fireEvent.click(box());
+    expect(screen.getByRole('button', { name: T.resetPart })).toHaveProperty('disabled', false);
+    fireEvent.click(box());
+    expect(screen.getByRole('button', { name: T.resetPart })).toHaveProperty('disabled', true);
+  });
+});

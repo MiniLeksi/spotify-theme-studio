@@ -102,6 +102,24 @@ function declarations(id: PartId, style: PartStyle, fonts: readonly FontRef[]): 
   return out;
 }
 
+/** Makes a selector as strong as an ID, so no class-based rule of Spotify's can win (specificity (1,0,0); `#\#` matches nothing). */
+const BOOST = ':not(#\\#)';
+
+/**
+ * The selectors a part's rule is written for. Normally the part (and, for text, everything inside it). With `force` (ADR-0019):
+ * prefixed with `html body` and given ID-level strength; text and icons also reach everything inside them, and
+ * `everything` reaches the whole page, pop-ups outside Spotify's main container included. Surfaces and buttons are forced on
+ * themselves only, so their children keep their own looks.
+ */
+function selectorsFor(id: PartId, style: PartStyle): string[] {
+  const spec = PART_CATALOGUE[id];
+  if (style.force !== true)
+    return spec.kind === 'text' ? spec.selectors.flatMap((s) => [s, `${s} *`]) : [...spec.selectors];
+  if (id === 'everything') return [`html body${BOOST}`, `html body *${BOOST}`];
+  const inside = spec.kind === 'text' || spec.kind === 'icon';
+  return spec.selectors.flatMap((s) => [`html body ${s}${BOOST}`, ...(inside ? [`html body ${s} *${BOOST}`] : [])]);
+}
+
 /**
  * The CSS for the owner's per-part styles, in catalogue order (so `everything` comes first and single parts override it).
  * Colours are made readable first, so even a hand-edited file can't produce unreadable text. Rules use `!important`:
@@ -119,8 +137,7 @@ export function renderPartStyles(theme: Theme): string {
     if (!style || style.off === true) continue;
     const lines = declarations(id, style, theme.fonts);
     if (lines.length === 0) continue;
-    const spec = PART_CATALOGUE[id];
-    const selectors = spec.kind === 'text' ? spec.selectors.flatMap((s) => [s, `${s} *`]) : spec.selectors;
+    const selectors = selectorsFor(id, style);
     rules.push(
       `/* ${PARTS[id]} */\n${selectors.join(',\n')} {\n${lines.map((l) => `  ${l} !important;`).join('\n')}\n}`,
     );

@@ -44,7 +44,8 @@ Photos, fonts and icons used by a design are copied into Theme Studio's data fol
       "border": { "width": 1, "colour": "#334455", "style": "solid" },      // width 0–16; solid | dashed | dotted
       "shadow": { "x": 0, "y": 2, "blur": 8, "colour": "#000000", "opacity": 0.4 },  // x/y −64…64, blur 0–128, opacity 0–1
       "glow": { "blur": 12, "colour": "#ff00aa", "opacity": 0.6 },
-      "from": "neon-nights"         // template this style was copied from (informational)
+      "from": "neon-nights",        // template this style was copied from (informational)
+      "force": true                 // optional (ADR-0019): beat any Spotify rule for this part, reaching everything inside text and icons; default false
     },
     "lyrics": { "off": true }       // no per-part styling here: Spotify's own font/size/shape; colours still follow the theme
   },

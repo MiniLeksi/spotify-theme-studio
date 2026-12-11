@@ -113,3 +113,16 @@ test('compare: three layouts, and Keep / Undo change what "kept" means', async (
   const cut = await page.locator('.slider-layers').evaluate((el) => el.style.getPropertyValue('--cut'));
   expect(cut).toBe('80%');
 });
+
+test('force: the checkbox is there for every part and ticking it reaches Apply', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByText('Spicetify 2.46.7')).toBeVisible();
+  await page.getByRole('button', { name: 'Part editor' }).click();
+  await page.getByRole('radio', { name: 'Everything (default for all text)' }).check();
+  await page.getByRole('button', { name: 'Fraunces' }).click();
+  const box = page.getByRole('checkbox', { name: /Force: override Spotify/ });
+  await box.check();
+  await expect(box).toBeChecked();
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Done.' })).toBeVisible();
+});
