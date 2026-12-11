@@ -1,0 +1,15 @@
+{
+  "version": "0.4.1",
+  "notes": "## Fixed\n- Make the CI Rust and built-app jobs work on GitHub's machines",
+  "pub_date": "2026-12-11T20:23:32.327Z",
+  "platforms": {
+    "windows-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUSTJtRHp1VWl5eUZyckpkRm1FalVPeko1dTgzNWplbUw4UjZGRkhjeG54eDQxSXNhaDNPd0J2K3ppb2VxZGJybElKTk92MkxKbWJsS3pSdEtTLzkzTkpIUytiN3p1WEFBPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MDIwNjA5CWZpbGU6VGhlbWUgU3R1ZGlvXzAuNC4xX3g2NC1zZXR1cC5leGUJdmVyc2lvbjowLjQuMQpZc2VMSVlwRU9xNlhFWHVLWlJWS25sbU5SOTBtUGxIUkZYTEpFblE3cUlSaFhTMDdUTVIxaXVGc3NzcTZJdklMODJsWlZPQllzY09lTHNWdkhKSVBCUT09Cg==",
+      "url": "https://api.github.com/repos/MiniLeksi/spotify-theme-studio/releases/assets/867099951"
+    },
+    "windows-x86_64-nsis": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUSTJtRHp1VWl5eUZyckpkRm1FalVPeko1dTgzNWplbUw4UjZGRkhjeG54eDQxSXNhaDNPd0J2K3ppb2VxZGJybElKTk92MkxKbWJsS3pSdEtTLzkzTkpIUytiN3p1WEFBPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MDIwNjA5CWZpbGU6VGhlbWUgU3R1ZGlvXzAuNC4xX3g2NC1zZXR1cC5leGUJdmVyc2lvbjowLjQuMQpZc2VMSVlwRU9xNlhFWHVLWlJWS25sbU5SOTBtUGxIUkZYTEpFblE3cUlSaFhTMDdUTVIxaXVGc3NzcTZJdklMODJsWlZPQllzY09lTHNWdkhKSVBCUT09Cg==",
+      "url": "https://api.github.com/repos/MiniLeksi/spotify-theme-studio/releases/assets/867099951"
+    }
+  }
+}
