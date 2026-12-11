@@ -165,9 +165,9 @@ describe('App', () => {
     expect(fake.calls.filter((c) => c.method === 'detectEnvironment')).toHaveLength(1);
   });
 
-  it('shows the other two starting points as coming soon', async () => {
+  it('shows Photo as coming soon; Templates is open', async () => {
     await ready();
-    expect(screen.getByRole('button', { name: TEXT.sources.templates })).toHaveProperty('disabled', true);
+    expect(screen.getByRole('button', { name: TEXT.sources.templates })).toHaveProperty('disabled', false);
     expect(screen.getByRole('button', { name: TEXT.sources.photo })).toHaveProperty('disabled', true);
     expect(screen.getByText(TEXT.comingSoon)).toBeTruthy();
   });

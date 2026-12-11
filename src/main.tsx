@@ -13,7 +13,7 @@ import '@fontsource-variable/playfair-display';
 /** The first screen: Home. `?start=colour` (and the other names) jumps straight to a screen, for the browser tests, like `?pc=`. */
 function startView(search: string): View {
   const wanted = new URLSearchParams(search).get('start');
-  const views: readonly View[] = ['home', 'colour', 'parts', 'designs', 'settings'];
+  const views: readonly View[] = ['home', 'templates', 'colour', 'parts', 'designs', 'settings'];
   return views.find((v) => v === wanted) ?? 'home';
 }
 

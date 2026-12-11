@@ -20,15 +20,20 @@ import {
   INSPECTOR_TEXT,
   OWNER_NAME,
   SETTINGS_TEXT,
+  TEMPLATES_TEXT,
   SPICETIFY_INSTALL_COMMAND,
   statusLines,
   TEXT,
 } from './messages';
 import { Compare } from './screens/Compare';
+import { applyTemplateLayer, type TemplateLayer } from '../engine/mix';
+import { TEMPLATES } from '../engine/templates';
 import { Home } from './screens/Home';
 import { Inspector } from './screens/Inspector';
 import { MyDesigns } from './screens/MyDesigns';
+import { PartMix } from './screens/PartMix';
 import { Settings } from './screens/Settings';
+import { Templates } from './screens/Templates';
 import { choiceOf, newDesignId, readSaved, renamed, savedDesign, type SavedEntry } from './myDesigns';
 import { loadLastApplied, saveLastApplied } from './lastApplied';
 import { loadSettings, saveSettings, settingsVariables, type AppSettings } from './appSettings';
@@ -58,7 +63,7 @@ type EnvironmentState = { state: 'checking' } | { state: 'known'; environment: E
  * `window` is optional: without it the app draws no title bar of its own (the unit tests).
  */
 /** The screens the top bar switches between. */
-export type View = 'home' | 'colour' | 'parts' | 'designs' | 'settings';
+export type View = 'home' | 'templates' | 'colour' | 'parts' | 'designs' | 'settings';
 
 export function App({
   adapters,
@@ -92,7 +97,12 @@ export function App({
   const [copy, setCopy] = useState<'idle' | 'copied' | 'failed'>('idle');
 
   // The design's timestamps are set when it is applied; the preview only needs the colours.
-  const base = useMemo(() => oneColourDesign(choice, new Date(0).toISOString()), [choice]);
+  // A template (or a saved design made from one) can be the base instead of the one-colour scheme; picking a colour clears it.
+  const [baseOverride, setBaseOverride] = useState<Theme | undefined>();
+  const base = useMemo(
+    () => baseOverride ?? oneColourDesign(choice, new Date(0).toISOString()),
+    [choice, baseOverride],
+  );
   const design = useMemo(() => withParts(base, parts, fonts), [base, parts, fonts]);
   // Notes about the selected part only (the engine's wording starts with the part's name).
   const current = useMemo(() => withParts(base, kept, fonts), [base, kept, fonts]);
@@ -193,6 +203,7 @@ export function App({
 
   function pickColour(seed: string) {
     surprise();
+    setBaseOverride(undefined);
     setChoice((c) => ({ ...c, seed }));
     setHexText(seed.slice(1));
     setApply({ state: 'idle' });
@@ -271,13 +282,40 @@ export function App({
     return result.ok;
   }
 
+  /** Loads a template into the editor, whole or just one layer of it (I-003 U-04), then shows it in the preview. */
+  function useTemplate(template: Theme, layer: TemplateLayer) {
+    const mixed = applyTemplateLayer(design, template, layer);
+    if (layer === 'icons') return;
+    if (layer !== 'fonts-and-shapes') {
+      const name = layer === 'all' ? template.name : `${template.name} colours`;
+      setBaseOverride({ ...mixed, name, id: layer === 'all' ? template.id : mixed.id });
+    }
+    if (layer !== 'colours') {
+      setParts(mixed.parts);
+      setKept(mixed.parts);
+      setFonts(mixed.fonts);
+    }
+    surprise();
+    setApply({ state: 'idle' });
+    setView('colour');
+  }
+
   /** Opens a saved design in the editor (colour screen) so the owner can change it. */
   function editSaved(id: string) {
     const theme = savedTheme(id);
-    const picked = theme && choiceOf(theme);
-    if (!theme || !picked) return;
-    setChoice(picked);
-    setHexText(picked.seed.slice(1));
+    if (!theme) return;
+    const picked = choiceOf(theme);
+    if (picked) {
+      setBaseOverride(undefined);
+      setChoice(picked);
+      setHexText(picked.seed.slice(1));
+    } else {
+      setBaseOverride(theme);
+      if (theme.source.kind === 'template' && theme.source.seed) {
+        setChoice({ seed: theme.source.seed, mode: theme.mode });
+        setHexText(theme.source.seed.slice(1));
+      }
+    }
     setParts(theme.parts);
     setKept(theme.parts);
     setFonts(theme.fonts);
@@ -324,7 +362,14 @@ export function App({
           >
             {HOME_TEXT.nav}
           </button>
-          <button type="button" className="source" disabled aria-describedby="soon">
+          <button
+            type="button"
+            className={view === 'templates' ? 'source source-active' : 'source'}
+            aria-current={view === 'templates' ? 'page' : undefined}
+            onClick={() => {
+              setView('templates');
+            }}
+          >
             {TEXT.sources.templates}
           </button>
           <button
@@ -379,6 +424,17 @@ export function App({
       <main className="bench">
         {view === 'parts' && (
           <Inspector
+            extra={
+              <PartMix
+                part={selected}
+                design={design}
+                onAccept={(next) => {
+                  setParts(next.parts);
+                  setFonts(next.fonts);
+                  setApply({ state: 'idle' });
+                }}
+              />
+            }
             selected={selected}
             style={parts[selected]}
             notes={partNotes}
@@ -400,6 +456,7 @@ export function App({
             }}
           />
         )}
+        {view === 'templates' && <Templates templates={TEMPLATES} onUse={useTemplate} />}
         {view === 'designs' && (
           <MyDesigns
             entries={saved}
@@ -428,6 +485,7 @@ export function App({
           <h2 id="colour-title" className="panel-title">
             {TEXT.colourPanel}
           </h2>
+          {baseOverride && <p className="field-label">{TEMPLATES_TEXT.basedOn(baseOverride.name)}</p>}
           <label className="swatch">
             <input
               type="color"
@@ -470,6 +528,7 @@ export function App({
                     checked={choice.mode === mode}
                     onChange={() => {
                       surprise();
+                      setBaseOverride(undefined);
                       setChoice((c) => ({ ...c, mode }));
                       setApply({ state: 'idle' });
                     }}

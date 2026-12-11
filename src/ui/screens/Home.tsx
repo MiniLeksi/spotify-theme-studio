@@ -4,7 +4,7 @@
 import type { Theme } from '../../engine/theme';
 import { HOME_TEXT } from '../messages';
 
-export type HomeDoor = 'colour' | 'parts' | 'designs' | 'settings';
+export type HomeDoor = 'colour' | 'parts' | 'designs' | 'templates' | 'settings';
 
 /**
  * @example
@@ -24,11 +24,11 @@ export function Home({
   onGo: (door: HomeDoor) => void;
   onApplyLast: () => void;
 }) {
-  const doors: { id: HomeDoor | 'templates' | 'photo'; soon?: boolean; extra?: string }[] = [
+  const doors: { id: HomeDoor | 'photo'; soon?: boolean; extra?: string }[] = [
     { id: 'colour' },
     { id: 'parts' },
     { id: 'designs', extra: HOME_TEXT.savedCount(savedCount) },
-    { id: 'templates', soon: true },
+    { id: 'templates' },
     { id: 'photo', soon: true },
     { id: 'settings' },
   ];

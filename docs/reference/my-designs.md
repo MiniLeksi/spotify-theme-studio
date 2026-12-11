@@ -17,3 +17,6 @@ After every successful Apply (the current design, a saved one, or "Apply again")
 
 ## Tests
 `myDesigns.test.ts`, `lastApplied.test.ts`, `App.designs.test.tsx` (units), `tests/e2e/home.spec.ts` (journeys + 320–1440 px with large text and a gothic theme), `tests/system/designs.spec.ts` (the real app: a saved design is a file in the data folder and Delete removes it).
+
+## Templates and mixing (I-003)
+Eight built-in templates (`src/engine/templates.ts`: Midnight, Ember, Moss, Sakura, Ocean, Lilac, Graphite, Paper light), each built by the engine from an accent and a surface colour so it needs zero readability adjustments (tested). The gallery (`screens/Templates.tsx`) takes one whole, or one layer: colours, fonts and shapes, icons (greyed while a template has none). In the part editor, **Mix with a template** copies one part's style after showing the template's version, yours and the result side by side, or switches the part off (Spotify's own style). Engine functions: `applyTemplateLayer`, `copyPartStyle`, `switchOffPart` (`src/engine/mix.ts`). A template-based design is saved with `source.kind: template` and its Edit button reopens it with its own colours (picking a colour afterwards starts from your colour again).

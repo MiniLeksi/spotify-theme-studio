@@ -224,7 +224,7 @@ export const HOME_TEXT = {
     colour: { title: 'New design from a colour', blurb: 'Pick one colour and see all of Spotify change.' },
     parts: { title: 'Part editor', blurb: 'Restyle fonts, sizes and colours of single parts.' },
     designs: { title: 'My designs', blurb: 'Your saved designs: switch with one click.' },
-    templates: { title: 'Templates', blurb: 'Ready-made looks to start from. Coming soon.' },
+    templates: { title: 'Templates', blurb: 'Ready-made looks to start from, or mix one into your own.' },
     photo: { title: 'From a photo', blurb: 'Colours and wallpaper from your picture. Coming soon.' },
     settings: { title: 'Settings', blurb: 'Themes, text size, font and sounds for this app.' },
   },
@@ -253,7 +253,6 @@ export const DESIGNS_TEXT = {
   empty: 'Nothing saved yet. Make something you like, then save it here.',
   apply: 'Apply',
   edit: 'Edit',
-  editUnavailable: 'This design was made another way and can only be applied for now.',
   rename: 'Rename',
   renameSave: 'Save name',
   cancel: 'Cancel',
@@ -264,4 +263,36 @@ export const DESIGNS_TEXT = {
   damaged: 'Damaged: this file cannot be used.',
   damagedWhy: 'What is wrong',
   forName: (name: string) => `Actions for ${name}`,
+} as const;
+
+/** The Templates gallery and mixing (I-003 U-02, U-04). */
+export const TEMPLATES_TEXT = {
+  nav: 'Templates',
+  title: 'Templates',
+  intro:
+    'Ready-made looks to start from. Using one replaces what you are making now, so save it in My designs first if you want to keep it.',
+  useWhole: 'Use this template',
+  layersLabel: 'Or take just a part of it',
+  colours: 'Just its colours',
+  fontsAndShapes: 'Just its fonts and shapes',
+  icons: 'Just its icons',
+  noIcons: 'This template has no icons of its own yet.',
+  light: 'Light',
+  dark: 'Dark',
+  forName: (name: string) => `Template ${name}`,
+  basedOn: (name: string) =>
+    `Based on the template "${name}". Changing the colour here starts from your own colour instead.`,
+} as const;
+
+export const MIX_TEXT = {
+  heading: 'Mix with a template',
+  copyLabel: "Copy this part's style from a template",
+  none: 'Choose a template…',
+  theirs: (name: string) => `${name}'s version`,
+  yours: 'Yours now',
+  withChange: 'After copying',
+  copy: 'Copy it',
+  cancel: 'Never mind',
+  switchOff: "Use Spotify's own style for this part",
+  switchOffHint: 'Switches this part off in your design: Spotify draws it its own way.',
 } as const;

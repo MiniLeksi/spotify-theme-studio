@@ -1525,3 +1525,102 @@ button {
   outline: 2px solid var(--seed, var(--desk-text));
   outline-offset: 1px;
 }
+
+/* ---- Templates gallery and mixing (I-003) ---- */
+
+.templates {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  overflow: auto;
+  min-width: 0;
+}
+
+.template-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mini {
+  position: relative;
+  display: grid;
+  grid-template-columns: 28% 1fr;
+  gap: 4px;
+  height: 110px;
+  padding: 6px;
+  border-radius: 8px;
+  background: var(--spice-main);
+  color: var(--spice-text);
+  overflow: hidden;
+}
+
+.mini-side {
+  border-radius: 5px;
+  background: var(--spice-sidebar);
+}
+
+.mini-main {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px;
+  border-radius: 5px;
+  background: var(--spice-main-elevated);
+  min-width: 0;
+}
+
+.mini-heading {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mini-row {
+  height: 8px;
+  border-radius: 3px;
+  background: var(--spice-highlight);
+}
+
+.mini-row-on {
+  background: var(--spice-button);
+}
+
+.mini-play {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--spice-button);
+}
+
+.part-mix select {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--desk-line);
+  border-radius: var(--r-control);
+  background: var(--desk-well);
+  color: var(--desk-text);
+  font: inherit;
+}
+
+.mix-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.small:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

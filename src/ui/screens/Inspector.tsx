@@ -20,6 +20,8 @@ export interface InspectorProps {
   fonts: readonly FontRef[];
   /** The owner picked a font for this part; the caller adds it to the design and sets the part's font. */
   onPickFont: (font: FontRef) => void;
+  /** Extra controls under the part's own (the mixing tools, I-003 U-04). */
+  extra?: ReactNode;
 }
 
 /** A starting point for a control the owner switches on, so it shows something sensible at once. */
@@ -107,7 +109,17 @@ function ColourInput({ label, value, onChange }: { label: string; value: string;
  * @example
  * <Inspector selected="song-titles" style={parts['song-titles']} notes={[]} onSelect={pick} onChange={edit} />
  */
-export function Inspector({ selected, style, notes, onSelect, onChange, adapters, fonts, onPickFont }: InspectorProps) {
+export function Inspector({
+  selected,
+  style,
+  notes,
+  onSelect,
+  onChange,
+  adapters,
+  fonts,
+  onPickFont,
+  extra,
+}: InspectorProps) {
   const spec = PART_CATALOGUE[selected];
   const allows = (p: PartProperty) => spec.allows.includes(p);
   const current: PartStyle = style ?? {};
@@ -434,6 +446,7 @@ export function Inspector({ selected, style, notes, onSelect, onChange, adapters
             <span className="force-hint">{T.forceHint}</span>
           </span>
         </label>
+        {extra}
         {notes.map((note) => (
           <p key={note} className="note" role="status">
             {note}

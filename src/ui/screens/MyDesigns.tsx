@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { DESIGNS_TEXT as T } from '../messages';
-import { checkName, choiceOf, type SavedEntry } from '../myDesigns';
+import { checkName, type SavedEntry } from '../myDesigns';
 
 export type SaveOutcome = { ok: true; name: string } | { ok: false };
 
@@ -129,7 +129,6 @@ export function MyDesigns({
             );
           }
           const { theme } = entry;
-          const editable = choiceOf(theme) !== undefined;
           return (
             <li key={entry.id} className="design-card" aria-label={theme.name}>
               <span className="home-swatches" aria-hidden="true">
@@ -214,8 +213,6 @@ export function MyDesigns({
                   <button
                     type="button"
                     className="small"
-                    disabled={!editable}
-                    title={editable ? undefined : T.editUnavailable}
                     onClick={() => {
                       onEdit(entry.id);
                     }}

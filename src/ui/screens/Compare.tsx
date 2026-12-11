@@ -23,7 +23,7 @@ export interface CompareProps {
 }
 
 /** One small sample of the selected part drawn from a design, so differences in the part itself are easy to see. */
-function Sample({ design, part, label }: { design: Theme; part: PartId; label: string }) {
+export function Sample({ design, part, label }: { design: Theme; part: PartId; label: string }) {
   const spec = PART_CATALOGUE[part];
   const style: CSSProperties = previewStyle(part, design.parts[part], design.fonts);
   const surface = spec.kind === 'surface' || spec.kind === 'button';

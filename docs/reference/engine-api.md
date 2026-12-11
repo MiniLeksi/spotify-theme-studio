@@ -206,6 +206,20 @@ const parsed = parseTheme(JSON.parse(json));                  // ok, or the list
 | `parseTheme` | function | `parseTheme(input: unknown): Result<Theme, string[]>` | Every problem in plain words; "damaged" designs in My designs |
 | `serialiseTheme` | function | `serialiseTheme(theme: Theme): string` | Drops `builtIn`; pass the result to `saveDesign` |
 
+### `src/engine/mix.ts`
+| Export | Kind | Signature | Notes |
+|---|---|---|---|
+| `TemplateLayer` | type | `'all' \| 'colours' \| 'fonts-and-shapes' \| 'icons'` | |
+| `applyTemplateLayer` | function | `applyTemplateLayer(design: Theme, template: Theme, layer: TemplateLayer): Theme` | Keeps the design's id and name; part colours re-checked (I-003 U-04) |
+| `copyPartStyle` | function | `copyPartStyle(to: Theme, from: Theme, part: PartId): Theme` | Sets `from: <template id>`, brings the font along |
+| `switchOffPart` | function | `switchOffPart(design: Theme, part: PartId): Theme` | `off: true` |
+
+### `src/engine/templates.ts`
+| Export | Kind | Signature | Notes |
+|---|---|---|---|
+| `TEMPLATES` | const | `readonly Theme[]` | Eight built-in full designs (`builtIn: true`), each readable with zero adjustments (I-003 U-01) |
+| `templateById` | function | `templateById(id: string): Theme \| undefined` | |
+
 ### `src/engine/render.ts`
 | Export | Kind | Signature | Notes |
 |---|---|---|---|
