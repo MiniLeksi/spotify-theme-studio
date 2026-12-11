@@ -82,7 +82,7 @@ Full reference: `docs/reference/testing.md`. Load the owner's testing skills: **
   Body: what and **why**, then `Refs: I-NNN/U-NN`. **No AI attribution trailers.**
 - Commit **only with `npm run check` green** (docs-only commits excepted).
 - **Push after every commit:** `git push origin main`. Remote: **public** GitHub repo `MiniLeksi/spotify-theme-studio` (owner's choice), so never commit anything private (secrets, personal data, the owner's email). If a push fails, escalate (§7).
-- **Milestone tags:** `v0.1.0` (M1), `v0.2.0` (M2), `v0.3.0` (M3), `v0.4.0` (M4), `v0.5.0` (M5), `v1.0.0` (M6) (ADR-0014). Annotated, pushed with `git push --tags`.
+- **Versions and tags (ADR-0020):** from `v0.4.0` on, the release pipeline (`.github/workflows/release.yml`) makes the tags and the GitHub release from the commit types (`feat` minor, `fix`/`perf` patch, `!` major; docs/chore/test/refactor/build make none). Never tag or edit version numbers by hand. `v1.0.0` is cut by running the workflow with that version after the owner's sign-off. Earlier milestone tags `v0.1.0` to `v0.3.0` stay as they are. Commit types therefore matter: a user-visible change is `feat` or `fix`, never `chore`.
 
 ## 7. Asking the owner / escalating problems (ADR-0010, skill `ask-the-human`)
 - **Only use `AskUserQuestion`.** It triggers a Windows toast plus a ~25 s ringtone (hook). Never bury a question in chat text.

@@ -30,10 +30,11 @@ The owner (2026-12-11) wants the installer as a download on GitHub, a new versio
 - [x] UI: banner with **Update now** / **Later**; checked at start and every 6 hours (silent on failure); a failure shows the plain `update-failed` message and can be retried. Evidence: `App.appUpdate.test.tsx` (7; breaking the 6-hour period and the Later rule each made one fail), e2e `app-update.spec.ts` (3).
 - [x] System test in the real app with a local fake update address: newer version → banner → click → the unsigned file is refused with plain words, the app keeps running; not newer → no banner. Evidence: `tests/system/update.spec.ts` (2).
 
-### U-03: The release pipeline · status: todo
-- [ ] Signing key made; secret set; backup copy in `%APPDATA%\ThemeStudio\keys\`.
-- [ ] `.github/workflows/release.yml`: check → next version → build → signed release with `latest.json`.
-- [ ] How-to `docs/how-to/release-and-update.md`, README download section, CLAUDE.md §6 milestone-tag line.
+### U-03: The release pipeline · status: built (waiting for the signing secret in GitHub)
+- [x] Signing key made, backup copy in `%APPDATA%\ThemeStudio\keys\updater.key`; public half in `tauri.conf.json`.
+- [ ] The private half set as the GitHub secret `TAURI_SIGNING_PRIVATE_KEY` (the permission check blocked Claude from doing it; the owner can allow it or add it on GitHub: Settings → Secrets and variables → Actions).
+- [x] `.github/workflows/release.yml`: version → `npm run check` → `tauri-action` build, sign and publish → final step fails if the installer, `.sig` or `latest.json` is missing. Evidence so far: the file parses (js-yaml) and its version step was run locally in bash (release=true, version=0.4.0, notes; a forced `1.0.0` accepted, `abc` refused). The real run is U-04.
+- [x] How-to `docs/how-to/release-and-update.md`, README Install section, CLAUDE.md §6 versions-and-tags line.
 
 ### U-04: First release proven · status: todo
 - [ ] A real release exists with the installer, its signature and a valid `latest.json`; the workflow's second run (no feat) makes no release.

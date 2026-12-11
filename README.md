@@ -16,6 +16,10 @@ Theme Studio turns your choice into a colour scheme, checks every text/backgroun
 Spotify look-alike, and applies it through [Spicetify](https://spicetify.app), the open-source tool that safely patches Spotify.
 One click restores the original Spotify.
 
+## Install
+Download the newest `setup.exe` from the [latest release](https://github.com/MiniLeksi/spotify-theme-studio/releases/latest) and run it ([details](docs/how-to/release-and-update.md)).
+After that the app offers every new version itself: one click on **Update now**.
+
 ## Requirements
 - Windows 10/11
 - **Spotify from spotify.com.** The Microsoft Store version can't be themed ([how to switch](docs/how-to/switch-to-desktop-spotify.md))

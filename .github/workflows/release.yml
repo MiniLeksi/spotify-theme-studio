@@ -1,0 +1,122 @@
+# Releases (ADR-0020): every push to main that contains a new feature or a fix becomes a new installable version on GitHub,
+# and the installed app offers it to the owner with one button. Docs-only pushes make no release. A red check makes none.
+# Run it by hand ("Run workflow") with a version to cut one on purpose, for example 1.0.0.
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Force this version (for example 1.0.0). Leave empty to decide from the commit messages.'
+        required: false
+
+permissions:
+  contents: write
+
+# One release at a time, in push order; a second push waits instead of racing the first.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the version rule reads the tags and the commits since the last one
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Decide the version
+        id: version
+        shell: bash
+        env:
+          FORCED: ${{ inputs.version }}
+        run: |
+          if [ -n "$FORCED" ]; then
+            if ! [[ "$FORCED" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then echo "Not a version: $FORCED"; exit 1; fi
+            { echo "release=true"; echo "version=$FORCED"; } >> "$GITHUB_OUTPUT"
+            echo "Forced version $FORCED"
+          else
+            node scripts/next-version.ts | tee -a "$GITHUB_OUTPUT"
+          fi
+          {
+            echo 'notes<<NOTES_END'
+            node scripts/next-version.ts --notes
+            echo 'NOTES_END'
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Nothing to release
+        if: steps.version.outputs.release != 'true'
+        shell: bash
+        run: echo "These commits are only docs, tests or chores, so no new version is made."
+
+      - name: Put the version into the build
+        if: steps.version.outputs.release == 'true'
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          node -e "
+            const fs = require('fs');
+            const file = 'src-tauri/tauri.conf.json';
+            const conf = JSON.parse(fs.readFileSync(file, 'utf8'));
+            conf.version = process.env.VERSION;
+            fs.writeFileSync(file, JSON.stringify(conf, null, 2) + '\n');
+          "
+          grep '"version"' src-tauri/tauri.conf.json
+
+      - name: Install dependencies
+        if: steps.version.outputs.release == 'true'
+        run: npm ci
+
+      - uses: dtolnay/rust-toolchain@stable
+        if: steps.version.outputs.release == 'true'
+
+      - uses: Swatinem/rust-cache@v2
+        if: steps.version.outputs.release == 'true'
+        with:
+          workspaces: |
+            src-tauri
+            tests/fixtures/fake-spicetify
+
+      # The gate: lint, formatting, types, unit + integration tests, clippy, Rust tests. A red result stops here.
+      - name: Check
+        if: steps.version.outputs.release == 'true'
+        run: npm run check
+
+      - name: Build, sign and publish the release
+        if: steps.version.outputs.release == 'true'
+        uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tagName: v${{ steps.version.outputs.version }}
+          releaseName: Theme Studio v${{ steps.version.outputs.version }}
+          releaseBody: ${{ steps.version.outputs.notes }}
+          releaseDraft: false
+          prerelease: false
+          uploadUpdaterJson: true
+          updaterJsonPreferNsis: true
+
+      # A release the app cannot update from is worse than none: fail loudly when a file the updater needs is missing.
+      - name: Check the release has everything the app needs
+        if: steps.version.outputs.release == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: v${{ steps.version.outputs.version }}
+        run: |
+          gh release view "$TAG" --json assets --jq '.assets[].name' | tee assets.txt
+          grep -q 'setup.exe$' assets.txt || { echo "the installer is missing"; exit 1; }
+          grep -q '\.sig$' assets.txt || { echo "the signature is missing"; exit 1; }
+          grep -qx 'latest.json' assets.txt || { echo "latest.json is missing"; exit 1; }
