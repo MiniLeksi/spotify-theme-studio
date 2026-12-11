@@ -26,7 +26,7 @@ as the work, and the commit body carries `Refs: I-NNN/U-NN`.
 | [I-001 Foundation & spike](I-001-foundation-and-spike.md) | M0 | A (Opus) | **done** 2026-12-10 (M0) |
 | [I-002 One colour → whole Spotify](I-002-one-colour-theme.md) | M1 | A (Opus) | **done** 2026-12-11 (M1, `v0.1.0`; Phase A finished) |
 | [I-006 Part editor](I-006-part-editor.md) | M2 | A engine + B UI | **done** 2026-12-11 (M2, `v0.2.0`); U-07 (force option) done, checked on real Spotify |
-| [I-003 Templates, My designs & mixing](I-003-templates-and-saved-themes.md) | M3 | B (Sonnet) | built; waiting for the real-Spotify check and sign-off (`v0.3.0`) |
+| [I-003 Templates, My designs & mixing](I-003-templates-and-saved-themes.md) | M3 | B (Sonnet) | **done** 2026-12-11 (M3, `v0.3.0`) |
 | [I-004 My photo → matching Spotify](I-004-photo-theme.md) | M4 | A engine + B UI | in-progress: U-01, U-02 done (A10, A11) |
 | [I-007 Icons and logo](I-007-icons-and-logo.md) | M5 | A engine + B UI | in-progress: U-01 done (A11d) |
 | [I-005 Never stuck with a broken Spotify](I-005-safety-and-recovery.md) | M6 | A adapter + B UI | todo |

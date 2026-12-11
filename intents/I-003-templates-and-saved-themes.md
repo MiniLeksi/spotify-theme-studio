@@ -1,9 +1,9 @@
 ---
-done: false
+done: true
 ---
 # I-003: Ready-made designs, my own designs, and mixing them
 
-- Status: in progress (U-01 to U-04 done and the tutorial written; waiting for the real-Spotify check and the owner's M3 sign-off, then tag `v0.3.0`)
+- Status: **done** 2026-12-11 (M3, `v0.3.0`; owner checked a template on real Spotify and signed off)
 - Milestone: M3 (`v0.3.0`) · Phase: B (Sonnet)
 - Related ADRs: 0006, 0014, 0015, 0016 · *Refined with exact signatures by Phase A (I-002 U-07, 2026-12-11): see "Phase B contract".*
 
@@ -55,7 +55,7 @@ each a full design (seed + mode for colours, plus part styles, fonts and optiona
 - [x] Copy a part's style from a template: a side-by-side preview (template's version, yours now, after copying) before accepting. Evidence: `App.templates.test.tsx` › `mixing one part`; e2e `copying one part from a template…`.
 - [x] Editing a built-in template = it is only ever a base; saving makes a new design of the owner's own (built-ins are never written). Evidence: `a template can be saved as my own design and opened again for editing`. "Reset to original" = use the template again from the gallery.
 
-### U-05: Tutorial "first-theme" · Phase B · status: written; M3 sign-off and the real-Spotify check wait for the owner
+### U-05: Tutorial "first-theme" · Phase B · status: done (owner signed off M3 on real Spotify, 2026-12-11; `npm run test:all` exit 0 first)
 **Acceptance criteria:**
 - [x] `docs/tutorials/first-theme.md` (screenshots to add; the owner's screenshots stay off the public repo).
 - [ ] The owner confirms M3 (ask-the-human). Tag `v0.3.0`.
