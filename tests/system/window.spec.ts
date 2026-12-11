@@ -3,6 +3,10 @@
 import { $, browser, expect } from '@wdio/globals';
 
 describe('Theme Studio title bar', () => {
+  it('greets the owner when it opens', async () => {
+    await expect($('.welcome')).toHaveText(expect.stringContaining('Hi Johnny'));
+  });
+
   it('draws its own three buttons and a drag area', async () => {
     await expect($('[aria-label="Minimize"]')).toBeDisplayed();
     await expect($('[aria-label="Maximize"]')).toBeDisplayed();

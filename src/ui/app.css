@@ -1220,3 +1220,126 @@ button {
   background: #c42b1c;
   color: #fff;
 }
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+}
+
+/* ---- The gothic welcome (I-008 U-04) ---- */
+
+.welcome {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  pointer-events: none; /* never in the way: the app underneath stays clickable */
+  background: radial-gradient(ellipse at center, rgb(0 0 0 / 70%), rgb(0 0 0 / 0%) 70%);
+  animation:
+    welcome-in 0.7s var(--ease) both,
+    welcome-out 0.8s ease-in 3.7s forwards;
+}
+
+.welcome-words {
+  position: relative;
+  padding: 0 0.1em 0.6em;
+  text-align: center;
+}
+
+.welcome-text {
+  display: block;
+  font:
+    900 clamp(44px, 13vw, 150px) / 1.1 'Playfair Display Variable',
+    'Palatino Linotype',
+    Georgia,
+    serif;
+  letter-spacing: 0.03em;
+  color: #f6ecec;
+  text-shadow:
+    0 0 10px var(--glow, #e0243a),
+    0 0 30px var(--glow, #e0243a),
+    0 0 70px var(--glow, #e0243a);
+  animation: welcome-glow 2.2s ease-in-out infinite alternate;
+}
+
+.drip {
+  position: absolute;
+  top: 78%;
+  width: 0.09em;
+  min-width: 5px;
+  height: 0;
+  font-size: clamp(44px, 13vw, 150px);
+  border-radius: 0 0 99px 99px;
+  background: linear-gradient(#c1121f, #7a0012);
+  animation: drip 2.6s ease-in both;
+}
+
+.drip::after {
+  content: '';
+  position: absolute;
+  bottom: -0.05em;
+  left: 50%;
+  width: 0.13em;
+  height: 0.16em;
+  min-width: 8px;
+  transform: translateX(-50%);
+  border-radius: 50% 50% 55% 55%;
+  background: #8f0d19;
+}
+
+.welcome-skip {
+  position: absolute;
+  bottom: -0.4em;
+  left: 0;
+  right: 0;
+  color: var(--desk-muted);
+  font: 400 calc(13px * var(--text-scale, 1)) / 1 var(--text);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+@keyframes welcome-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes welcome-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes welcome-glow {
+  from {
+    filter: brightness(0.9);
+  }
+  to {
+    filter: brightness(1.15);
+  }
+}
+
+@keyframes drip {
+  from {
+    height: 0;
+  }
+  to {
+    height: var(--run, 0.7em);
+  }
+}
+
+/* Reduce motion: the words stay lit and the drips hang at their full length, nothing moves. */
+@media (prefers-reduced-motion: reduce) {
+  .welcome,
+  .welcome-text,
+  .drip {
+    animation: none !important;
+  }
+
+  .drip {
+    height: var(--run, 0.7em);
+  }
+}

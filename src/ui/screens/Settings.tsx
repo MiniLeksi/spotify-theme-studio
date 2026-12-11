@@ -80,6 +80,17 @@ export function Settings({ settings, onChange }: { settings: AppSettings; onChan
         </div>
       </fieldset>
 
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={settings.welcome}
+          onChange={(e) => {
+            onChange({ ...settings, welcome: e.target.checked });
+          }}
+        />
+        {SETTINGS_TEXT.welcome}
+      </label>
+
       <button
         type="button"
         className="small"
@@ -88,6 +99,7 @@ export function Settings({ settings, onChange }: { settings: AppSettings; onChan
             theme: APP_THEMES[0].id,
             textSize: 'medium',
             font: APP_FONTS[0].id,
+            welcome: true,
           });
         }}
       >

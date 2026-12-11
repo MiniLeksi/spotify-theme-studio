@@ -8,8 +8,12 @@ Settings change **Theme Studio's window only**. They never touch the owner's Spo
 | App theme | Mixing desk, Crypt, Midnight chapel, Blood moon, Graveyard fog (the last four are gothic) | Mixing desk |
 | Text size | Small (×0.9), Medium (×1), Large (×1.2) | Medium |
 | App font | Figtree, Segoe UI, Palatino, Consolas | Figtree |
+| Welcome | on / off: the "Hi Johnny" greeting when the app opens | on |
 
 The Spotify preview does not follow the text size: it stands for Spotify, not for the app.
+
+## The welcome
+`src/ui/Welcome.tsx`: "Hi Johnny" in glowing Playfair Display with eight blood drips. It floats over the app and **lets clicks through**; any click or key press (or 4.5 s) ends it. The glow follows the app theme's `--glow`. With "reduce motion" nothing moves: the glow is static and the drips hang at full length. It is drawn only when the window has its own title bar (`App window=…`).
 
 ## How it works `[observed]`
 - A choice becomes CSS variables on `<html>` (`--desk-*`, `--desk-text`, `--desk-muted`, `--glow`, `--text-scale`, `--text`); every size in `app.css` is `calc(Npx * var(--text-scale))`.

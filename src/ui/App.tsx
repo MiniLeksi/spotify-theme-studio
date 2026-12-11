@@ -16,6 +16,7 @@ import {
   ERROR_MESSAGES,
   COMPARE_TEXT,
   INSPECTOR_TEXT,
+  OWNER_NAME,
   SETTINGS_TEXT,
   SPICETIFY_INSTALL_COMMAND,
   statusLines,
@@ -27,6 +28,7 @@ import { Settings } from './screens/Settings';
 import { loadSettings, saveSettings, settingsVariables, type AppSettings } from './appSettings';
 import { SpotifyPreview } from './SpotifyPreview';
 import { TitleBar } from './TitleBar';
+import { Welcome } from './Welcome';
 import './app.css';
 
 type Apply =
@@ -54,6 +56,8 @@ export function App({ adapters, window: win }: { adapters: Adapters; window?: Wi
   const [apply, setApply] = useState<Apply>({ state: 'idle' });
   const [view, setView] = useState<'colour' | 'parts' | 'settings'>('colour');
   const [settings, setSettings] = useState<AppSettings>(() => loadSettings(window.localStorage));
+  // The welcome belongs to the app shell: it shows only when the window is given its own title bar (not in the small UI tests).
+  const [greeting, setGreeting] = useState(true);
   const [parts, setParts] = useState<Theme['parts']>({});
   // The parts as last kept; `parts` is the change in progress (Keep change commits it, Undo drops it).
   const [kept, setKept] = useState<Theme['parts']>({});
@@ -179,6 +183,14 @@ export function App({ adapters, window: win }: { adapters: Adapters; window?: Wi
   return (
     <div className={win ? 'desk desk-framed' : 'desk'} style={seedStyle}>
       {win && <TitleBar window={win} />}
+      {win && greeting && settings.welcome && (
+        <Welcome
+          name={OWNER_NAME}
+          onDone={() => {
+            setGreeting(false);
+          }}
+        />
+      )}
       <style>{previewFontFaces(fonts, fontFiles)}</style>
       <header className="strip strip-top">
         <span className="led" aria-hidden="true" />

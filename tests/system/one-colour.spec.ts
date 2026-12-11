@@ -19,6 +19,10 @@ describe('the One-colour screen in the built app', () => {
     rmSync(`${fakeState}\\scenario.json`, { force: true });
     // The page checked the PC when it opened; reload so it sees the pretend Spotify.
     await browser.refresh();
+    // Skip the welcome like the owner would. (WebDriver's clear() sends no input event, so a re-render caused by the
+    // welcome leaving in the middle of typing would put the old text back; real typing is not affected.)
+    await $('h1').click();
+    await expect($('.welcome')).not.toBeExisting();
   });
 
   after(() => {

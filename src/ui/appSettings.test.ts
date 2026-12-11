@@ -46,7 +46,7 @@ describe('app themes', () => {
 
 describe('settings variables', () => {
   it('turns a choice into the CSS variables the window uses', () => {
-    const vars = settingsVariables({ theme: 'crypt', textSize: 'large', font: 'serif' });
+    const vars = settingsVariables({ ...DEFAULT_SETTINGS, theme: 'crypt', textSize: 'large', font: 'serif' });
     expect(vars['--desk-800']).toBe(APP_THEMES.find((t) => t.id === 'crypt')?.colours.desk800);
     expect(vars['--text-scale']).toBe(String(TEXT_SIZES.large));
     expect(vars['--text']).toBe(APP_FONTS.find((f) => f.id === 'serif')?.stack);
@@ -60,7 +60,7 @@ describe('settings variables', () => {
 });
 
 describe('remembering settings', () => {
-  const chosen: AppSettings = { theme: 'blood-moon', textSize: 'small', font: 'serif' };
+  const chosen: AppSettings = { theme: 'blood-moon', textSize: 'small', font: 'serif', welcome: false };
 
   it('saves and loads the same choice', () => {
     const storage = memory();
@@ -78,6 +78,11 @@ describe('remembering settings', () => {
       ...DEFAULT_SETTINGS,
       textSize: 'large',
     });
+  });
+
+  it('the welcome switch is remembered, and anything but true/false means on', () => {
+    expect(loadSettings(memory(JSON.stringify({ welcome: false }))).welcome).toBe(false);
+    expect(loadSettings(memory(JSON.stringify({ welcome: 'no' }))).welcome).toBe(true);
   });
 
   it('a storage that refuses to save does not break the app', () => {

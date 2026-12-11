@@ -192,6 +192,7 @@ export const SETTINGS_TEXT = {
   textSize: 'Text size',
   sizes: { small: 'Small', medium: 'Medium', large: 'Large' },
   font: 'App font',
+  welcome: 'Say hello when the app opens',
   reset: 'Back to the original look',
 } as const;
 
@@ -201,4 +202,14 @@ export const TITLEBAR_TEXT = {
   maximize: 'Maximize',
   restore: 'Restore',
   close: 'Close',
+} as const;
+
+/** The owner's first name, for the welcome (the owner asked for "Hi Johnny", 2026-12-11). */
+export const OWNER_NAME = 'Johnny';
+
+/** The gothic welcome (I-008 U-04). */
+export const WELCOME_TEXT = {
+  label: 'Welcome',
+  greeting: (name: string) => `Hi ${name}`,
+  skip: 'Click anywhere to skip',
 } as const;

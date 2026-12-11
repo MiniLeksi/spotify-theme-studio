@@ -6,6 +6,8 @@ import { App } from './ui/App';
 // The window's own fonts, bundled so the app needs no internet (owner approved the download, 2026-12-11).
 import '@fontsource-variable/big-shoulders-display';
 import '@fontsource-variable/figtree';
+// The welcome's lettering (already in the project as a bundled font option).
+import '@fontsource-variable/playfair-display';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('index.html is missing <div id="root">');

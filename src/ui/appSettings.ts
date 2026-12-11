@@ -135,9 +135,16 @@ export interface AppSettings {
   theme: string;
   textSize: TextSizeId;
   font: string;
+  /** Show the "Hi Johnny" welcome when the app opens. */
+  welcome: boolean;
 }
 
-export const DEFAULT_SETTINGS: AppSettings = { theme: 'mixing-desk', textSize: 'medium', font: 'figtree' };
+export const DEFAULT_SETTINGS: AppSettings = {
+  theme: 'mixing-desk',
+  textSize: 'medium',
+  font: 'figtree',
+  welcome: true,
+};
 
 /** The CSS variables a choice sets on the window's root element. */
 export function settingsVariables(settings: AppSettings): Record<string, string> {
@@ -186,7 +193,8 @@ export function loadSettings(storage: SettingsStorage): AppSettings {
     typeof saved.textSize === 'string' && saved.textSize in TEXT_SIZES
       ? (saved.textSize as TextSizeId)
       : DEFAULT_SETTINGS.textSize;
-  return { theme, textSize: size, font };
+  const welcome = typeof saved.welcome === 'boolean' ? saved.welcome : DEFAULT_SETTINGS.welcome;
+  return { theme, textSize: size, font, welcome };
 }
 
 /** Remembers the settings. A storage that refuses is ignored: the choice then lasts until the window closes. */
