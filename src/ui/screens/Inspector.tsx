@@ -3,8 +3,10 @@
 
 import type { ReactNode } from 'react';
 import { PART_CATALOGUE, PART_IDS, PARTS, type PartId, type PartProperty } from '../../engine/parts';
-import type { BorderStyle, PartStyle } from '../../engine/theme';
-import { INSPECTOR_TEXT as T } from '../messages';
+import type { Adapters } from '../../adapters';
+import type { BorderStyle, FontRef, PartStyle } from '../../engine/theme';
+import { FontPicker } from './FontPicker';
+import { FONT_TEXT, INSPECTOR_TEXT as T } from '../messages';
 
 export interface InspectorProps {
   selected: PartId;
@@ -13,6 +15,11 @@ export interface InspectorProps {
   notes: string[];
   onSelect: (id: PartId) => void;
   onChange: (style: PartStyle | undefined) => void;
+  adapters: Adapters;
+  /** The design's fonts (a part's `font` is the id of one of them). */
+  fonts: readonly FontRef[];
+  /** The owner picked a font for this part; the caller adds it to the design and sets the part's font. */
+  onPickFont: (font: FontRef) => void;
 }
 
 /** A starting point for a control the owner switches on, so it shows something sensible at once. */
@@ -100,7 +107,7 @@ function ColourInput({ label, value, onChange }: { label: string; value: string;
  * @example
  * <Inspector selected="song-titles" style={parts['song-titles']} notes={[]} onSelect={pick} onChange={edit} />
  */
-export function Inspector({ selected, style, notes, onSelect, onChange }: InspectorProps) {
+export function Inspector({ selected, style, notes, onSelect, onChange, adapters, fonts, onPickFont }: InspectorProps) {
   const spec = PART_CATALOGUE[selected];
   const allows = (p: PartProperty) => spec.allows.includes(p);
   const current: PartStyle = style ?? {};
@@ -138,6 +145,17 @@ export function Inspector({ selected, style, notes, onSelect, onChange }: Inspec
 
       <div className="controls" aria-label={`${T.controlsFor} ${PARTS[selected]}`} role="group">
         <h3 className="controls-title">{PARTS[selected]}</h3>
+        {allows('font') && (
+          <Row
+            label={FONT_TEXT.font}
+            set={current.font !== undefined}
+            onReset={() => {
+              clear('font');
+            }}
+          >
+            <FontPicker adapters={adapters} current={fonts.find((f) => f.id === current.font)} onPick={onPickFont} />
+          </Row>
+        )}
         {allows('size') && (
           <Row
             label={T.size}

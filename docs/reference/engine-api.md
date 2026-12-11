@@ -219,12 +219,13 @@ const parsed = parseTheme(JSON.parse(json));                  // ok, or the list
 ### `src/adapters/types.ts`
 | Export | Kind | Signature | Notes |
 |---|---|---|---|
-| `APP_ERROR_KINDS` | const | `['spicetify-missing', 'spotify-store-version', 'spotify-running-locked', 'apply-failed', 'file-io', 'unknown']` | Same names as `ErrorKind` in Rust (`src-tauri/src/error.rs`) |
+| `APP_ERROR_KINDS` | const | `['spicetify-missing', 'spotify-store-version', 'spotify-running-locked', 'apply-failed', 'file-io', 'offline', 'refused', 'unknown']` | Same names as `ErrorKind` in Rust (`src-tauri/src/error.rs`) |
 | `AppErrorKind` | type | one of `APP_ERROR_KINDS` | |
 | `AppError` | interface | `{ kind: AppErrorKind; detail: string }` | `detail` is for logs, never shown raw |
 | `Environment` | interface | `{ spotify: 'desktop' \| 'store' \| 'missing'; spotifyVersion: string \| null; spicetifyVersion: string \| null }` | |
 | `StoredDesign` | interface | `{ id: string; json: string }` | |
-| `Adapters` | interface | `detectEnvironment()`, `applyTheme(id, files)`, `restoreSpotify()`, `saveDesign(id, json)`, `listDesigns()`, `deleteDesign(id)`; each `Promise<Result<…, AppError>>` | Rust commands: `detect_environment`, `write_theme_files` + `spicetify_apply`, `spicetify_restore`, `save_theme`, `list_themes`, `delete_theme` |
+| `GoogleFontHit` | interface | `{ family: string; category: string; weights: number[] }` | One Google Fonts search result (I-006 U-04) |
+| `Adapters` | interface | `detectEnvironment()`, `applyTheme(id, files)`, `restoreSpotify()`, `saveDesign(id, json)`, `listDesigns()`, `deleteDesign(id)`, `listWindowsFonts()`, `searchGoogleFonts(query)`, `downloadGoogleFont(family, weights)`, `readAsset(path)`; each `Promise<Result<…, AppError>>` | Rust commands: `detect_environment`, `write_theme_files` + `spicetify_apply`, `spicetify_restore`, `save_theme`, `list_themes`, `delete_theme`, `list_windows_fonts`, `search_google_fonts`, `download_google_font`, `read_asset` |
 
 ### `src/adapters/tauri.ts`
 | Export | Kind | Signature | Notes |
@@ -238,6 +239,9 @@ const parsed = parseTheme(JSON.parse(json));                  // ok, or the list
 | `FakeCall` | type | one record per request, e.g. `{ method: 'applyTheme'; id; files }` | |
 | `FakeAdapters` | interface | `Adapters & { calls; fail(method, error); succeed(method) }` | |
 | `HEALTHY_ENVIRONMENT` | const | desktop Spotify 1.3.13 + Spicetify 2.46.7 | |
+| `FAKE_WINDOWS_FONTS` | const | the Windows fonts the fake PC has | |
+| `FAKE_GOOGLE_FONTS` | const | the fake's small Google catalogue (`GoogleFontHit[]`) | |
+| `FAKE_FONT_URI` | const | a tiny stand-in font data URI | |
 | `createFakeAdapters` | function | `createFakeAdapters(environment?: Environment): FakeAdapters` | Unit tests and Playwright |
 
 ### `src/adapters/index.ts`

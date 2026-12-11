@@ -20,6 +20,10 @@ pub enum ErrorKind {
     ApplyFailed,
     /// Reading or writing one of Theme Studio's own files failed.
     FileIo,
+    /// A download needed the internet and could not reach it.
+    Offline,
+    /// A request the app refuses on purpose: an unknown font, or one whose licence does not allow copying it.
+    Refused,
     /// Anything else, including a request the UI should never send (a malformed theme id).
     Unknown,
 }
@@ -81,6 +85,8 @@ mod tests {
             ErrorKind::SpotifyRunningLocked,
             ErrorKind::ApplyFailed,
             ErrorKind::FileIo,
+            ErrorKind::Offline,
+            ErrorKind::Refused,
             ErrorKind::Unknown,
         ]
         .iter()
@@ -94,6 +100,8 @@ mod tests {
                 "spotify-running-locked",
                 "apply-failed",
                 "file-io",
+                "offline",
+                "refused",
                 "unknown"
             ]
         );

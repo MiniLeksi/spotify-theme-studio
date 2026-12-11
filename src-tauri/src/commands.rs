@@ -58,3 +58,30 @@ pub fn list_themes() -> Result<Vec<StoredDesign>, AppError> {
 pub fn delete_theme(id: String) -> Result<(), AppError> {
     store::delete_design(&places()?, &id)
 }
+
+/// The fonts Windows has installed.
+#[tauri::command(async)]
+pub fn list_windows_fonts() -> Result<Vec<String>, AppError> {
+    crate::fonts::list_windows_fonts()
+}
+
+/// Open-source Google fonts whose name contains `query`.
+#[tauri::command(async)]
+pub fn search_google_fonts(query: String) -> Result<Vec<crate::google::FontHit>, AppError> {
+    crate::google::search_fonts(&places()?, &query, &crate::google::fetch_online)
+}
+
+/// Downloads a Google font into the data folder and returns it as a design font.
+#[tauri::command(async)]
+pub fn download_google_font(
+    family: String,
+    weights: Vec<u32>,
+) -> Result<crate::google::DownloadedFont, AppError> {
+    crate::google::download_font(&places()?, &family, &weights, &crate::google::fetch_online)
+}
+
+/// A file from the data folder (`assets/…` or `images/…`) as a data URI.
+#[tauri::command(async)]
+pub fn read_asset(path: String) -> Result<String, AppError> {
+    crate::assets::read_asset(&places()?, &path)
+}

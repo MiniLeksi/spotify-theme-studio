@@ -4,17 +4,25 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import type { Adapters, AppError, Environment } from '../adapters';
 import { labelOn } from '../engine/contrast';
+import { usedFonts } from '../engine/fonts';
 import { PARTS, type PartId } from '../engine/parts';
 import { enforcePartReadability } from '../engine/partStyles';
 import { renderSpicetifyTheme } from '../engine/render';
-import type { PartStyle, Theme } from '../engine/theme';
+import type { FontRef, PartStyle, Theme } from '../engine/theme';
+import { previewFontFaces } from './fontFaces';
 import { normaliseHex, oneColourDesign, START_CHOICE, withParts, type OneColourChoice } from './design';
 import { APP_TITLE, ERROR_MESSAGES, INSPECTOR_TEXT, SPICETIFY_INSTALL_COMMAND, statusLines, TEXT } from './messages';
 import { Inspector } from './screens/Inspector';
 import { SpotifyPreview } from './SpotifyPreview';
 import './app.css';
 
-type Apply = { state: 'idle' } | { state: 'applying' } | { state: 'done' } | { state: 'failed'; error: AppError };
+type Apply =
+  | { state: 'idle' }
+  | { state: 'applying' }
+  | { state: 'done' }
+  | { state: 'failed'; error: AppError }
+  // The engine refused to write the design (too big for Spotify, a missing file): its message is already plain.
+  | { state: 'refused'; message: string };
 type EnvironmentState = { state: 'checking' } | { state: 'known'; environment: Environment } | { state: 'failed' };
 
 /**
@@ -31,17 +39,39 @@ export function App({ adapters }: { adapters: Adapters }) {
   const [apply, setApply] = useState<Apply>({ state: 'idle' });
   const [view, setView] = useState<'colour' | 'parts'>('colour');
   const [parts, setParts] = useState<Theme['parts']>({});
+  const [fonts, setFonts] = useState<FontRef[]>([]);
+  const [fontFiles, setFontFiles] = useState<Record<string, string>>({});
   const [selected, setSelected] = useState<PartId>('song-titles');
   const [copy, setCopy] = useState<'idle' | 'copied' | 'failed'>('idle');
 
   // The design's timestamps are set when it is applied; the preview only needs the colours.
   const base = useMemo(() => oneColourDesign(choice, new Date(0).toISOString()), [choice]);
-  const design = useMemo(() => withParts(base, parts, []), [base, parts]);
+  const design = useMemo(() => withParts(base, parts, fonts), [base, parts, fonts]);
   // Notes about the selected part only (the engine's wording starts with the part's name).
   const partNotes = useMemo(
     () => enforcePartReadability(parts, base.colours, base.mode).notes.filter((n) => n.startsWith(PARTS[selected])),
     [parts, base, selected],
   );
+
+  // The window needs each non-Windows font's file to draw the preview in it (Spotify gets its own copy in user.css).
+  useEffect(() => {
+    let live = true;
+    for (const font of fonts) {
+      if (font.source === 'windows' || font.file === undefined || fontFiles[font.id] !== undefined) continue;
+      const { id, file } = font;
+      void adapters.readAsset(file).then((result) => {
+        if (live && result.ok) setFontFiles((files) => ({ ...files, [id]: result.value }));
+      });
+    }
+    return () => {
+      live = false;
+    };
+  }, [fonts, fontFiles, adapters]);
+
+  function pickFont(font: FontRef) {
+    setFonts((current) => (current.some((f) => f.id === font.id) ? current : [...current, font]));
+    editPart({ ...parts[selected], font: font.id });
+  }
 
   function editPart(style: PartStyle | undefined) {
     setParts((current) => {
@@ -81,9 +111,23 @@ export function App({ adapters }: { adapters: Adapters }) {
     const now = new Date().toISOString();
     const theme = { ...design, createdAt: now, updatedAt: now };
     try {
-      const result = await adapters.applyTheme(theme.id, renderSpicetifyTheme(theme));
+      const files: Record<string, string> = {};
+      for (const font of usedFonts(theme)) {
+        if (font.source === 'windows' || font.file === undefined) continue;
+        const read = await adapters.readAsset(font.file);
+        if (!read.ok) {
+          setApply({ state: 'failed', error: read.error });
+          return;
+        }
+        files[font.id] = read.value;
+      }
+      const result = await adapters.applyTheme(theme.id, renderSpicetifyTheme(theme, { fonts: files }));
       setApply(result.ok ? { state: 'done' } : { state: 'failed', error: result.error });
     } catch (thrown) {
+      if (thrown instanceof RangeError) {
+        setApply({ state: 'refused', message: thrown.message });
+        return;
+      }
       // Adapters never throw and a one-colour design is far below the size limit, but the screen must never stay
       // stuck on "Applying…": anything unexpected becomes the plain "unknown" message.
       setApply({ state: 'failed', error: { kind: 'unknown', detail: String(thrown) } });
@@ -105,6 +149,7 @@ export function App({ adapters }: { adapters: Adapters }) {
 
   return (
     <div className="desk" style={seedStyle}>
+      <style>{previewFontFaces(fonts, fontFiles)}</style>
       <header className="strip strip-top">
         <span className="led" aria-hidden="true" />
         <h1 className="logo">{APP_TITLE}</h1>
@@ -149,6 +194,9 @@ export function App({ adapters }: { adapters: Adapters }) {
             notes={partNotes}
             onSelect={setSelected}
             onChange={editPart}
+            adapters={adapters}
+            fonts={fonts}
+            onPickFont={pickFont}
           />
         )}
         <section className="panel" hidden={view === 'parts'} aria-labelledby="colour-title">
@@ -251,6 +299,7 @@ export function App({ adapters }: { adapters: Adapters }) {
           <p className="apply-result" role="status">
             {apply.state === 'applying' && TEXT.applying}
             {apply.state === 'done' && TEXT.applied}
+            {apply.state === 'refused' && apply.message}
             {apply.state === 'failed' &&
               `${ERROR_MESSAGES[apply.error.kind].message} ${ERROR_MESSAGES[apply.error.kind].action}`}
           </p>

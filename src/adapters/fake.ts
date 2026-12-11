@@ -3,7 +3,8 @@
 
 import type { SpicetifyFiles } from '../engine/render';
 import { err, ok, type Result } from '../engine/result';
-import type { Adapters, AppError, Environment, StoredDesign } from './types';
+import type { FontRef } from '../engine/theme';
+import type { Adapters, AppError, Environment, GoogleFontHit, StoredDesign } from './types';
 
 /** One request the UI made, in order. */
 export type FakeCall =
@@ -12,7 +13,11 @@ export type FakeCall =
   | { method: 'restoreSpotify' }
   | { method: 'saveDesign'; id: string; json: string }
   | { method: 'listDesigns' }
-  | { method: 'deleteDesign'; id: string };
+  | { method: 'deleteDesign'; id: string }
+  | { method: 'listWindowsFonts' }
+  | { method: 'searchGoogleFonts'; query: string }
+  | { method: 'downloadGoogleFont'; family: string; weights: number[] }
+  | { method: 'readAsset'; path: string };
 
 /** The fake, with its controls. */
 export interface FakeAdapters extends Adapters {
@@ -30,6 +35,19 @@ export const HEALTHY_ENVIRONMENT: Environment = {
   spotifyVersion: '1.3.13.2972.g6a2b09af',
   spicetifyVersion: '2.46.7',
 };
+
+/** Windows fonts the fake PC has. */
+export const FAKE_WINDOWS_FONTS = ['Arial', 'Bahnschrift', 'Consolas', 'Georgia', 'Segoe UI'];
+
+/** The fake's small Google Fonts catalogue. */
+export const FAKE_GOOGLE_FONTS: GoogleFontHit[] = [
+  { family: 'Lobster', category: 'Display', weights: [400] },
+  { family: 'Pacifico', category: 'Handwriting', weights: [400] },
+  { family: 'Space Grotesk', category: 'Sans Serif', weights: [300, 400, 500, 600, 700] },
+];
+
+/** A tiny stand-in for a font file; the engine only checks the data URI's shape. */
+export const FAKE_FONT_URI = 'data:font/woff2;base64,d09GMgABAAAAAA';
 
 /**
  * Fresh fake adapters. Saved designs live in a Map for the fake's lifetime.
@@ -60,5 +78,28 @@ export function createFakeAdapters(environment: Environment = HEALTHY_ENVIRONMEN
         [...designs].map(([id, json]) => ({ id, json })).sort((a, b) => a.id.localeCompare(b.id)),
       ),
     deleteDesign: (id) => answer({ method: 'deleteDesign', id }, () => void designs.delete(id)),
+    listWindowsFonts: () => answer({ method: 'listWindowsFonts' }, () => [...FAKE_WINDOWS_FONTS]),
+    searchGoogleFonts: (query) =>
+      answer({ method: 'searchGoogleFonts', query }, () =>
+        query.trim() === ''
+          ? []
+          : FAKE_GOOGLE_FONTS.filter((f) => f.family.toLowerCase().includes(query.trim().toLowerCase())),
+      ),
+    downloadGoogleFont: (family, weights) => {
+      const hit = FAKE_GOOGLE_FONTS.find((f) => f.family.toLowerCase() === family.toLowerCase());
+      if (!hit) {
+        calls.push({ method: 'downloadGoogleFont', family, weights });
+        return Promise.resolve(err({ kind: 'refused', detail: `no Google font called ${family}` }));
+      }
+      const id = `google-${hit.family.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+      return answer({ method: 'downloadGoogleFont', family, weights }, (): FontRef => ({
+        id,
+        family: hit.family,
+        source: 'google',
+        file: `assets/fonts/${id}.woff2`,
+        weights: hit.weights,
+      }));
+    },
+    readAsset: (path) => answer({ method: 'readAsset', path }, () => FAKE_FONT_URI),
   };
 }

@@ -55,3 +55,29 @@ test('narrow window → the part editor stays inside the window', async ({ page 
   );
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test('fonts: pick a built-in font, a Windows font and a searched Google font; the preview follows each', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.getByText('Spicetify 2.46.7')).toBeVisible();
+  await page.getByRole('button', { name: 'Part editor' }).click();
+  await page.getByRole('radio', { name: 'Song titles' }).check();
+  const title = page.getByTestId('preview').locator('[data-part="song-titles"]').first();
+
+  await page.getByRole('button', { name: 'Fraunces' }).click();
+  await expect(title).toHaveCSS('font-family', /Fraunces/);
+
+  await page.getByText('On this PC', { exact: true }).click();
+  await page.getByRole('button', { name: 'Georgia' }).click();
+  await expect(title).toHaveCSS('font-family', /Georgia/);
+
+  await page.getByText('Google Fonts', { exact: true }).click();
+  await page.getByRole('searchbox', { name: 'Search Google Fonts' }).fill('lob');
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await page.getByRole('button', { name: 'Use Lobster' }).click();
+  await expect(title).toHaveCSS('font-family', /Lobster/);
+
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Done.' })).toBeVisible();
+});

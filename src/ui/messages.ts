@@ -102,6 +102,14 @@ export const ERROR_MESSAGES: Record<AppErrorKind, { message: string; action: str
     message: 'Theme Studio couldn’t save its files.',
     action: 'Check the disk isn’t full, then press Apply again.',
   },
+  offline: {
+    message: 'Theme Studio needs the internet for this, and couldn’t reach it.',
+    action: 'Check your connection and try again. Your built-in and Windows fonts still work.',
+  },
+  refused: {
+    message: 'Theme Studio can’t use that one.',
+    action: 'Pick another. Only free fonts that allow copying are accepted.',
+  },
   unknown: {
     message: 'Something unexpected went wrong.',
     action: 'Press Apply again. If it keeps happening, tell Claude what you did.',
@@ -136,4 +144,21 @@ export const INSPECTOR_TEXT = {
   strength: 'Strength',
   glow: 'Glow',
   addGlow: 'Add a glow',
+} as const;
+
+/** The font picker's words (I-006 U-04). */
+export const FONT_TEXT = {
+  font: 'Font',
+  where: 'Where the font comes from',
+  tabs: { bundled: 'Built in', windows: 'On this PC', google: 'Google Fonts' },
+  using: 'Using',
+  spotifyOwn: 'Spotify’s own font',
+  loading: 'Looking at the fonts on this PC…',
+  searchLabel: 'Search Google Fonts',
+  searchPlaceholder: 'for example Lobster',
+  search: 'Search',
+  noResults: 'No free font with that name. Try fewer letters.',
+  use: 'Use',
+  downloading: 'Downloading the font…',
+  licence: 'Downloaded. It is free to use (an open licence); the licence note is saved with the font.',
 } as const;

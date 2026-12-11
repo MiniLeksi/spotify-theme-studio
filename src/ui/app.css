@@ -837,3 +837,72 @@ button {
 .part-list {
   max-height: 240px;
 }
+
+/* ---- Font picker ---- */
+
+.font-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.font-current {
+  margin: 0;
+  color: var(--desk-muted);
+  font-size: 13px;
+}
+
+.font-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 160px;
+  margin: 0;
+  padding: var(--space-1);
+  overflow-y: auto;
+  list-style: none;
+  border-radius: var(--r-control);
+  background: var(--desk-well);
+}
+
+.font-row {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  text-align: left;
+}
+
+.font-row[aria-pressed='true'] {
+  background: var(--desk-700);
+  box-shadow: inset 2px 0 0 var(--seed);
+}
+
+.font-kind,
+.font-note {
+  color: var(--desk-muted);
+  font-size: 12px;
+}
+
+.font-search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.font-search input[type='search'] {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--r-control);
+  background: var(--desk-well);
+  color: inherit;
+}
+
+.font-search .font-list {
+  flex-basis: 100%;
+}

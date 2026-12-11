@@ -4,6 +4,7 @@
 
 import type { SpicetifyFiles } from '../engine/render';
 import type { Result } from '../engine/result';
+import type { FontRef } from '../engine/theme';
 
 /** The categories of failure the UI knows how to explain (src/ui/messages.ts). Same names as `ErrorKind` in Rust. */
 export const APP_ERROR_KINDS = [
@@ -12,6 +13,8 @@ export const APP_ERROR_KINDS = [
   'spotify-running-locked',
   'apply-failed',
   'file-io',
+  'offline',
+  'refused',
   'unknown',
 ] as const;
 
@@ -36,6 +39,13 @@ export interface StoredDesign {
   json: string;
 }
 
+/** One Google Fonts search result. */
+export interface GoogleFontHit {
+  family: string;
+  category: string;
+  weights: number[];
+}
+
 /** Everything the UI can ask of the PC. Every method resolves (never rejects) with a `Result`. */
 export interface Adapters {
   /** Which Spotify is installed, and the Spotify and Spicetify versions. */
@@ -50,4 +60,12 @@ export interface Adapters {
   listDesigns(): Promise<Result<StoredDesign[], AppError>>;
   /** Deletes a saved design (already gone is fine). */
   deleteDesign(id: string): Promise<Result<void, AppError>>;
+  /** The font families installed in Windows (style variants folded into their family), sorted. */
+  listWindowsFonts(): Promise<Result<string[], AppError>>;
+  /** Open-source Google fonts whose name contains `query`. Needs the internet the first time (`offline` error). */
+  searchGoogleFonts(query: string): Promise<Result<GoogleFontHit[], AppError>>;
+  /** Downloads a Google font into the data folder (cached) and returns it as a design font. Refuses non-open licences (`refused`). */
+  downloadGoogleFont(family: string, weights: number[]): Promise<Result<FontRef, AppError>>;
+  /** A file under `assets/` or `images/` in the data folder as a base64 data URI, for `RenderAssets`. */
+  readAsset(path: string): Promise<Result<string, AppError>>;
 }

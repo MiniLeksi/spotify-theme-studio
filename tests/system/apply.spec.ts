@@ -110,6 +110,34 @@ describe('applying a design through the built app', () => {
     expect(await command('list_themes')).toEqual({ ok: true, value: [] });
   });
 
+  it('puts the 20 starter fonts in the data folder at start and reads one back as a data URI', async () => {
+    const font = await command('read_asset', { path: 'assets/fonts/inter.woff2' });
+    expect(font.ok).toBe(true);
+    expect(font.ok && String(font.value)).toMatch(/^data:font\/woff2;base64,d09GMg/);
+    expect(existsSync(`${tmp}data\\ThemeStudio\\assets\\fonts\\bebas-neue.woff2`)).toBe(true);
+  });
+
+  it('refuses to read anything outside assets/ and images/', async () => {
+    for (const path of ['../ThemeStudio/themes/x.json', 'C:/Windows/win.ini', 'assets/../themes/x.json']) {
+      const answer = await command('read_asset', { path });
+      expect(answer.ok).toBe(false);
+      expect(!answer.ok && (answer.error as { kind: string }).kind).toBe('refused');
+    }
+  });
+
+  it('lists the fonts Windows has installed', async () => {
+    const answer = await command('list_windows_fonts');
+    expect(answer.ok && (answer.value as string[])).toContain('Segoe UI');
+  });
+
+  it('refuses a Google font name that could carry code, before touching the internet', async () => {
+    const answer = await command('download_google_font', { family: 'Evil"; } body {', weights: [400] });
+    expect(answer).toEqual({
+      ok: false,
+      error: { kind: 'refused', detail: expect.stringContaining('not a font name') },
+    });
+  });
+
   it('refuses a design id that could escape its folder', async () => {
     expect(await command('save_theme', { id: '..\\evil-0000', json: '{}' })).toEqual({
       ok: false,

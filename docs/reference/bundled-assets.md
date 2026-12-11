@@ -10,9 +10,18 @@ licence allows copying and bundling are accepted anyway, so the public repositor
 
 All twenty come from Google Fonts and are published under the **SIL Open Font License 1.1** (OFL-1.1): free to use, bundle and embed;
 the font may not be sold on its own, and a modified version must not keep the original name. `[prior]`: recorded from knowledge of
-the Google Fonts catalogue. The font files are **not in the repository yet**: they are downloaded (with the owner's OK) when the font
-picker is built (I-006 U-04), and each licence is then re-checked against the `OFL.txt` that ships with the font, and this table
-updated to `[observed]`.
+the Google Fonts catalogue, and now `[observed]`: the files came from the Fontsource npm packages on 2026-12-11 (the owner approved the
+download), each package's licence file says SIL Open Font License 1.1, and `tests/integration/bundled-font-files.test.ts` checks that every
+file exists, is WOFF2 and carries that licence text. The files live in `src-tauri/assets/fonts/` (all 20 together are about 650 KB),
+are embedded in the program, and are copied to `assets/fonts/` in the data folder at every start. `npm run fonts:collect` refreshes them
+from the packages (pinned in `package.json`: `@fontsource-variable/*` 5.3.x, and static `@fontsource/*` for DM Serif Display, Space Mono,
+IBM Plex Mono and Bebas Neue).
+
+**Known limit:** the four static fonts ship their regular weight only (400), so a bold choice on Space Mono or IBM Plex Mono is the browser's
+synthesised bold. The variable fonts carry their whole weight range.
+
+**Fonts downloaded from Google Fonts** are saved as `assets/fonts/google-<name>.woff2` with a `google-<name>.licence.txt` note. Only families
+that Google's own catalogue marks `isOpenSource` are accepted; anything else is refused with a plain message.
 
 Files: `assets/fonts/<id>.woff2` in Theme Studio's data folder; the latin subset of the variable font where one exists.
 

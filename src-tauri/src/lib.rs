@@ -4,10 +4,13 @@
 //! cannot do (run `spicetify`, read and write files in the app's data folder) and exposes them as
 //! Tauri commands. All colour and theme logic lives in the TypeScript engine (`src/engine`).
 
+pub mod assets;
 pub mod commands;
 pub mod environment;
 pub mod error;
 pub mod files;
+pub mod fonts;
+pub mod google;
 pub mod places;
 pub mod spicetify;
 pub mod store;
@@ -33,6 +36,13 @@ pub fn run() {
                         .build(),
                 )?;
             }
+            // The starter fonts live inside the program; put them where designs expect them. A failure only
+            // means the bundled fonts are unavailable, never that the app can't start.
+            if let Ok(places) = places::Places::from_env(|name| std::env::var_os(name))
+                && let Err(error) = fonts::install_bundled(&places)
+            {
+                log::warn!("bundled fonts not installed: {}", error.detail);
+            }
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -43,6 +53,10 @@ pub fn run() {
             commands::save_theme,
             commands::list_themes,
             commands::delete_theme,
+            commands::list_windows_fonts,
+            commands::search_google_fonts,
+            commands::download_google_font,
+            commands::read_asset,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Theme Studio");

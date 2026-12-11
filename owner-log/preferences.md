@@ -21,3 +21,4 @@
 | P17 | Overnight (2026-12-11 until the owner wakes up), Spotify may be opened, closed and restarted without asking. Everything else that needs the owner waits for the morning | 2026-12-11 | same |
 | P18 | **Stop at phase boundaries.** Finish Phase A, then stop; start Phase B only when the owner says so | 2026-12-11 | same |
 | P19 | **Ask before installing anything** (tools, npm packages, font or icon downloads), naming the newest version and why | 2026-12-11 | [log](2026-12-11.md#ask-before-installing-chat-during-b1) |
+| P20 | **Use my global skills automatically** (software-engineering, frontend, UI, transparent-reasoning and the rest from `~/.claude/skills`). Copy them into the project only if they cannot be loaded from there (they can) | 2026-12-11 | [log](2026-12-11.md#use-my-global-skills-automatically-chat-during-b2) |

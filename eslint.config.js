@@ -15,6 +15,7 @@ export default tseslint.config(
       'src-tauri/target/',
       'src-tauri/gen/',
       'prototypes/',
+      'scripts/',
       'spike/',
       'test-results/',
       'tests/.tmp/',

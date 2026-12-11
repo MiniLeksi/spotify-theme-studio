@@ -3,7 +3,15 @@
 
 import { invoke } from '@tauri-apps/api/core';
 import { err, ok, type Result } from '../engine/result';
-import { APP_ERROR_KINDS, type Adapters, type AppError, type Environment, type StoredDesign } from './types';
+import type { FontRef } from '../engine/theme';
+import {
+  APP_ERROR_KINDS,
+  type Adapters,
+  type AppError,
+  type Environment,
+  type GoogleFontHit,
+  type StoredDesign,
+} from './types';
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
 
@@ -48,6 +56,10 @@ export const tauriAdapters: Adapters = {
   saveDesign: async (id, json) => mapVoid(await call<null>('save_theme', { id, json })),
   listDesigns: () => call<StoredDesign[]>('list_themes'),
   deleteDesign: async (id) => mapVoid(await call<null>('delete_theme', { id })),
+  listWindowsFonts: () => call<string[]>('list_windows_fonts'),
+  searchGoogleFonts: (query) => call<GoogleFontHit[]>('search_google_fonts', { query }),
+  downloadGoogleFont: (family, weights) => call<FontRef>('download_google_font', { family, weights }),
+  readAsset: (path) => call<string>('read_asset', { path }),
 };
 
 /** Rust's `()` arrives as `null`; the contract says `void`. */

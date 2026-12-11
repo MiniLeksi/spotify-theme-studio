@@ -42,4 +42,4 @@ export function fakeEnvironment(search: string): Environment {
   return pc ?? HEALTHY_ENVIRONMENT;
 }
 
-export type { Adapters, AppError, AppErrorKind, Environment, StoredDesign } from './types';
+export type { Adapters, AppError, AppErrorKind, Environment, GoogleFontHit, StoredDesign } from './types';
