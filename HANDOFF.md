@@ -7,6 +7,23 @@ This is the entry point for every new Claude session on Theme Studio. Read it fu
 
 ## 1. Current state  *(update at the end of every session)*
 
+**As of 2026-12-11 ~05:10: ✅ PHASE A FINISHED. Phase B ready — waiting for the owner's go-ahead; switch the model to Sonnet.**
+Do **not** start Phase B until the owner says so (P18). When they do: new session, model **Sonnet**, paste the §5 kickoff prompt.
+
+*For the owner, in plain words:* Phase A is complete. Version 0.1.0 is saved on GitHub. The app does one thing fully: pick a colour → Apply → Spotify
+changes colour. Everything else (part editor, templates, photos, icons, safety) has its engine built and tested and a detailed plan for Phase B.
+Overnight I also fixed a test that failed only sometimes (it sometimes ran before the app window had finished loading).
+Spotify was not touched or restarted: it still has your design. No questions are waiting for you.
+
+**Phase A exit gate, every item checked (evidence in the I-002 bolt log):**
+- ✅ `npm run test:all` green, twice in a row (unit 282, integration 134, Rust 28 + 10 + 5, e2e 7, system 10, perf 13).
+- ✅ Coverage floors met: all files 99.0 % statements / 97.1 % branches; `src/engine` 99.0 % / 96.8 % (floors 80 % and 95 %).
+- ✅ Real-Spotify acceptance checklist done (I-002 U-06) · ✅ M1 confirmed by the owner on real Spotify (owner log 01:35).
+- ✅ `v0.1.0` tagged and pushed (`refs/tags/v0.1.0` → d0ee645 on GitHub).
+- ✅ Engine public API documented: `docs/reference/engine-api.md`, kept in step by `tests/integration/docs-engine-api.test.ts`.
+- ✅ Spotify left working: running, `current_theme = ThemeStudio`, `color_scheme = one-colour-1e1183-da00`, theme files unchanged since 01:32.
+- ✅ This section says "Phase B ready".
+
 **As of 2026-12-11 ~02:30, owner asleep:** A15 part 2 is scheduled for 04:41 in the same Claude session (if the PC is awake). Until the owner wakes up:
 **never ring the PC or the phone** (no AskUserQuestion, no push: P16); Spotify may be restarted without asking (P17); stop when Phase A is finished, **do not start Phase B** (P18).
 Anything that needs the owner goes into this section as a question for the morning.
@@ -109,7 +126,7 @@ Log anything I say in owner-log. Stop at the Phase A exit gate and update HANDOF
 | A12 | I-002 U-05 | ✅ Rust commands + TS adapters: detect env, write files atomically, apply, restore, theme store | yes (Spotify restart for the manual test) |
 | A13 | I-002 U-06 | Minimal distinctive UI: One-colour tab, live preview, dark/light, Apply, status bar | yes (**M1 sign-off**) |
 | A14 | (milestone) | ✅ **Done 2026-12-11:** `v0.1.0` ("M1: one colour end-to-end") on d0ee645, pushed. The pre-tag `test:all` exposed a harness bug (system tests passed against an old exe when the build failed), fixed first in d0ee645 | — |
-| A15 | I-002 U-07 | Refine the I-003/4/5 units with real signatures and paths; write ADRs for Phase A decisions; update this file's Current state + Phase B section; update the README status | — |
+| A15 | I-002 U-07 | ✅ **Done 2026-12-11:** "Phase B contract" in every open intent, ADR-0016…0018, `docs/reference/engine-api.md` (+ docs test), §5 below rewritten to the ADR-0014 order, README status, exit gate checked (§1) | — |
 
 **Phase A exit gate** (all of these must be true; state them in the final HANDOFF update):
 `npm run test:all` green (unit, integration, system, e2e, perf) · coverage floors met · real-Spotify acceptance checklist done · M1 confirmed by the owner on real Spotify · `v0.1.0` tagged and pushed · the engine's public API
@@ -119,10 +136,14 @@ documented in reference docs · Spotify left working · HANDOFF "Current state" 
 
 ## 5. Phase B: Claude **Sonnet** (features on a stable core)
 
-> ⚠️ **The plan table below predates [ADR-0014](docs/adr/0014-design-control-panel.md) (design control panel, six milestones). Step A15 rewrites it**
-> to the new order: I-006 part editor (M2) → I-003 templates & mixing (M3) → I-004 photo (M4) → I-007 icons & logo (M5) → I-005 safety (M6, `v1.0.0`).
+**Start only when HANDOFF "Current state" says "Phase B ready" _and_ the owner says to start** (preference P18: phases start only on the owner's word).
+Milestone order from [ADR-0014](docs/adr/0014-design-control-panel.md): I-006 part editor (M2) → I-003 templates & mixing (M3) → I-004 photo (M4) → I-007 icons & logo (M5) → I-005 safety (M6, `v1.0.0`).
 
-**Start only when HANDOFF "Current state" says "Phase B ready".**
+**Before writing any code, read:** [`docs/reference/engine-api.md`](docs/reference/engine-api.md) (every engine and adapter function, and what Phase B may and may not change)
+and the **"Phase B contract"** section at the top of the intent you are working on (what to use as is, what to add, with exact names and paths).
+Decisions already made for you: [ADR-0015](docs/adr/0015-theme-file-format-v1.md) (file format), [ADR-0016](docs/adr/0016-adapters-seam-and-fake-pcs.md) (how the UI reaches the PC),
+[ADR-0017](docs/adr/0017-window-fonts-from-fontsource.md) (window fonts), [ADR-0018](docs/adr/0018-spotify-hooks-from-recorded-fixtures.md) (how CSS may target Spotify).
+**Never ring the owner while they sleep** (P16): when they say they are away for the night, no AskUserQuestion and no push; write questions into "Current state".
 
 ### Kickoff prompt (paste as-is)
 ```
@@ -134,6 +155,7 @@ Never assume code works: test every unit at every level it touches (unit, integr
 using my testing skills (tdd, website-testing, debugging-protocol, verification-gates), and fix every bug with a
 red-green-red-green regression test (ADR-0012, docs/reference/testing.md).
 I am not a software engineer: decide technical questions yourself and record them; ask me only via AskUserQuestion.
+Never ring my PC or phone while I'm asleep: then write questions into HANDOFF "Current state" instead.
 Log anything I say in owner-log. Finish with the v1.0.0 release and a final HANDOFF update.
 ```
 
@@ -141,19 +163,36 @@ Log anything I say in owner-log. Finish with the v1.0.0 release and a final HAND
 
 | # | Unit | What happens | Owner needed? |
 |---|---|---|---|
-| B1 | I-003 U-01 | 8 built-in templates + zero-adjustment tests | — |
-| B2 | I-003 U-02 | Templates gallery tab | — |
-| B3 | I-003 U-03 | Save / rename / delete (with undo), My themes tab | — |
-| B4 | I-003 U-04 | Fine-tune panel (per-role colour editing, readability re-check) | — |
-| B5 | I-003 U-05 | Tutorial `first-theme.md` with screenshots → **M2 sign-off** → tag `v0.2.0` | yes |
-| B6 | I-004 U-03 | Photo tab: drag-drop, swatches, accent pick, image copy on save | — |
-| B7 | I-004 U-04 | Wallpaper toggle + blur/dim sliders, JPEG re-encode, size cap | — |
-| B8 | I-004 U-05 | Tutorial `photo-theme.md` → **M3 sign-off** → tag `v0.3.0` | yes |
-| B9 | I-005 U-01 | "Spotify updated, re-apply" banner | — |
-| B10 | I-005 U-02 | Restore original Spotify button | — |
-| B11 | I-005 U-03 | Plain-language error messages for every error kind (+ test) | — |
-| B12 | I-005 U-04 | Environment guide screen (Store Spotify / Spicetify missing) | — |
-| B13 | I-005 U-05 | `npm run build`, owner installs it → **M4 sign-off** → tag `v1.0.0`, README status "v1.0.0 released" | yes |
+Each row is one unit = one commit. "Contract" = the "Phase B contract" section of that intent file.
+
+| # | Unit | What happens | Contract / API | Owner needed? |
+|---|---|---|---|---|
+| **M2** | | **Part editor** ([I-006](intents/I-006-part-editor.md)) | | |
+| B1 | I-006 U-03 | Inspector: click a part in the preview (`data-part` markers on `SpotifyPreview`), edit only what `PART_CATALOGUE[id].allows`, readability via `enforcePartReadability` | [I-006 contract](intents/I-006-part-editor.md#phase-b-contract-written-by-phase-a-i-002-u-07-2026-12-11), `parts.ts`, `partStyles.ts` | — |
+| B2 | I-006 U-04 | Fonts UI: bundled (ship the 20 files), Windows, Google (download in Rust); new adapters `listWindowsFonts`, `searchGoogleFonts`, `downloadGoogleFont`, `readAsset` | same, `fonts.ts`, `RenderAssets.fonts` | yes (approve font file downloads, P7) |
+| B3 | I-006 U-05 | Compare view (close-up + preview default, three side by side, before/after slider) | same | — |
+| B4 | I-006 U-06 | Real-Spotify check per part group, tutorial `restyle-a-part.md` → **M2 sign-off** → tag `v0.2.0` | `reference/testing.md` §5 | yes (Spotify restart, sign-off) |
+| **M3** | | **Templates, My designs, mixing** ([I-003](intents/I-003-templates-and-saved-themes.md)) | | |
+| B5 | I-003 U-01 | New `src/engine/templates.ts`: `TEMPLATES`, `templateById`; 8 full designs with zero readability adjustments | [I-003 contract](intents/I-003-templates-and-saved-themes.md#phase-b-contract-written-by-phase-a-i-002-u-07-2026-12-11), `schemeFromColours` | — |
+| B6 | I-003 U-02 | Templates gallery tab (mini previews, keyboard) | same | — |
+| B7 | I-003 U-03 | Save / rename / delete with a 5 s undo, My designs tab, damaged files shown as damaged | `saveDesign` / `listDesigns` / `deleteDesign`, `parseTheme`, `serialiseTheme` | — |
+| B8 | I-003 U-04 | Mix and match: new `src/engine/mix.ts` (`applyTemplateLayer`, `copyPartStyle`, `switchOffPart`) and its UI | same, `PartStyle.off` / `.from` | — |
+| B9 | I-003 U-05 | Tutorial `first-theme.md` → **M3 sign-off** → tag `v0.3.0` | | yes |
+| **M4** | | **Photo** ([I-004](intents/I-004-photo-theme.md)) | | |
+| B10 | I-004 U-03 | Photo tab: drag-drop + picker, canvas downscale, swatches, accent pick; new adapter `saveImage` → `images/<sha256>.jpg` | [I-004 contract](intents/I-004-photo-theme.md#phase-b-contract-written-by-phase-a-i-002-u-07-2026-12-11), `extractPalette`, `schemeFromPhoto` | — |
+| B11 | I-004 U-04 | Wallpaper toggle, blur / darken sliders, the five looks + grain; JPEG ≤ 1920 px; slider shows C6's `fix.dim`; "too big" message | `enforceWallpaperReadability`, `photoFilterCss`, `USER_CSS_LIMIT` | — |
+| B12 | I-004 U-05 | Tutorial `photo-theme.md` → **M4 sign-off** → tag `v0.4.0` | | yes |
+| **M5** | | **Icons and logo** ([I-007](intents/I-007-icons-and-logo.md)) | | |
+| B13 | I-007 U-02 | ≥ 3 built-in icon packs (licences recorded) | [I-007 contract](intents/I-007-icons-and-logo.md#phase-b-contract-written-by-phase-a-i-002-u-07-2026-12-11), `ICON_CATALOGUE`, `IconRef` | maybe (approve pack downloads) |
+| B14 | I-007 U-03 | Upload (new engine `sanitiseSvg`) + online icon search; new adapters `saveIconFile`, `searchIcons` | same | — |
+| B15 | I-007 U-04 | Desktop shortcut icon (Theme Studio-made shortcuts only; Spotify.exe untouched, hash-checked) | same | maybe |
+| B16 | I-007 U-05 | Tutorial `change-icons.md`, real-Spotify check → **M5 sign-off** → tag `v0.5.0` | | yes |
+| **M6** | | **Never stuck** ([I-005](intents/I-005-safety-and-recovery.md)) | | |
+| B17 | I-005 U-01 | "Spotify updated, re-apply" banner; Rust records `last-apply.json`, new adapter `readLastApply` | [I-005 contract](intents/I-005-safety-and-recovery.md#phase-b-contract-written-by-phase-a-i-002-u-07-2026-12-11), `detectEnvironment` | — |
+| B18 | I-005 U-02 | Restore original Spotify button (confirm first: it restarts Spotify) | `restoreSpotify` | — |
+| B19 | I-005 U-03 | Plain-language errors on every new screen (the per-kind test already exists) | `ERROR_MESSAGES` | — |
+| B20 | I-005 U-04 | Environment guide screen (Store Spotify / no Spotify / Spicetify missing) | `statusLines`, `?pc=` fake PCs | — |
+| B21 | I-005 U-05 | `npm run build`, owner installs it → **M6 sign-off** → tag `v1.0.0`, README status "v1.0.0 released" | | yes |
 
 **Before each milestone tag in Phase B:** `npm run test:all` green, coverage floors met, real-Spotify acceptance checklist done with the owner's OK.
 

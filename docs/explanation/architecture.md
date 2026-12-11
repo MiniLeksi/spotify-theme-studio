@@ -1,6 +1,7 @@
 # Architecture
 
-*Explanation · status: planned (Phase A builds it). Update this page whenever a boundary moves.*
+*Explanation · status: built in Phase A (`v0.1.0`, 2026-12-11); every layer below exists and is tested. Update this page whenever a boundary moves.
+Exact function signatures: [engine-api.md](../reference/engine-api.md). The seam decisions: [ADR-0016](../adr/0016-adapters-seam-and-fake-pcs.md), [ADR-0018](../adr/0018-spotify-hooks-from-recorded-fixtures.md).*
 
 ## Big picture
 
@@ -40,11 +41,11 @@
 Rust writes both files atomically (temp file + rename) → runs `spicetify config current_theme ThemeStudio color_scheme <id>`
 → `spicetify apply` → returns `{ ok }` or a typed error → UI shows a plain-language message.
 
-**Photo:** UI reads the file → canvas downscale (~128 px) → `engine.extractPalette(pixels)` → swatches →
+**Photo** (engine built; the screen is I-004 U-03/U-04): UI reads the file → canvas downscale (~128 px) → `engine.extractPalette(pixels)` → swatches →
 `engine.schemeFromPhoto(swatches, choices)` → contrast enforcement → preview. Wallpaper: UI re-encodes the photo
 as JPEG ≤1920 px → data URI → `engine.renderSpicetifyTheme` embeds it in `user.css`.
 
-**Update detection:** on launch the adapter reads Spotify's version. If it differs from the version stored at last apply,
+**Update detection** (planned, I-005 U-01; not built yet): on launch the adapter reads Spotify's version. If it differs from the version stored at last apply,
 the UI shows a "Spotify updated — re-apply" banner.
 
 ## Test seams (ADR-0012)
