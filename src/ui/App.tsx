@@ -16,12 +16,15 @@ import {
   ERROR_MESSAGES,
   COMPARE_TEXT,
   INSPECTOR_TEXT,
+  SETTINGS_TEXT,
   SPICETIFY_INSTALL_COMMAND,
   statusLines,
   TEXT,
 } from './messages';
 import { Compare } from './screens/Compare';
 import { Inspector } from './screens/Inspector';
+import { Settings } from './screens/Settings';
+import { loadSettings, saveSettings, settingsVariables, type AppSettings } from './appSettings';
 import { SpotifyPreview } from './SpotifyPreview';
 import './app.css';
 
@@ -46,7 +49,8 @@ export function App({ adapters }: { adapters: Adapters }) {
   const [hexText, setHexText] = useState(START_CHOICE.seed.slice(1));
   const [environment, setEnvironment] = useState<EnvironmentState>({ state: 'checking' });
   const [apply, setApply] = useState<Apply>({ state: 'idle' });
-  const [view, setView] = useState<'colour' | 'parts'>('colour');
+  const [view, setView] = useState<'colour' | 'parts' | 'settings'>('colour');
+  const [settings, setSettings] = useState<AppSettings>(() => loadSettings(window.localStorage));
   const [parts, setParts] = useState<Theme['parts']>({});
   // The parts as last kept; `parts` is the change in progress (Keep change commits it, Undo drops it).
   const [kept, setKept] = useState<Theme['parts']>({});
@@ -104,6 +108,14 @@ export function App({ adapters }: { adapters: Adapters }) {
       live = false;
     };
   }, [adapters]);
+
+  // The app's own look: set on <html> so the page background follows too, and remembered for the next start.
+  useEffect(() => {
+    for (const [name, value] of Object.entries(settingsVariables(settings))) {
+      document.documentElement.style.setProperty(name, value);
+    }
+    saveSettings(window.localStorage, settings);
+  }, [settings]);
 
   const lines = environment.state === 'known' ? statusLines(environment.environment) : null;
   const ready = lines !== null && lines.every((line) => line.ready);
@@ -194,6 +206,16 @@ export function App({ adapters }: { adapters: Adapters }) {
           >
             {INSPECTOR_TEXT.partEditor}
           </button>
+          <button
+            type="button"
+            className={view === 'settings' ? 'source source-active' : 'source'}
+            aria-pressed={view === 'settings'}
+            onClick={() => {
+              setView(view === 'settings' ? 'colour' : 'settings');
+            }}
+          >
+            {SETTINGS_TEXT.open}
+          </button>
           <span id="soon" className="soon">
             {TEXT.comingSoon}
           </span>
@@ -213,7 +235,8 @@ export function App({ adapters }: { adapters: Adapters }) {
             onPickFont={pickFont}
           />
         )}
-        <section className="panel" hidden={view === 'parts'} aria-labelledby="colour-title">
+        {view === 'settings' && <Settings settings={settings} onChange={setSettings} />}
+        <section className="panel" hidden={view !== 'colour'} aria-labelledby="colour-title">
           <h2 id="colour-title" className="panel-title">
             {TEXT.colourPanel}
           </h2>
@@ -269,7 +292,7 @@ export function App({ adapters }: { adapters: Adapters }) {
           </fieldset>
         </section>
 
-        <section className="stage">
+        <section className="stage" hidden={view === 'settings'}>
           {view === 'parts' ? (
             <div className="stage-column">
               <div className="compare-actions">

@@ -182,3 +182,15 @@ export const COMPARE_TEXT = {
   undo: 'Undo change',
   pending: 'You have a change that is not kept yet.',
 } as const;
+
+/** The Settings screen's words (I-008 U-02). */
+export const SETTINGS_TEXT = {
+  open: 'Settings',
+  title: 'Settings',
+  intro: "These change how Theme Studio itself looks. Your Spotify design isn't touched.",
+  theme: 'App theme',
+  textSize: 'Text size',
+  sizes: { small: 'Small', medium: 'Medium', large: 'Large' },
+  font: 'App font',
+  reset: 'Back to the original look',
+} as const;

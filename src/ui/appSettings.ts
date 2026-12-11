@@ -1,0 +1,199 @@
+// The app's own look (I-008 U-02): which app theme, how big the text, which font. These change Theme Studio's window,
+// never the owner's Spotify design. Remembered in the window's own storage (`localStorage`), so no PC access is needed.
+
+/** The colours one app theme sets. Names follow the CSS variables in app.css (`--desk-900` …). */
+export interface AppThemeColours {
+  desk900: string;
+  desk850: string;
+  desk800: string;
+  desk700: string;
+  deskLine: string;
+  deskWell: string;
+  text: string;
+  muted: string;
+  /** The glow colour of the little LED and the welcome text. */
+  glow: string;
+}
+
+export interface AppTheme {
+  id: string;
+  name: string;
+  /** One line shown under the name in Settings. */
+  blurb: string;
+  gothic: boolean;
+  colours: AppThemeColours;
+}
+
+/** The first theme is the default, "Mixing desk": its values are exactly the ones in app.css. */
+export const APP_THEMES: readonly [AppTheme, ...AppTheme[]] = [
+  {
+    id: 'mixing-desk',
+    name: 'Mixing desk',
+    blurb: 'Graphite studio hardware. The original.',
+    gothic: false,
+    colours: {
+      desk900: '#181a1d',
+      desk850: '#1b1d20',
+      desk800: '#202226',
+      desk700: '#2c2f34',
+      deskLine: '#33363c',
+      deskWell: '#0f1012',
+      text: '#d9dbe0',
+      muted: '#9a9da6',
+      glow: '#3ddc84',
+    },
+  },
+  {
+    id: 'crypt',
+    name: 'Crypt',
+    blurb: 'Black stone and a blood-red glow.',
+    gothic: true,
+    colours: {
+      desk900: '#0c0809',
+      desk850: '#120c0d',
+      desk800: '#181012',
+      desk700: '#2a1a1d',
+      deskLine: '#3d2226',
+      deskWell: '#070405',
+      text: '#ecdcd9',
+      muted: '#b59b98',
+      glow: '#e0243a',
+    },
+  },
+  {
+    id: 'midnight-chapel',
+    name: 'Midnight chapel',
+    blurb: 'Deep indigo windows, silver and violet light.',
+    gothic: true,
+    colours: {
+      desk900: '#0b0a16',
+      desk850: '#100e1d',
+      desk800: '#161429',
+      desk700: '#25213f',
+      deskLine: '#37315a',
+      deskWell: '#07060f',
+      text: '#e3e0f2',
+      muted: '#a9a4c8',
+      glow: '#a78bfa',
+    },
+  },
+  {
+    id: 'blood-moon',
+    name: 'Blood moon',
+    blurb: 'Dark wine velvet with a pale moon glow.',
+    gothic: true,
+    colours: {
+      desk900: '#16070d',
+      desk850: '#1c0a11',
+      desk800: '#230d16',
+      desk700: '#3a1623',
+      deskLine: '#552031',
+      deskWell: '#0e0409',
+      text: '#f1dfe3',
+      muted: '#c4a0aa',
+      glow: '#ff6b81',
+    },
+  },
+  {
+    id: 'graveyard-fog',
+    name: 'Graveyard fog',
+    blurb: 'Cold grey-green mist and old moss.',
+    gothic: true,
+    colours: {
+      desk900: '#0d1211',
+      desk850: '#121a18',
+      desk800: '#172220',
+      desk700: '#243431',
+      deskLine: '#32463f',
+      deskWell: '#080c0b',
+      text: '#dbe8e3',
+      muted: '#9db5ac',
+      glow: '#7be0b2',
+    },
+  },
+];
+
+/** Text sizes as a factor of the normal size. */
+export const TEXT_SIZES = { small: 0.9, medium: 1, large: 1.2 } as const;
+export type TextSizeId = keyof typeof TEXT_SIZES;
+
+export interface AppFont {
+  id: string;
+  name: string;
+  /** A CSS font stack that only names fonts the window already has (Figtree is bundled, the rest ship with Windows). */
+  stack: string;
+}
+
+export const APP_FONTS: readonly [AppFont, ...AppFont[]] = [
+  { id: 'figtree', name: 'Figtree (modern)', stack: "'Figtree Variable', 'Segoe UI', sans-serif" },
+  { id: 'segoe', name: 'Segoe UI (Windows)', stack: "'Segoe UI', Tahoma, sans-serif" },
+  { id: 'serif', name: 'Palatino (storybook)', stack: "'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif" },
+  { id: 'typewriter', name: 'Consolas (typewriter)', stack: "Consolas, 'Cascadia Mono', 'Courier New', monospace" },
+];
+
+export interface AppSettings {
+  theme: string;
+  textSize: TextSizeId;
+  font: string;
+}
+
+export const DEFAULT_SETTINGS: AppSettings = { theme: 'mixing-desk', textSize: 'medium', font: 'figtree' };
+
+/** The CSS variables a choice sets on the window's root element. */
+export function settingsVariables(settings: AppSettings): Record<string, string> {
+  const c = (APP_THEMES.find((t) => t.id === settings.theme) ?? APP_THEMES[0]).colours;
+  const font = APP_FONTS.find((f) => f.id === settings.font) ?? APP_FONTS[0];
+  return {
+    '--desk-900': c.desk900,
+    '--desk-850': c.desk850,
+    '--desk-800': c.desk800,
+    '--desk-700': c.desk700,
+    '--desk-line': c.deskLine,
+    '--desk-well': c.deskWell,
+    '--desk-text': c.text,
+    '--desk-muted': c.muted,
+    '--glow': c.glow,
+    '--text-scale': String(TEXT_SIZES[settings.textSize]),
+    '--text': font.stack,
+  };
+}
+
+/** The part of `localStorage` we use (so tests can hand in a plain object). */
+export interface SettingsStorage {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+}
+
+const KEY = 'theme-studio.settings';
+
+/**
+ * The remembered settings. Anything missing, damaged or unknown falls back to the default for that field.
+ *
+ * @example
+ * loadSettings(localStorage); // { theme: 'crypt', textSize: 'large', font: 'figtree' }
+ */
+export function loadSettings(storage: SettingsStorage): AppSettings {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(storage.getItem(KEY) ?? 'null');
+  } catch {
+    return DEFAULT_SETTINGS;
+  }
+  const saved = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {};
+  const theme = APP_THEMES.find((t) => t.id === saved.theme)?.id ?? DEFAULT_SETTINGS.theme;
+  const font = APP_FONTS.find((f) => f.id === saved.font)?.id ?? DEFAULT_SETTINGS.font;
+  const size =
+    typeof saved.textSize === 'string' && saved.textSize in TEXT_SIZES
+      ? (saved.textSize as TextSizeId)
+      : DEFAULT_SETTINGS.textSize;
+  return { theme, textSize: size, font };
+}
+
+/** Remembers the settings. A storage that refuses is ignored: the choice then lasts until the window closes. */
+export function saveSettings(storage: SettingsStorage, settings: AppSettings): void {
+  try {
+    storage.setItem(KEY, JSON.stringify(settings));
+  } catch {
+    /* Settings are a nicety; never let a full or blocked storage break the app. */
+  }
+}

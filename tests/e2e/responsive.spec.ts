@@ -82,3 +82,50 @@ test('the window can be dragged down to a phone width (the app asks for no large
   );
   expect(min).toBeLessThanOrEqual(320);
 });
+
+test('settings screen with the largest text and a gothic theme: no spill and every button reachable at every width', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('radio', { name: 'Large' }).check({ force: true });
+  await page.getByRole('radio', { name: /Crypt/ }).check({ force: true });
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(await sideways(page), `sideways spill at ${String(width)}`).toBeLessThanOrEqual(0);
+    expect(await unreachable(page), `unreachable controls at ${String(width)}`).toEqual([]);
+  }
+});
+
+test('large text on the colour screen and the part editor also fits from 320 to 1440 px', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('radio', { name: 'Large' }).check({ force: true });
+  await page.getByRole('button', { name: 'Settings' }).click();
+  for (const view of ['colour', 'parts'] as const) {
+    if (view === 'parts') await page.getByRole('button', { name: 'Part editor' }).click();
+    for (const width of WIDTHS) {
+      await page.setViewportSize({ width, height: 800 });
+      expect(await sideways(page), `${view}: sideways spill at ${String(width)}`).toBeLessThanOrEqual(0);
+      expect(await unreachable(page), `${view}: unreachable at ${String(width)}`).toEqual([]);
+    }
+  }
+});
+
+test('settings are remembered when the window is reopened', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('radio', { name: /Midnight chapel/ }).check({ force: true });
+  await page.reload();
+  const desk = await page.evaluate(() => document.documentElement.style.getPropertyValue('--desk-800'));
+  expect(desk).toBe('#161429');
+});
+
+test('regression: the Settings screen replaces the preview instead of drawing over it', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await expect(page.getByTestId('preview')).toBeHidden();
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await expect(page.getByTestId('preview')).toBeVisible();
+});

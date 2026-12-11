@@ -41,7 +41,7 @@ body,
 body {
   background: var(--desk-800);
   color: var(--desk-text);
-  font: 400 15px/1.5 var(--text);
+  font: 400 calc(15px * var(--text-scale, 1)) / 1.5 var(--text);
 }
 
 :focus-visible {
@@ -134,7 +134,7 @@ button {
 .soon {
   margin-left: var(--space-2);
   color: var(--desk-muted);
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
 }
 
 /* ---- Workbench: the colour panel and the stage with the preview ---- */
@@ -204,7 +204,7 @@ button {
 .field-label {
   padding: 0;
   color: var(--desk-muted);
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
   font-weight: 600;
 }
 
@@ -247,7 +247,7 @@ button {
 .field-error {
   margin: -8px 0 0;
   color: var(--off);
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
 }
 
 .segmented {
@@ -288,12 +288,16 @@ button {
   outline-offset: 1px;
 }
 
+.stage[hidden] {
+  display: none;
+}
+
 .stage {
   display: grid;
   place-items: center;
   padding: var(--space-5);
   min-height: 0;
-  background: radial-gradient(circle at 50% 40%, #2a2d32, var(--desk-800) 70%);
+  background: radial-gradient(circle at 50% 40%, var(--desk-700), var(--desk-800) 70%);
   overflow: auto;
 }
 
@@ -304,7 +308,7 @@ button {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2) var(--space-5);
-  font-size: 14px;
+  font-size: calc(14px * var(--text-scale, 1));
 }
 
 .status-line {
@@ -372,7 +376,7 @@ button {
 .apply-result {
   margin: 0;
   max-width: 46ch;
-  font-size: 14px;
+  font-size: calc(14px * var(--text-scale, 1));
   text-align: right;
 }
 
@@ -410,6 +414,7 @@ button {
 /* ---- The Spotify look-alike: painted only with Spicetify's colour names ---- */
 
 .spotify {
+  --text-scale: 1; /* the preview stands for Spotify, so the app text size does not scale it */
   display: grid;
   grid-template:
     'side main' minmax(0, 1fr)
@@ -469,7 +474,7 @@ button {
 
 .sp-subtext {
   color: var(--spice-subtext);
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
 }
 
 .sp-lib-title {
@@ -528,7 +533,7 @@ button {
   border-radius: 50%;
   background: var(--spice-button);
   color: var(--spice-label-on-button);
-  font-size: 15px;
+  font-size: calc(15px * var(--text-scale, 1));
 }
 
 .sp-chip {
@@ -536,7 +541,7 @@ button {
   border-radius: 999px;
   background: var(--spice-main-elevated);
   color: var(--spice-text);
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
 }
 
 .sp-track {
@@ -601,7 +606,7 @@ button {
   border-radius: 50%;
   background: var(--spice-text);
   color: var(--spice-player);
-  font-size: 10px;
+  font-size: calc(10px * var(--text-scale, 1));
 }
 
 .sp-progress {
@@ -684,7 +689,7 @@ button {
   border-radius: 999px;
   background: var(--spice-main-elevated);
   color: var(--spice-subtext);
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
 }
 
 .sp-tile {
@@ -698,7 +703,7 @@ button {
 .sp-shelf-title {
   margin-top: 2px;
   color: var(--spice-text);
-  font-size: 15px;
+  font-size: calc(15px * var(--text-scale, 1));
   font-weight: 700;
 }
 
@@ -719,13 +724,13 @@ button {
 
 .sp-lyrics {
   color: var(--spice-text);
-  font-size: 15px;
+  font-size: calc(15px * var(--text-scale, 1));
   font-weight: 700;
 }
 
 .sp-settings {
   color: var(--spice-subtext);
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
 }
 
 /* ---- Inspector ---- */
@@ -762,7 +767,7 @@ button {
   padding: 4px 8px;
   border-radius: 4px;
   color: var(--desk-muted);
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
   cursor: pointer;
 }
 
@@ -800,7 +805,7 @@ button {
   grid-template-columns: 90px minmax(0, 1fr) 36px;
   align-items: center;
   gap: var(--space-2);
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
 }
 
 .slider input {
@@ -814,7 +819,7 @@ button {
 .note {
   margin: 0;
   color: var(--off);
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
 }
 
 .sr-only {
@@ -849,7 +854,7 @@ button {
 .font-current {
   margin: 0;
   color: var(--desk-muted);
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
 }
 
 .font-list {
@@ -884,7 +889,7 @@ button {
 .font-kind,
 .font-note {
   color: var(--desk-muted);
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
 }
 
 .font-search {
@@ -932,7 +937,7 @@ button {
   margin: 0;
   text-align: center;
   color: var(--desk-muted);
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
 }
 
 .sample-stage {
@@ -947,14 +952,14 @@ button {
 }
 
 .sample-text {
-  font-size: 20px;
+  font-size: calc(20px * var(--text-scale, 1));
   font-weight: 700;
 }
 
 .sample-surface {
   padding: 10px 16px;
   color: var(--spice-text);
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
 }
 
 .sample-button {
@@ -978,7 +983,7 @@ button {
   margin: 0;
   min-width: 0;
   color: var(--desk-muted);
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
   text-align: center;
 }
 
@@ -1045,7 +1050,7 @@ button {
   display: flex;
   gap: var(--space-2);
   align-items: flex-start;
-  font-size: 13px;
+  font-size: calc(13px * var(--text-scale, 1));
 }
 
 .force input {
@@ -1056,5 +1061,87 @@ button {
 .force-hint {
   display: block;
   color: var(--desk-muted);
-  font-size: 12px;
+  font-size: calc(12px * var(--text-scale, 1));
+}
+
+/* ---- Settings: the app's own look (I-008 U-02) ---- */
+
+.settings {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  overflow: auto;
+  min-width: 0;
+}
+
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--space-3);
+}
+
+.theme-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid var(--desk-line);
+  border-radius: var(--r-control);
+  background: var(--desk-900);
+  cursor: pointer;
+}
+
+.theme-card-on {
+  border-color: var(--glow, var(--seed));
+  box-shadow: 0 0 14px -4px var(--glow, var(--seed));
+}
+
+.theme-card input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.theme-card:focus-within,
+.font-choices .segment:focus-within {
+  outline: 2px solid var(--seed, var(--desk-text));
+  outline-offset: 2px;
+}
+
+.theme-swatches {
+  display: flex;
+  height: 22px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.theme-swatches span {
+  flex: 1;
+}
+
+.theme-name {
+  font-weight: 700;
+}
+
+.font-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.font-choices .segment {
+  padding: 7px 14px;
+  border: 1px solid var(--desk-line);
+}
+
+.settings .field {
+  width: 100%;
 }

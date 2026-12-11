@@ -1,6 +1,6 @@
 # I-008: An app that feels like mine: responsive, themed, gothic, playful
 
-- Status: in progress (U-01 done)
+- Status: in progress (U-01, U-02 done)
 - Milestone: between M3 and M4 (owner wish list, 2026-12-11; not in the ADR-0014 plan) · Phase: B
 - Related ADRs: 0002 (personal tool), 0014, 0019 (force option), 0020 (Spotify launcher, when decided)
 
@@ -27,10 +27,10 @@ design is applied, plus surprise easter eggs), a logo, and a small button inside
 - [x] At 320, 480, 760, 1024 and 1440 px wide nothing overflows sideways and every button is reachable (Playwright, colour screen and part editor). Evidence: `responsive.spec.ts` › `colour screen: no sideways spill…`, `part editor: no sideways spill…`. The real window's minimum size went from 960×640 to 360×480 (`tauri.conf.json`).
 - [x] Layout switches (stacked panels below 760 px) when a live page is resized. Evidence: `responsive.spec.ts` › `the layout switches when the window is resized…`
 
-### U-02: App settings + app themes · status: todo
+### U-02: App settings + app themes · status: done
 **Acceptance criteria:**
-- [ ] A Settings screen: app theme (≥ 4: Mixing desk, plus gothic themes), text size (3 steps), window font; remembered between runs.
-- [ ] Every theme keeps the app's own text readable (contrast test over every theme).
+- [x] A Settings screen: app theme (5: Mixing desk + 4 gothic), text size (3 steps), window font; remembered between runs. Evidence: `App.settings.test.tsx` (all of it, incl. `remembers the choice…`), e2e `settings are remembered when the window is reopened`.
+- [x] Every theme keeps the app's own text readable. Evidence: `appSettings.test.ts` (text ≥ 7:1, muted ≥ 4.5:1 on all four backgrounds, for every theme).
 
 ### U-03: Custom title bar · status: todo
 **Acceptance criteria:**
@@ -62,3 +62,4 @@ design is applied, plus surprise easter eggs), a logo, and a small button inside
 | Date | Model | Units | Result | Commits |
 |---|---|---|---|---|
 | 2026-12-11 | Sonnet 5.5 (Phase B) | U-01 | The layout already followed the window (stacking at 760 px), so the new tests passed at once; to be sure they can fail I planted `min-width: 700px` on the window frame and saw them go red (sideways spill at 480/320), then restored. The only real fix: the desktop window refused to shrink below 960×640, now 360×480. Review (inline): no blockers | this commit |
+| 2026-12-11 | Sonnet 5.5 (Phase B) | U-02 | `appSettings.ts` (5 themes, 3 sizes, 4 fonts, load/save), `screens/Settings.tsx`, a Settings button next to Part editor; the choice is written as CSS variables on `<html>` and every font size is `calc(Npx * var(--text-scale))`. **Decision (technical):** remembered in the window's `localStorage`, not a file: no Rust change, no new adapter, and a settings file would add nothing for one owner. **Bug found by looking at it in the browser pane:** the preview drew over the Settings screen (`.stage{display:grid}` beats `hidden`); regression test `the Settings screen replaces the preview…` went red, `.stage[hidden]{display:none}`, green. Mutation: removing the save call → `remembers the choice` red, restored → green. Large text + gothic theme fit at 320–1440 px (e2e). Review (inline): no blockers | this commit |
