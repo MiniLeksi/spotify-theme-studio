@@ -8,7 +8,7 @@ This is the entry point for every new Claude session on Theme Studio. Read it fu
 ## 1. Current state  *(update at the end of every session)*
 
 **As of 2026-12-11 (Phase B, Sonnet): M2 is DONE and tagged `v0.2.0`; the "force" checkbox is built (I-006 U-07, commit 4f3f4f0).**
-*For the owner, in plain words:* the part editor works on real Spotify (you checked it). Every part now has a "Force" tick box that makes your choice beat Spotify's own styling; the global font has it too. Still to do with you: a quick real-Spotify check of "Force" (needs one Spotify restart, I will ask first). Your big wish list (resizable window, Settings, gothic themes, custom title bar, "Hi Johnny", sounds, Spotify launcher icon) is planned as I-008; the logo prompt and name ideas are in the chat.
+*For the owner, in plain words:* the part editor works on real Spotify (you checked it). Every part now has a "Force" tick box that makes your choice beat Spotify's own styling; the global font has it too. You checked "Force" on real Spotify and the global font reached everything in the window. Your big wish list (resizable window, Settings, gothic themes, custom title bar, "Hi Johnny", sounds, Spotify launcher icon) is planned as I-008; the logo prompt and name ideas are in the chat.
 *For the next session:* next is I-008 / M3 (B5-B9, I-003 templates), in the order of section 5. Rules: ask before any download or install (P19); never touch the engine API, file format or ADRs without asking (ADR-0011; ADR-0019 was owner-requested). Open question: the Spotify launcher icon needs your OK first (it changes Spotify through Spicetify).
 
 **As of 2026-12-11 ~05:10: ✅ PHASE A FINISHED. Phase B ready — waiting for the owner's go-ahead; switch the model to Sonnet.**
