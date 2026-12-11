@@ -40,6 +40,15 @@ describe('createFakeAdapters', () => {
     expect((await fake.saveIconFile('x', 'exe' as 'svg')).ok).toBe(false);
   });
 
+  it('makes and removes the shortcut icon, and says whether it is in place', async () => {
+    const fake = createFakeAdapters();
+    expect(await fake.shortcutIconActive()).toEqual({ ok: true, value: false });
+    expect(await fake.setShortcutIcon('iVBORw0KGgo=')).toEqual({ ok: true, value: undefined });
+    expect(await fake.shortcutIconActive()).toEqual({ ok: true, value: true });
+    expect(await fake.resetShortcutIcon()).toEqual({ ok: true, value: undefined });
+    expect(await fake.shortcutIconActive()).toEqual({ ok: true, value: false });
+  });
+
   it('searches icons by name and hands out an SVG for one', async () => {
     const fake = createFakeAdapters();
     const found = await fake.searchIcons('heart');

@@ -121,6 +121,33 @@ pub fn fetch_icon_svg(id: String) -> Result<String, AppError> {
     crate::icons::fetch_icon_svg(&id, &crate::google::fetch_online)
 }
 
+/// Makes Theme Studio's own Spotify shortcuts (Desktop and Start menu) with the given icon (a PNG as base64).
+#[tauri::command(async)]
+pub fn set_shortcut_icon(png_base64: String) -> Result<(), AppError> {
+    let places = places()?;
+    let dirs = crate::shortcut::shortcut_dirs(&places, |name| std::env::var_os(name));
+    crate::shortcut::set_icon(
+        &places,
+        &dirs,
+        &png_base64,
+        &crate::shortcut::make_with_windows,
+    )
+}
+
+/// Removes Theme Studio's shortcuts and their icon again.
+#[tauri::command(async)]
+pub fn reset_shortcut_icon() -> Result<(), AppError> {
+    let places = places()?;
+    let dirs = crate::shortcut::shortcut_dirs(&places, |name| std::env::var_os(name));
+    crate::shortcut::reset_icon(&places, &dirs)
+}
+
+/// True when Theme Studio's own Spotify shortcut icon is in place.
+#[tauri::command(async)]
+pub fn shortcut_icon_active() -> Result<bool, AppError> {
+    Ok(crate::shortcut::is_active(&places()?))
+}
+
 /// Saves a shrunken JPEG (base64) as `images/<sha256>.jpg` and returns that path.
 #[tauri::command(async)]
 pub fn save_image(jpeg_base64: String) -> Result<String, AppError> {

@@ -85,6 +85,19 @@ describe('tauriAdapters', () => {
     ]);
   });
 
+  it('shortcut requests call their commands', async () => {
+    mockedInvoke.mockResolvedValue(null);
+    expect(await tauriAdapters.setShortcutIcon('iVBORw0KGgo=')).toEqual({ ok: true, value: undefined });
+    expect(await tauriAdapters.resetShortcutIcon()).toEqual({ ok: true, value: undefined });
+    mockedInvoke.mockResolvedValueOnce(true);
+    expect(await tauriAdapters.shortcutIconActive()).toEqual({ ok: true, value: true });
+    expect(mockedInvoke.mock.calls.slice(-3)).toEqual([
+      ['set_shortcut_icon', { pngBase64: 'iVBORw0KGgo=' }],
+      ['reset_shortcut_icon', undefined],
+      ['shortcut_icon_active', undefined],
+    ]);
+  });
+
   it('never throws: every failure arrives as a Result', async () => {
     mockedInvoke.mockRejectedValue(new Error('IPC bridge gone'));
     for (const run of [
@@ -97,6 +110,9 @@ describe('tauriAdapters', () => {
       () => tauriAdapters.saveIconFile('x', 'svg'),
       () => tauriAdapters.searchIcons('x'),
       () => tauriAdapters.fetchIconSvg('a:b'),
+      () => tauriAdapters.setShortcutIcon('x'),
+      () => tauriAdapters.resetShortcutIcon(),
+      () => tauriAdapters.shortcutIconActive(),
     ]) {
       expect(await run()).toEqual({ ok: false, error: { kind: 'unknown', detail: 'IPC bridge gone' } });
     }

@@ -13,6 +13,7 @@ pub mod fonts;
 pub mod google;
 pub mod icons;
 pub mod places;
+pub mod shortcut;
 pub mod spicetify;
 pub mod store;
 
@@ -63,6 +64,9 @@ pub fn run() {
             commands::save_icon_file,
             commands::search_icons,
             commands::fetch_icon_svg,
+            commands::set_shortcut_icon,
+            commands::reset_shortcut_icon,
+            commands::shortcut_icon_active,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Theme Studio");

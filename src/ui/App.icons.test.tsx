@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createFakeAdapters, type FakeAdapters } from '../adapters/fake';
 import { ICON_CATALOGUE, ICON_IDS, ICONS } from '../engine/icons';
 import { App } from './App';
+import type { IconPainter } from './iconPainter';
 import { DESIGNS_TEXT as D, ERROR_MESSAGES, ICONS_TEXT as I, TEXT } from './messages';
 
 beforeEach(() => {
@@ -208,5 +209,53 @@ describe('own pictures and online icons', () => {
       expect(appliedCss(fake)).toContain('/* Play */');
     });
     expect(fake.calls.some((c) => c.method === 'readAsset' && c.path.startsWith('assets/icons/'))).toBe(true);
+  });
+});
+
+describe('Spotify shortcut icon', () => {
+  const painter: IconPainter = {
+    toPng: (svg, glyph, background) => Promise.resolve(btoa(`${glyph}|${background}|${String(svg.length)}`)),
+  };
+  async function openWithPainter() {
+    const fake = createFakeAdapters();
+    render(<App adapters={fake} start="icons" iconPainter={painter} />);
+    await screen.findByText('Spicetify 2.46.7');
+    return fake;
+  }
+  const calls = (fake: FakeAdapters, method: string) => fake.calls.filter((c) => c.method === method);
+
+  it('is only offered when the window can draw a picture', async () => {
+    await open();
+    expect(screen.queryByRole('button', { name: I.shortcutMake })).toBeNull();
+  });
+
+  it('makes the shortcut from the logo icon, says what it did, and warns about the running window', async () => {
+    const fake = await openWithPainter();
+    expect(screen.getByText(I.shortcutWindowNote)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: I.shortcutMake }));
+    expect(await screen.findByText(I.shortcutDone)).toBeTruthy();
+    expect(calls(fake, 'setShortcutIcon')).toHaveLength(1);
+    // Now it can be taken away again.
+    fireEvent.click(await screen.findByRole('button', { name: I.shortcutReset }));
+    expect(await screen.findByText(I.shortcutGone)).toBeTruthy();
+    expect(calls(fake, 'resetShortcutIcon')).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: I.shortcutReset })).toBeNull();
+  });
+
+  it('a failure is explained plainly, never with the technical detail', async () => {
+    const fake = await openWithPainter();
+    fake.fail('setShortcutIcon', { kind: 'file-io', detail: 'SECRET-LNK' });
+    fireEvent.click(screen.getByRole('button', { name: I.shortcutMake }));
+    await screen.findByText(new RegExp(ERROR_MESSAGES['file-io'].message));
+    expect(document.body.textContent).not.toContain('SECRET-LNK');
+  });
+
+  it('a picture that cannot be drawn says so and asks the PC for nothing', async () => {
+    const fake = createFakeAdapters();
+    render(<App adapters={fake} start="icons" iconPainter={{ toPng: () => Promise.resolve(undefined) }} />);
+    await screen.findByText('Spicetify 2.46.7');
+    fireEvent.click(screen.getByRole('button', { name: I.shortcutMake }));
+    expect(await screen.findByText(I.shortcutNoPicture)).toBeTruthy();
+    expect(calls(fake, 'setShortcutIcon')).toHaveLength(0);
   });
 });

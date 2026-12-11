@@ -260,6 +260,16 @@ export const ICONS_TEXT = {
   svgRefused: 'That SVG can’t be used because',
   saved: 'Done. The icon is in your design; press Apply to see it in Spotify.',
   picture: 'Your picture',
+  shortcutHeading: 'Spotify shortcut',
+  shortcutHelp:
+    'Makes a second Spotify shortcut, on the Desktop and in the Start menu, wearing your Spotify logo icon. Your own Spotify shortcuts are left alone.',
+  shortcutWindowNote:
+    'Windows draws the icon of Spotify’s open window itself, so that one may still show Spotify’s own icon.',
+  shortcutMake: 'Make a Spotify shortcut with this icon',
+  shortcutReset: 'Remove my shortcut',
+  shortcutDone: 'Done. Look for “Spotify (Theme Studio)” on your Desktop and in the Start menu.',
+  shortcutGone: 'Done. My shortcut is gone; your own Spotify shortcuts are as they were.',
+  shortcutNoPicture: 'That picture can’t be drawn as an icon. Pick another logo picture.',
 } as const;
 
 /** The environment guide (I-005 U-04): shown when Spotify or Spicetify isn't ready. */

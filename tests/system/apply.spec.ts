@@ -2,7 +2,9 @@
 // and the throwaway data folder that wdio.conf.ts gives it. Proves the commands are registered, take the arguments the
 // TypeScript adapters send (src/adapters/tauri.ts), and do the right thing on disk and to Spicetify.
 import { browser, expect } from '@wdio/globals';
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const tmp = fileURLToPath(new URL('../.tmp/system/', import.meta.url));
@@ -168,6 +170,44 @@ describe('applying a design through the built app', () => {
     });
     const one = await command('fetch_icon_svg', { id: 'mdi:../x' });
     expect(one).toEqual({ ok: false, error: { kind: 'refused', detail: expect.stringContaining('not an icon name') } });
+  });
+
+  it("makes Theme Studio's own Spotify shortcuts with a custom icon, removes them again, and never touches Spotify.exe", async () => {
+    const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+    const exe = `${tmp}data\\Spotify\\Spotify.exe`;
+    const before = createHash('sha256').update(readFileSync(exe)).digest('hex');
+    const own = `${tmp}data\\Desktop\\Spotify.lnk`;
+    mkdirSync(`${tmp}data\\Desktop`, { recursive: true });
+    writeFileSync(own, "the owner's own shortcut");
+
+    expect(await command('shortcut_icon_active')).toEqual({ ok: true, value: false });
+    expect(await command('set_shortcut_icon', { pngBase64: png })).toEqual({ ok: true, value: null });
+    expect(await command('shortcut_icon_active')).toEqual({ ok: true, value: true });
+    for (const folder of ['Desktop', 'StartMenu']) {
+      const link = `${tmp}data\\${folder}\\Spotify (Theme Studio).lnk`;
+      expect(existsSync(link)).toBe(true);
+      // Ask Windows what the shortcut points at and wears.
+      const said = execFileSync(
+        'powershell.exe',
+        [
+          '-NoProfile',
+          '-Command',
+          '$s=(New-Object -ComObject WScript.Shell).CreateShortcut($env:TS_LINK); "$($s.TargetPath)|$($s.IconLocation)"',
+        ],
+        { env: { ...process.env, TS_LINK: link }, encoding: 'utf8' },
+      ).trim();
+      expect(said).toContain(exe);
+      expect(said).toContain('spotify.ico');
+    }
+    const ico = readFileSync(`${tmp}data\\ThemeStudio\\shortcut\\spotify.ico`);
+    expect([...ico.subarray(0, 6)]).toEqual([0, 0, 1, 0, 1, 0]);
+
+    expect(await command('reset_shortcut_icon')).toEqual({ ok: true, value: null });
+    expect(await command('shortcut_icon_active')).toEqual({ ok: true, value: false });
+    expect(existsSync(`${tmp}data\\Desktop\\Spotify (Theme Studio).lnk`)).toBe(false);
+    expect(readFileSync(own, 'utf8')).toBe("the owner's own shortcut");
+    expect(createHash('sha256').update(readFileSync(exe)).digest('hex')).toBe(before);
+    rmSync(own, { force: true });
   });
 
   it('lists the fonts Windows has installed', async () => {

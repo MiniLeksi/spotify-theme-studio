@@ -31,7 +31,10 @@ export type FakeCall =
   | { method: 'saveImage'; jpegBase64: string }
   | { method: 'saveIconFile'; base64: string; kind: IconFileKind }
   | { method: 'searchIcons'; query: string }
-  | { method: 'fetchIconSvg'; id: string };
+  | { method: 'fetchIconSvg'; id: string }
+  | { method: 'setShortcutIcon'; pngBase64: string }
+  | { method: 'resetShortcutIcon' }
+  | { method: 'shortcutIconActive' };
 
 /** The fake, with its controls. */
 export interface FakeAdapters extends Adapters {
@@ -101,6 +104,7 @@ export function createFakeAdapters(
   startLastApply: LastApply | null = null,
 ): FakeAdapters {
   let lastApply = startLastApply;
+  let shortcutIcon = false;
   const calls: FakeCall[] = [];
   const failures = new Map<FakeCall['method'], AppError>();
   const designs = new Map<string, string>();
@@ -165,6 +169,15 @@ export function createFakeAdapters(
         return path;
       });
     },
+    setShortcutIcon: (pngBase64) =>
+      answer({ method: 'setShortcutIcon', pngBase64 }, () => {
+        shortcutIcon = true;
+      }),
+    resetShortcutIcon: () =>
+      answer({ method: 'resetShortcutIcon' }, () => {
+        shortcutIcon = false;
+      }),
+    shortcutIconActive: () => answer({ method: 'shortcutIconActive' }, () => shortcutIcon),
     searchIcons: (query) =>
       answer({ method: 'searchIcons', query }, () =>
         query.trim() === ''

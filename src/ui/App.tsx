@@ -69,6 +69,7 @@ import { stepZoom } from './zoom';
 import { Welcome } from './Welcome';
 import { EnvironmentGuide } from './screens/EnvironmentGuide';
 import { Icons } from './screens/Icons';
+import type { IconPainter } from './iconPainter';
 import { iconDataUri, parsePackAsset } from './iconPacks';
 import { ICON_IDS, type IconId } from '../engine/icons';
 import './app.css';
@@ -100,6 +101,7 @@ export function App({
   window: win,
   sounds,
   photos,
+  iconPainter,
   start = 'colour',
 }: {
   adapters: Adapters;
@@ -107,6 +109,8 @@ export function App({
   sounds?: SoundPlayer;
   /** How pictures are read (a canvas in the real app). Without it the Photo screen stays closed. */
   photos?: PhotoReader;
+  /** Draws the Spotify shortcut's icon (a canvas in the real app). Without it the shortcut section stays out. */
+  iconPainter?: IconPainter;
   /** The screen to open on. The real app opens on Home (main.tsx); the small UI tests default to the colour screen. */
   start?: View;
 }) {
@@ -742,7 +746,15 @@ export function App({
           />
         )}
         {view === 'templates' && <Templates templates={TEMPLATES} onUse={useTemplate} />}
-        {view === 'icons' && <Icons adapters={adapters} icons={icons} onChange={setIcons} />}
+        {view === 'icons' && (
+          <Icons
+            adapters={adapters}
+            icons={icons}
+            onChange={setIcons}
+            colours={{ glyph: design.colours.button, background: design.colours.sidebar }}
+            {...(iconPainter ? { painter: iconPainter } : {})}
+          />
+        )}
         {view === 'designs' && (
           <MyDesigns
             entries={saved}

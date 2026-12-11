@@ -6,6 +6,7 @@ import type { Adapters, AppError, IconFileKind } from '../../adapters';
 import { ICON_CATALOGUE, ICON_IDS, ICONS, type IconId } from '../../engine/icons';
 import { sanitiseSvg } from '../../engine/svg';
 import type { Theme } from '../../engine/theme';
+import type { IconPainter } from '../iconPainter';
 import { ICON_PACKS, iconDataUri, iconsFromPack, parsePackAsset, svgDataUri, type PackId } from '../iconPacks';
 import { ERROR_MESSAGES, ICONS_TEXT as T } from '../messages';
 
@@ -48,10 +49,16 @@ export function Icons({
   adapters,
   icons,
   onChange,
+  painter,
+  colours,
 }: {
   adapters: Adapters;
   icons: Theme['icons'];
   onChange: (next: Theme['icons']) => void;
+  /** Draws the shortcut's picture; without one (a window that cannot draw) the shortcut section stays out. */
+  painter?: IconPainter;
+  /** The design's colours: the logo is painted in `glyph` on `background`. */
+  colours: { glyph: string; background: string };
 }) {
   const current = activePack(icons);
   const [editing, setEditing] = useState<IconId | null>(null);
@@ -79,6 +86,39 @@ export function Icons({
       live = false;
     };
   }, [adapters, wantedKey]);
+
+  // The Spotify shortcut (I-007 U-04).
+  const [shortcut, setShortcut] = useState<{ active: boolean; text: string }>({ active: false, text: '' });
+  useEffect(() => {
+    let live = true;
+    void adapters.shortcutIconActive().then((result) => {
+      if (live && result.ok) setShortcut((s) => ({ ...s, active: result.value }));
+    });
+    return () => {
+      live = false;
+    };
+  }, [adapters]);
+
+  async function makeShortcut() {
+    if (!painter) return;
+    const logo = icons.logo;
+    const pack = logo ? parsePackAsset(logo.asset) : undefined;
+    const logoUri = pack ? iconDataUri(pack.pack, 'logo') : logo ? files[logo.asset] : iconDataUri('rounded', 'logo');
+    const png = logoUri === undefined ? undefined : await painter.toPng(logoUri, colours.glyph, colours.background);
+    if (png === undefined) {
+      setShortcut((s) => ({ ...s, text: T.shortcutNoPicture }));
+      return;
+    }
+    const made = await adapters.setShortcutIcon(png);
+    setShortcut(made.ok ? { active: true, text: T.shortcutDone } : { active: shortcut.active, text: say(made.error) });
+  }
+
+  async function removeShortcut() {
+    const removed = await adapters.resetShortcutIcon();
+    setShortcut(
+      removed.ok ? { active: false, text: T.shortcutGone } : { active: shortcut.active, text: say(removed.error) },
+    );
+  }
 
   const withPack = (pack: PackId): Theme['icons'] =>
     Object.fromEntries(Object.entries(iconsFromPack(pack)).filter(([id]) => AVAILABLE.includes(id as IconId)));
@@ -340,6 +380,39 @@ export function Icons({
           >
             {T.close}
           </button>
+        </div>
+      )}
+
+      {painter && (
+        <div className="icon-editor" role="group" aria-label={T.shortcutHeading}>
+          <h3 className="field-label">{T.shortcutHeading}</h3>
+          <p>{T.shortcutHelp}</p>
+          <p className="field-label">{T.shortcutWindowNote}</p>
+          <div className="guide-actions">
+            <button
+              type="button"
+              className="small"
+              onClick={() => {
+                void makeShortcut();
+              }}
+            >
+              {T.shortcutMake}
+            </button>
+            {shortcut.active && (
+              <button
+                type="button"
+                className="small"
+                onClick={() => {
+                  void removeShortcut();
+                }}
+              >
+                {T.shortcutReset}
+              </button>
+            )}
+          </div>
+          <p role="status" className="field-label">
+            {shortcut.text}
+          </p>
         </div>
       )}
     </section>

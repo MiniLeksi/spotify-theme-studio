@@ -92,6 +92,12 @@ export interface Adapters {
   searchIcons(query: string): Promise<Result<IconHit[], AppError>>;
   /** The SVG text of one icon from `searchIcons` (clean it with `sanitiseSvg` before saving). */
   fetchIconSvg(id: string): Promise<Result<string, AppError>>;
+  /** Makes Theme Studio's own Spotify shortcuts (Desktop, Start menu) with this icon (a square PNG, base64). The owner's own shortcuts are never touched. */
+  setShortcutIcon(pngBase64: string): Promise<Result<void, AppError>>;
+  /** Removes Theme Studio's shortcuts again (the original Spotify shortcuts were never changed). */
+  resetShortcutIcon(): Promise<Result<void, AppError>>;
+  /** True when Theme Studio's own shortcut icon is in place. */
+  shortcutIconActive(): Promise<Result<boolean, AppError>>;
   /**
    * Saves a photo the window already shrank to a JPEG (base64, no `data:` prefix) as `images/<sha256>.jpg` and returns that
    * path. The same picture always gives the same path. Anything that is not a JPEG, or is too big, is `refused`.

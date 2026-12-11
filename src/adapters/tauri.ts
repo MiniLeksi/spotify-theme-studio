@@ -70,6 +70,9 @@ export const tauriAdapters: Adapters = {
   saveIconFile: (base64, kind) => call<string>('save_icon_file', { base64, kind }),
   searchIcons: (query) => call<IconHit[]>('search_icons', { query }),
   fetchIconSvg: (id) => call<string>('fetch_icon_svg', { id }),
+  setShortcutIcon: async (pngBase64) => mapVoid(await call<null>('set_shortcut_icon', { pngBase64 })),
+  resetShortcutIcon: async () => mapVoid(await call<null>('reset_shortcut_icon')),
+  shortcutIconActive: () => call<boolean>('shortcut_icon_active'),
   saveImage: (jpegBase64) => call<string>('save_image', { jpegBase64 }),
 };
 

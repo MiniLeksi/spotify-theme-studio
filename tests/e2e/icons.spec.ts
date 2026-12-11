@@ -55,3 +55,13 @@ test('a script hidden in an SVG is refused', async ({ page }) => {
   });
   await expect(page.getByText(/That SVG can’t be used because/)).toBeVisible();
 });
+
+test('the Spotify shortcut can be made and removed (real canvas, fake PC)', async ({ page }) => {
+  await page.goto('/?start=icons');
+  await expect(page.getByText('Spicetify 2.46.7')).toBeVisible();
+  await expect(page.getByText(/may still show Spotify’s own icon/)).toBeVisible();
+  await page.getByRole('button', { name: 'Make a Spotify shortcut with this icon' }).click();
+  await expect(page.getByText(/Look for “Spotify \(Theme Studio\)”/)).toBeVisible();
+  await page.getByRole('button', { name: 'Remove my shortcut' }).click();
+  await expect(page.getByText(/My shortcut is gone/)).toBeVisible();
+});

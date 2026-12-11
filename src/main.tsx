@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { adapters, windowControls } from './adapters';
 import { App, type View } from './ui/App';
 import { canvasPhotoReader } from './ui/photoCanvas';
+import { canvasIconPainter } from './ui/iconPainter';
 import { createSoundPlayer } from './ui/sounds';
 // The window's own fonts, bundled so the app needs no internet (owner approved the download, 2026-12-11).
 import '@fontsource-variable/big-shoulders-display';
@@ -27,6 +28,7 @@ createRoot(root).render(
       adapters={adapters()}
       window={windowControls()}
       photos={canvasPhotoReader()}
+      iconPainter={canvasIconPainter()}
       start={startView(window.location.search)}
       sounds={createSoundPlayer({ makeContext: () => new AudioContext(), random: Math.random, now: Date.now })}
     />
