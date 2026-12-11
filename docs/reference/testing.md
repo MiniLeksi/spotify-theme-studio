@@ -66,6 +66,7 @@ The built-app job (`system`) is **not blocking yet**: on GitHub's machine WebDri
 | `renderSpicetifyTheme` with a wallpaper | < 30 ms, output `user.css` < 1.5 MB |
 | `enforceWallpaperReadability` (C6, worst case) | < 5 ms |
 | `renderSpicetifyTheme` with three 300 KB embedded fonts | < 30 ms |
+| A PC with a lot on it (250 saved designs, 400 Windows fonts, 150 starred fonts and 150 starred colours; `tests/perf/many-records.perf.test.tsx`, measured here in brackets) | read and sort the 250 designs < 25 ms (5); draw My designs < 500 ms (109); draw the 400-font list with its stars < 600 ms (152). Real-browser layout: `tests/e2e/many-records.spec.ts` (no sideways spill at 360, 800, 1300 px; long names wrap inside their cards; lists scroll to the end; saving one more answers within 2.5 s (alone it takes 0.3 to 0.5 s; the exact budgets are the speed tests); screenshots in `test-results/many/`) |
 | `user.css` size (any design) | refused above 1.5 MB with a plain message (`USER_CSS_LIMIT`, render.ts) |
 
 ## 4. Test seams (built in I-002 U-05/U-08)
@@ -76,7 +77,7 @@ The built-app job (`system`) is **not blocking yet**: on GitHub's machine WebDri
 | Data directory: stands in for **both** `%APPDATA%` and `%LOCALAPPDATA%`, so designs (`<dir>\ThemeStudio\themes`), the Spicetify theme folder (`<dir>\spicetify\Themes\ThemeStudio`), "Spotify" (`<dir>\Spotify`) and Store packages (`<dir>\Packages`) all move into one throwaway folder (`src-tauri/src/places.rs`) | `THEME_STUDIO_DATA_DIR` | integration + system tests use a temp dir |
 | Where the app looks for updates: another `latest.json` address (an update must still be signed with the app's key, so this cannot install anything unsigned; the system-test build also allows plain http, only for that build) | `THEME_STUDIO_UPDATE_URL` | `tests/system/update.spec.ts` serves a fake one |
 | Adapters in the UI | `src/adapters/fake.ts` | e2e (Playwright) and UI unit tests |
-| Which PC the browser fake pretends to be | page address `?pc=spicetify-missing` / `store-spotify` / `no-spotify` / `spotify-updated` / `update-ready` (`fakeEnvironment`, `src/adapters/index.ts`) | e2e journeys for broken PCs |
+| Which PC the browser fake pretends to be | page address `?pc=spicetify-missing` / `store-spotify` / `no-spotify` / `spotify-updated` / `update-ready` / `many-records` (250 saved designs, 400 fonts; `src/adapters/manyRecords.testkit.ts`) (`fakeEnvironment`, `src/adapters/index.ts`) | e2e journeys for broken PCs |
 
 The fake spicetify writes each call's arguments to `calls.jsonl` (one `{"args":[…]}` per line, each in a single write so fakes running at once never merge lines) and returns the result from `scenario.json`
 (success, "version not supported", crash…), so error paths can be tested. Format, keyed by the first argument:

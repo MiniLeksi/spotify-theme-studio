@@ -2,6 +2,7 @@
 // in a plain browser (the Playwright journeys, `npm run vite:dev`) the in-memory fake, so the UI works without a PC behind it.
 
 import { createFakeAdapters, HEALTHY_ENVIRONMENT } from './fake';
+import { manyRecordsAdapters } from './manyRecords.testkit';
 import { tauriAdapters } from './tauri';
 import { createFakeWindow, cssZoomWindow, tauriWindow, type WindowControls } from './windowControls';
 import type { Adapters, Environment } from './types';
@@ -31,6 +32,8 @@ export function adapters(scope: object = globalThis): Adapters {
   if (new URLSearchParams(search).get('pc') === 'update-ready') {
     return createFakeAdapters(HEALTHY_ENVIRONMENT, null, { version: '9.9.9' });
   }
+  // A PC with hundreds of saved designs and fonts, for the many-records tests.
+  if (new URLSearchParams(search).get('pc') === 'many-records') return manyRecordsAdapters();
   return createFakeAdapters(fakeEnvironment(search));
 }
 

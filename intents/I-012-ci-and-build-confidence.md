@@ -3,7 +3,7 @@ done: false
 ---
 # I-012: GitHub proves the app builds and works, on every push
 
-- Status: in progress (U-01 built; U-02 and U-03 not started)
+- Status: U-01, U-02, U-03 done; open: the built-app job on GitHub (WebDriver cannot attach), Rust job split, first real run of the release checks
 - Milestone: M6 · Phase: B (Sonnet)
 - Related ADRs: ADR-0012 (testing), ADR-0020 (releases)
 
@@ -25,11 +25,16 @@ The owner wants confidence that every release builds and the installed app reall
 - [x] Artifact names, `latest.json` shape and the signature are checked. Evidence: `tests/integration/verify-release.test.ts` (19 tests; two deliberate breakages of the checker were caught; the same check passes on the real `v0.4.0` and `v0.4.1` with their real installer bytes; the real signature's key id equals the key in `tauri.conf.json`).
 - [x] Silent install, start, uninstall on a clean machine. Evidence: Installer smoke test run 48872009972 on GitHub (all 14 checks `ok` for `v0.4.1`).
 - [ ] **Not yet seen in a real release run:** the glue in `release.yml` (verify step, pull-back-to-draft, smoke job) is checked for syntax only; the next `feat`/`fix` push is its first real run. Check that run and tick this.
-### U-03: Many-records UI and performance · status: todo
-- [ ] Seed many designs/favourites/fonts/icons; perf budgets in `tests/perf`; e2e no-spill check; look at screenshots.
+### U-03: Many-records UI and performance · status: done
+- [x] Seed many designs and favourites and fonts. Evidence: `src/adapters/manyRecords.testkit.ts` (`?pc=many-records`; 3 tests: valid, distinct, longest names, one damaged file).
+- [x] Perf budgets. Evidence: `tests/perf/many-records.perf.test.tsx` (3 tests; red with a deliberately slow `readSaved`, green restored).
+- [x] No-spill check at real widths. Evidence: `tests/e2e/many-records.spec.ts` (8 tests; red when `.design-card` is forced to 900 px, green restored).
+- [x] Looked at screenshots (`test-results/many/designs-1300.png`, `fonts-360.png`): names wrap inside the cards, the damaged file shows its own Delete, long font names wrap. No app bug found, so no regression test was needed.
+- Not covered: many icons (the three icon packs are fixed in size; own pictures are not listed on a screen).
 
 ## Bolt log
 | Date | Model | Units | Result | Commits |
 |---|---|---|---|---|
+| 2026-12-11 | Sonnet 5.5 (Phase B) | U-03 | Busy-PC kit, 3 perf tests (measured 5/109/152 ms, budgets 25/500/600), 8 browser tests, both proven red then green. Kit flaw found and fixed on the way (it did not keep new saves). Review (inline): no blockers | this commit |
 | 2026-12-11 | Sonnet 5.5 (Phase B) | U-02 | `scripts/verify-release.ts` (tests first, red→green, two mutations caught, real releases pass), `scripts/smoke-installer.ps1` + `installer-smoke.yml` (run by hand on GitHub: all ok), both wired into `release.yml`. **Found:** the app window opens fine on GitHub's machine (title seen), so the built-app job's failure is WebDriver attaching to it, not the app. Review (inline): no blockers; nit: the release glue is unexercised until the next release | this commit |
 | 2026-12-11 | Sonnet 5.5 (Phase B) | U-01 | `ci.yml` and the reworked `release.yml`. **Found on GitHub's machines:** the Rust job needs the fake spicetify built first; the Edge driver script's `Expand-Archive` fails on the runner (now a plain .NET unzip); the app window does not start in the built-app job (quarantined). Review (inline): no blockers | `2a0e3a1`… (see git log) |
