@@ -7,6 +7,10 @@ This is the entry point for every new Claude session on Theme Studio. Read it fu
 
 ## 1. Current state  *(update at the end of every session)*
 
+**As of 2026-12-11 ~02:30, owner asleep:** A15 part 2 is scheduled for 04:41 in the same Claude session (if the PC is awake). Until the owner wakes up:
+**never ring the PC or the phone** (no AskUserQuestion, no push: P16); Spotify may be restarted without asking (P17); stop when Phase A is finished, **do not start Phase B** (P18).
+Anything that needs the owner goes into this section as a question for the morning.
+
 **As of 2026-12-11 ~02:15, A15 half done, paused by the owner ("finish that refine.. and stop for now"):**
 - ✅ A15 part 1 pushed: exact Phase B contracts in I-003/I-004/I-005/I-006/I-007 ("Phase B contract" sections), ADR-0016 (adapters seam + fakes), ADR-0017 (window fonts), ADR-0018 (Spotify hooks from recorded fixtures), `docs/reference/engine-api.md` with a test that keeps it in step with the code.
 - ▶ **A15 part 2 waits for the owner's go-ahead:** rewrite §5 below to the ADR-0014 order (I-006 M2 → I-003 M3 → I-004 M4 → I-007 M5 → I-005 M6 `v1.0.0`), README status, run `npm run coverage` and check every Phase A exit-gate item with evidence, then set this section to "Phase B ready". Not Phase B ready yet.
