@@ -21,19 +21,20 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  release:
-    runs-on: windows-latest
-    timeout-minutes: 60
+  version:
+    name: Decide the version
+    runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.version.outputs.release }}
+      version: ${{ steps.version.outputs.version }}
+      notes: ${{ steps.version.outputs.notes }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # the version rule reads the tags and the commits since the last one
-
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          cache: npm
-
       - name: Decide the version
         id: version
         shell: bash
@@ -53,36 +54,35 @@ jobs:
             echo 'NOTES_END'
           } >> "$GITHUB_OUTPUT"
 
-      - name: Nothing to release
-        if: steps.version.outputs.release != 'true'
-        shell: bash
-        run: echo "These commits are only docs, tests or chores, so no new version is made."
+  # Every test level, in parallel jobs (ci.yml). Runs on every push, release or not.
+  ci:
+    name: CI
+    uses: ./.github/workflows/ci.yml
 
-      - name: Install dependencies
-        if: steps.version.outputs.release == 'true'
-        run: npm ci
-
-      - uses: dtolnay/rust-toolchain@stable
-        if: steps.version.outputs.release == 'true'
-
-      - uses: Swatinem/rust-cache@v2
-        if: steps.version.outputs.release == 'true'
+  release:
+    name: Build, sign and publish
+    needs: [version, ci]
+    if: needs.version.outputs.release == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          workspaces: |
-            src-tauri
-            tests/fixtures/fake-spicetify
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
 
-      # The gate: lint, formatting, types, unit + integration tests, clippy, Rust tests. A red result stops here.
-      - name: Check
-        if: steps.version.outputs.release == 'true'
-        run: npm run check
-
-      # After the check on purpose: the check wants the config file exactly as it is in git (formatting included).
+      # The tests already ran in the CI jobs above, on this same commit. The version is stamped only now, into this build's copy
+      # of the config (it is never committed).
       - name: Put the version into the build
-        if: steps.version.outputs.release == 'true'
         shell: bash
         env:
-          VERSION: ${{ steps.version.outputs.version }}
+          VERSION: ${{ needs.version.outputs.version }}
         run: |
           node -e "
             const fs = require('fs');
@@ -94,16 +94,15 @@ jobs:
           grep '"version"' src-tauri/tauri.conf.json
 
       - name: Build, sign and publish the release
-        if: steps.version.outputs.release == 'true'
         uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
-          tagName: v${{ steps.version.outputs.version }}
-          releaseName: Theme Studio v${{ steps.version.outputs.version }}
-          releaseBody: ${{ steps.version.outputs.notes }}
+          tagName: v${{ needs.version.outputs.version }}
+          releaseName: Theme Studio v${{ needs.version.outputs.version }}
+          releaseBody: ${{ needs.version.outputs.notes }}
           releaseDraft: false
           prerelease: false
           uploadUpdaterJson: true
@@ -111,11 +110,10 @@ jobs:
 
       # A release the app cannot update from is worse than none: fail loudly when a file the updater needs is missing.
       - name: Check the release has everything the app needs
-        if: steps.version.outputs.release == 'true'
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: v${{ steps.version.outputs.version }}
+          TAG: v${{ needs.version.outputs.version }}
         run: |
           gh release view "$TAG" --json assets --jq '.assets[].name' | tee assets.txt
           grep -q 'setup.exe$' assets.txt || { echo "the installer is missing"; exit 1; }
