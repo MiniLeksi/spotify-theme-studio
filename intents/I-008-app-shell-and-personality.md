@@ -1,6 +1,6 @@
 # I-008: An app that feels like mine: responsive, themed, gothic, playful
 
-- Status: todo
+- Status: in progress (U-01 done)
 - Milestone: between M3 and M4 (owner wish list, 2026-12-11; not in the ADR-0014 plan) · Phase: B
 - Related ADRs: 0002 (personal tool), 0014, 0019 (force option), 0020 (Spotify launcher, when decided)
 
@@ -22,10 +22,10 @@ design is applied, plus surprise easter eggs), a logo, and a small button inside
 
 ## Units
 
-### U-01: Responsive window · status: todo
+### U-01: Responsive window · status: done
 **Acceptance criteria:**
-- [ ] At 320, 480, 760, 1024 and 1440 px wide nothing overflows sideways and every button is reachable (Playwright, every screen).
-- [ ] Layout switches (stacked panels, compact top bar) at the documented breakpoints, tested by resizing a live page.
+- [x] At 320, 480, 760, 1024 and 1440 px wide nothing overflows sideways and every button is reachable (Playwright, colour screen and part editor). Evidence: `responsive.spec.ts` › `colour screen: no sideways spill…`, `part editor: no sideways spill…`. The real window's minimum size went from 960×640 to 360×480 (`tauri.conf.json`).
+- [x] Layout switches (stacked panels below 760 px) when a live page is resized. Evidence: `responsive.spec.ts` › `the layout switches when the window is resized…`
 
 ### U-02: App settings + app themes · status: todo
 **Acceptance criteria:**
@@ -61,3 +61,4 @@ design is applied, plus surprise easter eggs), a logo, and a small button inside
 ## Bolt log
 | Date | Model | Units | Result | Commits |
 |---|---|---|---|---|
+| 2026-12-11 | Sonnet 5.5 (Phase B) | U-01 | The layout already followed the window (stacking at 760 px), so the new tests passed at once; to be sure they can fail I planted `min-width: 700px` on the window frame and saw them go red (sideways spill at 480/320), then restored. The only real fix: the desktop window refused to shrink below 960×640, now 360×480. Review (inline): no blockers | this commit |

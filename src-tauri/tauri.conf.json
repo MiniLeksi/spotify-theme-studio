@@ -16,8 +16,8 @@
         "title": "Theme Studio",
         "width": 1280,
         "height": 820,
-        "minWidth": 960,
-        "minHeight": 640,
+        "minWidth": 360,
+        "minHeight": 480,
         "resizable": true,
         "fullscreen": false
       }

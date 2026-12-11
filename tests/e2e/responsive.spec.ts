@@ -1,0 +1,84 @@
+import { expect, test, type Page } from '@playwright/test';
+
+/**
+ * Responsive window (I-008 U-01): drag the window from phone-narrow to full-screen and nothing may spill
+ * sideways or hide a button. The page is resized live (not reloaded) so the layout has to follow the window.
+ */
+const WIDTHS = [320, 480, 760, 1024, 1440] as const;
+
+/** Buttons and inputs the owner can click that stick out of the window (left < 0 or right > width), skipping ones scrolled inside a clipping box. */
+async function unreachable(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const width = document.documentElement.clientWidth;
+    const bad: string[] = [];
+    for (const el of document.querySelectorAll<HTMLElement>('button, input, select, a[href]')) {
+      const box = el.getBoundingClientRect();
+      if (box.width === 0 || box.height === 0) continue;
+      // Inside a horizontally scrolling strip (the chips, the fonts list) is fine: the owner scrolls it.
+      let scroller: HTMLElement | null = el.parentElement;
+      let scrolls = false;
+      while (scroller) {
+        const overflowX = getComputedStyle(scroller).overflowX;
+        if ((overflowX === 'auto' || overflowX === 'scroll') && scroller.scrollWidth > scroller.clientWidth)
+          scrolls = true;
+        scroller = scroller.parentElement;
+      }
+      if (scrolls) continue;
+      if (box.left < -0.5 || box.right > width + 0.5) {
+        bad.push(
+          `${el.tagName.toLowerCase()} "${(el.getAttribute('aria-label') ?? el.textContent).trim().slice(0, 30)}" ${String(Math.round(box.left))}..${String(Math.round(box.right))} of ${String(width)}`,
+        );
+      }
+    }
+    return bad;
+  });
+}
+
+async function sideways(page: Page): Promise<number> {
+  return page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+}
+
+test('colour screen: no sideways spill and every button reachable from 320 to 1440 px, resized live', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await page.goto('/');
+  await expect(page.getByText('Spicetify 2.46.7')).toBeVisible();
+  for (const width of [...WIDTHS].reverse().concat([...WIDTHS])) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(await sideways(page), `sideways spill at ${String(width)}`).toBeLessThanOrEqual(0);
+    expect(await unreachable(page), `unreachable controls at ${String(width)}`).toEqual([]);
+  }
+});
+
+test('part editor: no sideways spill and every button reachable from 320 to 1440 px', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Part editor' }).click();
+  await page.getByRole('radio', { name: 'Song titles' }).check();
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(await sideways(page), `sideways spill at ${String(width)}`).toBeLessThanOrEqual(0);
+    expect(await unreachable(page), `unreachable controls at ${String(width)}`).toEqual([]);
+  }
+});
+
+test('the layout switches when the window is resized: two columns when wide, stacked when narrow', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await page.goto('/');
+  const columns = () =>
+    page.locator('.bench').evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length);
+  expect(await columns()).toBe(2);
+  await page.setViewportSize({ width: 480, height: 800 });
+  expect(await columns()).toBe(1);
+  await page.setViewportSize({ width: 1440, height: 800 });
+  expect(await columns()).toBe(2);
+});
+
+test('the window can be dragged down to a phone width (the app asks for no larger minimum)', async ({ page }) => {
+  await page.goto('/');
+  const min = await page.evaluate(() =>
+    parseInt(getComputedStyle(document.querySelector('.desk') as Element).minWidth, 10),
+  );
+  expect(min).toBeLessThanOrEqual(320);
+});
