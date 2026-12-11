@@ -67,11 +67,34 @@ export function readableClarity(colours: Colours, look: MenuLook): number {
 }
 
 /**
- * The CSS (section 8 of the generated `user.css`) for a design's menu look; empty for Normal, so designs without the
- * setting render exactly as before. The clarity is first made readable (rule C7).
+ * Every kind of pop-up surface Spotify 1.3.13 draws, as CSS selectors: the right-click and three-dots menus, sub-menus
+ * and pop-overs (the playlist picker under "Add to playlist", the device picker, the bell), drop-down lists, and the
+ * search box's drop-down (its visible box is the child of the listbox, hence `> *`). Found in Spotify's own interface
+ * code (recorded 2026-12-11); hover tooltips are deliberately not here (see the regression test).
+ */
+export const GLASS_SURFACES: readonly string[] = [
+  '[data-encore-id="menu"]',
+  '[data-encore-id="popover"]',
+  '[data-encore-id="dropdownList"]',
+  '[data-encore-id="paginationDropdownList"]',
+  '.main-contextMenu-menu',
+  '[role="menu"]',
+  '#search-dropdown > *',
+  '#recent-searches-dropdown-traits > *',
+];
+
+/** A menu drawn inside a pop-up: the pop-up is the glass, so the menu in it stays clear (two layers would look dark). */
+const NESTED_MENUS = ['[data-encore-id="menu"]', '[role="menu"]', '.main-contextMenu-menu'].map(
+  (menu) => `[data-encore-id="popover"] ${menu}`,
+);
+
+/**
+ * The `user.css` section for the glass menus (section 7b); empty for Normal, so a design without the setting renders
+ * exactly as before. The menu colour is made see-through by the readable amount (rule C7), then either blurred (frosted)
+ * or washed with the accent colour (tinted).
  *
  * @example
- * renderMenuCss(theme.colours, { style: 'frosted', clarity: 0.45, blur: 14 }); // '/* 7b. Glass menus … *\/ …'
+ * renderMenuCss(colours, { style: 'frosted', clarity: 0.45, blur: 14 }); // '/* 7b. Glass menus … *\/ …'
  */
 export function renderMenuCss(colours: Colours, look: MenuLook): string {
   if (look.style === 'normal') return '';
@@ -85,14 +108,15 @@ export function renderMenuCss(colours: Colours, look: MenuLook): string {
         : '';
   return `
 /* 7b. Glass menus (I-013, ADR-0021): ${look.style === 'frosted' ? 'frosted glass' : 'tinted'}. The menu colour at ${String(Math.round(opacity * 100))} % opacity so what is behind shows through
-      (made more opaque if needed to keep the text readable, rule C7). Spotify draws these menus with either hook. */
-[data-encore-id="menu"],
-.main-contextMenu-menu {
+      (made more opaque if needed to keep the text readable, rule C7). Applies to every pop-up Spotify draws. */
+${GLASS_SURFACES.join(',\n')} {
   background-color: rgba(var(--spice-rgb-main-elevated), ${String(opacity)}) !important;${effect}
 }
-.main-contextMenu-tippy,
-.main-contextMenu-tippyWrapper {
+${NESTED_MENUS.join(',\n')} {
   background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
 }
 `;
 }

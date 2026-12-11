@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { render as renderTheme } from './render.testkit';
 import { renderSpicetifyTheme } from './render';
+import { renderMenuCss } from './menus';
 import { PANEL_ALPHA, VIGNETTE_ALPHA } from './wallpaper';
 import { schemeFromSeed } from './scheme';
 import type { FontRef, Theme } from './theme';
@@ -509,9 +510,9 @@ describe('glass menus in user.css (I-013, ADR-0021)', () => {
     const glass = css({ menus: { style: 'frosted', clarity: 0.45, blur: 14 } });
     expect(glass).toContain('/* 7b. Glass menus');
     expect(glass).toContain('backdrop-filter: blur(14px)');
-    expect(glass.replace(/\n\/\* 7b\. Glass menus[\s\S]*?\n\}\n\.main-contextMenu-tippy,[\s\S]*?\n\}\n/, '')).toBe(
-      plain,
-    );
+    expect(
+      glass.replace(renderMenuCss(spotifyGreen().colours, { style: 'frosted', clarity: 0.45, blur: 14 }), ''),
+    ).toBe(plain);
   });
 
   it('the glass section comes after the wallpaper and before the part styles, so the owner’s own menu colour (a part) still wins', () => {

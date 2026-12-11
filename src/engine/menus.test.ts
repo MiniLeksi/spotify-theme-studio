@@ -1,7 +1,7 @@
 // Glass menus (I-013, ADR-0021): the CSS for the owner's two see-through looks and the rule that keeps menu text readable.
 import { describe, expect, it } from 'vitest';
 import { contrastRatio } from './contrast';
-import { MENU_DEFAULTS, readableClarity, renderMenuCss, type MenuLook } from './menus';
+import { GLASS_SURFACES, MENU_DEFAULTS, readableClarity, renderMenuCss, type MenuLook } from './menus';
 import { TEMPLATES } from './templates';
 
 const base = (TEMPLATES[0] as (typeof TEMPLATES)[number]).colours;
@@ -37,8 +37,31 @@ describe('renderMenuCss', () => {
     expect(css).toMatch(/rgba\(var\(--spice-rgb-main-elevated\), 0\.65\)/);
   });
 
-  it('keeps the pop-up wrapper around the menu see-through too', () => {
-    expect(renderMenuCss(base, frosted)).toContain('.main-contextMenu-tippy');
+  it('covers every kind of pop-up Spotify draws, so the look is the same everywhere (owner, 2026-12-11)', () => {
+    const css = renderMenuCss(base, frosted);
+    for (const hook of GLASS_SURFACES) expect(css, hook).toContain(hook);
+    // The ones the owner saw left solid: the playlist picker under "Add to playlist" (a popover) and the search box's drop-down.
+    expect(GLASS_SURFACES).toContain('[data-encore-id="popover"]');
+    expect(GLASS_SURFACES).toContain('#search-dropdown > *');
+    expect(GLASS_SURFACES).toContain('#recent-searches-dropdown-traits > *');
+    // Other menu-like things: drop-down lists, the app menu and select lists.
+    expect(GLASS_SURFACES).toContain('[data-encore-id="dropdownList"]');
+    expect(GLASS_SURFACES).toContain('[role="menu"]');
+  });
+
+  it('does not paint a menu inside a pop-up twice (the pop-up is the glass, the menu in it is clear)', () => {
+    const css = renderMenuCss(base, frosted);
+    expect(css).toMatch(
+      /\[data-encore-id="popover"\] \[data-encore-id="menu"\][^{]*\{[^}]*background: transparent !important/,
+    );
+    expect(css).toMatch(
+      /\[data-encore-id="popover"\] \[data-encore-id="menu"\][^{]*\{[^}]*backdrop-filter: none !important/,
+    );
+  });
+
+  it('regression: hover tooltips (.main-contextMenu-tippy) keep their own solid background', () => {
+    // Spotify's tooltip box carries this class; making it clear left tooltip text floating over the page.
+    for (const look of [frosted, tinted]) expect(renderMenuCss(base, look)).not.toContain('.main-contextMenu-tippy');
   });
 
   it('never makes a menu more see-through than the readable limit, whatever the file asks for', () => {

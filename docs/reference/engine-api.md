@@ -216,7 +216,8 @@ const parsed = parseTheme(JSON.parse(json));                  // ok, or the list
 | `MENU_CLARITY_MAX` | const | `0.85` | The menu colour is always at least 15 % opaque |
 | `MENU_BLUR_MAX` | const | `40` | px |
 | `readableClarity` | function | `readableClarity(colours: Colours, look: MenuLook): number` | Rule C7: the clearest the look may be while text (7:1) and secondary text (4.5:1) stay readable over every colour the design can show behind the menu; never more than asked; 0 for Normal |
-| `renderMenuCss` | function | `renderMenuCss(colours: Colours, look: MenuLook): string` | Section 7b of `user.css`; empty for Normal. Used by `renderSpicetifyTheme` |
+| `GLASS_SURFACES` | const | `readonly string[]` of CSS selectors | Every pop-up Spotify draws: menus, sub-menus and pop-overs (the playlist picker, device picker), drop-down lists, the search box's drop-down. Hover tooltips are deliberately not in it |
+| `renderMenuCss` | function | `renderMenuCss(colours: Colours, look: MenuLook): string` | Section 7b of `user.css`: `GLASS_SURFACES` made see-through (+ blur or tint); a menu inside a pop-up is left clear so it is not painted twice; empty for Normal. Used by `renderSpicetifyTheme` |
 
 ### `src/engine/mix.ts`
 | Export | Kind | Signature | Notes |

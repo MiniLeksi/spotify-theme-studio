@@ -16,7 +16,7 @@
 4. **Try Tinted.** Click **Tinted**.
    *You see:* only the **See-through** slider (no blur), and the menu is washed with your design's accent colour.
 
-5. **Apply.** Click **Apply** (Spotify restarts; Theme Studio asks first). Then click the three dots on a song or right-click a song.
-   *You see:* the menu in Spotify looks like the look-alike. **Normal** brings the solid menu back.
+5. **Apply.** Click **Apply** (Spotify restarts; Theme Studio asks first). Then click the three dots on a song, right-click a song, open **Add to playlist** from that menu, and click into the search box.
+   *You see:* every one of those pop-ups (the menu, the playlist list that opens beside it, the Recent searches list, the sort and device lists) looks like the look-alike. Hover hints (tooltips) stay solid. **Normal** brings the solid menu back.
 
 The choice is part of your design: **My designs → Save** keeps it, and **Edit** brings it back.
