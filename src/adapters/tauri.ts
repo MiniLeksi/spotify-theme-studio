@@ -10,6 +10,7 @@ import {
   type AppError,
   type Environment,
   type GoogleFontHit,
+  type LastApply,
   type StoredDesign,
 } from './types';
 
@@ -51,6 +52,11 @@ export const tauriAdapters: Adapters = {
     const written = await call<null>('write_theme_files', { id, colorIni: files.colorIni, userCss: files.userCss });
     if (!written.ok) return written;
     return mapVoid(await call<null>('spicetify_apply', { id }));
+  },
+  readLastApply: async () => {
+    const read = await call<(LastApply & { appliedAt?: number }) | null>('read_last_apply');
+    if (!read.ok || read.value === null) return read.ok ? ok(null) : read;
+    return ok({ id: read.value.id, spotifyVersion: read.value.spotifyVersion });
   },
   restoreSpotify: async () => mapVoid(await call<null>('spicetify_restore')),
   saveDesign: async (id, json) => mapVoid(await call<null>('save_theme', { id, json })),

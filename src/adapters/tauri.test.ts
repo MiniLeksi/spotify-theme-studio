@@ -60,6 +60,17 @@ describe('tauriAdapters', () => {
     ]);
   });
 
+  it('readLastApply asks for the note and passes it on, nothing yet being null', async () => {
+    mockedInvoke.mockResolvedValueOnce({ id: 'ocean-3f2a', spotifyVersion: '1.3.13', appliedAt: 5 });
+    expect(await tauriAdapters.readLastApply()).toEqual({
+      ok: true,
+      value: { id: 'ocean-3f2a', spotifyVersion: '1.3.13' },
+    });
+    mockedInvoke.mockResolvedValueOnce(null);
+    expect(await tauriAdapters.readLastApply()).toEqual({ ok: true, value: null });
+    expect(mockedInvoke.mock.calls.at(-1)).toEqual(['read_last_apply', undefined]);
+  });
+
   it('never throws: every failure arrives as a Result', async () => {
     mockedInvoke.mockRejectedValue(new Error('IPC bridge gone'));
     for (const run of [
@@ -68,6 +79,7 @@ describe('tauriAdapters', () => {
       () => tauriAdapters.saveDesign('ocean-3f2a', '{}'),
       () => tauriAdapters.listDesigns(),
       () => tauriAdapters.deleteDesign('ocean-3f2a'),
+      () => tauriAdapters.readLastApply(),
     ]) {
       expect(await run()).toEqual({ ok: false, error: { kind: 'unknown', detail: 'IPC bridge gone' } });
     }

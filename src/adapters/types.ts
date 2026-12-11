@@ -46,12 +46,20 @@ export interface GoogleFontHit {
   weights: number[];
 }
 
+/** The last finished apply: which design, and the Spotify version it was applied to (null when unknown). */
+export interface LastApply {
+  id: string;
+  spotifyVersion: string | null;
+}
+
 /** Everything the UI can ask of the PC. Every method resolves (never rejects) with a `Result`. */
 export interface Adapters {
   /** Which Spotify is installed, and the Spotify and Spicetify versions. */
   detectEnvironment(): Promise<Result<Environment, AppError>>;
   /** Writes the rendered files into Spicetify's theme folder, then applies design `id`. Spotify restarts. */
   applyTheme(id: string, files: SpicetifyFiles): Promise<Result<void, AppError>>;
+  /** The last finished apply, or null when nothing was applied yet. A new Spotify version means an update wiped it. */
+  readLastApply(): Promise<Result<LastApply | null, AppError>>;
   /** Puts Spotify back to normal. Spotify restarts. */
   restoreSpotify(): Promise<Result<void, AppError>>;
   /** Saves a design's file text (from `serialiseTheme`) under its id. */

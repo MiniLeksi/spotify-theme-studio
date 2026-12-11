@@ -239,7 +239,8 @@ const parsed = parseTheme(JSON.parse(json));                  // ok, or the list
 | `Environment` | interface | `{ spotify: 'desktop' \| 'store' \| 'missing'; spotifyVersion: string \| null; spicetifyVersion: string \| null }` | |
 | `StoredDesign` | interface | `{ id: string; json: string }` | |
 | `GoogleFontHit` | interface | `{ family: string; category: string; weights: number[] }` | One Google Fonts search result (I-006 U-04) |
-| `Adapters` | interface | `detectEnvironment()`, `applyTheme(id, files)`, `restoreSpotify()`, `saveDesign(id, json)`, `listDesigns()`, `deleteDesign(id)`, `listWindowsFonts()`, `searchGoogleFonts(query)`, `downloadGoogleFont(family, weights)`, `readAsset(path)`, `saveImage(jpegBase64)`; each `Promise<Result<…, AppError>>` | Rust commands: `detect_environment`, `write_theme_files` + `spicetify_apply`, `spicetify_restore`, `save_theme`, `list_themes`, `delete_theme`, `list_windows_fonts`, `search_google_fonts`, `download_google_font`, `read_asset`, `save_image` |
+| `LastApply` | interface | `{ id: string; spotifyVersion: string \| null }` | The last finished apply (I-005 U-01); Rust note `%APPDATA%\ThemeStudio\last-apply.json` |
+| `Adapters` | interface | `detectEnvironment()`, `applyTheme(id, files)`, `readLastApply()`, `restoreSpotify()`, `saveDesign(id, json)`, `listDesigns()`, `deleteDesign(id)`, `listWindowsFonts()`, `searchGoogleFonts(query)`, `downloadGoogleFont(family, weights)`, `readAsset(path)`, `saveImage(jpegBase64)`; each `Promise<Result<…, AppError>>` | Rust commands: `detect_environment`, `write_theme_files` + `spicetify_apply` (also writes the last-apply note), `read_last_apply`, `spicetify_restore`, `save_theme`, `list_themes`, `delete_theme`, `list_windows_fonts`, `search_google_fonts`, `download_google_font`, `read_asset`, `save_image` |
 
 ### `src/adapters/tauri.ts`
 | Export | Kind | Signature | Notes |

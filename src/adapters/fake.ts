@@ -4,12 +4,13 @@
 import type { SpicetifyFiles } from '../engine/render';
 import { err, ok, type Result } from '../engine/result';
 import type { FontRef } from '../engine/theme';
-import type { Adapters, AppError, Environment, GoogleFontHit, StoredDesign } from './types';
+import type { Adapters, AppError, Environment, GoogleFontHit, LastApply, StoredDesign } from './types';
 
 /** One request the UI made, in order. */
 export type FakeCall =
   | { method: 'detectEnvironment' }
   | { method: 'applyTheme'; id: string; files: SpicetifyFiles }
+  | { method: 'readLastApply' }
   | { method: 'restoreSpotify' }
   | { method: 'saveDesign'; id: string; json: string }
   | { method: 'listDesigns' }
@@ -72,7 +73,11 @@ function fakeHash(text: string): string {
  * const fake = createFakeAdapters();
  * fake.fail('applyTheme', { kind: 'apply-failed', detail: 'error: Spotify version not supported' });
  */
-export function createFakeAdapters(environment: Environment = HEALTHY_ENVIRONMENT): FakeAdapters {
+export function createFakeAdapters(
+  environment: Environment = HEALTHY_ENVIRONMENT,
+  startLastApply: LastApply | null = null,
+): FakeAdapters {
+  let lastApply = startLastApply;
   const calls: FakeCall[] = [];
   const failures = new Map<FakeCall['method'], AppError>();
   const designs = new Map<string, string>();
@@ -86,7 +91,11 @@ export function createFakeAdapters(environment: Environment = HEALTHY_ENVIRONMEN
     fail: (method, error) => failures.set(method, error),
     succeed: (method) => failures.delete(method),
     detectEnvironment: () => answer({ method: 'detectEnvironment' }, () => environment),
-    applyTheme: (id, files) => answer({ method: 'applyTheme', id, files }, () => undefined),
+    applyTheme: (id, files) =>
+      answer({ method: 'applyTheme', id, files }, () => {
+        lastApply = { id, spotifyVersion: environment.spotifyVersion };
+      }),
+    readLastApply: () => answer({ method: 'readLastApply' }, () => lastApply),
     restoreSpotify: () => answer({ method: 'restoreSpotify' }, () => undefined),
     saveDesign: (id, json) => answer({ method: 'saveDesign', id, json }, () => void designs.set(id, json)),
     listDesigns: () =>

@@ -232,6 +232,15 @@ export const WELCOME_TEXT = {
   skip: 'Click anywhere to skip',
 } as const;
 
+/** The "Spotify updated" banner (I-005 U-01). */
+export const UPDATED_TEXT = {
+  title: 'Spotify updated itself, so your design is gone.',
+  why: 'Spotify updates wipe Spicetify’s changes. Putting your design back takes one click.',
+  reapply: 'Re-apply my design',
+  noDesign: 'Pick a design and press Apply to put it back.',
+  dismiss: 'Hide this',
+} as const;
+
 /** The Home page's words (I-009 U-01). */
 export const HOME_TEXT = {
   nav: 'Home',

@@ -4,7 +4,7 @@
 use crate::error::{AppError, ErrorKind};
 use crate::files::write_atomic;
 use crate::places::{Places, check_design_id};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::fs;
 
 /// One saved design as stored: its id (the file name) and the file's text.
@@ -83,6 +83,45 @@ pub fn write_theme_files(
     let dir = places.spicetify_theme_dir();
     write_atomic(&dir.join("color.ini"), color_ini.as_bytes())?;
     write_atomic(&dir.join("user.css"), user_css.as_bytes())
+}
+
+/// What was applied last and on which Spotify, so the app can notice when Spotify updated itself (an update wipes
+/// Spicetify's changes). Stored in `%APPDATA%\ThemeStudio\last-apply.json`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LastApply {
+    pub id: String,
+    pub spotify_version: Option<String>,
+    /// Seconds since 1970 when the apply finished.
+    pub applied_at: u64,
+}
+
+/// Remembers a finished apply. `now` is passed in so a test can fix the time.
+pub fn record_last_apply(
+    places: &Places,
+    id: &str,
+    spotify_version: Option<&str>,
+    now: u64,
+) -> Result<(), AppError> {
+    check_design_id(id)?;
+    let record = LastApply {
+        id: id.to_owned(),
+        spotify_version: spotify_version.map(str::to_owned),
+        applied_at: now,
+    };
+    let json = serde_json::to_string(&record)
+        .map_err(|e| AppError::new(ErrorKind::Unknown, format!("last-apply: {e}")))?;
+    write_atomic(&places.last_apply_file(), json.as_bytes())
+}
+
+/// The last apply, or `None` when there was none or the file is damaged (a damaged note must never stop the app).
+pub fn read_last_apply(places: &Places) -> Result<Option<LastApply>, AppError> {
+    let path = places.last_apply_file();
+    match fs::read_to_string(&path) {
+        Ok(text) => Ok(serde_json::from_str(&text).ok()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(AppError::file(&path, &e)),
+    }
 }
 
 #[cfg(test)]
@@ -183,6 +222,39 @@ mod tests {
             fs::read_to_string(theme.join("user.css")).unwrap(),
             "body{}"
         );
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn remembers_the_last_apply_and_its_spotify_version() {
+        let (p, dir) = places("last-apply");
+        assert_eq!(read_last_apply(&p).unwrap(), None);
+        record_last_apply(&p, "ocean-3f2a", Some("1.3.13"), 1_700_000_000).unwrap();
+        record_last_apply(&p, "amber-0001", None, 1_700_000_050).unwrap();
+        assert_eq!(
+            read_last_apply(&p).unwrap(),
+            Some(LastApply {
+                id: "amber-0001".into(),
+                spotify_version: None,
+                applied_at: 1_700_000_050
+            })
+        );
+        let json: serde_json::Value = serde_json::from_str(
+            &fs::read_to_string(dir.join("ThemeStudio").join("last-apply.json")).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(json["id"], "amber-0001");
+        assert!(json["spotifyVersion"].is_null());
+        assert!(record_last_apply(&p, "../x", None, 0).is_err());
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn regression_a_damaged_last_apply_note_reads_as_none() {
+        let (p, dir) = places("last-apply-damaged");
+        fs::create_dir_all(dir.join("ThemeStudio")).unwrap();
+        fs::write(dir.join("ThemeStudio").join("last-apply.json"), "{oops").unwrap();
+        assert_eq!(read_last_apply(&p).unwrap(), None);
         fs::remove_dir_all(dir).unwrap();
     }
 

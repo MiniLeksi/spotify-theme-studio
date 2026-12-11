@@ -50,6 +50,7 @@ pub fn run() {
             commands::write_theme_files,
             commands::spicetify_apply,
             commands::spicetify_restore,
+            commands::read_last_apply,
             commands::save_theme,
             commands::list_themes,
             commands::delete_theme,

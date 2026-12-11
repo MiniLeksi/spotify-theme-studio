@@ -63,6 +63,11 @@ impl Places {
         self.app_dir().join("themes")
     }
 
+    /// The note of the last finished apply (which design, on which Spotify version).
+    pub fn last_apply_file(&self) -> PathBuf {
+        self.app_dir().join("last-apply.json")
+    }
+
     /// Spicetify's folder for our theme (`%APPDATA%\spicetify\Themes\ThemeStudio`), observed with `spicetify path userdata`.
     pub fn spicetify_theme_dir(&self) -> PathBuf {
         self.roaming

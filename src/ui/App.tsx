@@ -2,7 +2,7 @@
 // Apply. Templates and Photo are shown as coming soon. Everything the owner reads comes from messages.ts.
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import type { Adapters, AppError, Environment, WindowControls } from '../adapters';
+import type { Adapters, AppError, Environment, LastApply, WindowControls } from '../adapters';
 import { labelOn } from '../engine/contrast';
 import { usedFonts } from '../engine/fonts';
 import { PARTS, type PartId } from '../engine/parts';
@@ -14,6 +14,7 @@ import { normaliseHex, oneColourDesign, START_CHOICE, withParts, type OneColourC
 import {
   APP_TITLE,
   ERROR_MESSAGES,
+  UPDATED_TEXT,
   COMPARE_TEXT,
   DESIGNS_TEXT,
   HOME_TEXT,
@@ -108,6 +109,8 @@ export function App({
   const [hexText, setHexText] = useState(START_CHOICE.seed.slice(1));
   const [environment, setEnvironment] = useState<EnvironmentState>({ state: 'checking' });
   const [apply, setApply] = useState<Apply>({ state: 'idle' });
+  const [lastApply, setLastApply] = useState<LastApply | null>(null);
+  const [updateHidden, setUpdateHidden] = useState(false);
   const [view, setView] = useState<View>(start);
   const [saved, setSaved] = useState<SavedEntry[]>([]);
   const [savedFailed, setSavedFailed] = useState(false);
@@ -193,6 +196,18 @@ export function App({
       live = false;
     };
   }, [adapters]);
+
+  // Which design was applied on which Spotify version: read at the start and again after every finished apply.
+  useEffect(() => {
+    if (apply.state === 'applying') return;
+    let live = true;
+    void adapters.readLastApply().then((result) => {
+      if (live && result.ok) setLastApply(result.value);
+    });
+    return () => {
+      live = false;
+    };
+  }, [adapters, apply.state]);
 
   // The app's own look: set on <html> so the page background follows too, and remembered for the next start.
   useEffect(() => {
@@ -282,6 +297,13 @@ export function App({
 
   const lines = environment.state === 'known' ? statusLines(environment.environment) : null;
   const ready = lines !== null && lines.every((line) => line.ready);
+  // An update wipes Spicetify's changes: a Spotify version other than the one the last apply was made on means they are gone.
+  const spotifyUpdated =
+    !updateHidden &&
+    environment.state === 'known' &&
+    lastApply?.spotifyVersion != null &&
+    environment.environment.spotifyVersion !== null &&
+    environment.environment.spotifyVersion !== lastApply.spotifyVersion;
 
   function pickColour(seed: string) {
     surprise();
@@ -370,6 +392,7 @@ export function App({
     const entry = saved.find((e) => e.id === id);
     return entry !== undefined && 'theme' in entry ? entry.theme : undefined;
   };
+  const reapplyTheme = lastApply === null ? undefined : (savedTheme(lastApply.id) ?? last);
 
   async function saveCurrent(name: string): Promise<{ ok: true; name: string } | { ok: false }> {
     const now = new Date().toISOString();
@@ -504,6 +527,33 @@ export function App({
         />
       )}
       <style>{previewFontFaces(fonts, fontFiles)}</style>
+      {spotifyUpdated && (
+        <div className="update-banner" role="status">
+          <div>
+            <strong>{UPDATED_TEXT.title}</strong> {UPDATED_TEXT.why}
+            {reapplyTheme === undefined && <> {UPDATED_TEXT.noDesign}</>}
+          </div>
+          {reapplyTheme !== undefined && (
+            <button
+              type="button"
+              className="small"
+              disabled={!ready || apply.state === 'applying'}
+              onClick={() => void applyTheme(reapplyTheme)}
+            >
+              {UPDATED_TEXT.reapply}
+            </button>
+          )}
+          <button
+            type="button"
+            className="small"
+            onClick={() => {
+              setUpdateHidden(true);
+            }}
+          >
+            {UPDATED_TEXT.dismiss}
+          </button>
+        </div>
+      )}
       <header className="strip strip-top">
         <span className="led" aria-hidden="true" />
         <h1 className="logo">{APP_TITLE}</h1>

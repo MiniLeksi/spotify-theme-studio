@@ -1914,3 +1914,18 @@ button {
     width: 36px;
   }
 }
+
+/* "Spotify updated" banner (I-005 U-01): impossible to miss, but calm. */
+.update-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  background: var(--seed);
+  color: var(--on-seed);
+}
+
+.update-banner > div {
+  flex: 1 1 280px;
+}

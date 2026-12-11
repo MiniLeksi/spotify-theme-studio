@@ -32,7 +32,24 @@ pub fn write_theme_files(id: String, color_ini: String, user_css: String) -> Res
 /// Makes design `id` Spotify's theme. Spotify restarts.
 #[tauri::command(async)]
 pub fn spicetify_apply(id: String) -> Result<(), AppError> {
-    spicetify(&places()?).apply(&id)
+    let places = places()?;
+    let spicetify = spicetify(&places);
+    spicetify.apply(&id)?;
+    // Remember which Spotify this was applied to. Failing to write the note must not turn a finished apply into an error.
+    let version = environment::spotify_version(&places);
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs());
+    if let Err(error) = store::record_last_apply(&places, &id, version.as_deref(), now) {
+        log::warn!("last-apply note not written: {}", error.detail);
+    }
+    Ok(())
+}
+
+/// Which design was applied last and on which Spotify version, or nothing yet.
+#[tauri::command(async)]
+pub fn read_last_apply() -> Result<Option<store::LastApply>, AppError> {
+    store::read_last_apply(&places()?)
 }
 
 /// Puts Spotify back to normal. Spotify restarts.

@@ -25,6 +25,15 @@ describe('adapters', () => {
     expect(result).toEqual({ ok: true, value: { ...HEALTHY_ENVIRONMENT, spicetifyVersion: null } });
   });
 
+  it('lets a browser journey pretend Spotify updated itself since the last apply', async () => {
+    const pc = adapters({ location: { search: '?pc=spotify-updated' } });
+    const env = await pc.detectEnvironment();
+    const last = await pc.readLastApply();
+    expect(env.ok && last.ok && last.value !== null && last.value.spotifyVersion !== env.value.spotifyVersion).toBe(
+      true,
+    );
+  });
+
   it('works where there is no page address at all', async () => {
     expect((await adapters({}).detectEnvironment()).ok).toBe(true);
   });

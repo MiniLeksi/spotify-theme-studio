@@ -87,6 +87,19 @@ describe('applying a design through the built app', () => {
     });
   });
 
+  it('remembers the last finished apply, and a failed apply does not overwrite it', async () => {
+    rmSync(`${tmp}data\\ThemeStudio\\last-apply.json`, { force: true });
+    expect(await command('read_last_apply')).toEqual({ ok: true, value: null });
+    expect((await command('spicetify_apply', { id: 'system-test-0003' })).ok).toBe(true);
+    expect(await command('read_last_apply')).toEqual({
+      ok: true,
+      value: { id: 'system-test-0003', spotifyVersion: null, appliedAt: expect.any(Number) },
+    });
+    writeFileSync(`${fakeState}\\scenario.json`, JSON.stringify({ commands: { apply: { exit: 1, stderr: 'boom' } } }));
+    expect((await command('spicetify_apply', { id: 'system-test-0004' })).ok).toBe(false);
+    expect(await command('read_last_apply')).toMatchObject({ ok: true, value: { id: 'system-test-0003' } });
+  });
+
   it('restores through spicetify', async () => {
     expect(await command('spicetify_restore')).toEqual({ ok: true, value: null });
     expect(fakeCalls()).toEqual([['restore']]);

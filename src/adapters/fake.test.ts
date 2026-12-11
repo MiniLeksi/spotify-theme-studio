@@ -18,6 +18,18 @@ describe('createFakeAdapters', () => {
     ]);
   });
 
+  it('remembers the last apply with the Spotify version it was applied to', async () => {
+    const fake = createFakeAdapters();
+    expect(await fake.readLastApply()).toEqual({ ok: true, value: null });
+    await fake.applyTheme('ocean-3f2a', files);
+    expect(await fake.readLastApply()).toEqual({
+      ok: true,
+      value: { id: 'ocean-3f2a', spotifyVersion: HEALTHY_ENVIRONMENT.spotifyVersion },
+    });
+    const updated = createFakeAdapters(HEALTHY_ENVIRONMENT, { id: 'amber-0001', spotifyVersion: '1.0.0' });
+    expect(await updated.readLastApply()).toEqual({ ok: true, value: { id: 'amber-0001', spotifyVersion: '1.0.0' } });
+  });
+
   it('keeps saved designs for its lifetime, sorted by id', async () => {
     const fake = createFakeAdapters();
     await fake.saveDesign('ocean-3f2a', '{"n":1}');

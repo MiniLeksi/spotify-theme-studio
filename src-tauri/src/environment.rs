@@ -28,6 +28,13 @@ pub struct Environment {
     pub spicetify_version: Option<String>,
 }
 
+/// Spotify's version from its settings file alone (no process is started), or `None` when it can't be read.
+pub fn spotify_version(places: &Places) -> Option<String> {
+    fs::read_to_string(places.spotify_prefs())
+        .ok()
+        .and_then(|prefs| version_from_prefs(&prefs))
+}
+
 /// Looks at the PC. The Store build wins over the desktop build when both are there, because then Spicetify's changes
 /// don't show (`.claude/skills/spicetify-ops`, "Changes don't show").
 pub fn detect(places: &Places, spicetify: &Spicetify) -> Environment {
@@ -47,9 +54,7 @@ pub fn detect(places: &Places, spicetify: &Spicetify) -> Environment {
     };
     Environment {
         spotify,
-        spotify_version: fs::read_to_string(places.spotify_prefs())
-            .ok()
-            .and_then(|prefs| version_from_prefs(&prefs)),
+        spotify_version: spotify_version(places),
         spicetify_version: spicetify.version().ok().filter(|v| !v.is_empty()),
     }
 }

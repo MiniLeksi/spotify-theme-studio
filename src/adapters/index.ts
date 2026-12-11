@@ -20,6 +20,13 @@ export function insideTauri(scope: object = globalThis): boolean {
 export function adapters(scope: object = globalThis): Adapters {
   if (insideTauri(scope)) return tauriAdapters;
   const search = 'location' in scope ? (scope as { location: { search: string } }).location.search : '';
+  // A PC whose Spotify updated itself after the owner's last apply: the design was applied on the old version.
+  if (new URLSearchParams(search).get('pc') === 'spotify-updated') {
+    return createFakeAdapters(
+      { ...HEALTHY_ENVIRONMENT, spotifyVersion: '1.3.14.3000.gnewer' },
+      { id: 'night-drive-3f2a', spotifyVersion: HEALTHY_ENVIRONMENT.spotifyVersion },
+    );
+  }
   return createFakeAdapters(fakeEnvironment(search));
 }
 
@@ -48,5 +55,5 @@ export function fakeEnvironment(search: string): Environment {
   return pc ?? HEALTHY_ENVIRONMENT;
 }
 
-export type { Adapters, AppError, AppErrorKind, Environment, GoogleFontHit, StoredDesign } from './types';
+export type { Adapters, AppError, AppErrorKind, Environment, GoogleFontHit, LastApply, StoredDesign } from './types';
 export type { WindowControls } from './windowControls';
