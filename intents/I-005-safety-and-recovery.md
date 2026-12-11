@@ -30,11 +30,11 @@ Rules: [ADR-0007](../docs/adr/0007-spicetify-install-manual.md), [ADR-0016](../d
 **Acceptance criteria:**
 - [x] A button in My designs → confirm (it restarts Spotify) → `spicetify restore` → success message. Evidence: `App.restore.test.tsx` (asks first, restores, failure shown plainly without detail); e2e `restore.spec.ts`; system `restores through spicetify`.
 
-### U-03: Plain-language errors · Phase B · status: todo
+### U-03: Plain-language errors · Phase B · status: done
 **Acceptance criteria:**
 - [x] Every `AppError.kind` has a message and an action in `src/ui/messages.ts`. A test asserts no kind is missing. Evidence (Phase A, I-002 U-06): `ERROR_MESSAGES` is typed `Record<AppErrorKind, …>` and `src/ui/messages.test.ts` › `has a plain message and a next step for every kind of failure`. Phase B: keep it true for any new kind
-- [ ] Every new screen shows failures only through `ERROR_MESSAGES` (never `AppError.detail`); a test per screen.
-- [ ] No raw stack traces or English-only technical jargon in the UI.
+- [x] Every screen shows failures only through `ERROR_MESSAGES` (never `AppError.detail`); a test per screen. Evidence: apply `App.test.tsx`, save `App.designs.test.tsx`, fonts `App.fonts.test.tsx`, picture `App.photo.test.tsx`, restore `App.restore.test.tsx`, and `errors.test.ts › no screen ever reads an error’s technical detail` (red with a planted `.detail` read, green after removing it).
+- [x] No raw stack traces or technical jargon in the UI. Evidence: `errors.test.ts › every failure message and next step is free of jargon, codes and stack traces`.
 
 ### U-04: Environment screen · Phase B · status: todo
 **Acceptance criteria:**
@@ -50,3 +50,4 @@ Rules: [ADR-0007](../docs/adr/0007-spicetify-install-manual.md), [ADR-0016](../d
 |---|---|---|---|---|
 | 2026-12-11 | Sonnet 5.5 | U-01 | Rust `last-apply.json` (written after a finished `spicetify_apply`; Spotify's version read from prefs, no extra process), command `read_last_apply`, adapter `readLastApply`, fake + `?pc=spotify-updated`, banner in `App.tsx` (re-applies the saved design with the remembered id, else the last applied one). **Decision:** Re-apply button only when a design is known; otherwise the banner says to pick one and press Apply. **Bug found by the system test:** my first version asked `spicetify -v` after apply (an extra recorded call, broke `one-colour.spec`); red → fixed by reading prefs directly → green. Review (inline): no blockers | this commit |
 | 2026-12-11 | Sonnet 5.5 | U-02 | Restore section at the bottom of My designs (`onRestore` prop, `DESIGNS_TEXT.restore*`). Review: failure goes through `ERROR_MESSAGES` only. No blockers | this commit |
+| 2026-12-11 | Sonnet 5.5 | U-03 | Guard test for all screens at once (+ per-screen behaviour tests already existed). No code change needed: the UI already never read `detail`. Review: no blockers | this commit |
