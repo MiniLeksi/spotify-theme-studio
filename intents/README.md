@@ -36,6 +36,7 @@ as the work, and the commit body carries `Refs: I-NNN/U-NN`.
 | [I-011 Releases and one-click updates](I-011-releases-and-one-click-updates.md) | M6 | B (Sonnet) | done (released twice; the owner's update to 0.4.1 verified)|
 | [I-012 CI and build confidence](I-012-ci-and-build-confidence.md) | M6 | B (Sonnet) | done (the built-app job runs on GitHub as an ordinary user; one watch item) |
 | [I-013 Glass menus](I-013-glass-menus.md) | after M6 | B (Sonnet) | done (owner checked Frosted in the real Spotify) |
-| [I-014 Home and top bar refresh](I-014-home-and-top-bar-refresh.md) | after M6 | B (Sonnet) | built; waits for the owner to look and say what comes next |
+| [I-014 Home and top bar refresh](I-014-home-and-top-bar-refresh.md) | after M6 | B (Sonnet) | built; its Home page was replaced by I-015 (the top bar stays) |
+| [I-015 One-page studio](I-015-one-page-studio.md) | after M6 | B (Sonnet) | built; waits for the owner to look and say what to fix |
 
 New intent? Copy [`_template.md`](_template.md).

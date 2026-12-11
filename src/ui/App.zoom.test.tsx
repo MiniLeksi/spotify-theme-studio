@@ -105,8 +105,8 @@ describe('resizable left panel', () => {
     expect(grow()).toBe('1');
   });
 
-  it('the part editor and the photo screen have it too; Home, Templates and Settings do not (they use the full width)', async () => {
-    for (const view of ['parts', 'photo'] as const) {
+  it('the studio has it whichever menus are open; Settings does not (it uses the full width)', async () => {
+    for (const view of ['home', 'parts', 'photo', 'templates', 'designs'] as const) {
       const fake = createFakeAdapters();
       render(
         <App
@@ -120,7 +120,7 @@ describe('resizable left panel', () => {
       expect(screen.getByRole('separator', { name: R.label })).toBeTruthy();
       cleanup();
     }
-    for (const view of ['home', 'templates', 'settings', 'designs'] as const) {
+    for (const view of ['settings'] as const) {
       render(<App adapters={createFakeAdapters()} start={view} window={createFakeWindow()} />);
       await screen.findByText('Spicetify 2.46.7');
       expect(screen.queryByRole('separator', { name: R.label })).toBeNull();

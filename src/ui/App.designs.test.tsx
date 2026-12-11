@@ -21,8 +21,6 @@ async function open(fake: FakeAdapters = createFakeAdapters(), start: View = 'ho
   await screen.findByText('Spicetify 2.46.7');
   return fake;
 }
-const go = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
-const doors = () => within(screen.getByRole('navigation', { name: H.doorsLabel }));
 const nameBox = () => screen.getByRole('textbox', { name: D.nameLabel });
 async function saveAs(name: string) {
   fireEvent.change(nameBox(), { target: { value: name } });
@@ -30,29 +28,12 @@ async function saveAs(name: string) {
   await screen.findByText(D.saved(name));
 }
 
-describe('Home', () => {
-  it('is the first screen when the app starts there, with a door to every screen', async () => {
-    await open();
-    expect(screen.getByRole('heading', { name: H.title })).toBeTruthy();
-    for (const door of [H.doors.colour, H.doors.parts, H.doors.designs, H.doors.icons, H.doors.menus])
-      expect(doors().getByRole('button', { name: new RegExp(door.title) })).toBeTruthy();
-    expect(screen.queryByRole('heading', { name: TEXT.colourPanel })).toBeNull();
-  });
-
-  it('the doors open their screens, and the Home button comes back', async () => {
-    await open();
-    fireEvent.click(doors().getByRole('button', { name: new RegExp(H.doors.colour.title) }));
-    expect(screen.getByRole('heading', { name: TEXT.colourPanel })).toBeTruthy();
-    go(H.nav);
-    fireEvent.click(doors().getByRole('button', { name: new RegExp(H.doors.designs.title) }));
-    expect(screen.getByRole('heading', { name: D.title })).toBeTruthy();
-  });
-
-  it('says nothing was applied yet, then offers the design that was applied last (and re-applies it)', async () => {
+describe('Last applied (at the top of My designs)', () => {
+  it('offers the design that was applied last (and re-applies it)', async () => {
     const fake = await open(undefined, 'colour');
     fireEvent.click(screen.getByRole('button', { name: TEXT.apply }));
     await screen.findByText(TEXT.applied);
-    go(H.nav);
+    openScreen(D.nav);
     expect(screen.getByText(/One colour #1db954/)).toBeTruthy();
     const before = fake.calls.filter((c) => c.method === 'applyTheme').length;
     fireEvent.click(screen.getByRole('button', { name: H.applyAgain }));
@@ -62,7 +43,7 @@ describe('Home', () => {
   });
 
   it('with nothing applied it says so, and "Apply again" is not offered', async () => {
-    await open();
+    await open(undefined, 'designs');
     expect(screen.getByText(H.lastNone)).toBeTruthy();
     expect(screen.queryByRole('button', { name: H.applyAgain })).toBeNull();
   });
@@ -72,7 +53,7 @@ describe('Home', () => {
     fireEvent.click(screen.getByRole('button', { name: TEXT.apply }));
     await screen.findByText(TEXT.applied);
     cleanup();
-    await open(fake);
+    await open(fake, 'designs');
     expect(screen.getByText(/One colour #1db954/)).toBeTruthy();
   });
 });

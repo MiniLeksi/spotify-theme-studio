@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createFakeAdapters, HEALTHY_ENVIRONMENT } from '../adapters/fake';
 import { App } from './App';
-import { GUIDE_TEXT, HOME_TEXT, SPICETIFY_INSTALL_COMMAND, TEXT } from './messages';
+import { GUIDE_TEXT, SPICETIFY_INSTALL_COMMAND, STUDIO_TEXT, TEXT } from './messages';
 import { homeTile } from './navigate.testkit';
 
 afterEach(cleanup);
@@ -171,9 +171,8 @@ describe('App', () => {
 
   it('shows Photo as coming soon; Templates is open', async () => {
     await ready();
-    fireEvent.click(screen.getByRole('button', { name: 'Home' }));
     expect(homeTile(TEXT.sources.templates)).toHaveProperty('disabled', false);
     expect(homeTile(TEXT.sources.photo)).toHaveProperty('disabled', true);
-    expect(screen.getByText(HOME_TEXT.soon)).toBeTruthy();
+    expect(screen.getByText(STUDIO_TEXT.soon)).toBeTruthy();
   });
 });

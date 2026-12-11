@@ -4,7 +4,7 @@
 
 **Before you start:** Theme Studio is open and both lights at the bottom are green. Have a picture you love ready (JPG, PNG or WebP, up to 30 MB).
 
-1. **Open the Photo screen.** On the Home page click **Photo** (under *Start a design*).
+1. **Open the Photo screen.** In the left column click **Photo** (under *Start a design*): it drops open.
    *You see:* a dashed box saying *Drop a picture here, or press to choose one*.
 
 2. **Choose the picture.** Drop it on the box, or press the box and pick the file.

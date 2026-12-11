@@ -20,7 +20,7 @@ describe('the One-colour screen in the built app', () => {
     // welcome leaving in the middle of typing would put the old text back; real typing is not affected.)
     await $('h1').click();
     await expect($('.welcome')).not.toBeExisting();
-    // The app opens on Home; this journey starts at the colour screen.
+    // The app opens on the studio with every menu folded; this journey starts with the One colour menu open.
     await openScreen($, 'One colour');
   });
 

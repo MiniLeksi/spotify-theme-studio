@@ -12,7 +12,7 @@ import '@fontsource-variable/figtree';
 // The welcome's lettering (already in the project as a bundled font option).
 import '@fontsource-variable/playfair-display';
 
-/** The first screen: Home. `?start=colour` (and the other names) jumps straight to a screen, for the browser tests, like `?pc=`. */
+/** The first page: the studio with every menu folded. `?start=colour` (and the other menu names) opens that menu at the start, for the browser tests, like `?pc=`. */
 function startView(search: string): View {
   const wanted = new URLSearchParams(search).get('start');
   const views: readonly View[] = [

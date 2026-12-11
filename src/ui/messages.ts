@@ -336,13 +336,20 @@ export const APP_UPDATE_TEXT = {
   installing: 'Updating… Theme Studio will close and open again in a moment.',
 } as const;
 
-/** The Home page's words (I-009 U-01). */
+/** The house icon, and the "Last applied" card at the top of My designs (I-009, moved there by I-015). */
 export const HOME_TEXT = {
   nav: 'Home',
-  title: 'What shall we make today?',
-  doorsLabel: 'Where to',
+  last: 'Last applied',
+  lastNone: 'Nothing applied yet. Your last design will show up here.',
+  applyAgain: 'Apply again',
+  savedCount: (n: number) => (n === 1 ? '1 saved design' : `${String(n)} saved designs`),
+} as const;
+
+/** The one-page studio (I-015): the menus on the left, the Spotify preview in the middle. */
+export const STUDIO_TEXT = {
+  menusLabel: 'Design menus',
   groups: { start: 'Start a design', tune: 'Fine-tune', keep: 'Yours' },
-  doors: {
+  sections: {
     colour: { title: 'One colour', blurb: 'Pick one colour and see all of Spotify change.' },
     photo: { title: 'Photo', blurb: 'Colours and a wallpaper taken from your picture.' },
     templates: { title: 'Templates', blurb: 'Ready-made looks to start from, or mix one into your own.' },
@@ -351,11 +358,20 @@ export const HOME_TEXT = {
     menus: { title: 'Menus', blurb: 'Make pop-up menus frosted or tinted glass.' },
     designs: { title: 'My designs', blurb: 'Your saved designs: switch with one click.' },
   },
-  last: 'Last applied',
-  lastNone: 'Nothing applied yet. Your last design will show up here.',
   soon: 'Coming soon',
-  applyAgain: 'Apply again',
-  savedCount: (n: number) => (n === 1 ? '1 saved design' : `${String(n)} saved designs`),
+  previewHeading: 'Live preview',
+  previewHint: 'Every change from every menu shows here at once. Spotify itself changes when you press Apply.',
+  compare: 'Compare',
+  /** The short line beside a menu's name, so a folded menu still tells what is set in it. */
+  summary: {
+    colour: (hex: string) => hex.toUpperCase(),
+    fromPhoto: 'From your photo',
+    fromTemplate: (name: string) => name,
+    noPhoto: 'No picture yet',
+    photo: 'Picture chosen',
+    changed: (n: number) => `${String(n)} changed`,
+    custom: (n: number) => `${String(n)} swapped`,
+  },
 } as const;
 
 /** The My designs screen's words (I-009 U-02). */

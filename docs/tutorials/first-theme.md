@@ -4,7 +4,7 @@
 
 **Before you start:** Theme Studio is open and the two lights at the bottom say Spotify and Spicetify are ready. (Screenshots are not in this tutorial yet; the owner can add them with Win + Shift + S.)
 
-1. **Open the gallery.** On the Home page click **Templates** (under *Start a design*).
+1. **Open the gallery.** In the left column click **Templates** (under *Start a design*): it drops open.
    *You see:* eight cards (Midnight, Ember, Moss, Sakura, Ocean, Lilac, Graphite, Paper light), each with a small picture in its own colours.
 
 2. **Take one whole.** On **Sakura** press **Use this template**.
@@ -18,10 +18,10 @@
    Prefer Spotify's own look for a part? Press **Use Spotify's own style for this part**.
 
 5. **Save it as yours.** Click **My designs**, type a name such as `Rose and teal`, press **Save design**.
-   *You see:* *Saved as "Rose and teal"* and a card with your name. Next time you open the app, Home and My designs both have it.
+   *You see:* *Saved as "Rose and teal"* and a card with your name. Next time you open the app, My designs has it.
 
 6. **Apply.** Press **Apply** at the bottom right (or **Apply** on your card). Spotify restarts, and a duck quacks if sounds are on.
-   *You see:* "Done. Spotify restarted with your colours." and your look in Spotify. Home now shows it as *Last applied*, with **Apply again**.
+   *You see:* "Done. Spotify restarted with your colours." and your look in Spotify. The top of the **My designs** menu now shows it as *Last applied*, with **Apply again**.
 
 **If something looks wrong:** every colour is checked for readability, so text never disappears into its background; if a mix needed a fix, a note under the part says so.
 To go back to how Spotify looks without Theme Studio, see the restore steps in the how-to guides.

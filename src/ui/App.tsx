@@ -1,5 +1,6 @@
-// The "Mixing desk" window (docs/explanation/visual-design.md §1), M1 scope (I-002 U-06): One colour → live preview →
-// Apply. Templates and Photo are shown as coming soon. Everything the owner reads comes from messages.ts.
+// The studio window (docs/explanation/visual-design.md, I-015): one page with the menus in a column on the left (each drops open and
+// folds away) and one Spotify preview in the middle that shows the changes of every menu at once. Settings is the only other page.
+// Everything the owner reads comes from messages.ts.
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { Adapters, AppError, Environment, LastApply, UpdateInfo, WindowControls } from '../adapters';
@@ -18,9 +19,11 @@ import {
   UPDATED_TEXT,
   COMPARE_TEXT,
   HOME_TEXT,
+  MENUS_TEXT,
   OWNER_NAME,
   PHOTO_TEXT,
   SETTINGS_TEXT,
+  STUDIO_TEXT,
   TEMPLATES_TEXT,
   SPICETIFY_INSTALL_COMMAND,
   statusLines,
@@ -30,7 +33,8 @@ import { Compare } from './screens/Compare';
 import { extractPalette } from '../engine/extract';
 import { applyTemplateLayer, type TemplateLayer } from '../engine/mix';
 import { TEMPLATES } from '../engine/templates';
-import { Home } from './screens/Home';
+import { LastApplied } from './screens/LastApplied';
+import { DockSection } from './DockSection';
 import { PhotoScreen } from './screens/Photo';
 import {
   checkPhotoFile,
@@ -74,6 +78,7 @@ import type { IconPainter } from './iconPainter';
 import { iconDataUri, parsePackAsset, previewIcons } from './iconPacks';
 import { ICON_IDS, type IconId } from '../engine/icons';
 import './app.css';
+import './studio.css';
 
 type Apply =
   | { state: 'idle' }
@@ -97,8 +102,28 @@ type EnvironmentState = { state: 'checking' } | { state: 'known'; environment: E
 /** How often an open app looks for a newer version of itself (ADR-0020): every 6 hours. */
 const UPDATE_CHECK_MS = 6 * 60 * 60 * 1000;
 
-/** The screens the top bar switches between. */
-export type View = 'home' | 'templates' | 'photo' | 'colour' | 'parts' | 'icons' | 'menus' | 'designs' | 'settings';
+/** The menus in the left column, top to bottom, in the groups the owner sees. */
+const MENU_GROUPS = [
+  { id: 'start', sections: ['colour', 'photo', 'templates'] },
+  { id: 'tune', sections: ['parts', 'icons', 'menus'] },
+  { id: 'keep', sections: ['designs'] },
+] as const;
+export type Section = (typeof MENU_GROUPS)[number]['sections'][number];
+const SECTION_GLYPH = {
+  colour: 'colour',
+  photo: 'photo',
+  templates: 'templates',
+  parts: 'parts',
+  icons: 'icons',
+  menus: 'menus',
+  designs: 'designs',
+} as const;
+
+/**
+ * Where the app starts: 'home' is the studio with every menu folded, 'settings' is the Settings page, and a menu's name is the studio
+ * with that menu already open (the browser tests and the small UI tests use this).
+ */
+export type View = 'home' | 'settings' | Section;
 
 export function App({
   adapters,
@@ -115,7 +140,7 @@ export function App({
   photos?: PhotoReader;
   /** Draws the Spotify shortcut's icon (a canvas in the real app). Without it the shortcut section stays out. */
   iconPainter?: IconPainter;
-  /** The screen to open on. The real app opens on Home (main.tsx); the small UI tests default to the colour screen. */
+  /** The page to open on. The real app opens on the studio with every menu folded (main.tsx); the small UI tests default to the One colour menu open. */
   start?: View;
 }) {
   const [choice, setChoice] = useState<OneColourChoice>(START_CHOICE);
@@ -126,7 +151,13 @@ export function App({
   const [updateHidden, setUpdateHidden] = useState(false);
   const [guideHidden, setGuideHidden] = useState(false);
   const [recheck, setRecheck] = useState(0);
-  const [view, setView] = useState<View>(start);
+  const [view, setView] = useState<'home' | 'settings'>(start === 'settings' ? 'settings' : 'home');
+  // Which menus of the left column are dropped open; several can be, and folding one never undoes what was set in it.
+  const [openMenus, setOpenMenus] = useState<ReadonlySet<Section>>(
+    () => new Set<Section>(start === 'home' || start === 'settings' ? [] : [start]),
+  );
+  // Compare view (original / kept / change) instead of the plain preview: on while the Part editor is open, or when asked.
+  const [compare, setCompare] = useState(start === 'parts');
   const [saved, setSaved] = useState<SavedEntry[]>([]);
   const [savedFailed, setSavedFailed] = useState(false);
   const [last, setLast] = useState<Theme | undefined>(() => loadLastApplied(window.localStorage));
@@ -220,6 +251,37 @@ export function App({
   function pickFont(font: FontRef) {
     setFonts((current) => (current.some((f) => f.id === font.id) ? current : [...current, font]));
     editPart({ ...parts[selected], font: font.id });
+  }
+
+  /** Drops a menu open (or folds it). Opening the Part editor also brings in the compare view it works with. */
+  function toggleMenu(id: Section) {
+    const opening = !openMenus.has(id);
+    setOpenMenus((current) => {
+      const next = new Set(current);
+      if (opening) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+    if (opening && id === 'parts') setCompare(true);
+  }
+  /** Brings a menu into view (opens it, and leaves Settings if that was showing). */
+  function showMenu(id: Section) {
+    setView('home');
+    setOpenMenus((current) => new Set(current).add(id));
+    if (id === 'parts') setCompare(true);
+  }
+  /** Folds a menu away after its job is done (for example Templates after "Use"). */
+  function foldMenu(id: Section) {
+    setOpenMenus((current) => {
+      const next = new Set(current);
+      next.delete(id);
+      return next;
+    });
+  }
+  /** Picking a part in the preview opens the Part editor on it. */
+  function pickPart(id: PartId) {
+    setSelected(id);
+    showMenu('parts');
   }
 
   function editPart(style: PartStyle | undefined) {
@@ -523,7 +585,6 @@ export function App({
     }
     surprise();
     setApply({ state: 'idle' });
-    setView('colour');
   }
 
   /** Reads a picked or dropped picture and makes it the base of the design. */
@@ -568,7 +629,8 @@ export function App({
       setIcons(theme.icons);
       setMenus(theme.menus);
       setApply({ state: 'idle' });
-      setView('photo');
+      showMenu('photo');
+      foldMenu('designs');
       return;
     }
     setPhoto(undefined);
@@ -590,7 +652,8 @@ export function App({
     setIcons(theme.icons);
     setMenus(theme.menus);
     setApply({ state: 'idle' });
-    setView('colour');
+    showMenu('colour');
+    foldMenu('designs');
   }
 
   async function copyCommand() {
@@ -617,6 +680,36 @@ export function App({
           : apply.state === 'failed'
             ? `${ERROR_MESSAGES[apply.error.kind].message} ${ERROR_MESSAGES[apply.error.kind].action}`
             : '';
+
+  /** The short line beside a folded menu: what is set inside it. */
+  function menuSummary(id: Section): string | undefined {
+    switch (id) {
+      case 'colour':
+        return photo
+          ? STUDIO_TEXT.summary.fromPhoto
+          : baseOverride
+            ? STUDIO_TEXT.summary.fromTemplate(baseOverride.name)
+            : STUDIO_TEXT.summary.colour(choice.seed);
+      case 'photo':
+        return photos === undefined ? undefined : photo ? STUDIO_TEXT.summary.photo : STUDIO_TEXT.summary.noPhoto;
+      case 'parts': {
+        const n = Object.keys(design.parts).length;
+        return n > 0 ? STUDIO_TEXT.summary.changed(n) : undefined;
+      }
+      case 'icons': {
+        const n = Object.keys(design.icons).length;
+        return n > 0 ? STUDIO_TEXT.summary.custom(n) : undefined;
+      }
+      case 'menus':
+        return design.menus ? MENUS_TEXT.styles[design.menus.style] : undefined;
+      case 'designs': {
+        const n = saved.filter((e) => 'theme' in e).length;
+        return n > 0 ? HOME_TEXT.savedCount(n) : undefined;
+      }
+      case 'templates':
+        return baseOverride ? baseOverride.name : undefined;
+    }
+  }
 
   return (
     <div className={win ? 'desk desk-framed' : 'desk'} style={seedStyle}>
@@ -729,88 +822,308 @@ export function App({
         </button>
       </header>
 
-      <main className="bench">
-        {(view === 'colour' || view === 'photo' || view === 'parts' || view === 'icons' || view === 'menus') && (
-          <PanelResizer
-            width={settings.panelWidth}
-            onChange={(panelWidth) => {
-              setSettings((s) => ({ ...s, panelWidth }));
-            }}
-          />
-        )}
-        {view === 'parts' && (
-          <Inspector
-            favouriteFonts={favourites.fonts}
-            onToggleFavouriteFont={(family) => {
-              changeFavourites(toggleFont(favourites, family));
-            }}
-            extra={
-              <PartMix
-                part={selected}
-                design={design}
-                onAccept={(next) => {
-                  setParts(next.parts);
-                  setFonts(next.fonts);
-                  setApply({ state: 'idle' });
+      {/* The studio stays mounted while Settings is open, so nothing the owner set is lost by looking at Settings. */}
+      <main className="bench" hidden={view === 'settings'}>
+        <PanelResizer
+          width={settings.panelWidth}
+          onChange={(panelWidth) => {
+            setSettings((s) => ({ ...s, panelWidth }));
+          }}
+        />
+        <nav className="dock" aria-label={STUDIO_TEXT.menusLabel}>
+          {MENU_GROUPS.map((group) => (
+            <div key={group.id} className="dock-group" role="group" aria-labelledby={`dock-group-${group.id}`}>
+              <h2 id={`dock-group-${group.id}`} className="dock-group-title">
+                {STUDIO_TEXT.groups[group.id]}
+              </h2>
+              {group.sections.map((id) => (
+                <DockSection
+                  key={id}
+                  id={id}
+                  title={STUDIO_TEXT.sections[id].title}
+                  glyph={SECTION_GLYPH[id]}
+                  open={openMenus.has(id)}
+                  disabled={id === 'photo' && photos === undefined}
+                  {...(id === 'photo' && photos === undefined ? { note: STUDIO_TEXT.soon } : {})}
+                  summary={menuSummary(id)}
+                  onToggle={() => {
+                    toggleMenu(id);
+                  }}
+                >
+                  {id === 'colour' && (
+                    <section className="panel" aria-labelledby="colour-title">
+                      <h2 id="colour-title" className="panel-title">
+                        {TEXT.colourPanel}
+                      </h2>
+                      {baseOverride && <p className="field-label">{TEMPLATES_TEXT.basedOn(baseOverride.name)}</p>}
+                      {photo && <p className="field-label">{PHOTO_TEXT.basedOn}</p>}
+                      <label className="swatch">
+                        <input
+                          type="color"
+                          value={choice.seed}
+                          onChange={(e) => {
+                            pickColour(e.target.value);
+                          }}
+                          aria-label={TEXT.colourPanel}
+                        />
+                      </label>
+                      <label className="field">
+                        <span className="field-label">{TEXT.hexLabel}</span>
+                        <span className="well hex">
+                          <span aria-hidden="true">#</span>
+                          <input
+                            value={hexText}
+                            onChange={(e) => {
+                              typeHex(e.target.value);
+                            }}
+                            maxLength={7}
+                            spellCheck={false}
+                            aria-invalid={!hexValid}
+                            aria-describedby={hexValid ? undefined : 'hex-error'}
+                          />
+                        </span>
+                      </label>
+                      {!hexValid && (
+                        <p id="hex-error" className="field-error">
+                          {TEXT.hexInvalid}
+                        </p>
+                      )}
+                      <ColourPicks
+                        favourites={favourites}
+                        current={choice.seed}
+                        onUse={pickColour}
+                        onToggle={(hex) => {
+                          changeFavourites(toggleColour(favourites, hex));
+                        }}
+                      />
+                      <fieldset className="field">
+                        <legend className="field-label">{TEXT.modeLabel}</legend>
+                        <div className="well segmented">
+                          {(['dark', 'light'] as const).map((mode) => (
+                            <label key={mode} className={choice.mode === mode ? 'segment segment-on' : 'segment'}>
+                              <input
+                                type="radio"
+                                name="mode"
+                                checked={choice.mode === mode}
+                                onChange={() => {
+                                  surprise();
+                                  setBaseOverride(undefined);
+                                  setChoice((c) => ({ ...c, mode }));
+                                  setApply({ state: 'idle' });
+                                }}
+                              />
+                              {mode === 'dark' ? TEXT.dark : TEXT.light}
+                            </label>
+                          ))}
+                        </div>
+                      </fieldset>
+                    </section>
+                  )}
+                  {id === 'photo' && (
+                    <PhotoScreen
+                      photo={photo}
+                      swatches={swatches}
+                      accentIndex={photoBuilt?.theme.source.kind === 'photo' ? photoBuilt.theme.source.accentIndex : 0}
+                      mode={choice.mode}
+                      settings={photoSettings}
+                      dim={photoBuilt?.dim ?? photoSettings.look.dim}
+                      notes={photoBuilt?.notes ?? []}
+                      problem={photoProblem}
+                      busy={photoBusy}
+                      onFile={(file) => {
+                        void loadPhoto(file);
+                      }}
+                      onAccent={(index) => {
+                        surprise();
+                        setPhotoSettings((s) => ({ ...s, accentIndex: index }));
+                        setApply({ state: 'idle' });
+                      }}
+                      onMode={(mode) => {
+                        surprise();
+                        setChoice((c) => ({ ...c, mode }));
+                        setApply({ state: 'idle' });
+                      }}
+                      onWallpaperOn={(on) => {
+                        setPhotoSettings((s) => ({ ...s, wallpaperOn: on }));
+                        setApply({ state: 'idle' });
+                      }}
+                      onLook={(patch) => {
+                        setPhotoSettings((s) => ({ ...s, look: { ...s.look, ...patch } }));
+                        setApply({ state: 'idle' });
+                      }}
+                    />
+                  )}
+                  {id === 'templates' && <Templates templates={TEMPLATES} onUse={useTemplate} />}
+                  {id === 'parts' && (
+                    <Inspector
+                      favouriteFonts={favourites.fonts}
+                      onToggleFavouriteFont={(family) => {
+                        changeFavourites(toggleFont(favourites, family));
+                      }}
+                      extra={
+                        <PartMix
+                          part={selected}
+                          design={design}
+                          onAccept={(next) => {
+                            setParts(next.parts);
+                            setFonts(next.fonts);
+                            setApply({ state: 'idle' });
+                          }}
+                        />
+                      }
+                      selected={selected}
+                      style={parts[selected]}
+                      notes={partNotes}
+                      onSelect={setSelected}
+                      onChange={editPart}
+                      adapters={adapters}
+                      fonts={fonts}
+                      onPickFont={pickFont}
+                    />
+                  )}
+                  {id === 'icons' && (
+                    <Icons
+                      adapters={adapters}
+                      icons={icons}
+                      onChange={setIcons}
+                      colours={{ glyph: design.colours.button, background: design.colours.sidebar }}
+                      {...(iconPainter ? { painter: iconPainter } : {})}
+                    />
+                  )}
+                  {id === 'menus' && <Menus look={menus} colours={design.colours} onChange={setMenus} />}
+                  {id === 'designs' && (
+                    <>
+                      <LastApplied
+                        last={last}
+                        canApply={ready && apply.state !== 'applying'}
+                        onApplyLast={() => {
+                          if (last) void applyTheme(last);
+                        }}
+                      />
+                      <MyDesigns
+                        entries={saved}
+                        loadFailed={savedFailed}
+                        canApply={ready && apply.state !== 'applying'}
+                        onSave={saveCurrent}
+                        onApply={(designId) => {
+                          const theme = savedTheme(designId);
+                          if (theme) void applyTheme(theme);
+                        }}
+                        onEdit={(designId) => {
+                          void editSaved(designId);
+                        }}
+                        onRename={renameSaved}
+                        onDelete={deleteSaved}
+                        onRestore={async () => {
+                          const result = await adapters.restoreSpotify();
+                          return result.ok ? null : result.error;
+                        }}
+                      />
+                    </>
+                  )}
+                </DockSection>
+              ))}
+            </div>
+          ))}
+        </nav>
+
+        <section className="stage" aria-labelledby="stage-title">
+          <header className="stage-head">
+            <div className="stage-heading">
+              <h2 id="stage-title" className="stage-title">
+                {STUDIO_TEXT.previewHeading}
+              </h2>
+              <p className="stage-hint">{STUDIO_TEXT.previewHint}</p>
+            </div>
+            <div className="stage-tools">
+              {(pending || openMenus.has('parts')) && (
+                <div className="compare-actions">
+                  <button
+                    type="button"
+                    className="small"
+                    disabled={!pending}
+                    onClick={() => {
+                      surprise();
+                      setKept(parts);
+                    }}
+                  >
+                    {COMPARE_TEXT.keep}
+                  </button>
+                  <button
+                    type="button"
+                    className="small"
+                    disabled={!pending}
+                    onClick={() => {
+                      setParts(kept);
+                      setApply({ state: 'idle' });
+                    }}
+                  >
+                    {COMPARE_TEXT.undo}
+                  </button>
+                  {pending && <span className="field-label">{COMPARE_TEXT.pending}</span>}
+                </div>
+              )}
+              <button
+                type="button"
+                className={compare ? 'small tool-on' : 'small'}
+                aria-pressed={compare}
+                onClick={() => {
+                  setCompare((c) => !c);
                 }}
+              >
+                <Glyph name="compare" size={16} /> {STUDIO_TEXT.compare}
+              </button>
+              <div className="apply-area">
+                <p className="apply-result" role="status">
+                  {applyMessage}
+                </p>
+                <button
+                  type="button"
+                  className="apply"
+                  disabled={!ready || apply.state === 'applying'}
+                  onClick={() => void applyDesign()}
+                >
+                  {TEXT.apply}
+                </button>
+              </div>
+            </div>
+          </header>
+          <div className="stage-body">
+            {compare ? (
+              <Compare
+                original={original}
+                current={current}
+                change={design}
+                iconFiles={iconFiles}
+                selected={selected}
+                onSelect={pickPart}
               />
-            }
-            selected={selected}
-            style={parts[selected]}
-            notes={partNotes}
-            onSelect={setSelected}
-            onChange={editPart}
-            adapters={adapters}
-            fonts={fonts}
-            onPickFont={pickFont}
-          />
-        )}
-        {view === 'home' && (
-          <Home
-            savedCount={saved.filter((e) => 'theme' in e).length}
-            last={last}
-            canApply={ready && apply.state !== 'applying'}
-            photoReady={photos !== undefined}
-            message={applyMessage}
-            onGo={setView}
-            onApplyLast={() => {
-              if (last) void applyTheme(last);
-            }}
-          />
-        )}
-        {view === 'templates' && <Templates templates={TEMPLATES} onUse={useTemplate} />}
-        {view === 'icons' && (
-          <Icons
-            adapters={adapters}
-            icons={icons}
-            onChange={setIcons}
-            colours={{ glyph: design.colours.button, background: design.colours.sidebar }}
-            {...(iconPainter ? { painter: iconPainter } : {})}
-          />
-        )}
-        {view === 'menus' && <Menus look={menus} colours={design.colours} onChange={setMenus} />}
-        {view === 'designs' && (
-          <MyDesigns
-            entries={saved}
-            loadFailed={savedFailed}
-            canApply={ready && apply.state !== 'applying'}
-            onSave={saveCurrent}
-            onApply={(id) => {
-              const theme = savedTheme(id);
-              if (theme) void applyTheme(theme);
-            }}
-            onEdit={(id) => {
-              void editSaved(id);
-            }}
-            onRename={renameSaved}
-            onDelete={deleteSaved}
-            onRestore={async () => {
-              const result = await adapters.restoreSpotify();
-              return result.ok ? null : result.error;
-            }}
-          />
-        )}
-        {view === 'settings' && (
+            ) : (
+              <SpotifyPreview
+                colours={design.colours}
+                parts={design.parts}
+                fonts={design.fonts}
+                icons={shownIcons}
+                {...(design.menus ? { menus: design.menus } : {})}
+                {...(photo && design.wallpaper?.enabled
+                  ? {
+                      wallpaper: {
+                        uri: photo.dataUri,
+                        blur: design.wallpaper.blur,
+                        dim: design.wallpaper.dim,
+                        filter: design.wallpaper.filter,
+                        grain: design.wallpaper.grain,
+                      },
+                    }
+                  : {})}
+              />
+            )}
+          </div>
+        </section>
+      </main>
+
+      {view === 'settings' && (
+        <main className="bench bench-settings">
           <Settings
             settings={settings}
             onChange={(next) => {
@@ -818,171 +1131,8 @@ export function App({
               setSettings(next);
             }}
           />
-        )}
-        {view === 'photo' && (
-          <PhotoScreen
-            photo={photo}
-            swatches={swatches}
-            accentIndex={photoBuilt?.theme.source.kind === 'photo' ? photoBuilt.theme.source.accentIndex : 0}
-            mode={choice.mode}
-            settings={photoSettings}
-            dim={photoBuilt?.dim ?? photoSettings.look.dim}
-            notes={photoBuilt?.notes ?? []}
-            problem={photoProblem}
-            busy={photoBusy}
-            onFile={(file) => {
-              void loadPhoto(file);
-            }}
-            onAccent={(index) => {
-              surprise();
-              setPhotoSettings((s) => ({ ...s, accentIndex: index }));
-              setApply({ state: 'idle' });
-            }}
-            onMode={(mode) => {
-              surprise();
-              setChoice((c) => ({ ...c, mode }));
-              setApply({ state: 'idle' });
-            }}
-            onWallpaperOn={(on) => {
-              setPhotoSettings((s) => ({ ...s, wallpaperOn: on }));
-              setApply({ state: 'idle' });
-            }}
-            onLook={(patch) => {
-              setPhotoSettings((s) => ({ ...s, look: { ...s.look, ...patch } }));
-              setApply({ state: 'idle' });
-            }}
-          />
-        )}
-        <section className="panel" hidden={view !== 'colour'} aria-labelledby="colour-title">
-          <h2 id="colour-title" className="panel-title">
-            {TEXT.colourPanel}
-          </h2>
-          {baseOverride && <p className="field-label">{TEMPLATES_TEXT.basedOn(baseOverride.name)}</p>}
-          {photo && <p className="field-label">{PHOTO_TEXT.basedOn}</p>}
-          <label className="swatch">
-            <input
-              type="color"
-              value={choice.seed}
-              onChange={(e) => {
-                pickColour(e.target.value);
-              }}
-              aria-label={TEXT.colourPanel}
-            />
-          </label>
-          <label className="field">
-            <span className="field-label">{TEXT.hexLabel}</span>
-            <span className="well hex">
-              <span aria-hidden="true">#</span>
-              <input
-                value={hexText}
-                onChange={(e) => {
-                  typeHex(e.target.value);
-                }}
-                maxLength={7}
-                spellCheck={false}
-                aria-invalid={!hexValid}
-                aria-describedby={hexValid ? undefined : 'hex-error'}
-              />
-            </span>
-          </label>
-          {!hexValid && (
-            <p id="hex-error" className="field-error">
-              {TEXT.hexInvalid}
-            </p>
-          )}
-          <ColourPicks
-            favourites={favourites}
-            current={choice.seed}
-            onUse={pickColour}
-            onToggle={(hex) => {
-              changeFavourites(toggleColour(favourites, hex));
-            }}
-          />
-          <fieldset className="field">
-            <legend className="field-label">{TEXT.modeLabel}</legend>
-            <div className="well segmented">
-              {(['dark', 'light'] as const).map((mode) => (
-                <label key={mode} className={choice.mode === mode ? 'segment segment-on' : 'segment'}>
-                  <input
-                    type="radio"
-                    name="mode"
-                    checked={choice.mode === mode}
-                    onChange={() => {
-                      surprise();
-                      setBaseOverride(undefined);
-                      setChoice((c) => ({ ...c, mode }));
-                      setApply({ state: 'idle' });
-                    }}
-                  />
-                  {mode === 'dark' ? TEXT.dark : TEXT.light}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        </section>
-
-        <section
-          className="stage"
-          hidden={view !== 'colour' && view !== 'parts' && view !== 'photo' && view !== 'icons' && view !== 'menus'}
-        >
-          {view === 'parts' ? (
-            <div className="stage-column">
-              <div className="compare-actions">
-                <button
-                  type="button"
-                  className="small"
-                  disabled={!pending}
-                  onClick={() => {
-                    surprise();
-                    setKept(parts);
-                  }}
-                >
-                  {COMPARE_TEXT.keep}
-                </button>
-                <button
-                  type="button"
-                  className="small"
-                  disabled={!pending}
-                  onClick={() => {
-                    setParts(kept);
-                    setApply({ state: 'idle' });
-                  }}
-                >
-                  {COMPARE_TEXT.undo}
-                </button>
-                {pending && <span className="field-label">{COMPARE_TEXT.pending}</span>}
-              </div>
-              <Compare
-                original={original}
-                current={current}
-                change={design}
-                iconFiles={iconFiles}
-                selected={selected}
-                onSelect={setSelected}
-              />
-            </div>
-          ) : (
-            <SpotifyPreview
-              colours={design.colours}
-              parts={design.parts}
-              fonts={design.fonts}
-              icons={shownIcons}
-              {...(design.menus ? { menus: design.menus } : {})}
-              {...(photo && design.wallpaper?.enabled
-                ? {
-                    wallpaper: {
-                      uri: photo.dataUri,
-                      blur: design.wallpaper.blur,
-                      dim: design.wallpaper.dim,
-                      filter: design.wallpaper.filter,
-                      grain: design.wallpaper.grain,
-                    },
-                  }
-                : {})}
-            />
-          )}
-        </section>
-      </main>
+        </main>
+      )}
 
       <footer className="strip strip-bottom">
         <div className="status" aria-live="polite">
@@ -1013,21 +1163,6 @@ export function App({
               </span>
             ))}
         </div>
-        {view !== 'home' && (
-          <div className="apply-area">
-            <p className="apply-result" role="status">
-              {applyMessage}
-            </p>
-            <button
-              type="button"
-              className="apply"
-              disabled={!ready || apply.state === 'applying'}
-              onClick={() => void applyDesign()}
-            >
-              {TEXT.apply}
-            </button>
-          </div>
-        )}
       </footer>
     </div>
   );

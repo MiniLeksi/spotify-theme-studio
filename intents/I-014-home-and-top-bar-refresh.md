@@ -3,7 +3,7 @@ done: false
 ---
 # I-014: Home and top bar refresh (first step of the owner's UI change)
 
-- Status: built; waits for the owner to look at it and say what comes next
+- Status: built; the Home page it made was replaced by the one-page studio ([I-015](I-015-one-page-studio.md)); the top bar stays
 - Milestone: after M6 · Phase: B (Sonnet)
 - Related: idea X12 (the owner plans a UI change), [visual-design.md](../docs/explanation/visual-design.md)
 

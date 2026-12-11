@@ -1380,7 +1380,6 @@ button {
 
 /* ---- Home page and My designs (I-009) ---- */
 
-.home,
 .designs {
   grid-column: 1 / -1;
   display: flex;
@@ -1389,13 +1388,6 @@ button {
   padding: var(--space-5);
   overflow: auto;
   min-width: 0;
-}
-
-.home-title {
-  margin: 0;
-  font: 800 clamp(30px, 5.4vw, 64px) / 1 var(--display);
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
 }
 
 /* "Last applied": the design's four main colours as wide bands, its name big, one quiet button. */
@@ -1456,100 +1448,6 @@ button {
 
 .home-swatches span {
   flex: 1;
-}
-
-.door-groups {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: var(--space-5);
-  align-items: start;
-}
-
-.door-group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.door-group-title {
-  margin: 0;
-  color: var(--desk-muted);
-  font: 700 calc(15px * var(--text-scale, 1)) / 1.2 var(--text);
-}
-
-.doors {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.door {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-areas:
-    'glyph title'
-    'glyph blurb'
-    'glyph extra';
-  column-gap: var(--space-4);
-  row-gap: 2px;
-  align-items: center;
-  padding: var(--space-4);
-  border: 1px solid var(--desk-line);
-  border-radius: var(--r-window);
-  background: var(--desk-900);
-  text-align: left;
-  transition:
-    border-color var(--fast) var(--ease),
-    background var(--fast) var(--ease),
-    transform var(--fast) var(--ease);
-}
-
-.door:hover:not(:disabled) {
-  border-color: var(--seed, var(--desk-text));
-  background: var(--desk-850);
-  transform: translateY(-2px);
-}
-
-.door:disabled {
-  cursor: default;
-  opacity: 0.55;
-}
-
-.door-glyph {
-  grid-area: glyph;
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: var(--r-control);
-  background: color-mix(in oklab, var(--seed, #3ddc84) 18%, var(--desk-well));
-  color: var(--seed, var(--desk-text));
-}
-
-.door-title {
-  grid-area: title;
-  font-weight: 700;
-  font-size: calc(17px * var(--text-scale, 1));
-}
-
-.door-blurb {
-  grid-area: blurb;
-}
-
-.door-extra {
-  grid-area: extra;
-}
-
-.door-blurb,
-.door-extra {
-  color: var(--desk-muted);
-  font-size: calc(13px * var(--text-scale, 1));
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .door:hover:not(:disabled) {
-    transform: none;
-  }
 }
 
 .save-form {

@@ -44,6 +44,7 @@ describe('Templates gallery', () => {
   it('"Use this template" brings its colours and fonts into the editor, says so, and Apply writes that template', async () => {
     const fake = await open();
     use('Sakura', T.useWhole);
+    openScreen('One colour'); // the note lives in the colour menu; its header also names the template
     expect(screen.getByText(T.basedOn('Sakura'))).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: TEXT.apply }));
     await screen.findByText(TEXT.applied);
@@ -76,6 +77,7 @@ describe('Templates gallery', () => {
   it("picking a colour afterwards starts from the owner's own colour again", async () => {
     await open();
     use('Sakura', T.useWhole);
+    openScreen('One colour');
     fireEvent.change(document.querySelector('input[type=color]') as HTMLInputElement, { target: { value: '#123456' } });
     expect(screen.queryByText(T.basedOn('Sakura'))).toBeNull();
   });
@@ -90,7 +92,7 @@ describe('Templates gallery', () => {
     const mine = screen.getByRole('listitem', { name: 'My moss' });
     expect(within(mine).getByRole('button', { name: 'Edit' })).toHaveProperty('disabled', false);
     fireEvent.click(within(mine).getByRole('button', { name: 'Edit' }));
-    expect(screen.getByText(T.basedOn('My moss'))).toBeTruthy();
+    expect(screen.getByText(T.basedOn('My moss'))).toBeTruthy(); // Edit opens the colour menu for you
   });
 });
 

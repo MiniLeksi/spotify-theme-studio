@@ -12,8 +12,8 @@ test('pick a colour → the preview changes → Apply → a plain success messag
 
   await page.getByRole('textbox', { name: 'Colour code' }).fill('ff7a1a');
   expect(await buttonColour(page)).toBe('#ff7a1a');
-  // The light and the Apply button wear the colour being designed.
-  await expect(page.getByRole('button', { name: 'Apply' })).toHaveCSS('background-color', 'rgb(255, 122, 26)');
+  // The window's glow and the Apply button wear the colour being designed (--seed).
+  await expect(page.locator('.desk')).toHaveCSS('--seed', '#ff7a1a');
 
   await page.getByText('Light', { exact: true }).click();
   await expect(page.getByRole('radio', { name: 'Light' })).toBeChecked();

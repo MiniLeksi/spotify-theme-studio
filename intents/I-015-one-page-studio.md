@@ -1,0 +1,34 @@
+---
+done: false
+---
+# I-015: One-page studio (menus on the left, live Spotify preview in the middle)
+
+- Status: built; waits for the owner to look at it and say what to fix
+- Milestone: after M6 · Phase: B (Sonnet)
+- Related: I-014 (top bar), idea X12, [visual-design.md](../docs/explanation/visual-design.md)
+
+## Intent
+The owner (2026-12-12, chat, with a reference picture of a dark, rounded, glassy dashboard): stay on **one page**. A **left panel with the menus** (One colour, Photo, Templates, Part editor, Icons, Menus, My designs); a **Spotify preview in the middle** that shows **all changes at once** (before, every screen showed only its own change and the rest was visible only after restarting Spotify). A menu **drops open when clicked** and can be **folded away**; the owner opens another and the preview shows the changes of both. The Settings button stays where it is. Make it look like the picture; the owner then says what needs more fixing.
+
+## Decisions (Claude, told to the owner in plain words)
+- Sections are **independent**: any number can be open at once; all start folded; folding a section never undoes its changes.
+- The old Home page is gone (its tiles are the menus now). Its **Last applied + Apply again** card moved to the top of **My designs**. The **house icon stays** and brings you back from Settings to the studio.
+- **Apply** (and what it says) sits at the top right of the preview card. The status lights stay at the bottom.
+- The preview is a **Spotify look-alike with every change**; opening **Part editor** (or pressing **Compare**) swaps in the compare view (original / kept / change), and **Keep change / Undo** sit above the preview while a part change is waiting.
+- Clicking a part in the compare preview opens the Part editor on that part.
+- One colour, Photo and Template are still **alternatives for the base** (picking one replaces the other, as before); fonts, parts, icons and menus stack on top of whichever is the base.
+- Look: dark near-black rounded cards on a soft glow in the colour being designed, pill buttons, line icons. First version, to be corrected by the owner's feedback.
+
+## Units
+### U-01: The studio page · status: built
+- [x] Left panel of folded sections; click drops one open, click again folds it; several can be open at once. Evidence: `App.studio.test.tsx` ("the menus on the left": 7 tests), `tests/e2e/home.spec.ts` (opens folded; two menus open).
+- [x] The preview is always visible and shows the changes of every section at the same time; folding keeps them. Evidence: `App.studio.test.tsx` "the one preview shows the changes of two menus together, and folding a menu keeps its change"; e2e "journey: two menus open at once".
+- [x] Apply at the top right of the preview; Last applied inside My designs; the house returns from Settings; no sideways scroll at any panel width (P22). Evidence: `App.studio.test.tsx` ("the preview card", "My designs holds Last applied", "top bar"); `tests/e2e/panel-fit.spec.ts` (200–720 px panel, zoom 1 and 1.5, large text); `home.spec.ts` (every menu open, 320–1440 px); `many-records.spec.ts`.
+- [x] New look from the owner's picture. Evidence: screenshots at 800, 1300 and 420 px looked at in the browser pane (`src/ui/studio.css`). First version: the owner says what to change.
+- [x] Docs: five tutorials, `visual-design.md`, `my-designs.md`, `testing.md` (navigation helpers), README.
+- [ ] The owner looks at it in the real app and says what needs more fixing.
+
+## Bolt log
+| Date | Model | Units | Result | Commits |
+|---|---|---|---|---|
+| 2026-12-12 | Sonnet 5.5 | U-01 | Built as above. Gates: `npm run check` green (751 unit, 205 integration, Rust), e2e 83 pass, perf 18 pass. **The system tests (`tests/system`) were updated for the new navigation but could not be run**: a copy of the test-build app (started 00:34, not by this session) holds `src-tauri\target\system-tests\debug\theme-studio.exe` open, so the rebuild fails. Run `npm run test:system` once it is closed. Review (inline, `code-review` + reviewer checklist): no blockers. Should-fix noted: the Home page and its tile CSS are removed (deliberate), the house icon now only returns from Settings (it has no page of its own); `Compare` closes with a second press only after Part editor was folded. Nits: `.source/.sources/.soon` CSS from the old top bar is still unused. | this commit |

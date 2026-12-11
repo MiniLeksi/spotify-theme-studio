@@ -22,6 +22,7 @@ test('the gallery shows eight templates; using one changes the preview, mixing k
     .getByRole('listitem', { name: 'Template Ember' })
     .getByRole('button', { name: 'Use this template' })
     .click();
+  await openScreen(page, 'One colour'); // the note and the template's name are in the colour menu
   await expect(page.getByText('Based on the template "Ember"')).toBeVisible();
   const ember = await button();
 

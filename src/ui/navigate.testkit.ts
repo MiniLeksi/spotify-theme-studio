@@ -1,14 +1,16 @@
-// Test helper (I-014): the top bar holds only Home and Settings now, so a test reaches any other screen the way the owner does,
-// through Home's tiles.
+// Test helper (I-014, reworked by I-015): the studio is one page, so a test "opens a screen" the way the owner does: it clicks the
+// menu's name in the left column so that menu drops open. Menus stay open until clicked again.
 import { fireEvent, screen, within } from '@testing-library/react';
-import { HOME_TEXT } from './messages';
+import { HOME_TEXT, STUDIO_TEXT } from './messages';
 
-/** The tile for a screen on the Home page (Home must be showing). */
-export const homeTile = (name: string | RegExp) =>
-  within(screen.getByRole('region', { name: HOME_TEXT.title })).getByRole('button', { name });
+/** The column of menus (the studio must be showing, not Settings). */
+export const menuColumn = () => within(screen.getByRole('navigation', { name: STUDIO_TEXT.menusLabel }));
+
+/** The header button of one menu (for example "Photo"). */
+export const homeTile = (name: string | RegExp) => menuColumn().getByRole('button', { name });
 
 /**
- * Goes to Home (unless already there) and opens the screen whose tile is called `name`.
+ * Goes back to the studio (unless already there) and drops the menu called `name` open, unless it already is.
  *
  * @example
  * openScreen('Part editor');
@@ -16,5 +18,6 @@ export const homeTile = (name: string | RegExp) =>
 export function openScreen(name: string | RegExp): void {
   const home = screen.getByRole('button', { name: HOME_TEXT.nav });
   if (home.getAttribute('aria-current') !== 'page') fireEvent.click(home);
-  fireEvent.click(homeTile(name));
+  const header = homeTile(name);
+  if (header.getAttribute('aria-expanded') !== 'true') fireEvent.click(header);
 }

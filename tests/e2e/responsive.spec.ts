@@ -123,13 +123,13 @@ test('settings are remembered when the window is reopened', async ({ page }) => 
   expect(desk).toBe('#161429');
 });
 
-test('regression: the Settings screen replaces the preview instead of drawing over it', async ({ page }) => {
+test('regression: the Settings screen replaces the studio instead of drawing over it', async ({ page }) => {
   await page.goto('/?start=colour');
   await page.getByRole('button', { name: 'Settings' }).click();
   await expect(page.getByTestId('preview')).toBeHidden();
-  await page.getByRole('button', { name: 'Settings' }).click(); // the gear again goes back to Home
-  await expect(page.getByRole('heading', { name: 'What shall we make today?' })).toBeVisible();
-  await openScreen(page, 'One colour');
+  await page.getByRole('button', { name: 'Settings' }).click(); // the gear again goes back to the studio
+  await expect(page.getByRole('heading', { name: 'Live preview' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your colour' })).toBeVisible(); // the menu that was open is still open
   await expect(page.getByTestId('preview')).toBeVisible();
 });
 

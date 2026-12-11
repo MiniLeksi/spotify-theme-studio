@@ -1,5 +1,5 @@
 // My designs (I-009 U-02) in the REAL built app: a design saved from the window lands as a file in the data folder,
-// is listed again after the page reloads, and Delete removes the file. The app opens on Home.
+// is listed again after the page reloads, and Delete removes the file. The app opens on the studio with every menu folded.
 import { $, $$, browser, expect } from '@wdio/globals';
 import { existsSync, readdirSync, readFileSync, unlinkSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -29,8 +29,8 @@ describe('My designs in the built app', () => {
     await $('h1').click(); // skip the welcome
   });
 
-  it('opens on Home', async () => {
-    await expect($('h2=What shall we make today?')).toBeDisplayed();
+  it('opens on the studio, with the preview showing', async () => {
+    await expect($('h2=Live preview')).toBeDisplayed();
   });
 
   it('saves a design as a file, lists it again after a reload, and Delete removes the file', async () => {

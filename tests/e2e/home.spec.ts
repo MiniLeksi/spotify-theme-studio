@@ -1,4 +1,4 @@
-// Home and My designs (I-009): the owner's journeys in a real browser (fake PC behind it).
+// The studio page and My designs (I-009, reworked by I-015): the owner's journeys in a real browser (fake PC behind it).
 import { expect, test, type Page } from '@playwright/test';
 import { openScreen } from './nav';
 
@@ -8,11 +8,32 @@ async function sideways(page: Page): Promise<number> {
   return page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 }
 
-test('the app opens on Home, not on the colour picker', async ({ page }) => {
+test('the app opens on the studio: every menu folded, the Spotify preview already showing', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'What shall we make today?' })).toBeVisible();
+  const menus = page.getByRole('navigation', { name: 'Design menus' });
+  for (const name of ['One colour', 'Photo', 'Templates', 'Part editor', 'Icons', 'Menus', 'My designs'])
+    await expect(menus.getByRole('button', { name, exact: true })).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.getByRole('img', { name: /Preview of Spotify/ })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Your colour' })).toBeHidden();
   await expect(page.getByRole('button', { name: 'Home', exact: true })).toHaveAttribute('aria-current', 'page');
+});
+
+test('journey: two menus open at once, and the one preview shows both changes', async ({ page }) => {
+  await page.goto('/');
+  await openScreen(page, 'One colour');
+  await page.locator('input[type=color]').fill('#ff7a1a');
+  await openScreen(page, 'Menus');
+  await page.getByRole('radio', { name: 'Frosted glass' }).check({ force: true });
+  const preview = page.getByTestId('preview');
+  await expect(preview).toHaveCSS('--spice-button', '#ff7a1a');
+  await expect(preview.locator('.sp-menu')).toHaveAttribute('data-glass', 'frosted');
+  // Fold both: the preview keeps every change.
+  const menus = page.getByRole('navigation', { name: 'Design menus' });
+  await menus.getByRole('button', { name: 'One colour', exact: true }).click();
+  await menus.getByRole('button', { name: 'Menus', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Your colour' })).toBeHidden();
+  await expect(preview).toHaveCSS('--spice-button', '#ff7a1a');
+  await expect(preview.locator('.sp-menu')).toHaveAttribute('data-glass', 'frosted');
 });
 
 test('journey: make a colour, save it as "Violet night", switch away, apply it again from My designs', async ({
@@ -34,9 +55,8 @@ test('journey: make a colour, save it as "Violet night", switch away, apply it a
   await card.getByRole('button', { name: 'Apply' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Done.' })).toBeVisible();
 
-  // Home now offers it as the last applied design.
-  await page.getByRole('button', { name: 'Home', exact: true }).click();
-  await expect(page.getByText('Violet night')).toBeVisible();
+  // The top of My designs offers it as the last applied design.
+  await expect(page.getByLabel('Last applied').getByText('Violet night')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Apply again' })).toBeVisible();
 
   // Rename, then delete (asks first).
@@ -51,7 +71,9 @@ test('journey: make a colour, save it as "Violet night", switch away, apply it a
   await expect(renamed).toHaveCount(0);
 });
 
-test('Home and My designs fit from 320 to 1440 px, also with large text and a gothic theme', async ({ page }) => {
+test('The studio with every menu open fits from 320 to 1440 px, also with large text and a gothic theme', async ({
+  page,
+}) => {
   await page.goto('/?start=settings');
   await page.getByRole('radio', { name: 'Large' }).check({ force: true });
   await page.getByRole('radio', { name: /Blood moon/ }).check({ force: true });
@@ -61,12 +83,10 @@ test('Home and My designs fit from 320 to 1440 px, also with large text and a go
     await page.getByRole('button', { name: 'Save design' }).click();
     await expect(page.getByText(`Saved as "${name}".`)).toBeVisible();
   }
-  for (const view of ['My designs', 'Home']) {
-    if (view === 'Home') await page.getByRole('button', { name: 'Home', exact: true }).click();
-    else await openScreen(page, view);
-    for (const width of WIDTHS) {
-      await page.setViewportSize({ width, height: 800 });
-      expect(await sideways(page), `${view}: spill at ${String(width)}`).toBeLessThanOrEqual(0);
-    }
+  for (const name of ['One colour', 'Photo', 'Templates', 'Part editor', 'Icons', 'Menus'])
+    await openScreen(page, name);
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(await sideways(page), `studio: spill at ${String(width)}`).toBeLessThanOrEqual(0);
   }
 });

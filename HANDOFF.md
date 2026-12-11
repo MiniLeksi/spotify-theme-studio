@@ -10,16 +10,17 @@ Git history and the intent bolt logs keep the record. Skip every intent file who
 
 **As of 2026-12-12, Phase B (Sonnet).** Latest release `v0.6.0` (the release pipeline makes every version tag: ADR-0020, `docs/how-to/release-and-update.md`; never tag by hand).
 Built and checked on the owner's real Spotify: photo + wallpaper, icons, zoom, resizable panel, glass menus, one-click updates (0.4.0 to 0.4.1 verified on their PC). Done intents: I-001/2/3/6/9/11/12/13.
-**Everything left needs the owner.** On 2026-12-12 the owner said they have **not yet installed and tried the installed app**, so **`v1.0.0` is on hold** (owner-log 2026-12-12). Nothing else can be built until they answer.
+**New today (I-015, built, not yet seen by the owner): the app is now one page**: menus in a column on the left (One colour, Photo, Templates, Part editor, Icons, Menus, My designs; each drops open and folds, several can be open), the Spotify preview in the middle showing every change at once, Apply at its top right, Last applied inside My designs, new dark rounded look after the owner's reference picture. The owner will say what to fix next; the work continues in this session. Read `intents/I-015-one-page-studio.md` first.
+**All other items need the owner.** On 2026-12-12 the owner said they have **not yet installed and tried the installed app**, so **`v1.0.0` is on hold** (owner-log 2026-12-12). Nothing else can be built until they answer.
 
-**Last gates (2026-12-12):** `npm run check` green; `npm run test:all`: unit 746, integration 205, Rust 94, e2e + perf 82 all green; **the system tests could not run** because a copy of the test-build app (`src-tauri\target\system-tests\debug\theme-studio.exe`, started 00:34, not by this session) was still open and blocked the rebuild. **Close it, then re-run `npm run test:system` before `v1.0.0`.** A leftover `vite` dev server on port 1420 may run (not Claude's); if e2e shows a blank page, `touch src/ui/App.tsx`.
+**Last gates (2026-12-12, I-015):** `npm run check` green (751 unit, 205 integration, Rust) · e2e 83 · perf 18. **The system tests were updated but not run**: a copy of the test-build app (`src-tauri\target\system-tests\debug\theme-studio.exe`, started 00:34, not by Claude) is still open and blocks the rebuild. **Close it, then run `npm run test:system` before `v1.0.0`.** A leftover `vite` dev server on port 1420 may run (not Claude's); if e2e shows a blank page, `touch src/ui/App.tsx`.
 
 **Waiting on the owner (ask via AskUserQuestion when awake, never while asleep, P16):**
 1. **Install** the newest `setup.exe` from the GitHub Releases page, check the Start-menu shortcut, use it a while, then say it works (I-005 U-05 / M6).
 2. **Sign-off for `v1.0.0`**: then Claude runs the Release workflow by hand with version `1.0.0` (after `test:all` green and the coverage floors), sets the finished intents `done: true`, README status "v1.0.0 released".
 3. **Logo picture** (I-008 U-06, can wait), **OK for a Theme Studio button inside Spotify** (U-07, needs an ADR first), **app name** (U-08, from the list in I-008).
 4. **Licence:** GitHub has an MIT `LICENSE` (added by Stefan Marinkov); the README says "all rights reserved". Owner decides which is right.
-5. **UI work happens in a separate session the owner opens** (idea X12). I-014 (Home + top bar) was the last UI step made here; that session reads `intents/I-014-home-and-top-bar-refresh.md` first. No redesign of other screens before the owner describes it.
+5. **UI (idea X12):** the owner described the one-page studio (I-015) on 2026-12-12 and will review the first version; do further UI changes only as they describe them.
 
 **Standing rules that matter most now:** ask before installing or downloading anything, naming the newest version (P19) · never ring the owner while they sleep (P16) ·
 no engine public API, theme format or ADR changes without asking (ADR-0011) · no subagents (ADR-0013) ·

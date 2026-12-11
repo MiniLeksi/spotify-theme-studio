@@ -35,7 +35,8 @@ export function runOrThrow(
 export const UPDATE_PORT = 4017;
 
 /**
- * Opens a screen the way the owner does: house icon, then the tile on Home (the top bar holds only Home and Settings).
+ * Opens a menu the way the owner does: back to the studio (house icon) if Settings is showing, then a click on the menu's name in the
+ * left column, unless it is already dropped open.
  * Works in the WebdriverIO global `$` world, so it takes the element function as an argument.
  *
  * @example
@@ -44,5 +45,6 @@ export const UPDATE_PORT = 4017;
 export async function openScreen($: (selector: string) => ChainablePromiseElement, name: string): Promise<void> {
   const home = $('button[aria-label="Home"]');
   if ((await home.getAttribute('aria-current')) !== 'page') await home.click();
-  await $(`button[aria-label="${name}"]`).click();
+  const header = $(`button[aria-label="${name}"]`);
+  if ((await header.getAttribute('aria-expanded')) !== 'true') await header.click();
 }

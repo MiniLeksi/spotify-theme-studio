@@ -1,14 +1,13 @@
-# Home, My designs and the last applied design
+# My designs and the last applied design
 
-Code: `src/ui/screens/Home.tsx`, `src/ui/screens/MyDesigns.tsx`, helpers `src/ui/myDesigns.ts`, `src/ui/lastApplied.ts`.
+Code: `src/ui/screens/LastApplied.tsx`, `src/ui/screens/MyDesigns.tsx`, helpers `src/ui/myDesigns.ts`, `src/ui/lastApplied.ts`.
 
-## Home
-The app opens on **Home** (the browser tests can jump elsewhere with `?start=colour|parts|designs|settings`, like `?pc=`). It shows
-"Last applied" (with **Apply again**) and doors to One colour, Part editor, My designs (with a count), Settings; Templates and Photo are greyed out until they exist.
+## Where they are
+The app is one page (I-015): the **My designs** menu in the left column holds **Last applied** (with **Apply again**) at its top and the saved designs below it. The browser tests can start with a menu already open with `?start=colour|photo|templates|parts|icons|menus|designs` (or `settings`), like `?pc=`. What an Apply said (also after Apply again) shows beside the Apply button at the top right of the preview.
 
 ## My designs
 - **Save design**: a name (1–40 characters, not already used, ignoring case) stores the current design (colours, part styles, fonts) as `<words>-<4 hex>.json` in the data folder's `themes/` folder (`designs_dir()` in `src-tauri/src/places.rs`), through the existing adapters `saveDesign` / `listDesigns` / `deleteDesign`.
-- Each card has **Apply** (writes that design to Spotify; needs Spicetify ready), **Edit** (opens it in the colour screen; only designs made from a colour for now), **Rename**, **Delete** (asks first: "Delete … for good?").
+- Each card has **Apply** (writes that design to Spotify; needs Spicetify ready), **Edit** (opens its One colour or Photo menu and folds My designs), **Rename**, **Delete** (asks first: "Delete … for good?").
 - A file that cannot be read shows as **Damaged** with the reasons and only **Delete**.
 - Id rule: slug of the name + 4 random hex digits, so two designs with similar names never share a file.
 

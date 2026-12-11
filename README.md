@@ -8,7 +8,7 @@ what you pick. With a photo, Spotify can also show it as a blurred, filtered wal
 
 > **Status (2026-12-11): `v0.3.0` released (M3).** Pick a template, one colour or restyle single parts (fonts, sizes, colours, shapes, with an optional
 > "force" to beat Spotify's own styling), mix templates, save your own designs, preview them next to the original and Apply: real Spotify restarts in your design,
-> readable everywhere. The app has a Home page, five app themes, its own title bar and a few surprises. Still to come: favourites, photos with wallpaper (M4),
+> readable everywhere. The app is one page (menus on the left, a live Spotify preview in the middle), with five app themes, its own title bar and a few surprises. Still to come: favourites, photos with wallpaper (M4),
 > icons and logo (M5) and the safety net with the finished installer (M6, `v1.0.0`). What is left, in order: [`HANDOFF.md`](HANDOFF.md).
 
 ## How it works
