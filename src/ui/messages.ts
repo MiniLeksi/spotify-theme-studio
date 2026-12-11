@@ -194,3 +194,11 @@ export const SETTINGS_TEXT = {
   font: 'App font',
   reset: 'Back to the original look',
 } as const;
+
+/** The window's own title bar (I-008 U-03). */
+export const TITLEBAR_TEXT = {
+  minimize: 'Minimize',
+  maximize: 'Maximize',
+  restore: 'Restore',
+  close: 'Close',
+} as const;

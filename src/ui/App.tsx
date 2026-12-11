@@ -2,7 +2,7 @@
 // Apply. Templates and Photo are shown as coming soon. Everything the owner reads comes from messages.ts.
 
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
-import type { Adapters, AppError, Environment } from '../adapters';
+import type { Adapters, AppError, Environment, WindowControls } from '../adapters';
 import { labelOn } from '../engine/contrast';
 import { usedFonts } from '../engine/fonts';
 import { PARTS, type PartId } from '../engine/parts';
@@ -26,6 +26,7 @@ import { Inspector } from './screens/Inspector';
 import { Settings } from './screens/Settings';
 import { loadSettings, saveSettings, settingsVariables, type AppSettings } from './appSettings';
 import { SpotifyPreview } from './SpotifyPreview';
+import { TitleBar } from './TitleBar';
 import './app.css';
 
 type Apply =
@@ -42,9 +43,11 @@ type EnvironmentState = { state: 'checking' } | { state: 'known'; environment: E
  * (main.tsx): a new object on every render would re-run the environment check forever.
  *
  * @example
- * createRoot(root).render(<App adapters={adapters()} />);
+ * createRoot(root).render(<App adapters={adapters()} window={windowControls()} />);
+ *
+ * `window` is optional: without it the app draws no title bar of its own (the unit tests).
  */
-export function App({ adapters }: { adapters: Adapters }) {
+export function App({ adapters, window: win }: { adapters: Adapters; window?: WindowControls }) {
   const [choice, setChoice] = useState<OneColourChoice>(START_CHOICE);
   const [hexText, setHexText] = useState(START_CHOICE.seed.slice(1));
   const [environment, setEnvironment] = useState<EnvironmentState>({ state: 'checking' });
@@ -174,7 +177,8 @@ export function App({ adapters }: { adapters: Adapters }) {
   const hexValid = normaliseHex(hexText) !== null;
 
   return (
-    <div className="desk" style={seedStyle}>
+    <div className={win ? 'desk desk-framed' : 'desk'} style={seedStyle}>
+      {win && <TitleBar window={win} />}
       <style>{previewFontFaces(fonts, fontFiles)}</style>
       <header className="strip strip-top">
         <span className="led" aria-hidden="true" />

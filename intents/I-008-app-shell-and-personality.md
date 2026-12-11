@@ -1,6 +1,6 @@
 # I-008: An app that feels like mine: responsive, themed, gothic, playful
 
-- Status: in progress (U-01, U-02 done)
+- Status: in progress (U-01, U-02, U-03 done)
 - Milestone: between M3 and M4 (owner wish list, 2026-12-11; not in the ADR-0014 plan) · Phase: B
 - Related ADRs: 0002 (personal tool), 0014, 0019 (force option), 0020 (Spotify launcher, when decided)
 
@@ -32,10 +32,10 @@ design is applied, plus surprise easter eggs), a logo, and a small button inside
 - [x] A Settings screen: app theme (5: Mixing desk + 4 gothic), text size (3 steps), window font; remembered between runs. Evidence: `App.settings.test.tsx` (all of it, incl. `remembers the choice…`), e2e `settings are remembered when the window is reopened`.
 - [x] Every theme keeps the app's own text readable. Evidence: `appSettings.test.ts` (text ≥ 7:1, muted ≥ 4.5:1 on all four backgrounds, for every theme).
 
-### U-03: Custom title bar · status: todo
+### U-03: Custom title bar · status: done
 **Acceptance criteria:**
-- [ ] Windows' title bar is replaced by Theme Studio's own with minimize, maximize/restore, close and a drag area; double-click maximizes; keyboard accessible.
-- [ ] System test: the three buttons work in the real app.
+- [x] Windows' title bar is replaced by Theme Studio's own with minimize, maximize/restore, close and a drag area; double-click maximizes; keyboard accessible. Evidence: `TitleBar.test.tsx` (buttons, labels, follows resizes, real buttons), `windowControls.test.ts`, system `window.spec.ts` › `double-clicking the empty bar maximises too`.
+- [x] System test: the three buttons work in the real app. Evidence: `tests/system/window.spec.ts` (Maximize → Restore → back to the first size; double-click) and `window-close.spec.ts` (Close ends the app). Minimize is covered by the unit test only: WebDriver cannot tell a minimised window apart `[inferred]`.
 
 ### U-04: Gothic welcome · status: todo
 **Acceptance criteria:**
@@ -63,3 +63,4 @@ design is applied, plus surprise easter eggs), a logo, and a small button inside
 |---|---|---|---|---|
 | 2026-12-11 | Sonnet 5.5 (Phase B) | U-01 | The layout already followed the window (stacking at 760 px), so the new tests passed at once; to be sure they can fail I planted `min-width: 700px` on the window frame and saw them go red (sideways spill at 480/320), then restored. The only real fix: the desktop window refused to shrink below 960×640, now 360×480. Review (inline): no blockers | this commit |
 | 2026-12-11 | Sonnet 5.5 (Phase B) | U-02 | `appSettings.ts` (5 themes, 3 sizes, 4 fonts, load/save), `screens/Settings.tsx`, a Settings button next to Part editor; the choice is written as CSS variables on `<html>` and every font size is `calc(Npx * var(--text-scale))`. **Decision (technical):** remembered in the window's `localStorage`, not a file: no Rust change, no new adapter, and a settings file would add nothing for one owner. **Bug found by looking at it in the browser pane:** the preview drew over the Settings screen (`.stage{display:grid}` beats `hidden`); regression test `the Settings screen replaces the preview…` went red, `.stage[hidden]{display:none}`, green. Mutation: removing the save call → `remembers the choice` red, restored → green. Large text + gothic theme fit at 320–1440 px (e2e). Review (inline): no blockers | this commit |
+| 2026-12-11 | Sonnet 5.5 (Phase B) | U-03 | `decorations: false` in `tauri.conf.json`; capabilities add minimise, toggle-maximise, close, start-dragging, is-maximised. UI side: `TitleBar` (drag region + three real buttons with SVG icons), `WindowControls` seam in `src/adapters/windowControls.ts` (real, fake, and `windowControls()` chooser; deliberately not part of `Adapters`). The app draws the bar only when given a window (`App window=…`), so older unit tests are untouched. **Mutation:** removing `allow-toggle-maximize` made the two maximise system tests red; restored, green. Double-click maximise is Tauri's own drag-region behaviour and works in the real app (system test). Review (inline): no blockers; nit: resize-follow listens on `window` resize (fine for snap and double-click) | this commit |

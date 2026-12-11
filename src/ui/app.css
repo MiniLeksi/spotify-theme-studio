@@ -1145,3 +1145,78 @@ button {
 .settings .field {
   width: 100%;
 }
+
+/* ---- The window's own title bar (I-008 U-03) ---- */
+
+.desk-framed {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+
+.titlebar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 34px;
+  padding-left: var(--space-3);
+  background: var(--desk-well);
+  border-bottom: 1px solid var(--desk-line);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.led-small {
+  width: 8px;
+  height: 8px;
+  flex: none;
+}
+
+.titlebar-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--desk-muted);
+  font: 600 calc(12px * var(--text-scale, 1)) / 1 var(--text);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.window-buttons {
+  display: flex;
+  height: 100%;
+}
+
+.window-button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--desk-muted);
+  transition:
+    background var(--fast) var(--ease),
+    color var(--fast) var(--ease);
+}
+
+.window-button svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.window-button:hover {
+  background: var(--desk-700);
+  color: var(--desk-text);
+}
+
+.window-close:hover {
+  background: #c42b1c;
+  color: #fff;
+}

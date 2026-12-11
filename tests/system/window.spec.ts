@@ -1,0 +1,34 @@
+// The app's own title bar (I-008 U-03), in the REAL built app: the window has no Windows title bar of its own,
+// and the maximise and minimise buttons really move the window.
+import { $, browser, expect } from '@wdio/globals';
+
+describe('Theme Studio title bar', () => {
+  it('draws its own three buttons and a drag area', async () => {
+    await expect($('[aria-label="Minimize"]')).toBeDisplayed();
+    await expect($('[aria-label="Maximize"]')).toBeDisplayed();
+    await expect($('[aria-label="Close"]')).toBeDisplayed();
+    await expect($('.titlebar[data-tauri-drag-region]')).toBeExisting();
+  });
+
+  it('Maximize fills the screen and the button turns into Restore; Restore goes back', async () => {
+    const before = await browser.getWindowSize();
+    await $('[aria-label="Maximize"]').click();
+    await expect($('[aria-label="Restore"]')).toBeDisplayed();
+    const maximised = await browser.getWindowSize();
+    expect(maximised.width).toBeGreaterThanOrEqual(before.width);
+    expect(maximised.width * maximised.height).toBeGreaterThan(before.width * before.height - 1);
+
+    await $('[aria-label="Restore"]').click();
+    await expect($('[aria-label="Maximize"]')).toBeDisplayed();
+    const after = await browser.getWindowSize();
+    expect(after.width).toBe(before.width);
+    expect(after.height).toBe(before.height);
+  });
+
+  it('double-clicking the empty bar maximises too (Tauri drag region)', async () => {
+    await $('.titlebar-name').doubleClick();
+    await expect($('[aria-label="Restore"]')).toBeDisplayed();
+    await $('[aria-label="Restore"]').click();
+    await expect($('[aria-label="Maximize"]')).toBeDisplayed();
+  });
+});

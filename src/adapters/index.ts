@@ -3,6 +3,7 @@
 
 import { createFakeAdapters, HEALTHY_ENVIRONMENT } from './fake';
 import { tauriAdapters } from './tauri';
+import { createFakeWindow, tauriWindow, type WindowControls } from './windowControls';
 import type { Adapters, Environment } from './types';
 
 /** True inside the Tauri window (Tauri puts its bridge on the page before the UI's code runs). */
@@ -20,6 +21,11 @@ export function adapters(scope: object = globalThis): Adapters {
   if (insideTauri(scope)) return tauriAdapters;
   const search = 'location' in scope ? (scope as { location: { search: string } }).location.search : '';
   return createFakeAdapters(fakeEnvironment(search));
+}
+
+/** The window's own buttons for this run: the real window inside the desktop app, a recording fake in a plain browser. */
+export function windowControls(scope: object = globalThis): WindowControls {
+  return insideTauri(scope) ? tauriWindow : createFakeWindow();
 }
 
 /** The PCs a browser journey can pretend to be, chosen with `?pc=<name>` (the Playwright journeys use them). */
@@ -43,3 +49,4 @@ export function fakeEnvironment(search: string): Environment {
 }
 
 export type { Adapters, AppError, AppErrorKind, Environment, GoogleFontHit, StoredDesign } from './types';
+export type { WindowControls } from './windowControls';

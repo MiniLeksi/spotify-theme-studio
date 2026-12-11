@@ -244,9 +244,18 @@ const parsed = parseTheme(JSON.parse(json));                  // ok, or the list
 | `FAKE_FONT_URI` | const | a tiny stand-in font data URI | |
 | `createFakeAdapters` | function | `createFakeAdapters(environment?: Environment): FakeAdapters` | Unit tests and Playwright |
 
+### `src/adapters/windowControls.ts`
+| Export | Kind | Signature | Notes |
+|---|---|---|---|
+| `WindowControls` | interface | `minimize()`, `toggleMaximize()`, `close()`, `isMaximized()`; each `Promise`, never rejects | Not part of `Adapters`: these move the window, they do not read or write the PC |
+| `tauriWindow` | const | `WindowControls` | `@tauri-apps/api/window`; permissions in `src-tauri/capabilities/default.json` |
+| `FakeWindow` | interface | `WindowControls` + `calls` | |
+| `createFakeWindow` | function | `createFakeWindow(): FakeWindow` | Remembers what was asked; flips maximised on each toggle |
+
 ### `src/adapters/index.ts`
 | Export | Kind | Signature | Notes |
 |---|---|---|---|
 | `insideTauri` | function | `insideTauri(scope?: object): boolean` | |
 | `adapters` | function | `adapters(scope?: object): Adapters` | Real inside the app, fake in a browser; `main.tsx` calls it once |
+| `windowControls` | function | `windowControls(scope?: object): WindowControls` | The title bar's buttons: real window inside the app, recording fake in a browser (I-008 U-03) |
 | `fakeEnvironment` | function | `fakeEnvironment(search: string): Environment` | `?pc=spicetify-missing` \| `store-spotify` \| `no-spotify` ([ADR-0016](../adr/0016-adapters-seam-and-fake-pcs.md)) |

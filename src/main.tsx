@@ -1,7 +1,7 @@
 // Entry point: mounts the React app into index.html's #root.
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { adapters } from './adapters';
+import { adapters, windowControls } from './adapters';
 import { App } from './ui/App';
 // The window's own fonts, bundled so the app needs no internet (owner approved the download, 2026-12-11).
 import '@fontsource-variable/big-shoulders-display';
@@ -12,6 +12,6 @@ if (!root) throw new Error('index.html is missing <div id="root">');
 
 createRoot(root).render(
   <StrictMode>
-    <App adapters={adapters()} />
+    <App adapters={adapters()} window={windowControls()} />
   </StrictMode>,
 );

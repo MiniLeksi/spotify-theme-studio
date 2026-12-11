@@ -129,3 +129,16 @@ test('regression: the Settings screen replaces the preview instead of drawing ov
   await page.getByRole('button', { name: 'Settings' }).click();
   await expect(page.getByTestId('preview')).toBeVisible();
 });
+
+test('the window draws its own title bar: three buttons, Maximize turns into Restore, and it fits at 320 px', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/');
+  const bar = page.locator('.titlebar');
+  await expect(bar.getByRole('button', { name: 'Minimize' })).toBeVisible();
+  await expect(bar.getByRole('button', { name: 'Close' })).toBeVisible();
+  await bar.getByRole('button', { name: 'Maximize' }).click();
+  await expect(bar.getByRole('button', { name: 'Restore' })).toBeVisible();
+  expect(await sideways(page)).toBeLessThanOrEqual(0);
+});
