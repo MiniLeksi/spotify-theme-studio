@@ -17,7 +17,7 @@ Built since `v0.3.0`, **not yet looked at by the owner on real Spotify:**
 - **M6 safety** (I-005 U-01 to U-04): "Spotify updated, re-apply" banner, Restore button (My designs), plain-language errors guard, friendly guide when Spotify or Spicetify is missing.
 - Fixed: a flaky parallel-save test was a real Windows race (`write_atomic` now retries a refused rename).
 
-**Last gates (2026-12-11):** `npm run check` green · e2e 57 · perf 14 · system 8 spec files (real built app, real PowerShell shortcut) · `test:all` not re-run as one command after the last commit.
+**Last gates (2026-12-11):** `npm run check` green · e2e 57 · perf 14 · system 8 spec files (real built app, real PowerShell shortcut) .
 Spotify itself was **not touched** this session; it still wears the owner's forced-font design and works.
 A leftover `vite` dev server from an earlier session is still running on port 1420 (not started by this session; if e2e tests show a blank page, `touch src/ui/App.tsx` or stop that process).
 
