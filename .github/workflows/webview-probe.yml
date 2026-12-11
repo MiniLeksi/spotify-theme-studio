@@ -1,0 +1,44 @@
+# TEMPORARY diagnosis (I-012): why can WebDriver not attach to the app's web view on GitHub's Windows machine?
+# Installs the published app, starts it with the web view's debugging port on, and asks the port what it sees. Delete when solved.
+name: WebView probe
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        required: true
+        type: string
+
+jobs:
+  probe:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        args: ['', '--no-sandbox', '--no-sandbox --disable-gpu']
+    steps:
+      - name: Install, start with debugging on, look
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WANT: ${{ matrix.args }}
+        run: |
+          $work = Join-Path $env:RUNNER_TEMP 'probe'; New-Item -ItemType Directory -Force $work | Out-Null
+          gh release download '${{ inputs.tag }}' --repo $env:GITHUB_REPOSITORY --pattern '*setup.exe' --dir $work --clobber
+          Start-Process (Get-ChildItem $work -Filter *setup.exe).FullName -ArgumentList '/S' -Wait
+          Write-Host "whoami: $(whoami)"; Write-Host "admin: $(([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator))"
+          $rt = (Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}' -ErrorAction SilentlyContinue).pv
+          Write-Host "WebView2 runtime: $rt"
+          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-port=9222 $env:WANT"
+          $env:THEME_STUDIO_DATA_DIR = Join-Path $work 'data'
+          $app = Start-Process "$env:LOCALAPPDATA\Theme Studio\theme-studio.exe" -PassThru
+          $seen = $false
+          for ($i = 0; $i -lt 20 -and -not $seen; $i++) {
+            Start-Sleep -Seconds 2
+            try { $r = Invoke-WebRequest -UseBasicParsing http://127.0.0.1:9222/json/version -TimeoutSec 3; Write-Host "DEBUG PORT ANSWERED: $($r.Content)"; $seen = $true } catch { }
+          }
+          Write-Host "args='$env:WANT' app alive: $(-not $app.HasExited)  debug port seen: $seen"
+          Get-Process msedgewebview2 -ErrorAction SilentlyContinue | Select-Object -First 3 Id, @{n='cmd';e={(Get-CimInstance Win32_Process -Filter "ProcessId=$($_.Id)").CommandLine}} | Format-List | Out-String | Write-Host
+          Get-ChildItem "$env:LOCALAPPDATA\io.github.minileksi.themestudio" -Recurse -Filter DevToolsActivePort -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "DevToolsActivePort at $($_.FullName)" }
+          Stop-Process -Id $app.Id -Force -ErrorAction SilentlyContinue
