@@ -3,6 +3,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { adapters, windowControls } from './adapters';
 import { App, type View } from './ui/App';
+import { canvasPhotoReader } from './ui/photoCanvas';
 import { createSoundPlayer } from './ui/sounds';
 // The window's own fonts, bundled so the app needs no internet (owner approved the download, 2026-12-11).
 import '@fontsource-variable/big-shoulders-display';
@@ -13,7 +14,7 @@ import '@fontsource-variable/playfair-display';
 /** The first screen: Home. `?start=colour` (and the other names) jumps straight to a screen, for the browser tests, like `?pc=`. */
 function startView(search: string): View {
   const wanted = new URLSearchParams(search).get('start');
-  const views: readonly View[] = ['home', 'templates', 'colour', 'parts', 'designs', 'settings'];
+  const views: readonly View[] = ['home', 'templates', 'photo', 'colour', 'parts', 'designs', 'settings'];
   return views.find((v) => v === wanted) ?? 'home';
 }
 
@@ -25,6 +26,7 @@ createRoot(root).render(
     <App
       adapters={adapters()}
       window={windowControls()}
+      photos={canvasPhotoReader()}
       start={startView(window.location.search)}
       sounds={createSoundPlayer({ makeContext: () => new AudioContext(), random: Math.random, now: Date.now })}
     />

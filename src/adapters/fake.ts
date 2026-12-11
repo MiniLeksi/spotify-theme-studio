@@ -17,7 +17,8 @@ export type FakeCall =
   | { method: 'listWindowsFonts' }
   | { method: 'searchGoogleFonts'; query: string }
   | { method: 'downloadGoogleFont'; family: string; weights: number[] }
-  | { method: 'readAsset'; path: string };
+  | { method: 'readAsset'; path: string }
+  | { method: 'saveImage'; jpegBase64: string };
 
 /** The fake, with its controls. */
 export interface FakeAdapters extends Adapters {
@@ -48,6 +49,21 @@ export const FAKE_GOOGLE_FONTS: GoogleFontHit[] = [
 
 /** A tiny stand-in for a font file; the engine only checks the data URI's shape. */
 export const FAKE_FONT_URI = 'data:font/woff2;base64,d09GMgABAAAAAA';
+
+/** A tiny stand-in for a saved photo (starts like a real JPEG); the engine only checks the data URI's shape. */
+export const FAKE_IMAGE_URI = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQ';
+
+/** A short stand-in for a SHA-256: 64 hex characters that depend on the text (not secure, only stable). */
+function fakeHash(text: string): string {
+  let h = 2166136261;
+  let out = '';
+  for (let round = 0; round < 8; round += 1) {
+    for (let i = 0; i < text.length; i += 1) h = Math.imul(h ^ text.charCodeAt(i), 16777619) >>> 0;
+    h = Math.imul(h ^ round, 16777619) >>> 0;
+    out += h.toString(16).padStart(8, '0');
+  }
+  return out;
+}
 
 /**
  * Fresh fake adapters. Saved designs live in a Map for the fake's lifetime.
@@ -100,6 +116,11 @@ export function createFakeAdapters(environment: Environment = HEALTHY_ENVIRONMEN
         weights: hit.weights,
       }));
     },
-    readAsset: (path) => answer({ method: 'readAsset', path }, () => FAKE_FONT_URI),
+    readAsset: (path) =>
+      answer({ method: 'readAsset', path }, () => (path.startsWith('images/') ? FAKE_IMAGE_URI : FAKE_FONT_URI)),
+    saveImage: (jpegBase64) =>
+      jpegBase64.startsWith('/9j/')
+        ? answer({ method: 'saveImage', jpegBase64 }, () => `images/${fakeHash(jpegBase64)}.jpg`)
+        : Promise.resolve(err({ kind: 'refused', detail: 'the picture is not a JPEG' })),
   };
 }

@@ -85,3 +85,9 @@ pub fn download_google_font(
 pub fn read_asset(path: String) -> Result<String, AppError> {
     crate::assets::read_asset(&places()?, &path)
 }
+
+/// Saves a shrunken JPEG (base64) as `images/<sha256>.jpg` and returns that path.
+#[tauri::command(async)]
+pub fn save_image(jpeg_base64: String) -> Result<String, AppError> {
+    crate::assets::save_image(&places()?, &jpeg_base64)
+}

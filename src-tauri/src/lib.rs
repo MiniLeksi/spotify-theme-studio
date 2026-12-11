@@ -57,6 +57,7 @@ pub fn run() {
             commands::search_google_fonts,
             commands::download_google_font,
             commands::read_asset,
+            commands::save_image,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Theme Studio");

@@ -68,4 +68,9 @@ export interface Adapters {
   downloadGoogleFont(family: string, weights: number[]): Promise<Result<FontRef, AppError>>;
   /** A file under `assets/` or `images/` in the data folder as a base64 data URI, for `RenderAssets`. */
   readAsset(path: string): Promise<Result<string, AppError>>;
+  /**
+   * Saves a photo the window already shrank to a JPEG (base64, no `data:` prefix) as `images/<sha256>.jpg` and returns that
+   * path. The same picture always gives the same path. Anything that is not a JPEG, or is too big, is `refused`.
+   */
+  saveImage(jpegBase64: string): Promise<Result<string, AppError>>;
 }

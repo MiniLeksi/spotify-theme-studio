@@ -8,7 +8,8 @@ import type { CSSProperties, MouseEvent } from 'react';
 import { isPartId, type PartId } from '../engine/parts';
 import { ROLES, type Colours } from '../engine/roles';
 import { labelOn } from '../engine/contrast';
-import type { FontRef, Theme } from '../engine/theme';
+import type { FontRef, Theme, WallpaperFilter } from '../engine/theme';
+import { GRAIN_MAX_ALPHA, photoFilterCss, VIGNETTE_ALPHA } from '../engine/wallpaper';
 import { previewStyle } from './partPreview';
 import { TEXT } from './messages';
 
@@ -26,6 +27,28 @@ const TRACKS = [
   ['Slow Burn', 'Ivy Hale', '2:58'],
 ] as const;
 
+/** The owner's photo behind the preview (I-004 U-04), drawn the way the renderer layers it (blur and look, darken, grain). */
+export interface PreviewWallpaper {
+  /** The picture as a data URI. */
+  uri: string;
+  blur: number;
+  /** 0–0.9, the darkening the engine actually uses. */
+  dim: number;
+  filter: WallpaperFilter;
+  /** 0–1. */
+  grain: number;
+}
+
+/** Opaque grey noise, the same recipe as the renderer's film grain. */
+function grainUrl(strength: number): string {
+  const svg =
+    "<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='g'>" +
+    "<feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/>" +
+    "<feColorMatrix type='matrix' values='0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0 0 0 0 1'/></filter>" +
+    `<rect width='100%' height='100%' filter='url(#g)' opacity='${String(strength)}'/></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
+
 /** What the preview needs to draw the owner's part choices. All optional: without them it shows the theme's normal look. */
 export interface PreviewParts {
   parts?: Theme['parts'];
@@ -34,6 +57,8 @@ export interface PreviewParts {
   selected?: PartId | null;
   /** Called when the owner clicks a part; without it the preview is only a picture. */
   onSelect?: (id: PartId) => void;
+  /** The photo wallpaper, when the design has one switched on. */
+  wallpaper?: PreviewWallpaper;
 }
 
 /**
@@ -49,6 +74,7 @@ export function SpotifyPreview({
   fonts = [],
   selected = null,
   onSelect,
+  wallpaper,
   label = TEXT.previewLabel,
   testId = 'preview',
 }: { colours: Colours; label?: string; testId?: string } & PreviewParts) {
@@ -68,7 +94,7 @@ export function SpotifyPreview({
   const root = part('everything');
   return (
     <div
-      className={onSelect ? 'spotify spotify-pickable' : 'spotify'}
+      className={(onSelect ? 'spotify spotify-pickable' : 'spotify') + (wallpaper ? ' spotify-wallpaper' : '')}
       {...root}
       style={{ ...spiceVariables(colours), ...root.style }}
       role="img"
@@ -76,6 +102,36 @@ export function SpotifyPreview({
       data-testid={testId}
       onClick={click}
     >
+      {wallpaper && (
+        <>
+          <span
+            className="sp-wall"
+            aria-hidden="true"
+            data-testid="preview-wallpaper"
+            style={{
+              backgroundImage:
+                wallpaper.filter === 'duotone'
+                  ? `linear-gradient(var(--spice-button), var(--spice-button)), url("${wallpaper.uri}")`
+                  : wallpaper.filter === 'faded'
+                    ? `radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, ${String(VIGNETTE_ALPHA)}) 100%), url("${wallpaper.uri}")`
+                    : `url("${wallpaper.uri}")`,
+              backgroundBlendMode: wallpaper.filter === 'duotone' ? 'color, normal' : 'normal',
+              filter: photoFilterCss(wallpaper.filter, wallpaper.blur),
+            }}
+          />
+          <span
+            className="sp-wall-dim"
+            aria-hidden="true"
+            data-testid="preview-dim"
+            style={{
+              background: `color-mix(in srgb, var(--spice-sidebar) ${String(Math.round(wallpaper.dim * 100))}%, transparent)`,
+              ...(wallpaper.grain > 0
+                ? { backgroundImage: grainUrl(Math.round(wallpaper.grain * GRAIN_MAX_ALPHA * 1000) / 1000) }
+                : {}),
+            }}
+          />
+        </>
+      )}
       <aside className="sp-sidebar" {...part('panels')}>
         <p className="sp-lib-title">Your Library</p>
         {['Liked Songs', 'Late Night Mix', 'Road Trip', 'Focus Flow'].map((name, i) => (

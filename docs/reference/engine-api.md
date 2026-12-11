@@ -239,7 +239,7 @@ const parsed = parseTheme(JSON.parse(json));                  // ok, or the list
 | `Environment` | interface | `{ spotify: 'desktop' \| 'store' \| 'missing'; spotifyVersion: string \| null; spicetifyVersion: string \| null }` | |
 | `StoredDesign` | interface | `{ id: string; json: string }` | |
 | `GoogleFontHit` | interface | `{ family: string; category: string; weights: number[] }` | One Google Fonts search result (I-006 U-04) |
-| `Adapters` | interface | `detectEnvironment()`, `applyTheme(id, files)`, `restoreSpotify()`, `saveDesign(id, json)`, `listDesigns()`, `deleteDesign(id)`, `listWindowsFonts()`, `searchGoogleFonts(query)`, `downloadGoogleFont(family, weights)`, `readAsset(path)`; each `Promise<Result<…, AppError>>` | Rust commands: `detect_environment`, `write_theme_files` + `spicetify_apply`, `spicetify_restore`, `save_theme`, `list_themes`, `delete_theme`, `list_windows_fonts`, `search_google_fonts`, `download_google_font`, `read_asset` |
+| `Adapters` | interface | `detectEnvironment()`, `applyTheme(id, files)`, `restoreSpotify()`, `saveDesign(id, json)`, `listDesigns()`, `deleteDesign(id)`, `listWindowsFonts()`, `searchGoogleFonts(query)`, `downloadGoogleFont(family, weights)`, `readAsset(path)`, `saveImage(jpegBase64)`; each `Promise<Result<…, AppError>>` | Rust commands: `detect_environment`, `write_theme_files` + `spicetify_apply`, `spicetify_restore`, `save_theme`, `list_themes`, `delete_theme`, `list_windows_fonts`, `search_google_fonts`, `download_google_font`, `read_asset`, `save_image` |
 
 ### `src/adapters/tauri.ts`
 | Export | Kind | Signature | Notes |
@@ -256,6 +256,7 @@ const parsed = parseTheme(JSON.parse(json));                  // ok, or the list
 | `FAKE_WINDOWS_FONTS` | const | the Windows fonts the fake PC has | |
 | `FAKE_GOOGLE_FONTS` | const | the fake's small Google catalogue (`GoogleFontHit[]`) | |
 | `FAKE_FONT_URI` | const | a tiny stand-in font data URI | |
+| `FAKE_IMAGE_URI` | const | a tiny stand-in JPEG data URI (what the fake `readAsset` gives for `images/…`) | |
 | `createFakeAdapters` | function | `createFakeAdapters(environment?: Environment): FakeAdapters` | Unit tests and Playwright |
 
 ### `src/adapters/windowControls.ts`

@@ -60,6 +60,7 @@ export const tauriAdapters: Adapters = {
   searchGoogleFonts: (query) => call<GoogleFontHit[]>('search_google_fonts', { query }),
   downloadGoogleFont: (family, weights) => call<FontRef>('download_google_font', { family, weights }),
   readAsset: (path) => call<string>('read_asset', { path }),
+  saveImage: (jpegBase64) => call<string>('save_image', { jpegBase64 }),
 };
 
 /** Rust's `()` arrives as `null`; the contract says `void`. */

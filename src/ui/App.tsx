@@ -19,6 +19,7 @@ import {
   HOME_TEXT,
   INSPECTOR_TEXT,
   OWNER_NAME,
+  PHOTO_TEXT,
   SETTINGS_TEXT,
   TEMPLATES_TEXT,
   SPICETIFY_INSTALL_COMMAND,
@@ -26,9 +27,21 @@ import {
   TEXT,
 } from './messages';
 import { Compare } from './screens/Compare';
+import { extractPalette } from '../engine/extract';
 import { applyTemplateLayer, type TemplateLayer } from '../engine/mix';
 import { TEMPLATES } from '../engine/templates';
 import { Home } from './screens/Home';
+import { PhotoScreen } from './screens/Photo';
+import {
+  checkPhotoFile,
+  DEFAULT_PHOTO_SETTINGS,
+  photoDesign,
+  withImage,
+  type LoadedPhoto,
+  type PhotoProblem,
+  type PhotoReader,
+  type PhotoSettings,
+} from './photo';
 import { Inspector } from './screens/Inspector';
 import { MyDesigns } from './screens/MyDesigns';
 import { ColourPicks } from './screens/ColourPicks';
@@ -72,17 +85,20 @@ type EnvironmentState = { state: 'checking' } | { state: 'known'; environment: E
  * `window` is optional: without it the app draws no title bar of its own (the unit tests).
  */
 /** The screens the top bar switches between. */
-export type View = 'home' | 'templates' | 'colour' | 'parts' | 'designs' | 'settings';
+export type View = 'home' | 'templates' | 'photo' | 'colour' | 'parts' | 'designs' | 'settings';
 
 export function App({
   adapters,
   window: win,
   sounds,
+  photos,
   start = 'colour',
 }: {
   adapters: Adapters;
   window?: WindowControls;
   sounds?: SoundPlayer;
+  /** How pictures are read (a canvas in the real app). Without it the Photo screen stays closed. */
+  photos?: PhotoReader;
   /** The screen to open on. The real app opens on Home (main.tsx); the small UI tests default to the colour screen. */
   start?: View;
 }) {
@@ -114,9 +130,19 @@ export function App({
   // The design's timestamps are set when it is applied; the preview only needs the colours.
   // A template (or a saved design made from one) can be the base instead of the one-colour scheme; picking a colour clears it.
   const [baseOverride, setBaseOverride] = useState<Theme | undefined>();
+  // A photo (with the owner's accent and wallpaper choices) is the base while the Photo screen is in use; picking a colour clears it.
+  const [photo, setPhoto] = useState<LoadedPhoto | undefined>();
+  const [photoSettings, setPhotoSettings] = useState<PhotoSettings>(DEFAULT_PHOTO_SETTINGS);
+  const [photoProblem, setPhotoProblem] = useState<PhotoProblem | undefined>();
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const swatches = useMemo(() => (photo ? extractPalette(photo.pixels, photo.width, photo.height) : []), [photo]);
+  const photoBuilt = useMemo(
+    () => (photo ? photoDesign(photo.key, swatches, choice.mode, photoSettings, new Date(0).toISOString()) : undefined),
+    [photo, swatches, choice.mode, photoSettings],
+  );
   const base = useMemo(
-    () => baseOverride ?? oneColourDesign(choice, new Date(0).toISOString()),
-    [choice, baseOverride],
+    () => photoBuilt?.theme ?? baseOverride ?? oneColourDesign(choice, new Date(0).toISOString()),
+    [choice, baseOverride, photoBuilt],
   );
   const design = useMemo(() => withParts(base, parts, fonts), [base, parts, fonts]);
   // Notes about the selected part only (the engine's wording starts with the part's name).
@@ -219,6 +245,7 @@ export function App({
   function pickColour(seed: string) {
     surprise();
     setBaseOverride(undefined);
+    setPhoto(undefined);
     setChoice((c) => ({ ...c, seed }));
     setHexText(seed.slice(1));
     setApply({ state: 'idle' });
@@ -230,9 +257,25 @@ export function App({
     if (hex) pickColour(hex);
   }
 
-  function applyDesign() {
+  /**
+   * The design as it should be written down: a photo design first has its picture saved in the data folder, and then points at
+   * that file (the name Rust made from the picture). `undefined` (with the error shown) when the picture could not be saved.
+   */
+  async function withSavedPicture(theme: Theme): Promise<Theme | undefined> {
+    if (theme.source.kind !== 'photo' || !photo) return theme;
+    const saved = await adapters.saveImage(photo.jpegBase64);
+    if (!saved.ok) {
+      setApply({ state: 'failed', error: saved.error });
+      return undefined;
+    }
+    return withImage(theme, saved.value);
+  }
+
+  async function applyDesign() {
     const now = new Date().toISOString();
-    return applyTheme({ ...design, createdAt: now, updatedAt: now });
+    setApply({ state: 'applying' });
+    const ready = await withSavedPicture({ ...design, createdAt: now, updatedAt: now });
+    if (ready) await applyTheme(ready);
   }
 
   /** Writes a design into Spotify through Spicetify (the current one, a saved one, or the last one again). */
@@ -250,16 +293,23 @@ export function App({
         }
         files[font.id] = read.value;
       }
-      const result = await adapters.applyTheme(theme.id, renderSpicetifyTheme(theme, { fonts: files }));
+      let wallpaper: string | undefined;
+      if (theme.wallpaper?.enabled) {
+        const read = await adapters.readAsset(theme.wallpaper.image);
+        if (!read.ok) {
+          setApply({ state: 'failed', error: read.error });
+          return;
+        }
+        wallpaper = read.value;
+      }
+      const result = await adapters.applyTheme(
+        theme.id,
+        renderSpicetifyTheme(theme, { fonts: files, ...(wallpaper === undefined ? {} : { wallpaper }) }),
+      );
       setApply(result.ok ? { state: 'done' } : { state: 'failed', error: result.error });
       if (result.ok) {
         saveLastApplied(window.localStorage, theme);
-        const used =
-          theme.source.kind === 'colour'
-            ? theme.source.seed
-            : theme.source.kind === 'template'
-              ? theme.source.seed
-              : undefined;
+        const used = theme.source.kind === 'colour' || theme.source.kind === 'template' ? theme.source.seed : undefined;
         if (used) changeFavourites(rememberColour(favourites, used));
         setLast(theme);
       }
@@ -282,7 +332,9 @@ export function App({
 
   async function saveCurrent(name: string): Promise<{ ok: true; name: string } | { ok: false }> {
     const now = new Date().toISOString();
-    const theme = savedDesign(design, name, newDesignId(name, Math.random), now);
+    const withPicture = await withSavedPicture(design);
+    if (!withPicture) return { ok: false };
+    const theme = savedDesign(withPicture, name, newDesignId(name, Math.random), now);
     const result = await adapters.saveDesign(theme.id, serialiseTheme(theme));
     if (!result.ok) return { ok: false };
     await refreshSaved();
@@ -309,6 +361,7 @@ export function App({
     const mixed = applyTemplateLayer(design, template, layer);
     if (layer === 'icons') return;
     if (layer !== 'fonts-and-shapes') {
+      setPhoto(undefined);
       const name = layer === 'all' ? template.name : `${template.name} colours`;
       setBaseOverride({ ...mixed, name, id: layer === 'all' ? template.id : mixed.id });
     }
@@ -322,10 +375,50 @@ export function App({
     setView('colour');
   }
 
+  /** Reads a picked or dropped picture and makes it the base of the design. */
+  async function loadPhoto(file: File) {
+    const problem = checkPhotoFile(file);
+    setPhotoProblem(problem);
+    if (problem || !photos) return;
+    setPhotoBusy(true);
+    const result = await photos.read(file);
+    setPhotoBusy(false);
+    if (!result.ok) {
+      setPhotoProblem(result.problem);
+      return;
+    }
+    surprise();
+    setBaseOverride(undefined);
+    setPhoto(result.photo);
+    setPhotoSettings((s) => ({ ...s, accentIndex: undefined }));
+    setApply({ state: 'idle' });
+  }
+
   /** Opens a saved design in the editor (colour screen) so the owner can change it. */
-  function editSaved(id: string) {
+  async function editSaved(id: string) {
     const theme = savedTheme(id);
     if (!theme) return;
+    if (theme.source.kind === 'photo') {
+      const read = await adapters.readAsset(theme.source.image);
+      const loaded = read.ok && photos ? await photos.fromDataUri(read.value) : undefined;
+      if (!loaded?.ok) return;
+      const w = theme.wallpaper;
+      setBaseOverride(undefined);
+      setPhoto(loaded.photo);
+      setPhotoSettings({
+        accentIndex: theme.source.accentIndex,
+        wallpaperOn: w?.enabled ?? false,
+        look: w ? { blur: w.blur, dim: w.dim, filter: w.filter, grain: w.grain } : DEFAULT_PHOTO_SETTINGS.look,
+      });
+      setChoice((c) => ({ ...c, mode: theme.mode }));
+      setParts(theme.parts);
+      setKept(theme.parts);
+      setFonts(theme.fonts);
+      setApply({ state: 'idle' });
+      setView('photo');
+      return;
+    }
+    setPhoto(undefined);
     const picked = choiceOf(theme);
     if (picked) {
       setBaseOverride(undefined);
@@ -404,7 +497,16 @@ export function App({
           >
             {TEXT.sources.colour}
           </button>
-          <button type="button" className="source" disabled aria-describedby="soon">
+          <button
+            type="button"
+            className={view === 'photo' ? 'source source-active' : 'source'}
+            aria-current={view === 'photo' ? 'page' : undefined}
+            disabled={!photos}
+            aria-describedby={photos ? undefined : 'soon'}
+            onClick={() => {
+              setView('photo');
+            }}
+          >
             {TEXT.sources.photo}
           </button>
           <button
@@ -437,9 +539,11 @@ export function App({
           >
             {SETTINGS_TEXT.open}
           </button>
-          <span id="soon" className="soon">
-            {TEXT.comingSoon}
-          </span>
+          {!photos && (
+            <span id="soon" className="soon">
+              {TEXT.comingSoon}
+            </span>
+          )}
         </nav>
       </header>
 
@@ -476,6 +580,7 @@ export function App({
             savedCount={saved.filter((e) => 'theme' in e).length}
             last={last}
             canApply={ready && apply.state !== 'applying'}
+            photoReady={photos !== undefined}
             onGo={setView}
             onApplyLast={() => {
               if (last) void applyTheme(last);
@@ -493,7 +598,9 @@ export function App({
               const theme = savedTheme(id);
               if (theme) void applyTheme(theme);
             }}
-            onEdit={editSaved}
+            onEdit={(id) => {
+              void editSaved(id);
+            }}
             onRename={renameSaved}
             onDelete={deleteSaved}
           />
@@ -507,11 +614,46 @@ export function App({
             }}
           />
         )}
+        {view === 'photo' && (
+          <PhotoScreen
+            photo={photo}
+            swatches={swatches}
+            accentIndex={photoBuilt?.theme.source.kind === 'photo' ? photoBuilt.theme.source.accentIndex : 0}
+            mode={choice.mode}
+            settings={photoSettings}
+            dim={photoBuilt?.dim ?? photoSettings.look.dim}
+            notes={photoBuilt?.notes ?? []}
+            problem={photoProblem}
+            busy={photoBusy}
+            onFile={(file) => {
+              void loadPhoto(file);
+            }}
+            onAccent={(index) => {
+              surprise();
+              setPhotoSettings((s) => ({ ...s, accentIndex: index }));
+              setApply({ state: 'idle' });
+            }}
+            onMode={(mode) => {
+              surprise();
+              setChoice((c) => ({ ...c, mode }));
+              setApply({ state: 'idle' });
+            }}
+            onWallpaperOn={(on) => {
+              setPhotoSettings((s) => ({ ...s, wallpaperOn: on }));
+              setApply({ state: 'idle' });
+            }}
+            onLook={(patch) => {
+              setPhotoSettings((s) => ({ ...s, look: { ...s.look, ...patch } }));
+              setApply({ state: 'idle' });
+            }}
+          />
+        )}
         <section className="panel" hidden={view !== 'colour'} aria-labelledby="colour-title">
           <h2 id="colour-title" className="panel-title">
             {TEXT.colourPanel}
           </h2>
           {baseOverride && <p className="field-label">{TEMPLATES_TEXT.basedOn(baseOverride.name)}</p>}
+          {photo && <p className="field-label">{PHOTO_TEXT.basedOn}</p>}
           <label className="swatch">
             <input
               type="color"
@@ -574,7 +716,7 @@ export function App({
           </fieldset>
         </section>
 
-        <section className="stage" hidden={view !== 'colour' && view !== 'parts'}>
+        <section className="stage" hidden={view !== 'colour' && view !== 'parts' && view !== 'photo'}>
           {view === 'parts' ? (
             <div className="stage-column">
               <div className="compare-actions">
@@ -611,7 +753,22 @@ export function App({
               />
             </div>
           ) : (
-            <SpotifyPreview colours={design.colours} parts={design.parts} fonts={design.fonts} />
+            <SpotifyPreview
+              colours={design.colours}
+              parts={design.parts}
+              fonts={design.fonts}
+              {...(photo && design.wallpaper?.enabled
+                ? {
+                    wallpaper: {
+                      uri: photo.dataUri,
+                      blur: design.wallpaper.blur,
+                      dim: design.wallpaper.dim,
+                      filter: design.wallpaper.filter,
+                      grain: design.wallpaper.grain,
+                    },
+                  }
+                : {})}
+            />
           )}
         </section>
       </main>

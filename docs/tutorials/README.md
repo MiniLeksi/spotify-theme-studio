@@ -7,6 +7,6 @@ feature exists, so every step is real. Each one is assigned to a unit in an inte
 |---|---|---|
 | `restyle-a-part.md`: click a part, change its font and size, compare, apply | I-006 U-06 (Phase B) | written (B4) |
 | `first-theme.md`: pick a template, mix it, save it, apply it | I-003 U-05 (Phase B) | written (M3), screenshots to add |
-| `photo-theme.md`: turn a favourite photo into a Spotify theme with wallpaper | I-004 U-05 (Phase B) | not started |
+| `photo-theme.md`: turn a favourite photo into a Spotify theme with wallpaper | I-004 U-05 (Phase B) | written (M4) |
 
 Rules: one path through, no options. Screenshots in `docs/tutorials/img/`. Every step says what you should see.

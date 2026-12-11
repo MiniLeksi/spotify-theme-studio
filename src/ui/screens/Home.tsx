@@ -4,7 +4,7 @@
 import type { Theme } from '../../engine/theme';
 import { HOME_TEXT } from '../messages';
 
-export type HomeDoor = 'colour' | 'parts' | 'designs' | 'templates' | 'settings';
+export type HomeDoor = 'colour' | 'parts' | 'designs' | 'templates' | 'photo' | 'settings';
 
 /**
  * @example
@@ -15,21 +15,24 @@ export function Home({
   last,
   canApply,
   onGo,
+  photoReady = false,
   onApplyLast,
 }: {
   savedCount: number;
   last: Theme | undefined;
   /** False while Spotify or Spicetify is not ready, or an apply is running. */
   canApply: boolean;
+  /** Whether the window can read pictures (the Photo door is "soon" until it can). */
+  photoReady?: boolean;
   onGo: (door: HomeDoor) => void;
   onApplyLast: () => void;
 }) {
-  const doors: { id: HomeDoor | 'photo'; soon?: boolean; extra?: string }[] = [
+  const doors: { id: HomeDoor; soon?: boolean; extra?: string }[] = [
     { id: 'colour' },
     { id: 'parts' },
     { id: 'designs', extra: HOME_TEXT.savedCount(savedCount) },
     { id: 'templates' },
-    { id: 'photo', soon: true },
+    { id: 'photo', soon: !photoReady },
     { id: 'settings' },
   ];
   return (
@@ -67,7 +70,7 @@ export function Home({
               className="door"
               disabled={door.soon === true}
               onClick={() => {
-                if (door.soon !== true) onGo(door.id as HomeDoor);
+                if (door.soon !== true) onGo(door.id);
               }}
             >
               <span className="door-title">{text.title}</span>

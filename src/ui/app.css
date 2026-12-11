@@ -1682,3 +1682,125 @@ button {
 .colour-chip[aria-pressed='true'] {
   border-color: var(--desk-text);
 }
+
+/* ---- Photo wallpaper in the preview (I-004 U-04): the same layers, bottom to top, as the renderer ---- */
+
+.spotify-wallpaper {
+  position: relative;
+  background: #000;
+}
+
+.sp-wall,
+.sp-wall-dim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sp-wall {
+  background-position: center;
+  background-size: cover;
+  transform: scale(1.08);
+}
+
+.spotify-wallpaper > :not(.sp-wall, .sp-wall-dim) {
+  position: relative;
+  z-index: 1;
+}
+
+.spotify-wallpaper .sp-sidebar {
+  background: transparent;
+}
+
+.spotify-wallpaper .sp-main {
+  background: color-mix(in srgb, var(--spice-main) 35%, transparent);
+}
+
+.spotify-wallpaper .sp-player {
+  background: color-mix(in srgb, var(--spice-player) 50%, transparent);
+}
+
+/* ---- Photo screen (I-004) ---- */
+
+.dropzone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 2px dashed var(--desk-line);
+  border-radius: var(--r-control);
+  background: var(--desk-well);
+  text-align: center;
+  cursor: pointer;
+}
+
+.dropzone:focus-within,
+.dropzone-over {
+  border-color: var(--seed);
+}
+
+.dropzone-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.dropzone-thumb {
+  max-width: 100%;
+  max-height: 140px;
+  border-radius: 6px;
+  object-fit: contain;
+}
+
+.swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.photo-swatch {
+  width: 34px;
+  height: 34px;
+}
+
+.segmented-wrap {
+  flex-wrap: wrap;
+}
+
+.slider-row {
+  display: grid;
+  grid-template-columns: 6em 1fr 4.5em;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.slider-row .slider-name {
+  position: static;
+  width: auto;
+  height: auto;
+  clip: auto;
+}
+
+.slider-value {
+  color: var(--desk-muted);
+  font-size: calc(12px * var(--text-scale, 1));
+  text-align: right;
+}
+
+.segmented-wrap {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.segmented-wrap .segment {
+  flex: 1 1 auto;
+  padding: 7px 10px;
+}

@@ -9,7 +9,7 @@ Git history and the intent bolt logs keep the record. Skip every intent file who
 ## 1. Current state  *(rewrite at the end of every session, don't append)*
 
 **As of 2026-12-11, Phase B (Sonnet).** Released and tagged: `v0.1.0` (M1 one colour), `v0.2.0` (M2 part editor with the Force option), `v0.3.0` (M3 templates, mixing, My designs, Home page; checked on real Spotify).
-Built, tests green, **not yet checked by the owner:** favourites (stars on fonts and colours, "Favourites only") and the app shell (Settings and 5 app themes,
+Built, tests green, **not yet checked by the owner:** **M4 photo** (Photo screen, wallpaper; see I-004), favourites (stars on fonts and colours, "Favourites only") and the app shell (Settings and 5 app themes,
 own title bar, gothic "Hi Johnny" welcome, duck quack and surprise sounds). The latest build of the app was started by Claude for the owner (the owner closes it themselves).
 
 **Last gates (2026-12-11):** `npm run check` green · e2e 33 · perf 14 · system 6 spec files · coverage 96.8 % overall, engine 99.2 %.
@@ -32,7 +32,7 @@ every bug gets a red → green → red → green regression test (ADR-0012).
 | 1 | I-008 U-06 | **Logo**: put the owner's picture in the app (the ChatGPT prompt was already given) | yes (picture) |
 | 2 | I-008 U-07 | **Theme Studio button inside Spotify** (Spicetify extension + a link that opens the app; needs an ADR) | yes (OK first) |
 | 3 | I-008 U-08 | **App name**: owner picks from the list, changed in one place (`APP_TITLE`) | yes (pick) |
-| 4 | **M4** I-004 U-03…U-05 | **Photo**: tab with drag-drop and picker, palette swatches, wallpaper toggle, blur and darken sliders, five looks + grain, tutorial `photo-theme.md`, sign-off, tag `v0.4.0` | yes (sign-off) |
+| 4 | **M4** I-004 sign-off | `npm run test:all`, real-Spotify check of a photo design with wallpaper (restarts Spotify), owner OK, tag `v0.4.0` | yes (Spotify restart, sign-off) |
 | 5 | **M5** I-007 U-02…U-05 | **Icons and logo**: ≥ 3 icon packs, upload (SVG cleaned by a new `sanitiseSvg`) and online icon search, desktop shortcut icon, tutorial `change-icons.md`, sign-off, tag `v0.5.0` | yes (sign-off) |
 | 6 | **M6** I-005 U-01…U-05 | **Never stuck**: "Spotify updated, re-apply" banner, Restore button, plain-language errors on every screen, environment guide screen, `npm run build` (installed app), sign-off, tag `v1.0.0`, README status "v1.0.0 released" | yes (sign-off) |
 
