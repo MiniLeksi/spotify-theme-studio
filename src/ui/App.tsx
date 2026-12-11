@@ -1140,8 +1140,7 @@ export function App({
             <span className="status-line">{environment.state === 'checking' ? TEXT.checking : TEXT.checkFailed}</span>
           ) : (
             lines.map((line) => (
-              <span key={line.label} className="status-line">
-                <span className={line.ready ? 'light light-ok' : 'light light-off'} aria-hidden="true" />
+              <span key={line.label} className={line.ready ? 'status-line' : 'status-line status-line-off'}>
                 {line.label}
               </span>
             ))

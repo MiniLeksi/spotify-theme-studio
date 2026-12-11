@@ -28,7 +28,12 @@ The owner (2026-12-12, chat, with a reference picture of a dark, rounded, glassy
 - [x] Docs: five tutorials, `visual-design.md`, `my-designs.md`, `testing.md` (navigation helpers), README.
 - [ ] The owner looks at it in the real app and says what needs more fixing.
 
+### U-02: Owner's first feedback · status: done
+- [x] No dots beside the versions; the text smaller. Evidence: `App.studio.test.tsx` "the bottom bar" (2 tests, red before); screenshot looked at.
+- [x] Scroll bars (menus column, open menus, lists) match the app theme. Evidence: screenshot at 1300 px (slim rounded thumb in the theme colour); CSS only, so no unit test can see it.
+
 ## Bolt log
 | Date | Model | Units | Result | Commits |
 |---|---|---|---|---|
 | 2026-12-12 | Sonnet 5.5 | U-01 | Built as above. Gates: `npm run check` green (751 unit, 205 integration, Rust), e2e 83 pass, perf 18 pass. **The system tests (`tests/system`) were updated for the new navigation but could not be run**: a copy of the test-build app (started 00:34, not by this session) holds `src-tauri\target\system-tests\debug\theme-studio.exe` open, so the rebuild fails. Run `npm run test:system` once it is closed. Review (inline, `code-review` + reviewer checklist): no blockers. Should-fix noted: the Home page and its tile CSS are removed (deliberate), the house icon now only returns from Settings (it has no page of its own); `Compare` closes with a second press only after Part editor was folded. Nits: `.source/.sources/.soon` CSS from the old top bar is still unused. | this commit |
+| 2026-12-12 | Sonnet 5.5 | U-02 | Built as above. Review (inline): no blockers. A not-ready line is now coloured (`status-line-off`) because the dot was its only signal. Scroll bars are styled for every scroll area of the window, the preview's own too. | this commit |

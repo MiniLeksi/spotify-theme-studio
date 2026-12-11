@@ -434,3 +434,47 @@
   overflow-wrap: anywhere;
   white-space: normal;
 }
+
+/* ---- Bottom bar: the versions are small plain text; a line that is not ready is coloured, not dotted ---- */
+
+.status {
+  font-size: calc(12px * var(--text-scale, 1));
+}
+
+.status-line-off {
+  color: var(--off);
+}
+
+/* ---- Scroll bars follow the app's theme (they were the browser's light grey) ---- */
+
+.desk {
+  --scroll-thumb: color-mix(in oklab, var(--desk-muted) 38%, var(--desk-700));
+  --scroll-thumb-hover: color-mix(in oklab, var(--seed, #888) 55%, var(--desk-muted));
+}
+
+.desk ::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+.desk ::-webkit-scrollbar-track,
+.desk ::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.desk ::-webkit-scrollbar-thumb {
+  min-height: 36px;
+  border: 3px solid transparent;
+  border-radius: var(--r-pill);
+  background: var(--scroll-thumb);
+  background-clip: padding-box;
+}
+
+.desk ::-webkit-scrollbar-thumb:hover {
+  background: var(--scroll-thumb-hover);
+  background-clip: padding-box;
+}
+
+.desk ::-webkit-scrollbar-button {
+  display: none;
+}

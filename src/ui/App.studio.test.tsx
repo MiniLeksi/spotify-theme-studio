@@ -3,7 +3,7 @@
 // every menu at once. The top bar holds only a house icon, the app name and a settings icon (I-014).
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createFakeAdapters } from '../adapters/fake';
+import { createFakeAdapters, HEALTHY_ENVIRONMENT } from '../adapters/fake';
 import { App, type View } from './App';
 import { HOME_TEXT, MENUS_TEXT, STUDIO_TEXT, TEXT } from './messages';
 import { homeTile, menuColumn, openScreen } from './navigate.testkit';
@@ -139,6 +139,22 @@ describe('the menus on the left', () => {
       document.querySelector<HTMLElement>('[data-testid="preview"] [data-part="song-titles"]') as HTMLElement,
     );
     expect(expanded('Part editor')).toBe('true');
+  });
+});
+
+describe('the bottom bar', () => {
+  it('shows the Spotify and Spicetify versions as plain small text, with no dots', async () => {
+    await open();
+    expect(screen.getByText('Spotify 1.3.13')).toBeTruthy();
+    expect(document.querySelector('.status .light')).toBeNull();
+    expect(document.querySelector('.status-line-off')).toBeNull();
+  });
+
+  it('marks a line that is not ready by colouring its words, not with a dot', async () => {
+    render(<App adapters={createFakeAdapters({ ...HEALTHY_ENVIRONMENT, spicetifyVersion: null })} start="home" />);
+    await screen.findByText('Spotify 1.3.13');
+    expect(document.querySelector('.status .light')).toBeNull();
+    expect(document.querySelectorAll('.status-line-off').length).toBeGreaterThan(0);
   });
 });
 
