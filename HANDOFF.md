@@ -8,31 +8,22 @@ Git history and the intent bolt logs keep the record. Skip every intent file who
 
 ## 1. Current state  *(rewrite at the end of every session, don't append)*
 
-**As of 2026-12-11 (evening), Phase B (Sonnet).** Tags so far: `v0.1.0` to `v0.3.0`. **From now on the release pipeline makes the version tags** (ADR-0020, `docs/how-to/release-and-update.md`): never tag by hand.
-The owner tried the app on **real Spotify: photo + wallpaper (M4), icons (M5), zoom and the resizable panel all work.** Their change requests of that test are built:
-no sideways scroll bars in any left panel (`tests/e2e/panel-fit.spec.ts`), playlist/album headers see-through on a photo wallpaper (no dark square), and the look-alike preview shows the chosen icons (the Icons screen now sits in the left panel beside the preview).
+**As of 2026-12-12, Phase B (Sonnet).** Latest release `v0.6.0` (the release pipeline makes every version tag: ADR-0020, `docs/how-to/release-and-update.md`; never tag by hand).
+Built and checked on the owner's real Spotify: photo + wallpaper, icons, zoom, resizable panel, glass menus, one-click updates (0.4.0 to 0.4.1 verified on their PC). Done intents: I-001/2/3/6/9/11/12/13.
+**Everything left needs the owner.** On 2026-12-12 the owner said they have **not yet installed and tried the installed app**, so **`v1.0.0` is on hold** (owner-log 2026-12-12). Nothing else can be built until they answer.
 
-**One-click updates (I-011, ADR-0020):** the app looks for a newer version at start and every 6 hours and shows **Update now / Later**; the pipeline `.github/workflows/release.yml` builds, signs and publishes a GitHub release for every push with a `feat`/`fix`/`perf`/`!` commit.
-Built and tested (unit, e2e, system test in the real app). **Not yet proven on GitHub:** the signing secret `TAURI_SIGNING_PRIVATE_KEY` could not be set by Claude (blocked by the permission check). Until it is set, the workflow's build fails.
-Set it with `gh secret set TAURI_SIGNING_PRIVATE_KEY --repo MiniLeksi/spotify-theme-studio < "%APPDATA%\ThemeStudio\keys\updater.key"` (or on GitHub: Settings → Secrets and variables → Actions). Then push (or re-run the workflow), confirm the first release (expected `v0.4.0`) has the installer, `.sig` and `latest.json`, and tick I-011 U-04.
-
-**Last gates (2026-12-11):** `npm run check` green · e2e 69 · perf 14 · system 9 spec files (incl. the update spec) on the last code commit. Spotify itself was not touched by Claude this session.
-A leftover `vite` dev server from an earlier session may still run on port 1420 (not started by Claude; if e2e shows a blank page, `touch src/ui/App.tsx`).
-The GitHub repo also has a `LICENSE` (MIT, added by Stefan Marinkov on GitHub); the README still says "all rights reserved". **Owner to decide which is right.**
-
-**Releases work (2026-12-11):** `v0.4.0` and `v0.4.1` are on GitHub. **The owner installed `v0.4.0` and the one-click update to `v0.4.1` worked (verified on their PC); the owner's PC now has 0.4.1 installed via the installer.** I-011 is done. Type CI/build-only changes `build`, not `fix`, or they make a release.
-**CI (I-012):** U-02 done: `scripts/verify-release.ts` + `installer-smoke.yml` (install/start/uninstall on a clean machine, passed by hand). Their glue in `release.yml` ran for real on `v0.5.0` (all green). U-01: `ci.yml` runs 6 parallel jobs, all green; the built-app job is back in `ci.yml` (it runs the tests as an ordinary user: the runner's administrator rights were the cause).
+**Last gates (2026-12-12):** `npm run check` green; `npm run test:all`: unit 746, integration 205, Rust 94, e2e + perf 82 all green; **the system tests could not run** because a copy of the test-build app (`src-tauri\target\system-tests\debug\theme-studio.exe`, started 00:34, not by this session) was still open and blocked the rebuild. **Close it, then re-run `npm run test:system` before `v1.0.0`.** A leftover `vite` dev server on port 1420 may run (not Claude's); if e2e shows a blank page, `touch src/ui/App.tsx`.
 
 **Waiting on the owner (ask via AskUserQuestion when awake, never while asleep, P16):**
-1. **Install** the `setup.exe` from the Releases page once and say it works (I-005 U-05 / M6); then the update bar for `v0.4.1` shows by itself.
-2. **Sign-off for `v1.0.0`** after using the installed app (Claude then runs the Release workflow by hand with version `1.0.0`, flags the intents `done: true`).
-3. **Logo picture** (I-008 U-06, owner said it can wait), **OK for a Theme Studio button inside Spotify** (U-07, needs an ADR first), **pick of the app name** (U-08).
-4. Decide the licence line (above).
-5. **UI work happens in a separate session the owner opens** (idea X12). I-014 refreshed Home and the top bar on 2026-12-12 and is the last UI change made in the earlier session; that session reads `intents/I-014-home-and-top-bar-refresh.md` first. Do not redesign other screens before the owner describes it.
+1. **Install** the newest `setup.exe` from the GitHub Releases page, check the Start-menu shortcut, use it a while, then say it works (I-005 U-05 / M6).
+2. **Sign-off for `v1.0.0`**: then Claude runs the Release workflow by hand with version `1.0.0` (after `test:all` green and the coverage floors), sets the finished intents `done: true`, README status "v1.0.0 released".
+3. **Logo picture** (I-008 U-06, can wait), **OK for a Theme Studio button inside Spotify** (U-07, needs an ADR first), **app name** (U-08, from the list in I-008).
+4. **Licence:** GitHub has an MIT `LICENSE` (added by Stefan Marinkov); the README says "all rights reserved". Owner decides which is right.
+5. **UI work happens in a separate session the owner opens** (idea X12). I-014 (Home + top bar) was the last UI step made here; that session reads `intents/I-014-home-and-top-bar-refresh.md` first. No redesign of other screens before the owner describes it.
 
 **Standing rules that matter most now:** ask before installing or downloading anything, naming the newest version (P19) · never ring the owner while they sleep (P16) ·
 no engine public API, theme format or ADR changes without asking (ADR-0011) · no subagents (ADR-0013) ·
-every bug gets a red → green → red → green regression test (ADR-0012) · **commit types decide releases** (ADR-0020): a user-visible change is `feat`/`fix`, not `chore`.
+every bug gets a red → green → red → green regression test (ADR-0012) · **commit types decide releases** (ADR-0020): a user-visible change is `feat`/`fix`; CI/build-only is `build`.
 
 ---
 
@@ -40,8 +31,6 @@ every bug gets a red → green → red → green regression test (ADR-0012) · *
 
 | # | Unit | What happens | Owner needed? |
 |---|---|---|---|
-| 1 | I-011 | owner installs `v0.4.0`, sees the update to `v0.4.1`, presses the button; then I-011 `done: true` | yes |
-| 1b | **I-012** | done except the watch item (one-off browser timeouts); then `done: true` | no |
 | 2 | **M6** I-005 U-05 | owner installs from the Releases page, confirms the Start-menu shortcut, signs off; Claude runs the Release workflow with `1.0.0`; README status "v1.0.0 released"; intents `done: true` | yes |
 | 3 | I-008 U-06 | **Logo**: put the owner's picture in the app | yes (picture; owner said later) |
 | 4 | I-008 U-07 | **Theme Studio button inside Spotify** (Spicetify extension + a link that opens the app; needs an ADR) | yes (OK first) |
