@@ -24,6 +24,14 @@ async function command(name: string, args?: Record<string, unknown>): Promise<Ou
       try {
         return { ok: true as const, value: await bridge.invoke(n, a) };
       } catch (failure) {
+        // A command's own failure is a plain {kind, detail} object. A JavaScript error (the bridge itself missing or
+        // broken) would cross WebDriver as an empty {}, hiding the cause (seen 2026-12-11), so it travels as text.
+        if (failure instanceof Error) {
+          return {
+            ok: false as const,
+            failure: `${failure.name}: ${failure.message} (page ${document.readyState} at ${location.href})`,
+          };
+        }
         return { ok: false as const, failure };
       }
     },

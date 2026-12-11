@@ -91,6 +91,16 @@ export const config: WebdriverIO.Config = {
     await waitForPort(DRIVER_PORT, 15_000);
   },
 
+  // The WebDriver session can start before the window has loaded its page, and so before Tauri's IPC bridge exists.
+  // A spec that calls the bridge at once (apply.spec.ts) then failed every call within 81 ms (seen once in test:all,
+  // 2026-12-11), so every spec starts only when the page is complete and the bridge is there.
+  async before(_capabilities: unknown, _specs: string[], browser: WebdriverIO.Browser) {
+    await browser.waitUntil(
+      () => browser.execute(() => document.readyState === 'complete' && '__TAURI_INTERNALS__' in window),
+      { timeout: 15_000, interval: 50, timeoutMsg: 'The app window did not finish loading its page within 15 s' },
+    );
+  },
+
   afterSession() {
     tauriDriver?.kill();
     tauriDriver = undefined;
