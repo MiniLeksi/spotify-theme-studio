@@ -5,7 +5,7 @@ const buttonColour = (page: Page) =>
   page.getByTestId('preview').evaluate((el) => (el as HTMLElement).style.getPropertyValue('--spice-button'));
 
 test('pick a colour → the preview changes → Apply → a plain success message', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?start=colour');
   await expect(page.getByText('Spicetify 2.46.7')).toBeVisible();
   expect(await buttonColour(page)).toBe('#1db954');
 
@@ -22,7 +22,7 @@ test('pick a colour → the preview changes → Apply → a plain success messag
 });
 
 test('Spicetify missing → the status bar says what to do, and Apply waits', async ({ page }) => {
-  await page.goto('/?pc=spicetify-missing');
+  await page.goto('/?pc=spicetify-missing&start=colour');
   await expect(page.getByText('Spicetify missing')).toBeVisible();
   await expect(page.getByText(/Open PowerShell, paste this command, press Enter/)).toBeVisible();
   await expect(page.getByText(/spicetify\/cli\/main\/install\.ps1/)).toBeVisible();
@@ -30,7 +30,7 @@ test('Spicetify missing → the status bar says what to do, and Apply waits', as
 });
 
 test('the preview repaints within 50 ms of a colour change (median of 15, real browser)', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?start=colour');
   await expect(page.getByText('Spicetify 2.46.7')).toBeVisible();
   // Inside the page: type a new code, then wait for the frame after the change is painted (two animation frames).
   const median = await page.evaluate(async () => {
@@ -56,7 +56,7 @@ test('the preview repaints within 50 ms of a colour change (median of 15, real b
 
 test('narrow window → the colour panel stacks above the preview and nothing spills sideways', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
-  await page.goto('/');
+  await page.goto('/?start=colour');
   await expect(page.getByText('Spicetify 2.46.7')).toBeVisible();
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

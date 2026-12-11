@@ -1,0 +1,19 @@
+# Home, My designs and the last applied design
+
+Code: `src/ui/screens/Home.tsx`, `src/ui/screens/MyDesigns.tsx`, helpers `src/ui/myDesigns.ts`, `src/ui/lastApplied.ts`.
+
+## Home
+The app opens on **Home** (the browser tests can jump elsewhere with `?start=colour|parts|designs|settings`, like `?pc=`). It shows
+"Last applied" (with **Apply again**) and doors to One colour, Part editor, My designs (with a count), Settings; Templates and Photo are greyed out until they exist.
+
+## My designs
+- **Save design**: a name (1–40 characters, not already used, ignoring case) stores the current design (colours, part styles, fonts) as `<words>-<4 hex>.json` in the data folder's `themes/` folder (`designs_dir()` in `src-tauri/src/places.rs`), through the existing adapters `saveDesign` / `listDesigns` / `deleteDesign`.
+- Each card has **Apply** (writes that design to Spotify; needs Spicetify ready), **Edit** (opens it in the colour screen; only designs made from a colour for now), **Rename**, **Delete** (asks first: "Delete … for good?").
+- A file that cannot be read shows as **Damaged** with the reasons and only **Delete**.
+- Id rule: slug of the name + 4 random hex digits, so two designs with similar names never share a file.
+
+## Last applied
+After every successful Apply (the current design, a saved one, or "Apply again") the whole design is remembered in the window's storage (`theme-studio.last-applied`), validated with `parseTheme` when read back; damaged text means "nothing applied yet".
+
+## Tests
+`myDesigns.test.ts`, `lastApplied.test.ts`, `App.designs.test.tsx` (units), `tests/e2e/home.spec.ts` (journeys + 320–1440 px with large text and a gothic theme), `tests/system/designs.spec.ts` (the real app: a saved design is a file in the data folder and Delete removes it).

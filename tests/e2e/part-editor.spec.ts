@@ -2,7 +2,7 @@
 import { expect, test } from '@playwright/test';
 
 test('click a part → the inspector follows → change its size → the preview changes → Apply', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?start=colour');
   await expect(page.getByText('Spicetify 2.46.7')).toBeVisible();
   await page.getByRole('button', { name: 'Part editor' }).click();
 
@@ -24,7 +24,7 @@ test('click a part → the inspector follows → change its size → the preview
 });
 
 test('a part change repaints within 50 ms (median of 15, real browser)', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?start=colour');
   await expect(page.getByText('Spicetify 2.46.7')).toBeVisible();
   await page.getByRole('button', { name: 'Part editor' }).click();
   await page.getByRole('radio', { name: 'Song titles' }).check();
@@ -48,7 +48,7 @@ test('a part change repaints within 50 ms (median of 15, real browser)', async (
 
 test('narrow window → the part editor stays inside the window', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
-  await page.goto('/');
+  await page.goto('/?start=colour');
   await page.getByRole('button', { name: 'Part editor' }).click();
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -59,7 +59,7 @@ test('narrow window → the part editor stays inside the window', async ({ page 
 test('fonts: pick a built-in font, a Windows font and a searched Google font; the preview follows each', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/?start=colour');
   await expect(page.getByText('Spicetify 2.46.7')).toBeVisible();
   await page.getByRole('button', { name: 'Part editor' }).click();
   await page.getByRole('radio', { name: 'Song titles' }).check();
@@ -83,7 +83,7 @@ test('fonts: pick a built-in font, a Windows font and a searched Google font; th
 });
 
 test('compare: three layouts, and Keep / Undo change what "kept" means', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?start=colour');
   await expect(page.getByText('Spicetify 2.46.7')).toBeVisible();
   await page.getByRole('button', { name: 'Part editor' }).click();
   await page.getByRole('radio', { name: 'Song titles' }).check();
@@ -115,7 +115,7 @@ test('compare: three layouts, and Keep / Undo change what "kept" means', async (
 });
 
 test('force: the checkbox is there for every part and ticking it reaches Apply', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?start=colour');
   await expect(page.getByText('Spicetify 2.46.7')).toBeVisible();
   await page.getByRole('button', { name: 'Part editor' }).click();
   await page.getByRole('radio', { name: 'Everything (default for all text)' }).check();

@@ -42,7 +42,7 @@ test('colour screen: no sideways spill and every button reachable from 320 to 14
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 800 });
-  await page.goto('/');
+  await page.goto('/?start=colour');
   await expect(page.getByText('Spicetify 2.46.7')).toBeVisible();
   for (const width of [...WIDTHS].reverse().concat([...WIDTHS])) {
     await page.setViewportSize({ width, height: 800 });
@@ -53,7 +53,7 @@ test('colour screen: no sideways spill and every button reachable from 320 to 14
 
 test('part editor: no sideways spill and every button reachable from 320 to 1440 px', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 800 });
-  await page.goto('/');
+  await page.goto('/?start=colour');
   await page.getByRole('button', { name: 'Part editor' }).click();
   await page.getByRole('radio', { name: 'Song titles' }).check();
   for (const width of WIDTHS) {
@@ -65,7 +65,7 @@ test('part editor: no sideways spill and every button reachable from 320 to 1440
 
 test('the layout switches when the window is resized: two columns when wide, stacked when narrow', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 800 });
-  await page.goto('/');
+  await page.goto('/?start=colour');
   const columns = () =>
     page.locator('.bench').evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length);
   expect(await columns()).toBe(2);
@@ -76,7 +76,7 @@ test('the layout switches when the window is resized: two columns when wide, sta
 });
 
 test('the window can be dragged down to a phone width (the app asks for no larger minimum)', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?start=colour');
   const min = await page.evaluate(() =>
     parseInt(getComputedStyle(document.querySelector('.desk') as Element).minWidth, 10),
   );
@@ -87,7 +87,7 @@ test('settings screen with the largest text and a gothic theme: no spill and eve
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 800 });
-  await page.goto('/');
+  await page.goto('/?start=colour');
   await page.getByRole('button', { name: 'Settings' }).click();
   await page.getByRole('radio', { name: 'Large' }).check({ force: true });
   await page.getByRole('radio', { name: /Crypt/ }).check({ force: true });
@@ -99,7 +99,7 @@ test('settings screen with the largest text and a gothic theme: no spill and eve
 });
 
 test('large text on the colour screen and the part editor also fits from 320 to 1440 px', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?start=colour');
   await page.getByRole('button', { name: 'Settings' }).click();
   await page.getByRole('radio', { name: 'Large' }).check({ force: true });
   await page.getByRole('button', { name: 'Settings' }).click();
@@ -114,7 +114,7 @@ test('large text on the colour screen and the part editor also fits from 320 to 
 });
 
 test('settings are remembered when the window is reopened', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?start=colour');
   await page.getByRole('button', { name: 'Settings' }).click();
   await page.getByRole('radio', { name: /Midnight chapel/ }).check({ force: true });
   await page.reload();
@@ -123,7 +123,7 @@ test('settings are remembered when the window is reopened', async ({ page }) => 
 });
 
 test('regression: the Settings screen replaces the preview instead of drawing over it', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?start=colour');
   await page.getByRole('button', { name: 'Settings' }).click();
   await expect(page.getByTestId('preview')).toBeHidden();
   await page.getByRole('button', { name: 'Settings' }).click();
@@ -134,7 +134,7 @@ test('the window draws its own title bar: three buttons, Maximize turns into Res
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 800 });
-  await page.goto('/');
+  await page.goto('/?start=colour');
   const bar = page.locator('.titlebar');
   await expect(bar.getByRole('button', { name: 'Minimize' })).toBeVisible();
   await expect(bar.getByRole('button', { name: 'Close' })).toBeVisible();
@@ -144,7 +144,7 @@ test('the window draws its own title bar: three buttons, Maximize turns into Res
 });
 
 test('welcome: "Hi Johnny" with drips shows on open, lets clicks through, and a click skips it', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/?start=colour');
   const welcome = page.getByRole('region', { name: 'Welcome' });
   await expect(welcome).toContainText('Hi Johnny');
   await expect(welcome.locator('.drip').first()).toBeAttached();
@@ -156,7 +156,7 @@ test('welcome: "Hi Johnny" with drips shows on open, lets clicks through, and a 
 
 test('welcome with reduced motion: nothing animates, the drips hang still', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
+  await page.goto('/?start=colour');
   const drip = page.locator('.drip').first();
   expect(await drip.evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
   expect(await drip.evaluate((el) => el.getBoundingClientRect().height)).toBeGreaterThan(5);
@@ -165,7 +165,7 @@ test('welcome with reduced motion: nothing animates, the drips hang still', asyn
 
 test('welcome fits a 320 px window', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
-  await page.goto('/');
+  await page.goto('/?start=colour');
   await expect(page.getByRole('region', { name: 'Welcome' })).toBeVisible();
   expect(await sideways(page)).toBeLessThanOrEqual(0);
 });

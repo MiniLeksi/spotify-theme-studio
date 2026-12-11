@@ -214,3 +214,54 @@ export const WELCOME_TEXT = {
   greeting: (name: string) => `Hi ${name}`,
   skip: 'Click anywhere to skip',
 } as const;
+
+/** The Home page's words (I-009 U-01). */
+export const HOME_TEXT = {
+  nav: 'Home',
+  title: 'What shall we make today?',
+  doorsLabel: 'Where to',
+  doors: {
+    colour: { title: 'New design from a colour', blurb: 'Pick one colour and see all of Spotify change.' },
+    parts: { title: 'Part editor', blurb: 'Restyle fonts, sizes and colours of single parts.' },
+    designs: { title: 'My designs', blurb: 'Your saved designs: switch with one click.' },
+    templates: { title: 'Templates', blurb: 'Ready-made looks to start from. Coming soon.' },
+    photo: { title: 'From a photo', blurb: 'Colours and wallpaper from your picture. Coming soon.' },
+    settings: { title: 'Settings', blurb: 'Themes, text size, font and sounds for this app.' },
+  },
+  last: 'Last applied',
+  lastNone: 'Nothing applied yet. Your last design will show up here.',
+  applyAgain: 'Apply again',
+  savedCount: (n: number) => (n === 1 ? '1 saved design' : `${String(n)} saved designs`),
+} as const;
+
+/** The My designs screen's words (I-009 U-02). */
+export const DESIGNS_TEXT = {
+  nav: 'My designs',
+  title: 'My designs',
+  saveHeading: 'Save what I am making',
+  nameLabel: 'Name',
+  namePlaceholder: 'for example Midnight mix',
+  save: 'Save design',
+  saved: (name: string) => `Saved as "${name}".`,
+  nameProblems: {
+    empty: 'Give it a name first.',
+    'too-long': 'That name is too long (40 characters at most).',
+    taken: 'You already have a design with that name. Pick another, or rename the old one.',
+  },
+  saveFailed: 'The design could not be saved. Nothing was changed.',
+  loadFailed: 'Your saved designs could not be read.',
+  empty: 'Nothing saved yet. Make something you like, then save it here.',
+  apply: 'Apply',
+  edit: 'Edit',
+  editUnavailable: 'This design was made another way and can only be applied for now.',
+  rename: 'Rename',
+  renameSave: 'Save name',
+  cancel: 'Cancel',
+  delete: 'Delete',
+  deleteAsk: (name: string) => `Delete "${name}" for good?`,
+  deleteYes: 'Yes, delete',
+  deleteNo: 'Keep it',
+  damaged: 'Damaged: this file cannot be used.',
+  damagedWhy: 'What is wrong',
+  forName: (name: string) => `Actions for ${name}`,
+} as const;

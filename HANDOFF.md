@@ -7,7 +7,9 @@ This is the entry point for every new Claude session on Theme Studio. Read it fu
 
 ## 1. Current state  *(update at the end of every session)*
 
-**As of 2026-12-11 (later, Phase B, Sonnet): I-008 U-01 to U-05 are done** (responsive window and tests, Settings with 5 app themes + text size + font + welcome and sounds switches, own title bar, gothic "Hi Johnny", duck quack and surprise sounds). Not yet checked by the owner: how the sounds sound, and the title bar / welcome in the real built app (system tests pass).
+**As of 2026-12-11 (latest): Home page and My designs are done (I-009 U-01, U-02 = I-003 U-03).** The app opens on Home; designs can be saved, applied, edited, renamed, deleted; Home offers "Apply again". Next: I-009 U-03 favourites, then I-003 templates (U-01, U-02, U-04, U-05).
+
+**As of 2026-12-11 (earlier, Phase B, Sonnet): I-008 U-01 to U-05 are done** (responsive window and tests, Settings with 5 app themes + text size + font + welcome and sounds switches, own title bar, gothic "Hi Johnny", duck quack and surprise sounds). Not yet checked by the owner: how the sounds sound, and the title bar / welcome in the real built app (system tests pass).
 *Left of the plan, in order:* I-008 U-06 logo (needs the owner's picture), U-07 Spotify launcher icon (needs the owner's OK), U-08 name pick; then **I-009 + M3** (Home page, My designs / Save as, favourites, I-003 templates, tag v0.3.0); then M4 photo (v0.4.0), M5 icons/logo (v0.5.0), M6 safety/recovery and release (v1.0.0). Every download/install asks the owner first (P19).
 
 **As of 2026-12-11 (Phase B, Sonnet): M2 is DONE and tagged `v0.2.0`; the "force" checkbox is built (I-006 U-07, commit 4f3f4f0).**

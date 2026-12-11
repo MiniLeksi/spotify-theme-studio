@@ -38,7 +38,7 @@ each a full design (seed + mode for colours, plus part styles, fonts and optiona
 - [ ] A grid of cards, each a mini preview in the template's colours. Clicking one loads it into the preview.
 - [ ] Keyboard-navigable. Focus is visible.
 
-### U-03: Save / rename / delete (My themes tab) · Phase B · status: todo
+### U-03: Save / rename / delete (My themes tab) · Phase B · status: done (built as I-009 U-02, "My designs"; delete asks inline instead of an undo toast)
 **Acceptance criteria:**
 - [ ] "Save theme" asks for a name (default suggested) and stores it via the adapter.
 - [ ] My themes lists saved themes with a mini preview. Apply, rename, and delete (with an undo toast lasting 5 s, not a confirm dialog) all work.

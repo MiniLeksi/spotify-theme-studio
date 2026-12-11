@@ -1343,3 +1343,185 @@ button {
     height: var(--run, 0.7em);
   }
 }
+
+/* ---- Home page and My designs (I-009) ---- */
+
+.home,
+.designs {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  overflow: auto;
+  min-width: 0;
+}
+
+.home-title {
+  margin: 0;
+  font: 800 clamp(24px, 4vw, 40px) / 1.1 var(--display);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.home-last {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--desk-line);
+  border-radius: var(--r-control);
+  background: var(--desk-900);
+}
+
+.home-last-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.home-last-none {
+  color: var(--desk-muted);
+}
+
+.home-swatches {
+  display: inline-flex;
+  width: 72px;
+  height: 22px;
+  border-radius: 4px;
+  overflow: hidden;
+  flex: none;
+}
+
+.home-swatches span {
+  flex: 1;
+}
+
+.doors {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--space-3);
+}
+
+.door {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: 1px solid var(--desk-line);
+  border-radius: var(--r-control);
+  background: var(--desk-900);
+  text-align: left;
+  transition:
+    border-color var(--fast) var(--ease),
+    background var(--fast) var(--ease);
+}
+
+.door:hover:not(:disabled) {
+  border-color: var(--seed, var(--desk-text));
+  background: var(--desk-850);
+}
+
+.door:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.door-title {
+  font-weight: 700;
+  font-size: calc(16px * var(--text-scale, 1));
+}
+
+.door-blurb,
+.door-extra {
+  color: var(--desk-muted);
+  font-size: calc(13px * var(--text-scale, 1));
+}
+
+.save-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.save-form .field {
+  flex: 1 1 220px;
+}
+
+.design-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.design-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--desk-line);
+  border-radius: var(--r-control);
+  background: var(--desk-900);
+  min-width: 0;
+}
+
+.design-card .home-swatches {
+  width: 100%;
+  height: 34px;
+}
+
+.design-name {
+  overflow-wrap: anywhere;
+}
+
+.design-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.rename-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.design-damaged {
+  border-style: dashed;
+}
+
+.save-form .well,
+.rename-form .well {
+  display: flex;
+  padding: 0 var(--space-3);
+}
+
+.save-form .well input,
+.rename-form .well input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: var(--desk-text);
+  font: inherit;
+}
+
+.save-form .well input:focus,
+.rename-form .well input:focus {
+  outline: none;
+}
+
+.save-form .well:focus-within,
+.rename-form .well:focus-within {
+  outline: 2px solid var(--seed, var(--desk-text));
+  outline-offset: 1px;
+}

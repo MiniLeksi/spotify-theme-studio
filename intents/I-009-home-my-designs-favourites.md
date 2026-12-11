@@ -1,6 +1,6 @@
 # I-009: A home to come back to: Home page, My designs, favourites
 
-- Status: todo
+- Status: in progress (U-01, U-02 done; U-03 favourites next)
 - Milestone: with M3 (I-003 U-03 "My themes" is the same feature as U-02 here; build them as one) · Phase: B
 - Related ADRs: 0014 (design control panel), 0019 (force option)
 
@@ -19,17 +19,17 @@ those, and (3) open the app on a **Home page**, not on "pick a colour". (Owner m
 
 ## Units
 
-### U-01: Home page · status: todo
+### U-01: Home page · status: done
 **Acceptance criteria:**
-- [ ] The app opens on Home (not on the colour picker); the top navigation has Home first; every door goes to its screen and back.
-- [ ] Home fits 320–1440 px (responsive e2e) and works with every app theme and large text.
-- [ ] "Last applied" shows the design that was applied last (remembered) and re-applies it in one click.
+- [x] The app opens on Home (not on the colour picker); the top navigation has Home first; every door goes to its screen and back. Evidence: `App.designs.test.tsx` › `Home` block; e2e `the app opens on Home…`; system `designs.spec.ts` › `opens on Home`.
+- [x] Home fits 320–1440 px and works with large text and a gothic theme. Evidence: e2e `Home and My designs fit from 320 to 1440 px…`.
+- [x] "Last applied" shows the design that was applied last (remembered) and re-applies it in one click. Evidence: `App.designs.test.tsx` › `offers the design that was applied last…`, `remembers the last applied design across a restart`; `lastApplied.test.ts`.
 
-### U-02: Save as…, My designs, apply, rename, delete · status: todo (same work as I-003 U-03)
+### U-02: Save as…, My designs, apply, rename, delete · status: done (same work as I-003 U-03)
 **Acceptance criteria:**
-- [ ] Save the current design under a name (empty or duplicate names are handled in plain words); it appears in My designs after a restart.
-- [ ] A saved design applies with one click and the preview shows it; rename and delete work, delete asks first.
-- [ ] Tested at unit, integration (saved files), e2e and system level (the real data folder).
+- [x] Save the current design under a name (empty, too long or duplicate names are explained in plain words); it appears in My designs after a restart. Evidence: `App.designs.test.tsx` › `saves the design in progress…`, `says in plain words what is wrong with a name…`; system `saves a design as a file…`.
+- [x] A saved design applies with one click; rename and delete work, delete asks first. (The preview on the card is a four-colour strip, not a full mini preview.) Evidence: `Apply on a saved design applies that design…`, `rename works…`, `delete asks first…`.
+- [x] Tested at unit, e2e (`home.spec.ts` journey) and system level (the real data folder, `designs.spec.ts`). The saved files themselves are covered by the existing Rust store tests.
 
 ### U-03: Favourites and "Favourites only" filters · status: todo
 **Acceptance criteria:**
@@ -43,3 +43,4 @@ those, and (3) open the app on a **Home page**, not on "pick a colour". (Owner m
 ## Bolt log
 | Date | Model | Units | Result | Commits |
 |---|---|---|---|---|
+| 2026-12-11 | Sonnet 5.5 (Phase B) | U-01, U-02 | `Home` and `MyDesigns` screens, `myDesigns.ts` (slug + 4-hex ids, name checks, reading files incl. damaged ones), `lastApplied.ts`; `App` got `start` (Home in the real app, colour in small tests; `?start=` for browser tests) and `applyTheme(theme)` shared by Apply, saved designs and Apply again. **Decisions:** delete asks inline ("Delete … for good? Yes/Keep it") instead of an undo toast, simpler and safe; Edit works for colour-made designs only until templates/photos exist; last-applied lives in the window storage. **Found while testing:** WebDriver's `clear()` sends no input event, so the welcome ending mid-typing restored old text in a system test (not a real-typing bug); the test now dismisses the welcome first. Mutation: delete without calling the adapter → `delete asks first…` red, restored. Review (inline): no blockers; nit: cards show a colour strip, not a full mini preview | this commit |

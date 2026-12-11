@@ -28,6 +28,6 @@ as the work, and the commit body carries `Refs: I-NNN/U-NN`.
 | [I-007 Icons and logo](I-007-icons-and-logo.md) | M5 | A engine + B UI | in-progress: U-01 done (A11d) |
 | [I-005 Never stuck with a broken Spotify](I-005-safety-and-recovery.md) | M6 | A adapter + B UI | todo |
 | [I-008 App shell & personality](I-008-app-shell-and-personality.md) | owner wish list | B (Sonnet) | in-progress: U-01 to U-04 done |
-| [I-009 Home, My designs, favourites](I-009-home-my-designs-favourites.md) | with M3 | B (Sonnet) | todo (owner wish 2026-12-11) |
+| [I-009 Home, My designs, favourites](I-009-home-my-designs-favourites.md) | with M3 | B (Sonnet) | in-progress: U-01, U-02 done |
 
 New intent? Copy [`_template.md`](_template.md).

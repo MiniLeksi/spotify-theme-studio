@@ -8,13 +8,15 @@ import { usedFonts } from '../engine/fonts';
 import { PARTS, type PartId } from '../engine/parts';
 import { enforcePartReadability } from '../engine/partStyles';
 import { renderSpicetifyTheme } from '../engine/render';
-import type { FontRef, PartStyle, Theme } from '../engine/theme';
+import { serialiseTheme, type FontRef, type PartStyle, type Theme } from '../engine/theme';
 import { previewFontFaces } from './fontFaces';
 import { normaliseHex, oneColourDesign, START_CHOICE, withParts, type OneColourChoice } from './design';
 import {
   APP_TITLE,
   ERROR_MESSAGES,
   COMPARE_TEXT,
+  DESIGNS_TEXT,
+  HOME_TEXT,
   INSPECTOR_TEXT,
   OWNER_NAME,
   SETTINGS_TEXT,
@@ -23,8 +25,12 @@ import {
   TEXT,
 } from './messages';
 import { Compare } from './screens/Compare';
+import { Home } from './screens/Home';
 import { Inspector } from './screens/Inspector';
+import { MyDesigns } from './screens/MyDesigns';
 import { Settings } from './screens/Settings';
+import { choiceOf, newDesignId, readSaved, renamed, savedDesign, type SavedEntry } from './myDesigns';
+import { loadLastApplied, saveLastApplied } from './lastApplied';
 import { loadSettings, saveSettings, settingsVariables, type AppSettings } from './appSettings';
 import { SpotifyPreview } from './SpotifyPreview';
 import type { SoundPlayer } from './sounds';
@@ -51,20 +57,29 @@ type EnvironmentState = { state: 'checking' } | { state: 'known'; environment: E
  * `sounds` is optional too: without it the app is silent (the unit tests).
  * `window` is optional: without it the app draws no title bar of its own (the unit tests).
  */
+/** The screens the top bar switches between. */
+export type View = 'home' | 'colour' | 'parts' | 'designs' | 'settings';
+
 export function App({
   adapters,
   window: win,
   sounds,
+  start = 'colour',
 }: {
   adapters: Adapters;
   window?: WindowControls;
   sounds?: SoundPlayer;
+  /** The screen to open on. The real app opens on Home (main.tsx); the small UI tests default to the colour screen. */
+  start?: View;
 }) {
   const [choice, setChoice] = useState<OneColourChoice>(START_CHOICE);
   const [hexText, setHexText] = useState(START_CHOICE.seed.slice(1));
   const [environment, setEnvironment] = useState<EnvironmentState>({ state: 'checking' });
   const [apply, setApply] = useState<Apply>({ state: 'idle' });
-  const [view, setView] = useState<'colour' | 'parts' | 'settings'>('colour');
+  const [view, setView] = useState<View>(start);
+  const [saved, setSaved] = useState<SavedEntry[]>([]);
+  const [savedFailed, setSavedFailed] = useState(false);
+  const [last, setLast] = useState<Theme | undefined>(() => loadLastApplied(window.localStorage));
   const [settings, setSettings] = useState<AppSettings>(() => loadSettings(window.localStorage));
   // The welcome belongs to the app shell: it shows only when the window is given its own title bar (not in the small UI tests).
   const [greeting, setGreeting] = useState(true);
@@ -155,6 +170,24 @@ export function App({
     sounds?.surprise();
   };
 
+  // The owner's saved designs (My designs, and the count on Home).
+  async function refreshSaved() {
+    const result = await adapters.listDesigns();
+    setSavedFailed(!result.ok);
+    if (result.ok) setSaved(readSaved(result.value));
+  }
+  useEffect(() => {
+    let live = true;
+    void adapters.listDesigns().then((result) => {
+      if (!live) return;
+      setSavedFailed(!result.ok);
+      if (result.ok) setSaved(readSaved(result.value));
+    });
+    return () => {
+      live = false;
+    };
+  }, [adapters]);
+
   const lines = environment.state === 'known' ? statusLines(environment.environment) : null;
   const ready = lines !== null && lines.every((line) => line.ready);
 
@@ -171,11 +204,15 @@ export function App({
     if (hex) pickColour(hex);
   }
 
-  async function applyDesign() {
+  function applyDesign() {
+    const now = new Date().toISOString();
+    return applyTheme({ ...design, createdAt: now, updatedAt: now });
+  }
+
+  /** Writes a design into Spotify through Spicetify (the current one, a saved one, or the last one again). */
+  async function applyTheme(theme: Theme) {
     sounds?.play('quack');
     setApply({ state: 'applying' });
-    const now = new Date().toISOString();
-    const theme = { ...design, createdAt: now, updatedAt: now };
     try {
       const files: Record<string, string> = {};
       for (const font of usedFonts(theme)) {
@@ -189,6 +226,10 @@ export function App({
       }
       const result = await adapters.applyTheme(theme.id, renderSpicetifyTheme(theme, { fonts: files }));
       setApply(result.ok ? { state: 'done' } : { state: 'failed', error: result.error });
+      if (result.ok) {
+        saveLastApplied(window.localStorage, theme);
+        setLast(theme);
+      }
     } catch (thrown) {
       if (thrown instanceof RangeError) {
         setApply({ state: 'refused', message: thrown.message });
@@ -198,6 +239,50 @@ export function App({
       // stuck on "Applying…": anything unexpected becomes the plain "unknown" message.
       setApply({ state: 'failed', error: { kind: 'unknown', detail: String(thrown) } });
     }
+  }
+
+  /** The saved design with this id (damaged files have none). */
+  const savedTheme = (id: string): Theme | undefined => {
+    const entry = saved.find((e) => e.id === id);
+    return entry !== undefined && 'theme' in entry ? entry.theme : undefined;
+  };
+
+  async function saveCurrent(name: string): Promise<{ ok: true; name: string } | { ok: false }> {
+    const now = new Date().toISOString();
+    const theme = savedDesign(design, name, newDesignId(name, Math.random), now);
+    const result = await adapters.saveDesign(theme.id, serialiseTheme(theme));
+    if (!result.ok) return { ok: false };
+    await refreshSaved();
+    return { ok: true, name };
+  }
+
+  async function renameSaved(id: string, name: string): Promise<boolean> {
+    const theme = savedTheme(id);
+    if (theme === undefined) return false;
+    const next = renamed(theme, name, new Date().toISOString());
+    const result = await adapters.saveDesign(id, serialiseTheme(next));
+    if (result.ok) await refreshSaved();
+    return result.ok;
+  }
+
+  async function deleteSaved(id: string): Promise<boolean> {
+    const result = await adapters.deleteDesign(id);
+    if (result.ok) await refreshSaved();
+    return result.ok;
+  }
+
+  /** Opens a saved design in the editor (colour screen) so the owner can change it. */
+  function editSaved(id: string) {
+    const theme = savedTheme(id);
+    const picked = theme && choiceOf(theme);
+    if (!theme || !picked) return;
+    setChoice(picked);
+    setHexText(picked.seed.slice(1));
+    setParts(theme.parts);
+    setKept(theme.parts);
+    setFonts(theme.fonts);
+    setApply({ state: 'idle' });
+    setView('colour');
   }
 
   async function copyCommand() {
@@ -229,6 +314,16 @@ export function App({
         <span className="led" aria-hidden="true" />
         <h1 className="logo">{APP_TITLE}</h1>
         <nav className="sources" aria-label="Start from">
+          <button
+            type="button"
+            className={view === 'home' ? 'source source-active' : 'source'}
+            aria-current={view === 'home' ? 'page' : undefined}
+            onClick={() => {
+              setView('home');
+            }}
+          >
+            {HOME_TEXT.nav}
+          </button>
           <button type="button" className="source" disabled aria-describedby="soon">
             {TEXT.sources.templates}
           </button>
@@ -257,6 +352,16 @@ export function App({
           </button>
           <button
             type="button"
+            className={view === 'designs' ? 'source source-active' : 'source'}
+            aria-current={view === 'designs' ? 'page' : undefined}
+            onClick={() => {
+              setView('designs');
+            }}
+          >
+            {DESIGNS_TEXT.nav}
+          </button>
+          <button
+            type="button"
             className={view === 'settings' ? 'source source-active' : 'source'}
             aria-pressed={view === 'settings'}
             onClick={() => {
@@ -282,6 +387,32 @@ export function App({
             adapters={adapters}
             fonts={fonts}
             onPickFont={pickFont}
+          />
+        )}
+        {view === 'home' && (
+          <Home
+            savedCount={saved.filter((e) => 'theme' in e).length}
+            last={last}
+            canApply={ready && apply.state !== 'applying'}
+            onGo={setView}
+            onApplyLast={() => {
+              if (last) void applyTheme(last);
+            }}
+          />
+        )}
+        {view === 'designs' && (
+          <MyDesigns
+            entries={saved}
+            loadFailed={savedFailed}
+            canApply={ready && apply.state !== 'applying'}
+            onSave={saveCurrent}
+            onApply={(id) => {
+              const theme = savedTheme(id);
+              if (theme) void applyTheme(theme);
+            }}
+            onEdit={editSaved}
+            onRename={renameSaved}
+            onDelete={deleteSaved}
           />
         )}
         {view === 'settings' && (
@@ -350,7 +481,7 @@ export function App({
           </fieldset>
         </section>
 
-        <section className="stage" hidden={view === 'settings'}>
+        <section className="stage" hidden={view !== 'colour' && view !== 'parts'}>
           {view === 'parts' ? (
             <div className="stage-column">
               <div className="compare-actions">
