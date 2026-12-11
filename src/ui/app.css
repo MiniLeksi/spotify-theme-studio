@@ -1969,3 +1969,61 @@ button {
   align-items: center;
   flex-wrap: wrap;
 }
+
+/* The Icons screen (I-007 U-02). */
+.icons-screen {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  overflow: auto;
+}
+
+.pack-choice {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.icon-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--desk-850);
+  border: 1px solid var(--desk-line);
+  border-radius: 8px;
+  text-align: center;
+}
+
+.icon-sample {
+  width: 40px;
+  height: 40px;
+  background-color: var(--seed);
+  background-image: none;
+  -webkit-mask: center / contain no-repeat;
+  mask: center / contain no-repeat;
+}
+
+.icon-sample-empty {
+  background: var(--desk-700);
+  border-radius: 8px;
+  opacity: 0.5;
+}
+
+.icon-use {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}

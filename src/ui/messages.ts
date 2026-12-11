@@ -232,6 +232,19 @@ export const WELCOME_TEXT = {
   skip: 'Click anywhere to skip',
 } as const;
 
+/** The Icons screen (I-007 U-02). */
+export const ICONS_TEXT = {
+  nav: 'Icons',
+  title: 'Icons',
+  intro: 'Change the look of Spotify’s buttons: pick a whole set, then switch single icons back if you like.',
+  packs: 'Icon pack',
+  original: 'Original Spotify',
+  mixed: 'Your own mix of icons.',
+  use: 'Use',
+  switchOn: (name: string) => `Use a new ${name} icon`,
+  unavailable: 'Not available on this Spotify yet',
+} as const;
+
 /** The environment guide (I-005 U-04): shown when Spotify or Spicetify isn't ready. */
 export const GUIDE_TEXT = {
   title: 'Let’s get Spotify ready',

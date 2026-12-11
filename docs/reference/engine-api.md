@@ -228,6 +228,12 @@ const parsed = parseTheme(JSON.parse(json));                  // ok, or the list
 | `SpicetifyFiles` | interface | `{ colorIni: string; userCss: string }` | What `applyTheme` writes |
 | `renderSpicetifyTheme` | function | `renderSpicetifyTheme(theme: Theme, assets?: RenderAssets): SpicetifyFiles` | Pure; throws `RangeError` over the limit or when an asset is missing |
 
+### `src/engine/svg.ts`
+| Export | Kind | Signature | Notes |
+|---|---|---|---|
+| `MAX_SVG_BYTES` | const | `200_000` | Characters (I-007 U-03) |
+| `sanitiseSvg` | function | `sanitiseSvg(text: string): Result<string, string[]>` | Allow-list checker for pictures the owner uploads or finds online: only drawing tags; no scripts, `on…` attributes, links outside the picture, `url()` outside the picture, `<style>`, `<foreignObject>`, DTDs or stylesheet instructions. `ok` carries the text without prolog and comments; the error lists every problem in plain words |
+
 ## `src/adapters`
 
 ### `src/adapters/types.ts`

@@ -50,10 +50,6 @@ Files: `assets/fonts/<id>.woff2` in Theme Studio's data folder; the latin subset
 
 Windows fonts (Segoe UI, Bahnschrift, …) are never copied: a design names them and Spotify draws them from Windows.
 
-## Icon packs
-
-Added by I-007 U-01.
-
 ## Theme Studio's own window fonts
 
 Not for designs: these draw Theme Studio's own "Mixing desk" window (docs/explanation/visual-design.md §1). They come from npm as
@@ -65,3 +61,11 @@ pinned dependencies and are bundled into the app by Vite, so the window needs no
 | Figtree (variable) | `@fontsource-variable/figtree` | 5.3.1 | OFL-1.1 | All other text |
 
 Fallbacks if a file fails to load: Bahnschrift and Segoe UI (both ship with Windows).
+
+## Icon packs
+
+Three packs, **Rounded** (thin outlines), **Bold** (thick lines) and **Solid** (filled shapes), each with a drawing for all 16 catalogue
+icons. The drawings are **original work made for this project** (simple geometric paths, 24 × 24, written by hand in `src/ui/iconPacks.ts`,
+painted three ways), so there is no third-party licence to carry; they share the repository's licence. Nothing was downloaded.
+A pack icon is referred to as `pack:<pack>/<icon>` in a design (for example `pack:bold/play`). `src/ui/iconPacks.test.ts` checks that every pack
+covers every icon, that each drawing passes `sanitiseSvg`, and that the packs differ from each other.

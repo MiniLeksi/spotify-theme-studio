@@ -15,6 +15,7 @@ import {
   APP_TITLE,
   ERROR_MESSAGES,
   UPDATED_TEXT,
+  ICONS_TEXT,
   COMPARE_TEXT,
   DESIGNS_TEXT,
   HOME_TEXT,
@@ -67,6 +68,9 @@ import { TitleBar } from './TitleBar';
 import { stepZoom } from './zoom';
 import { Welcome } from './Welcome';
 import { EnvironmentGuide } from './screens/EnvironmentGuide';
+import { Icons } from './screens/Icons';
+import { iconDataUri, parsePackAsset } from './iconPacks';
+import { ICON_IDS, type IconId } from '../engine/icons';
 import './app.css';
 
 type Apply =
@@ -89,7 +93,7 @@ type EnvironmentState = { state: 'checking' } | { state: 'known'; environment: E
  * `window` is optional: without it the app draws no title bar of its own (the unit tests).
  */
 /** The screens the top bar switches between. */
-export type View = 'home' | 'templates' | 'photo' | 'colour' | 'parts' | 'designs' | 'settings';
+export type View = 'home' | 'templates' | 'photo' | 'colour' | 'parts' | 'icons' | 'designs' | 'settings';
 
 export function App({
   adapters,
@@ -131,6 +135,7 @@ export function App({
   // The parts as last kept; `parts` is the change in progress (Keep change commits it, Undo drops it).
   const [kept, setKept] = useState<Theme['parts']>({});
   const [fonts, setFonts] = useState<FontRef[]>([]);
+  const [icons, setIcons] = useState<Theme['icons']>({});
   const [fontFiles, setFontFiles] = useState<Record<string, string>>({});
   const [selected, setSelected] = useState<PartId>('song-titles');
   const [copy, setCopy] = useState<'idle' | 'copied' | 'failed'>('idle');
@@ -152,7 +157,7 @@ export function App({
     () => photoBuilt?.theme ?? baseOverride ?? oneColourDesign(choice, new Date(0).toISOString()),
     [choice, baseOverride, photoBuilt],
   );
-  const design = useMemo(() => withParts(base, parts, fonts), [base, parts, fonts]);
+  const design = useMemo(() => ({ ...withParts(base, parts, fonts), icons }), [base, parts, fonts, icons]);
   // Notes about the selected part only (the engine's wording starts with the part's name).
   const current = useMemo(() => withParts(base, kept, fonts), [base, kept, fonts]);
   const original = useMemo(() => oneColourDesign(START_CHOICE, new Date(0).toISOString()), []);
@@ -359,6 +364,22 @@ export function App({
         }
         files[font.id] = read.value;
       }
+      const iconFiles: Partial<Record<IconId, string>> = {};
+      for (const id of ICON_IDS) {
+        const ref = theme.icons[id];
+        if (!ref) continue;
+        const pack = parsePackAsset(ref.asset);
+        if (pack) {
+          iconFiles[id] = iconDataUri(pack.pack, pack.icon);
+          continue;
+        }
+        const read = await adapters.readAsset(ref.asset);
+        if (!read.ok) {
+          setApply({ state: 'failed', error: read.error });
+          return;
+        }
+        iconFiles[id] = read.value;
+      }
       let wallpaper: string | undefined;
       if (theme.wallpaper?.enabled) {
         const read = await adapters.readAsset(theme.wallpaper.image);
@@ -370,7 +391,11 @@ export function App({
       }
       const result = await adapters.applyTheme(
         theme.id,
-        renderSpicetifyTheme(theme, { fonts: files, ...(wallpaper === undefined ? {} : { wallpaper }) }),
+        renderSpicetifyTheme(theme, {
+          fonts: files,
+          icons: iconFiles,
+          ...(wallpaper === undefined ? {} : { wallpaper }),
+        }),
       );
       setApply(result.ok ? { state: 'done' } : { state: 'failed', error: result.error });
       if (result.ok) {
@@ -481,6 +506,7 @@ export function App({
       setParts(theme.parts);
       setKept(theme.parts);
       setFonts(theme.fonts);
+      setIcons(theme.icons);
       setApply({ state: 'idle' });
       setView('photo');
       return;
@@ -501,6 +527,7 @@ export function App({
     setParts(theme.parts);
     setKept(theme.parts);
     setFonts(theme.fonts);
+    setIcons(theme.icons);
     setApply({ state: 'idle' });
     setView('colour');
   }
@@ -630,6 +657,16 @@ export function App({
           </button>
           <button
             type="button"
+            className={view === 'icons' ? 'source source-active' : 'source'}
+            aria-current={view === 'icons' ? 'page' : undefined}
+            onClick={() => {
+              setView('icons');
+            }}
+          >
+            {ICONS_TEXT.nav}
+          </button>
+          <button
+            type="button"
             className={view === 'designs' ? 'source source-active' : 'source'}
             aria-current={view === 'designs' ? 'page' : undefined}
             onClick={() => {
@@ -705,6 +742,7 @@ export function App({
           />
         )}
         {view === 'templates' && <Templates templates={TEMPLATES} onUse={useTemplate} />}
+        {view === 'icons' && <Icons icons={icons} onChange={setIcons} />}
         {view === 'designs' && (
           <MyDesigns
             entries={saved}
