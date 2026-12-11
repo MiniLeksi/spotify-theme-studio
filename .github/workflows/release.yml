@@ -58,21 +58,6 @@ jobs:
         shell: bash
         run: echo "These commits are only docs, tests or chores, so no new version is made."
 
-      - name: Put the version into the build
-        if: steps.version.outputs.release == 'true'
-        shell: bash
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          node -e "
-            const fs = require('fs');
-            const file = 'src-tauri/tauri.conf.json';
-            const conf = JSON.parse(fs.readFileSync(file, 'utf8'));
-            conf.version = process.env.VERSION;
-            fs.writeFileSync(file, JSON.stringify(conf, null, 2) + '\n');
-          "
-          grep '"version"' src-tauri/tauri.conf.json
-
       - name: Install dependencies
         if: steps.version.outputs.release == 'true'
         run: npm ci
@@ -91,6 +76,22 @@ jobs:
       - name: Check
         if: steps.version.outputs.release == 'true'
         run: npm run check
+
+      # After the check on purpose: the check wants the config file exactly as it is in git (formatting included).
+      - name: Put the version into the build
+        if: steps.version.outputs.release == 'true'
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          node -e "
+            const fs = require('fs');
+            const file = 'src-tauri/tauri.conf.json';
+            const conf = JSON.parse(fs.readFileSync(file, 'utf8'));
+            conf.version = process.env.VERSION;
+            fs.writeFileSync(file, JSON.stringify(conf, null, 2) + '\n');
+          "
+          grep '"version"' src-tauri/tauri.conf.json
 
       - name: Build, sign and publish the release
         if: steps.version.outputs.release == 'true'
