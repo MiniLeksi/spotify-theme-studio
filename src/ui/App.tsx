@@ -70,7 +70,7 @@ import { Welcome } from './Welcome';
 import { EnvironmentGuide } from './screens/EnvironmentGuide';
 import { Icons } from './screens/Icons';
 import type { IconPainter } from './iconPainter';
-import { iconDataUri, parsePackAsset } from './iconPacks';
+import { iconDataUri, parsePackAsset, previewIcons } from './iconPacks';
 import { ICON_IDS, type IconId } from '../engine/icons';
 import './app.css';
 
@@ -163,7 +163,8 @@ export function App({
   );
   const design = useMemo(() => ({ ...withParts(base, parts, fonts), icons }), [base, parts, fonts, icons]);
   // Notes about the selected part only (the engine's wording starts with the part's name).
-  const current = useMemo(() => withParts(base, kept, fonts), [base, kept, fonts]);
+  // The icons are not part of the "change in progress" (they are applied as chosen), so the kept design wears them too.
+  const current = useMemo(() => ({ ...withParts(base, kept, fonts), icons }), [base, kept, fonts, icons]);
   const original = useMemo(() => oneColourDesign(START_CHOICE, new Date(0).toISOString()), []);
   const pending = JSON.stringify(parts) !== JSON.stringify(kept);
   const partNotes = useMemo(
@@ -185,6 +186,24 @@ export function App({
       live = false;
     };
   }, [fonts, fontFiles, adapters]);
+
+  // The look-alike draws the chosen icons too (no Spotify restart to see them). Own pictures are files: read each once.
+  const [iconFiles, setIconFiles] = useState<Record<string, string>>({});
+  useEffect(() => {
+    let live = true;
+    for (const ref of Object.values(icons)) {
+      if (parsePackAsset(ref.asset) !== undefined || iconFiles[ref.asset] !== undefined) continue;
+      const { asset } = ref;
+      void adapters.readAsset(asset).then((result) => {
+        if (live && result.ok) setIconFiles((files) => ({ ...files, [asset]: result.value }));
+      });
+    }
+    return () => {
+      live = false;
+    };
+  }, [icons, iconFiles, adapters]);
+
+  const shownIcons = useMemo(() => previewIcons(design.icons, iconFiles), [design.icons, iconFiles]);
 
   function pickFont(font: FontRef) {
     setFonts((current) => (current.some((f) => f.id === font.id) ? current : [...current, font]));
@@ -698,7 +717,7 @@ export function App({
       </header>
 
       <main className="bench">
-        {(view === 'colour' || view === 'photo' || view === 'parts') && (
+        {(view === 'colour' || view === 'photo' || view === 'parts' || view === 'icons') && (
           <PanelResizer
             width={settings.panelWidth}
             onChange={(panelWidth) => {
@@ -887,7 +906,10 @@ export function App({
           </fieldset>
         </section>
 
-        <section className="stage" hidden={view !== 'colour' && view !== 'parts' && view !== 'photo'}>
+        <section
+          className="stage"
+          hidden={view !== 'colour' && view !== 'parts' && view !== 'photo' && view !== 'icons'}
+        >
           {view === 'parts' ? (
             <div className="stage-column">
               <div className="compare-actions">
@@ -919,6 +941,7 @@ export function App({
                 original={original}
                 current={current}
                 change={design}
+                iconFiles={iconFiles}
                 selected={selected}
                 onSelect={setSelected}
               />
@@ -928,6 +951,7 @@ export function App({
               colours={design.colours}
               parts={design.parts}
               fonts={design.fonts}
+              icons={shownIcons}
               {...(photo && design.wallpaper?.enabled
                 ? {
                     wallpaper: {

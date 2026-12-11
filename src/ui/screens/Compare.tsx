@@ -4,6 +4,7 @@
 import { useState, type CSSProperties } from 'react';
 import { PART_CATALOGUE, PARTS, type PartId } from '../../engine/parts';
 import type { Theme } from '../../engine/theme';
+import { previewIcons } from '../iconPacks';
 import { COMPARE_TEXT as T } from '../messages';
 import { previewStyle } from '../partPreview';
 import { SpotifyPreview, spiceVariables, type PreviewParts } from '../SpotifyPreview';
@@ -18,6 +19,8 @@ export interface CompareProps {
   current: Theme;
   /** The design with the change being made (the one the owner edits and applies). */
   change: Theme;
+  /** The icon pictures that are files (asset path → data URI), so the previews can draw them. */
+  iconFiles?: Readonly<Record<string, string>>;
   selected: PartId;
   onSelect: (id: PartId) => void;
 }
@@ -53,7 +56,7 @@ export function Sample({ design, part, label }: { design: Theme; part: PartId; l
  * @example
  * <Compare original={o} current={c} change={d} selected="song-titles" onSelect={setSelected} />
  */
-export function Compare({ original, current, change, selected, onSelect }: CompareProps) {
+export function Compare({ original, current, change, iconFiles = {}, selected, onSelect }: CompareProps) {
   const [layout, setLayout] = useState<CompareLayout>('closeup');
   const [against, setAgainst] = useState<'original' | 'current'>('original');
   const [position, setPosition] = useState(50);
@@ -62,6 +65,7 @@ export function Compare({ original, current, change, selected, onSelect }: Compa
     colours: design.colours,
     parts: design.parts,
     fonts: design.fonts,
+    icons: previewIcons(design.icons, iconFiles),
     selected,
     ...extra,
   });

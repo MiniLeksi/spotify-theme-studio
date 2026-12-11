@@ -1856,7 +1856,8 @@ button {
 
 /* The panel is scaled as a whole (text, buttons, spacing) by how much wider than normal it was dragged. */
 .panel,
-.inspector {
+.inspector,
+.icons-screen {
   zoom: var(--panel-grow, 1);
 }
 
@@ -1972,12 +1973,14 @@ button {
 
 /* The Icons screen (I-007 U-02). */
 .icons-screen {
-  grid-column: 1 / -1;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-4);
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: var(--desk-850);
+  border-right: 1px solid var(--desk-line);
 }
 
 .pack-choice {
@@ -2043,6 +2046,7 @@ button {
    buttons made the whole panel scroll sideways. Letting them shrink and wrap makes the content follow the panel width,
    and use the extra room when the panel is dragged wider. */
 .panel > *,
+.icons-screen > *,
 .panel fieldset,
 .panel .field,
 .panel label,
@@ -2076,4 +2080,93 @@ button {
 .panel .field-label,
 .panel .field-error {
   overflow-wrap: anywhere;
+}
+
+/* ---- Icons in the look-alike (owner, 2026-12-11): the same two ways Spotify draws them (see renderIcons) ---- */
+.sp-ico {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.5em;
+  height: 1.5em;
+  line-height: 1;
+  color: var(--spice-subtext);
+}
+
+.sp-ico-mask {
+  background-color: currentColor;
+  -webkit-mask: var(--ico) center / contain no-repeat;
+  mask: var(--ico) center / contain no-repeat;
+}
+
+.sp-ico-picture {
+  background: var(--ico) center / contain no-repeat;
+}
+
+.sp-nav .sp-ico {
+  color: var(--spice-text);
+}
+
+.sp-lib-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.sp-search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.sp-play .sp-ico,
+.sp-pause .sp-ico {
+  color: inherit;
+  width: 1.3em;
+  height: 1.3em;
+}
+
+.sp-play .sp-ico-custom,
+.sp-play [data-custom] {
+  width: 22px;
+  height: 22px;
+}
+
+.sp-end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.sp-playing .sp-end .sp-ico {
+  color: var(--spice-button);
+}
+
+.sp-controls .sp-ico {
+  color: var(--spice-text);
+}
+
+.sp-controls [data-custom] {
+  width: 18px;
+  height: 18px;
+}
+
+.sp-pause [data-custom] {
+  width: 16px;
+  height: 16px;
+}
+
+.sp-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.sp-right .sp-progress {
+  flex: 1;
+  min-width: 24px;
+}
+
+.sp-controls .sp-pause .sp-ico {
+  color: var(--spice-player);
 }

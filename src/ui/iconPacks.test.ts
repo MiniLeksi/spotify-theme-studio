@@ -4,7 +4,7 @@ import { renderIcons } from '../engine/icons';
 import { sanitiseSvg } from '../engine/svg';
 import { parseTheme, type Theme } from '../engine/theme';
 import { oneColourDesign } from './design';
-import { ICON_PACKS, iconDataUri, iconsFromPack, packSvg, parsePackAsset } from './iconPacks';
+import { ICON_PACKS, iconDataUri, iconsFromPack, packSvg, parsePackAsset, previewIcons } from './iconPacks';
 
 const theme = (icons: Theme['icons']): Theme => ({
   ...oneColourDesign({ seed: '#1db954', mode: 'dark' }, '2026-12-11T00:00:00Z'),
@@ -53,5 +53,23 @@ describe('built-in icon packs', () => {
     expect(uri).toMatch(/^data:image\/svg\+xml;base64,[A-Za-z0-9+/]+=*$/);
     const css = renderIcons(theme({ play: { asset: 'pack:solid/play', mode: 'mask' } }), { play: uri });
     expect(css).toContain('mask: url("data:image/svg+xml;base64,');
+  });
+});
+
+describe('previewIcons: what the Spotify look-alike draws for the chosen icons', () => {
+  it('turns pack icons into pictures right away and keeps the mode', () => {
+    const shown = previewIcons({ play: { asset: 'pack:bold/play', mode: 'mask' } }, {});
+    expect(shown.play).toEqual({ uri: iconDataUri('bold', 'play'), mode: 'mask' });
+  });
+
+  it('uses an own picture once its file has been read, and leaves it out until then', () => {
+    const icons = { heart: { asset: 'assets/icons/abc.png', mode: 'picture' as const } };
+    expect(previewIcons(icons, {})).toEqual({});
+    const uri = 'data:image/png;base64,AAAA';
+    expect(previewIcons(icons, { 'assets/icons/abc.png': uri }).heart).toEqual({ uri, mode: 'picture' });
+  });
+
+  it('shows nothing for icons that are not set', () => {
+    expect(previewIcons({}, {})).toEqual({});
   });
 });

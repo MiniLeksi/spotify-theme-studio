@@ -5,11 +5,13 @@
 // and the element is drawn from the part's own `PartStyle` (partPreview.ts), because the real selectors only exist in Spotify.
 
 import type { CSSProperties, MouseEvent } from 'react';
+import type { IconId } from '../engine/icons';
 import { isPartId, type PartId } from '../engine/parts';
 import { ROLES, type Colours } from '../engine/roles';
 import { labelOn } from '../engine/contrast';
 import type { FontRef, Theme, WallpaperFilter } from '../engine/theme';
 import { GRAIN_MAX_ALPHA, photoFilterCss, VIGNETTE_ALPHA } from '../engine/wallpaper';
+import type { PreviewIcons } from './iconPacks';
 import { previewStyle } from './partPreview';
 import { TEXT } from './messages';
 
@@ -59,6 +61,8 @@ export interface PreviewParts {
   onSelect?: (id: PartId) => void;
   /** The photo wallpaper, when the design has one switched on. */
   wallpaper?: PreviewWallpaper;
+  /** The owner's chosen icons, drawn in their places (a plain stand-in is drawn where none is chosen). */
+  icons?: PreviewIcons;
 }
 
 /**
@@ -75,6 +79,7 @@ export function SpotifyPreview({
   selected = null,
   onSelect,
   wallpaper,
+  icons = {},
   label = TEXT.previewLabel,
   testId = 'preview',
 }: { colours: Colours; label?: string; testId?: string } & PreviewParts) {
@@ -90,6 +95,24 @@ export function SpotifyPreview({
     const id = event.target.closest('[data-part]')?.getAttribute('data-part');
     if (id && isPartId(id)) onSelect(id);
   }
+
+  /** One icon place: the owner's icon (a stencil in the surrounding colour, or the picture as it is) or a plain stand-in. */
+  const icon = (id: IconId, standIn: string) => {
+    const chosen = icons[id];
+    return chosen ? (
+      <span
+        className={`sp-ico sp-ico-${chosen.mode}`}
+        data-icon={id}
+        data-custom={chosen.mode}
+        style={{ '--ico': `url("${chosen.uri}")` } as CSSProperties}
+        aria-hidden="true"
+      />
+    ) : (
+      <span className="sp-ico" data-icon={id} aria-hidden="true">
+        {standIn}
+      </span>
+    );
+  };
 
   const root = part('everything');
   return (
@@ -133,7 +156,10 @@ export function SpotifyPreview({
         </>
       )}
       <aside className="sp-sidebar" {...part('panels')}>
-        <p className="sp-lib-title">Your Library</p>
+        <p className="sp-lib-title">
+          {icon('library', '☰')}
+          Your Library
+        </p>
         {['Liked Songs', 'Late Night Mix', 'Road Trip', 'Focus Flow'].map((name, i) => (
           <div className={i === 1 ? 'sp-lib-row sp-selected' : 'sp-lib-row'} key={name}>
             <span className="sp-cover" />
@@ -148,7 +174,10 @@ export function SpotifyPreview({
       </aside>
       <section className="sp-main" {...part('panels')}>
         <nav className="sp-nav" {...part('nav-bar')}>
+          {icon('logo', '●')}
+          {icon('home', '⌂')}
           <span className="sp-search" {...part('search-box')}>
+            {icon('search', '⌕')}
             What do you want to play?
           </span>
           <span className="sp-chip" {...part('chips')}>
@@ -167,7 +196,7 @@ export function SpotifyPreview({
         </header>
         <div className="sp-actions">
           <span className="sp-play" aria-hidden="true" {...part('play-button')}>
-            ▶
+            {icon('play', '▶')}
           </span>
           <span className="sp-tile" {...part('tiles')}>
             <span className="sp-text" {...part('tile-titles')}>
@@ -186,8 +215,11 @@ export function SpotifyPreview({
                 {artist}
               </span>
             </span>
-            <span className="sp-subtext" {...part('durations')}>
-              {time}
+            <span className="sp-end">
+              {i === 0 ? icon('saved', '✓') : icon('heart', '♡')}
+              <span className="sp-subtext" {...part('durations')}>
+                {time}
+              </span>
             </span>
           </div>
         ))}
@@ -226,12 +258,19 @@ export function SpotifyPreview({
           <span className="sp-subtext">Neon Coast</span>
         </span>
         <span className="sp-controls" {...part('round-buttons')}>
-          <span className="sp-subtext">⏮</span>
-          <span className="sp-pause">❚❚</span>
-          <span className="sp-subtext">⏭</span>
+          {icon('shuffle', '⇄')}
+          {icon('previous', '⏮')}
+          <span className="sp-pause">{icon('pause', '❚❚')}</span>
+          {icon('next', '⏭')}
+          {icon('repeat', '↻')}
         </span>
-        <span className="sp-progress">
-          <span className="sp-progress-fill" />
+        <span className="sp-right">
+          {icon('lyrics', '♪')}
+          {icon('queue', '≡')}
+          {icon('volume', '◖)')}
+          <span className="sp-progress">
+            <span className="sp-progress-fill" />
+          </span>
         </span>
       </footer>
     </div>

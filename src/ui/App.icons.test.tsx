@@ -59,6 +59,16 @@ describe('Icons screen', () => {
     expect(css).toContain('/* Volume */');
   });
 
+  it('the Spotify look-alike shows the chosen pack at once, without applying, and Original takes it away', async () => {
+    await open();
+    const custom = () => screen.getByTestId('preview').querySelectorAll('[data-custom]').length;
+    expect(custom()).toBe(0);
+    fireEvent.click(pack('Bold'));
+    expect(custom()).toBeGreaterThan(10);
+    fireEvent.click(pack(I.original));
+    expect(custom()).toBe(0);
+  });
+
   it('Original Spotify takes every icon back out', async () => {
     const fake = await open();
     fireEvent.click(pack('Solid'));
@@ -127,6 +137,21 @@ describe('own pictures and online icons', () => {
     expect(css).toContain('/* Play */');
     expect(css).not.toContain('/* Pause */');
     expect(css).toMatch(/mask: url\("data:image\/svg\+xml;base64,/);
+  });
+
+  it('an uploaded picture shows up in the look-alike as soon as it is saved', async () => {
+    const fake = await open();
+    choose(ICONS.play);
+    upload(file('mine.svg', SVG, 'image/svg+xml'));
+    await waitFor(() => {
+      expect(saves(fake)).toHaveLength(1);
+    });
+    await waitFor(() => {
+      const plays = [...screen.getByTestId('preview').querySelectorAll('[data-icon="play"]')];
+      expect(plays.length).toBeGreaterThan(0);
+      expect(plays.every((el) => el.getAttribute('data-custom') === 'mask')).toBe(true);
+    });
+    expect(screen.getByTestId('preview').querySelectorAll('[data-icon="pause"][data-custom]')).toHaveLength(0);
   });
 
   it('an SVG with a script is refused in plain words and nothing is saved', async () => {

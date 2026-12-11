@@ -8,7 +8,7 @@
    *You see:* four choices (**Original Spotify**, **Rounded**, **Bold**, **Solid**) and a card for each of Spotify's icons (logo, play, pause, next, …). **Original Spotify** is selected.
 
 2. **Pick a whole set.** Click **Bold**.
-   *You see:* every card now shows a thick-lined picture in your design colour, and the Use box on each card is ticked.
+   *You see:* every card now shows a thick-lined picture in your design colour, and the Use box on each card is ticked. The Spotify look-alike next to the cards draws the same icons straight away (play, hearts, shuffle, the player-bar buttons), so you see the look without restarting Spotify.
 
 3. **Take one icon back.** Untick **Use** on the **Play** card.
    *You see:* its picture greys out and the page says *Your own mix of icons.* Play will keep Spotify's own icon.

@@ -110,3 +110,32 @@ export function parsePackAsset(asset: string): { pack: PackId; icon: IconId } | 
   const [, pack, icon] = match ?? [];
   return pack !== undefined && icon !== undefined && isPackId(pack) && isIconId(icon) ? { pack, icon } : undefined;
 }
+
+/** One icon as the look-alike draws it: the picture and how it is painted (as in Spotify: a stencil, or as it is). */
+export interface PreviewIcon {
+  uri: string;
+  mode: 'mask' | 'picture';
+}
+
+/** The chosen icons the look-alike can draw. */
+export type PreviewIcons = Partial<Record<IconId, PreviewIcon>>;
+
+/**
+ * The pictures the look-alike needs for a design's icons: pack icons are drawn right away, own pictures once their file has
+ * been read (`files` maps the asset path to its data URI). An icon whose file is not read yet is left out, so the look-alike
+ * shows the stand-in for a moment instead of waiting.
+ *
+ * @example
+ * previewIcons({ play: { asset: 'pack:bold/play', mode: 'mask' } }, {}).play?.mode; // 'mask'
+ */
+export function previewIcons(icons: Theme['icons'], files: Readonly<Record<string, string>>): PreviewIcons {
+  const shown: PreviewIcons = {};
+  for (const id of ICON_IDS) {
+    const ref = icons[id];
+    if (!ref) continue;
+    const pack = parsePackAsset(ref.asset);
+    const uri = pack ? iconDataUri(pack.pack, pack.icon) : files[ref.asset];
+    if (uri !== undefined) shown[id] = { uri, mode: ref.mode };
+  }
+  return shown;
+}
