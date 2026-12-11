@@ -4,7 +4,7 @@
 
 **Before you start:** Theme Studio is open and the two lights at the bottom say Spotify and Spicetify are ready. (Screenshots are not in this tutorial yet; the owner can add them with Win + Shift + S.)
 
-1. **Open the gallery.** On the Home page click **Templates** (or use **Templates** in the top bar).
+1. **Open the gallery.** On the Home page click **Templates** (under *Start a design*).
    *You see:* eight cards (Midnight, Ember, Moss, Sakura, Ocean, Lilac, Graphite, Paper light), each with a small picture in its own colours.
 
 2. **Take one whole.** On **Sakura** press **Use this template**.

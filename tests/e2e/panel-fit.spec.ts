@@ -59,7 +59,7 @@ for (const view of VIEWS) {
           });
           await page.getByRole('checkbox', { name: /Show my picture/ }).check();
         }
-        if (view === 'parts') await page.getByRole('button', { name: 'Part editor' }).first().waitFor();
+        if (view === 'parts') await page.locator('.inspector').waitFor();
         expect(await problems(page), `${view} at panel ${String(panelWidth)}, zoom ${String(zoom)}`).toEqual([]);
         await page.evaluate(() => {
           window.localStorage.clear();

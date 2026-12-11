@@ -6,6 +6,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, describe, expect, it } from 'vitest';
 import { MANY, manyDesigns, manyFavourites, manyRecordsAdapters } from '../../src/adapters/manyRecords.testkit';
 import { App } from '../../src/ui/App';
+import { openScreen } from '../../src/ui/navigate.testkit';
 import { readSaved } from '../../src/ui/myDesigns';
 import { INSPECTOR_TEXT } from '../../src/ui/messages';
 import { medianMs, perfMargin } from './budget';
@@ -48,7 +49,7 @@ describe('a PC with a lot on it', () => {
     const ms = await medianOfDraws(async () => {
       render(<App adapters={manyRecordsAdapters()} />);
       await screen.findByText('Spicetify 2.46.7');
-      fireEvent.click(screen.getByRole('button', { name: INSPECTOR_TEXT.partEditor }));
+      openScreen(INSPECTOR_TEXT.partEditor);
       fireEvent.click(screen.getByRole('radio', { name: 'Song titles' }));
       fireEvent.click(await screen.findByRole('radio', { name: 'This PC' }));
       await waitFor(() => {

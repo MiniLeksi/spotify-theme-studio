@@ -16,12 +16,8 @@ import {
   ERROR_MESSAGES,
   APP_UPDATE_TEXT,
   UPDATED_TEXT,
-  ICONS_TEXT,
-  MENUS_TEXT,
   COMPARE_TEXT,
-  DESIGNS_TEXT,
   HOME_TEXT,
-  INSPECTOR_TEXT,
   OWNER_NAME,
   PHOTO_TEXT,
   SETTINGS_TEXT,
@@ -66,6 +62,7 @@ import { loadLastApplied, saveLastApplied } from './lastApplied';
 import { loadSettings, saveSettings, settingsVariables, type AppSettings } from './appSettings';
 import { SpotifyPreview } from './SpotifyPreview';
 import type { SoundPlayer } from './sounds';
+import { Glyph } from './glyphs';
 import { TitleBar } from './TitleBar';
 import { stepZoom } from './zoom';
 import { Welcome } from './Welcome';
@@ -609,6 +606,18 @@ export function App({
   const seedStyle = { '--seed': choice.seed, '--on-seed': labelOn(choice.seed) } as CSSProperties;
   const hexValid = normaliseHex(hexText) !== null;
 
+  /** What the last Apply said, in plain words (shown beside the Apply button, and on Home beside "Apply again"). */
+  const applyMessage =
+    apply.state === 'applying'
+      ? TEXT.applying
+      : apply.state === 'done'
+        ? TEXT.applied
+        : apply.state === 'refused'
+          ? apply.message
+          : apply.state === 'failed'
+            ? `${ERROR_MESSAGES[apply.error.kind].message} ${ERROR_MESSAGES[apply.error.kind].action}`
+            : '';
+
   return (
     <div className={win ? 'desk desk-framed' : 'desk'} style={seedStyle}>
       {win && <TitleBar window={win} zoom={settings.zoom} onZoom={changeZoom} />}
@@ -695,107 +704,29 @@ export function App({
         </div>
       )}
       <header className="strip strip-top">
-        <span className="led" aria-hidden="true" />
+        <button
+          type="button"
+          className={view === 'home' ? 'bar-icon bar-icon-active' : 'bar-icon'}
+          aria-label={HOME_TEXT.nav}
+          aria-current={view === 'home' ? 'page' : undefined}
+          onClick={() => {
+            setView('home');
+          }}
+        >
+          <Glyph name="home" size={22} />
+        </button>
         <h1 className="logo">{APP_TITLE}</h1>
-        <nav className="sources" aria-label="Start from">
-          <button
-            type="button"
-            className={view === 'home' ? 'source source-active' : 'source'}
-            aria-current={view === 'home' ? 'page' : undefined}
-            onClick={() => {
-              setView('home');
-            }}
-          >
-            {HOME_TEXT.nav}
-          </button>
-          <button
-            type="button"
-            className={view === 'templates' ? 'source source-active' : 'source'}
-            aria-current={view === 'templates' ? 'page' : undefined}
-            onClick={() => {
-              setView('templates');
-            }}
-          >
-            {TEXT.sources.templates}
-          </button>
-          <button
-            type="button"
-            className={view === 'colour' ? 'source source-active' : 'source'}
-            aria-current={view === 'colour' ? 'page' : undefined}
-            onClick={() => {
-              setView('colour');
-            }}
-          >
-            {TEXT.sources.colour}
-          </button>
-          <button
-            type="button"
-            className={view === 'photo' ? 'source source-active' : 'source'}
-            aria-current={view === 'photo' ? 'page' : undefined}
-            disabled={!photos}
-            aria-describedby={photos ? undefined : 'soon'}
-            onClick={() => {
-              setView('photo');
-            }}
-          >
-            {TEXT.sources.photo}
-          </button>
-          <button
-            type="button"
-            className={view === 'parts' ? 'source source-active' : 'source'}
-            aria-pressed={view === 'parts'}
-            onClick={() => {
-              setView(view === 'parts' ? 'colour' : 'parts');
-            }}
-          >
-            {INSPECTOR_TEXT.partEditor}
-          </button>
-          <button
-            type="button"
-            className={view === 'icons' ? 'source source-active' : 'source'}
-            aria-current={view === 'icons' ? 'page' : undefined}
-            onClick={() => {
-              setView('icons');
-            }}
-          >
-            {ICONS_TEXT.nav}
-          </button>
-          <button
-            type="button"
-            className={view === 'menus' ? 'source source-active' : 'source'}
-            aria-current={view === 'menus' ? 'page' : undefined}
-            onClick={() => {
-              setView('menus');
-            }}
-          >
-            {MENUS_TEXT.nav}
-          </button>
-          <button
-            type="button"
-            className={view === 'designs' ? 'source source-active' : 'source'}
-            aria-current={view === 'designs' ? 'page' : undefined}
-            onClick={() => {
-              setView('designs');
-            }}
-          >
-            {DESIGNS_TEXT.nav}
-          </button>
-          <button
-            type="button"
-            className={view === 'settings' ? 'source source-active' : 'source'}
-            aria-pressed={view === 'settings'}
-            onClick={() => {
-              setView(view === 'settings' ? 'colour' : 'settings');
-            }}
-          >
-            {SETTINGS_TEXT.open}
-          </button>
-          {!photos && (
-            <span id="soon" className="soon">
-              {TEXT.comingSoon}
-            </span>
-          )}
-        </nav>
+        <button
+          type="button"
+          className={view === 'settings' ? 'bar-icon bar-icon-active bar-icon-end' : 'bar-icon bar-icon-end'}
+          aria-label={SETTINGS_TEXT.open}
+          aria-pressed={view === 'settings'}
+          onClick={() => {
+            setView(view === 'settings' ? 'home' : 'settings');
+          }}
+        >
+          <Glyph name="settings" size={22} />
+        </button>
       </header>
 
       <main className="bench">
@@ -840,6 +771,7 @@ export function App({
             last={last}
             canApply={ready && apply.state !== 'applying'}
             photoReady={photos !== undefined}
+            message={applyMessage}
             onGo={setView}
             onApplyLast={() => {
               if (last) void applyTheme(last);
@@ -1081,23 +1013,21 @@ export function App({
               </span>
             ))}
         </div>
-        <div className="apply-area">
-          <p className="apply-result" role="status">
-            {apply.state === 'applying' && TEXT.applying}
-            {apply.state === 'done' && TEXT.applied}
-            {apply.state === 'refused' && apply.message}
-            {apply.state === 'failed' &&
-              `${ERROR_MESSAGES[apply.error.kind].message} ${ERROR_MESSAGES[apply.error.kind].action}`}
-          </p>
-          <button
-            type="button"
-            className="apply"
-            disabled={!ready || apply.state === 'applying'}
-            onClick={() => void applyDesign()}
-          >
-            {TEXT.apply}
-          </button>
-        </div>
+        {view !== 'home' && (
+          <div className="apply-area">
+            <p className="apply-result" role="status">
+              {applyMessage}
+            </p>
+            <button
+              type="button"
+              className="apply"
+              disabled={!ready || apply.state === 'applying'}
+              onClick={() => void applyDesign()}
+            >
+              {TEXT.apply}
+            </button>
+          </div>
+        )}
       </footer>
     </div>
   );

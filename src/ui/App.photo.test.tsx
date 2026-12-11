@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createFakeAdapters, FAKE_IMAGE_URI, type FakeAdapters } from '../adapters/fake';
 import { App } from './App';
+import { homeTile, openScreen } from './navigate.testkit';
 import { PHOTO_TEXT as T, TEXT } from './messages';
 import { checkPhotoFile, type LoadedPhoto, type PhotoReader } from './photo';
 
@@ -72,7 +73,7 @@ const lastApply = (fake: FakeAdapters) => {
 describe('Photo screen', () => {
   it('is reachable from the top bar and asks for a picture first', async () => {
     await open({ start: 'colour' });
-    fireEvent.click(screen.getByRole('button', { name: TEXT.sources.photo }));
+    openScreen(TEXT.sources.photo);
     expect(screen.getByText(T.drop)).toBeTruthy();
     expect(screen.queryByText(T.swatchesLabel)).toBeNull();
   });
@@ -80,7 +81,8 @@ describe('Photo screen', () => {
   it('stays closed (coming soon) when the window cannot read pictures', async () => {
     render(<App adapters={createFakeAdapters()} start="colour" />);
     await screen.findByText('Spicetify 2.46.7');
-    expect(screen.getByRole('button', { name: TEXT.sources.photo })).toHaveProperty('disabled', true);
+    fireEvent.click(screen.getByRole('button', { name: 'Home' }));
+    expect(homeTile(TEXT.sources.photo)).toHaveProperty('disabled', true);
   });
 
   it('a chosen picture shows its colours, and the preview takes them', async () => {
@@ -216,7 +218,7 @@ describe('saving and editing a photo design', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: T.wallpaperOn }));
     fireEvent.change(screen.getByRole('slider', { name: T.blur }), { target: { value: '33' } });
 
-    fireEvent.click(screen.getByRole('button', { name: 'My designs' }));
+    openScreen('My designs');
     fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), { target: { value: 'Holiday' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save design' }));
     await screen.findByText('Saved as "Holiday".');
@@ -239,7 +241,7 @@ describe('leaving the photo', () => {
     const { fake } = await open();
     pick();
     await screen.findByText(T.swatchesLabel);
-    fireEvent.click(screen.getByRole('button', { name: TEXT.sources.colour }));
+    openScreen(TEXT.sources.colour);
     fireEvent.change(document.querySelector('input[type=color]') as HTMLInputElement, { target: { value: '#336699' } });
     fireEvent.click(screen.getByRole('button', { name: TEXT.apply }));
     await screen.findByText(TEXT.applied);

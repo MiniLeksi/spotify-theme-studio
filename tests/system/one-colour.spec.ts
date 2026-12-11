@@ -4,6 +4,7 @@
 import { $, browser, expect } from '@wdio/globals';
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { openScreen } from './harness';
 
 const tmp = fileURLToPath(new URL('../.tmp/system/', import.meta.url));
 const themeDir = `${tmp}data\\spicetify\\Themes\\ThemeStudio`;
@@ -20,7 +21,7 @@ describe('the One-colour screen in the built app', () => {
     await $('h1').click();
     await expect($('.welcome')).not.toBeExisting();
     // The app opens on Home; this journey starts at the colour screen.
-    await $('button=One colour').click();
+    await openScreen($, 'One colour');
   });
 
   it('shows both status lights ready', async () => {

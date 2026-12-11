@@ -6,6 +6,7 @@ import { createFakeAdapters } from '../adapters/fake';
 import { PARTS } from '../engine/parts';
 import { TEMPLATES } from '../engine/templates';
 import { App } from './App';
+import { openScreen } from './navigate.testkit';
 import { INSPECTOR_TEXT as I, MIX_TEXT as M, TEMPLATES_TEXT as T, TEXT } from './messages';
 
 beforeEach(() => {
@@ -54,7 +55,7 @@ describe('Templates gallery', () => {
   it('"Just its colours" keeps my fonts and parts; "Just its fonts and shapes" keeps my colours', async () => {
     const fake = await open();
     use('Sakura', T.useWhole); // fonts: Playfair
-    fireEvent.click(screen.getByRole('button', { name: T.nav }));
+    openScreen(T.nav);
     use('Midnight', T.colours);
     fireEvent.click(screen.getByRole('button', { name: TEXT.apply }));
     await screen.findByText(TEXT.applied);
@@ -62,7 +63,7 @@ describe('Templates gallery', () => {
     expect(call && 'files' in call && call.files.userCss).toContain('Playfair Display');
     expect(call && 'files' in call && call.files.colorIni).toContain('[sakura-0a04]');
 
-    fireEvent.click(screen.getByRole('button', { name: T.nav }));
+    openScreen(T.nav);
     use('Ember', T.fontsAndShapes);
     fireEvent.click(screen.getByRole('button', { name: TEXT.apply }));
     await waitFor(() => {
@@ -82,7 +83,7 @@ describe('Templates gallery', () => {
   it('a template can be saved as my own design and opened again for editing', async () => {
     await open();
     use('Moss', T.useWhole);
-    fireEvent.click(screen.getByRole('button', { name: 'My designs' }));
+    openScreen('My designs');
     fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), { target: { value: 'My moss' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save design' }));
     await screen.findByText('Saved as "My moss".');
@@ -96,7 +97,7 @@ describe('Templates gallery', () => {
 describe('mixing one part', () => {
   async function inEditor() {
     const fake = await open();
-    fireEvent.click(screen.getByRole('button', { name: I.partEditor }));
+    openScreen(I.partEditor);
     fireEvent.click(screen.getByRole('radio', { name: PARTS['big-headings'] }));
     return fake;
   }
@@ -137,7 +138,7 @@ describe('mixing one part', () => {
     };
     expect(css()).toContain('main-trackList-rowMainContentTitle');
 
-    fireEvent.click(screen.getByRole('button', { name: I.partEditor }));
+    openScreen(I.partEditor);
     fireEvent.click(screen.getByRole('radio', { name: PARTS['song-titles'] }));
     fireEvent.click(screen.getByRole('button', { name: M.switchOff }));
     fireEvent.click(screen.getByRole('button', { name: TEXT.apply }));

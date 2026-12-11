@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openScreen } from './nav';
 
 /**
  * Responsive window (I-008 U-01): drag the window from phone-narrow to full-screen and nothing may spill
@@ -54,7 +55,7 @@ test('colour screen: no sideways spill and every button reachable from 320 to 14
 test('part editor: no sideways spill and every button reachable from 320 to 1440 px', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 800 });
   await page.goto('/?start=colour');
-  await page.getByRole('button', { name: 'Part editor' }).click();
+  await openScreen(page, 'Part editor');
   await page.getByRole('radio', { name: 'Song titles' }).check();
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: 800 });
@@ -104,7 +105,7 @@ test('large text on the colour screen and the part editor also fits from 320 to 
   await page.getByRole('radio', { name: 'Large' }).check({ force: true });
   await page.getByRole('button', { name: 'Settings' }).click();
   for (const view of ['colour', 'parts'] as const) {
-    if (view === 'parts') await page.getByRole('button', { name: 'Part editor' }).click();
+    if (view === 'parts') await openScreen(page, 'Part editor');
     for (const width of WIDTHS) {
       await page.setViewportSize({ width, height: 800 });
       expect(await sideways(page), `${view}: sideways spill at ${String(width)}`).toBeLessThanOrEqual(0);
@@ -126,7 +127,9 @@ test('regression: the Settings screen replaces the preview instead of drawing ov
   await page.goto('/?start=colour');
   await page.getByRole('button', { name: 'Settings' }).click();
   await expect(page.getByTestId('preview')).toBeHidden();
-  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('button', { name: 'Settings' }).click(); // the gear again goes back to Home
+  await expect(page.getByRole('heading', { name: 'What shall we make today?' })).toBeVisible();
+  await openScreen(page, 'One colour');
   await expect(page.getByTestId('preview')).toBeVisible();
 });
 

@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, describe, expect, it } from 'vitest';
 import { createFakeAdapters, FAKE_FONT_URI } from '../adapters/fake';
 import { App } from './App';
+import { openScreen } from './navigate.testkit';
 import { ERROR_MESSAGES, FONT_TEXT as F, INSPECTOR_TEXT as T, TEXT } from './messages';
 
 afterEach(cleanup);
@@ -11,7 +12,7 @@ afterEach(cleanup);
 async function open(fake = createFakeAdapters()) {
   render(<App adapters={fake} />);
   await screen.findByText('Spicetify 2.46.7');
-  fireEvent.click(screen.getByRole('button', { name: T.partEditor }));
+  openScreen(T.partEditor);
   fireEvent.click(screen.getByRole('radio', { name: 'Song titles' }));
   return fake;
 }

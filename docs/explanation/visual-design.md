@@ -18,14 +18,15 @@ real-looking faders, and one small glowing light in the colour being designed.
 | `--desk-well` | `#0f1012` | Fader wells, segmented-control wells (inset shadow) |
 | `--desk-text` | `#d9dbe0` | Body text |
 | `--desk-muted` | `#9a9da6` | Labels, inactive tabs |
-| `--seed` | the colour being designed | LED, active-tab underline, Apply button, focus rings |
+| `--seed` | the colour being designed | active top-bar icon underline, tile icons, Apply button, focus rings |
 | `--ok` | `#3ddc84` | Status lights (Spotify ready, Spicetify ready) |
 
 - **Type:** display **Big Shoulders Display** (600/800, uppercase, letter-spacing 0.04–0.06em) for the logo, panel titles and the Apply button;
   text **Figtree** (400/600/700). Both are free (SIL Open Font License) and are **bundled with the app** (no internet needed at runtime).
-- **Shapes:** two radii only: 6 px (controls) and 14 px (window, preview). Depth language: inset wells + hairlines; one soft glow, only on the LED and the Apply button.
+- **Shapes:** two radii only: 6 px (controls) and 14 px (window, preview). Depth language: inset wells + hairlines; one soft glow, only on the Apply button. The top bar is a house icon, the name and a gear icon (2026-12-12, I-014); the old LED dot is gone.
 - **Controls:** faders (horizontal sliders with a metal-look cap) for every continuous value; segmented switches for choices (Dark/Light, compare mode).
-- **Signature moment:** the LED and the Apply button glow in the colour being designed and follow it live as the owner picks.
+- **Signature moment:** the Apply button and the tile icons take the colour being designed and follow it live as the owner picks.
+- **Home (I-014):** a big title and three columns of tiles (*Start a design*, *Fine-tune*, *Yours*) with one set of line icons (`src/ui/glyphs.tsx`); no Apply button on Home.
 - **Motion:** 150–200 ms ease-out on tab/selection changes; fader caps move without animation (direct manipulation); respects reduced-motion.
 
 ## 2. Generated themes on Spotify (prototype 2)

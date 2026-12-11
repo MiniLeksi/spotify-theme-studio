@@ -5,6 +5,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterAll, describe, expect, it } from 'vitest';
 import { createFakeAdapters } from '../../src/adapters/fake';
 import { App } from '../../src/ui/App';
+import { openScreen } from '../../src/ui/navigate.testkit';
 import { INSPECTOR_TEXT } from '../../src/ui/messages';
 import { expectWithinBudget } from './budget';
 
@@ -14,7 +15,7 @@ describe('part editor budget', () => {
   it('draws a size change in the preview within one frame (16 ms)', async () => {
     render(<App adapters={createFakeAdapters()} />);
     await screen.findByText('Spicetify 2.46.7');
-    fireEvent.click(screen.getByRole('button', { name: INSPECTOR_TEXT.partEditor }));
+    openScreen(INSPECTOR_TEXT.partEditor);
     const slider = screen.getByRole('slider', { name: /^Size/ });
     const title = document.querySelector<HTMLElement>('[data-testid="preview"] [data-part="song-titles"]');
     let i = 0;

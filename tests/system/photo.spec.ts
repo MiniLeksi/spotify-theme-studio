@@ -3,6 +3,7 @@
 import { $, $$, browser, expect } from '@wdio/globals';
 import { existsSync, readdirSync, readFileSync, unlinkSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { openScreen } from './harness';
 
 const tmp = fileURLToPath(new URL('../.tmp/system/', import.meta.url));
 
@@ -27,7 +28,7 @@ describe('Photo designs in the built app', () => {
   });
 
   it('reads a picture, saves it by its hash, and keeps it with the saved design', async () => {
-    await $('button=Photo').click();
+    await openScreen($, 'Photo');
     // Hand the page a real picture the way a drop would: draw one in a canvas and set it on the file input.
     await browser.execute(async () => {
       const canvas = document.createElement('canvas');
@@ -53,7 +54,7 @@ describe('Photo designs in the built app', () => {
     await browser.waitUntil(async () => (await $$('.photo-swatch')).length >= 2);
     await $('.photo-panel input[type=checkbox]').click(); // wallpaper on
 
-    await $('button=My designs').click();
+    await openScreen($, 'My designs');
     await $('input[aria-label="Name"]').setValue('Sunset');
     await $('button=Save design').click();
     await expect($('li[aria-label="Sunset"]')).toBeDisplayed();

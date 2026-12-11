@@ -1,5 +1,6 @@
 // Home and My designs (I-009): the owner's journeys in a real browser (fake PC behind it).
 import { expect, test, type Page } from '@playwright/test';
+import { openScreen } from './nav';
 
 const WIDTHS = [320, 480, 760, 1024, 1440] as const;
 
@@ -18,18 +19,17 @@ test('journey: make a colour, save it as "Violet night", switch away, apply it a
   page,
 }) => {
   await page.goto('/');
-  const doors = page.getByRole('navigation', { name: 'Where to' });
-  await doors.getByRole('button', { name: /New design from a colour/ }).click();
+  await openScreen(page, 'One colour');
   await page.locator('input[type=color]').fill('#8b5cf6');
-  await page.getByRole('button', { name: 'My designs', exact: true }).click();
+  await openScreen(page, 'My designs');
   await page.getByRole('textbox', { name: 'Name' }).fill('Violet night');
   await page.getByRole('button', { name: 'Save design' }).click();
   await expect(page.getByText('Saved as "Violet night".')).toBeVisible();
 
   // Change the colour, then come back and apply the saved one.
-  await page.getByRole('button', { name: 'One colour', exact: true }).click();
+  await openScreen(page, 'One colour');
   await page.locator('input[type=color]').fill('#ff0000');
-  await page.getByRole('button', { name: 'My designs', exact: true }).click();
+  await openScreen(page, 'My designs');
   const card = page.getByRole('listitem', { name: 'Violet night' });
   await card.getByRole('button', { name: 'Apply' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Done.' })).toBeVisible();
@@ -40,7 +40,7 @@ test('journey: make a colour, save it as "Violet night", switch away, apply it a
   await expect(page.getByRole('button', { name: 'Apply again' })).toBeVisible();
 
   // Rename, then delete (asks first).
-  await page.getByRole('button', { name: 'My designs', exact: true }).click();
+  await openScreen(page, 'My designs');
   await card.getByRole('button', { name: 'Rename' }).click();
   await card.getByRole('textbox').fill('Violet day');
   await card.getByRole('button', { name: 'Save name' }).click();
@@ -55,14 +55,15 @@ test('Home and My designs fit from 320 to 1440 px, also with large text and a go
   await page.goto('/?start=settings');
   await page.getByRole('radio', { name: 'Large' }).check({ force: true });
   await page.getByRole('radio', { name: /Blood moon/ }).check({ force: true });
-  await page.getByRole('button', { name: 'My designs', exact: true }).click();
+  await openScreen(page, 'My designs');
   for (const name of ['Alpha one', 'Beta two', 'Gamma three']) {
     await page.getByRole('textbox', { name: 'Name' }).fill(name);
     await page.getByRole('button', { name: 'Save design' }).click();
     await expect(page.getByText(`Saved as "${name}".`)).toBeVisible();
   }
   for (const view of ['My designs', 'Home']) {
-    await page.getByRole('button', { name: view, exact: true }).click();
+    if (view === 'Home') await page.getByRole('button', { name: 'Home', exact: true }).click();
+    else await openScreen(page, view);
     for (const width of WIDTHS) {
       await page.setViewportSize({ width, height: 800 });
       expect(await sideways(page), `${view}: spill at ${String(width)}`).toBeLessThanOrEqual(0);

@@ -3,6 +3,7 @@
 import { $, $$, browser, expect } from '@wdio/globals';
 import { existsSync, readdirSync, readFileSync, unlinkSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { openScreen } from './harness';
 
 const tmp = fileURLToPath(new URL('../.tmp/system/', import.meta.url));
 
@@ -33,7 +34,7 @@ describe('My designs in the built app', () => {
   });
 
   it('saves a design as a file, lists it again after a reload, and Delete removes the file', async () => {
-    await $('button=My designs').click();
+    await openScreen($, 'My designs');
     await $('input[aria-label="Name"]').setValue('System test design');
     await $('button=Save design').click();
     await expect($('li[aria-label="System test design"]')).toBeDisplayed();
@@ -43,7 +44,7 @@ describe('My designs in the built app', () => {
 
     await browser.refresh();
     await $('h1').click();
-    await $('button=My designs').click();
+    await openScreen($, 'My designs');
     await expect($('li[aria-label="System test design"]')).toBeDisplayed();
 
     await $('li[aria-label="System test design"]').$('button=Delete').click();

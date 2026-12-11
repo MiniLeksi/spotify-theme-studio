@@ -75,7 +75,40 @@ button {
 
 .strip-top {
   border-bottom: 1px solid var(--desk-line);
-  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* The two icon buttons of the top bar (I-014): a house at the left, a gear at the right. */
+.bar-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--r-control);
+  background: transparent;
+  color: var(--desk-muted);
+  transition:
+    background var(--fast) var(--ease),
+    color var(--fast) var(--ease),
+    border-color var(--fast) var(--ease);
+}
+
+.bar-icon:hover {
+  background: var(--desk-800);
+  color: #fff;
+}
+
+.bar-icon-active {
+  background: var(--desk-700);
+  color: #fff;
+  border-color: var(--desk-line);
+  box-shadow: inset 0 -2px 0 var(--seed);
+}
+
+.bar-icon-end {
+  margin-left: auto;
 }
 
 .strip-bottom {
@@ -1360,30 +1393,56 @@ button {
 
 .home-title {
   margin: 0;
-  font: 800 clamp(24px, 4vw, 40px) / 1.1 var(--display);
+  font: 800 clamp(30px, 5.4vw, 64px) / 1 var(--display);
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
 }
 
+/* "Last applied": the design's four main colours as wide bands, its name big, one quiet button. */
 .home-last {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
+  gap: var(--space-3);
+  padding: var(--space-4);
   border: 1px solid var(--desk-line);
-  border-radius: var(--r-control);
+  border-radius: var(--r-window);
   background: var(--desk-900);
+}
+
+.home-bands {
+  display: flex;
+  height: 56px;
+  border-radius: var(--r-control);
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.home-bands span {
+  flex: 1;
 }
 
 .home-last-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-3);
+}
+
+.home-last-name {
+  font-size: calc(20px * var(--text-scale, 1));
+  overflow-wrap: anywhere;
 }
 
 .home-last-none {
   color: var(--desk-muted);
+}
+
+.home-status {
+  margin: 0;
+  min-height: 1.5em;
+  color: var(--desk-muted);
+  font-size: calc(14px * var(--text-scale, 1));
 }
 
 .home-swatches {
@@ -1399,30 +1458,56 @@ button {
   flex: 1;
 }
 
-.doors {
+.door-groups {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.door-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.door-group-title {
+  margin: 0;
+  color: var(--desk-muted);
+  font: 700 calc(15px * var(--text-scale, 1)) / 1.2 var(--text);
+}
+
+.doors {
+  display: flex;
+  flex-direction: column;
   gap: var(--space-3);
 }
 
 .door {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-1);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'glyph title'
+    'glyph blurb'
+    'glyph extra';
+  column-gap: var(--space-4);
+  row-gap: 2px;
+  align-items: center;
   padding: var(--space-4);
   border: 1px solid var(--desk-line);
-  border-radius: var(--r-control);
+  border-radius: var(--r-window);
   background: var(--desk-900);
   text-align: left;
   transition:
     border-color var(--fast) var(--ease),
-    background var(--fast) var(--ease);
+    background var(--fast) var(--ease),
+    transform var(--fast) var(--ease);
 }
 
 .door:hover:not(:disabled) {
   border-color: var(--seed, var(--desk-text));
   background: var(--desk-850);
+  transform: translateY(-2px);
 }
 
 .door:disabled {
@@ -1430,15 +1515,41 @@ button {
   opacity: 0.55;
 }
 
+.door-glyph {
+  grid-area: glyph;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--r-control);
+  background: color-mix(in oklab, var(--seed, #3ddc84) 18%, var(--desk-well));
+  color: var(--seed, var(--desk-text));
+}
+
 .door-title {
+  grid-area: title;
   font-weight: 700;
-  font-size: calc(16px * var(--text-scale, 1));
+  font-size: calc(17px * var(--text-scale, 1));
+}
+
+.door-blurb {
+  grid-area: blurb;
+}
+
+.door-extra {
+  grid-area: extra;
 }
 
 .door-blurb,
 .door-extra {
   color: var(--desk-muted);
   font-size: calc(13px * var(--text-scale, 1));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .door:hover:not(:disabled) {
+    transform: none;
+  }
 }
 
 .save-form {

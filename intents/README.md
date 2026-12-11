@@ -34,7 +34,8 @@ as the work, and the commit body carries `Refs: I-NNN/U-NN`.
 | [I-009 Home, My designs, favourites](I-009-home-my-designs-favourites.md) | with M3 | B (Sonnet) | **done** 2026-12-11 |
 | [I-010 Zoom and resizable left panel](I-010-zoom-and-resizable-panels.md) | with M4 | B (Sonnet) | built and system-tested in the real app; owner confirmed zoom and panel work (2026-12-11) |
 | [I-011 Releases and one-click updates](I-011-releases-and-one-click-updates.md) | M6 | B (Sonnet) | done (released twice; the owner's update to 0.4.1 verified)|
-| [I-012 CI and build confidence](I-012-ci-and-build-confidence.md) | M6 | B (Sonnet) | in progress (parallel CI, release checks and many-records tests done; built-app job on GitHub still quarantined) |
+| [I-012 CI and build confidence](I-012-ci-and-build-confidence.md) | M6 | B (Sonnet) | done (the built-app job runs on GitHub as an ordinary user; one watch item) |
 | [I-013 Glass menus](I-013-glass-menus.md) | after M6 | B (Sonnet) | done (owner checked Frosted in the real Spotify) |
+| [I-014 Home and top bar refresh](I-014-home-and-top-bar-refresh.md) | after M6 | B (Sonnet) | built; waits for the owner to look and say what comes next |
 
 New intent? Copy [`_template.md`](_template.md).

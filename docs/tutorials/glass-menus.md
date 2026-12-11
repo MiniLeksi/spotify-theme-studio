@@ -4,7 +4,7 @@
 
 **Before you start:** Theme Studio is open and the two lights at the bottom say Spotify and Spicetify are ready.
 
-1. **Open the Menus screen.** Click **Menus** in the top bar.
+1. **Open the Menus screen.** On the Home page click **Menus** (under *Fine-tune*).
    *You see:* three choices (**Normal**, **Frosted glass**, **Tinted**). **Normal** is selected, and Spotify's menus keep their solid colour.
 
 2. **Pick Frosted glass.** Click **Frosted glass**.

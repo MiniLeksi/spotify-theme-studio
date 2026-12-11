@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createFakeAdapters, type FakeAdapters } from '../adapters/fake';
 import { ICON_CATALOGUE, ICON_IDS, ICONS } from '../engine/icons';
 import { App } from './App';
+import { openScreen } from './navigate.testkit';
 import type { IconPainter } from './iconPainter';
 import { DESIGNS_TEXT as D, ERROR_MESSAGES, ICONS_TEXT as I, TEXT } from './messages';
 
@@ -100,18 +101,18 @@ describe('Icons screen', () => {
   it('saved designs keep their icons, and editing one brings them back', async () => {
     const fake = await open();
     fireEvent.click(pack('Solid'));
-    fireEvent.click(screen.getByRole('button', { name: D.nav }));
+    openScreen(D.nav);
     fireEvent.change(screen.getByRole('textbox', { name: D.nameLabel }), { target: { value: 'Chunky' } });
     fireEvent.click(screen.getByRole('button', { name: D.save }));
     await screen.findByText(D.saved('Chunky'));
     const saved = fake.calls.findLast((c) => c.method === 'saveDesign');
     expect(saved?.method === 'saveDesign' && saved.json).toContain('pack:solid/play');
 
-    fireEvent.click(screen.getByRole('button', { name: /^Icons$/ }));
+    openScreen(/^Icons$/);
     fireEvent.click(pack(I.original));
-    fireEvent.click(screen.getByRole('button', { name: D.nav }));
+    openScreen(D.nav);
     fireEvent.click(within(screen.getByRole('listitem', { name: 'Chunky' })).getByRole('button', { name: D.edit }));
-    fireEvent.click(await screen.findByRole('button', { name: /^Icons$/ }));
+    openScreen(/^Icons$/);
     expect(pack('Solid').getAttribute('aria-checked')).toBe('true');
   });
 });
@@ -225,7 +226,7 @@ describe('own pictures and online icons', () => {
     await waitFor(() => {
       expect(saves(fake)).toHaveLength(1);
     });
-    fireEvent.click(screen.getByRole('button', { name: D.nav }));
+    openScreen(D.nav);
     fireEvent.change(screen.getByRole('textbox', { name: D.nameLabel }), { target: { value: 'Mine' } });
     fireEvent.click(screen.getByRole('button', { name: D.save }));
     await screen.findByText(D.saved('Mine'));

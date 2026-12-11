@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { createFakeAdapters } from '../adapters/fake';
 import { PART_CATALOGUE, PART_IDS, PARTS } from '../engine/parts';
 import { App } from './App';
+import { openScreen } from './navigate.testkit';
 import { INSPECTOR_TEXT as T, TEXT } from './messages';
 
 afterEach(cleanup);
@@ -13,7 +14,7 @@ async function openEditor() {
   const fake = createFakeAdapters();
   render(<App adapters={fake} />);
   await screen.findByText('Spicetify 2.46.7');
-  fireEvent.click(screen.getByRole('button', { name: T.partEditor }));
+  openScreen(T.partEditor);
   return fake;
 }
 

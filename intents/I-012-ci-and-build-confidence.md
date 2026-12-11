@@ -1,5 +1,5 @@
 ---
-done: false
+done: true
 ---
 # I-012: GitHub proves the app builds and works, on every push
 

@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { afterEach, describe, expect, it } from 'vitest';
 import { createFakeAdapters } from '../adapters/fake';
 import { App } from './App';
+import { openScreen } from './navigate.testkit';
 import { COMPARE_TEXT as C, INSPECTOR_TEXT as T } from './messages';
 
 afterEach(cleanup);
@@ -11,7 +12,7 @@ afterEach(cleanup);
 async function open() {
   render(<App adapters={createFakeAdapters()} />);
   await screen.findByText('Spicetify 2.46.7');
-  fireEvent.click(screen.getByRole('button', { name: T.partEditor }));
+  openScreen(T.partEditor);
   fireEvent.click(screen.getByRole('radio', { name: 'Song titles' }));
 }
 
@@ -77,9 +78,9 @@ describe('compare view', () => {
 
   it('the original has Spotify’s own green, whatever colour the design uses', async () => {
     await open();
-    fireEvent.click(screen.getByRole('button', { name: 'One colour' }));
+    openScreen('One colour');
     fireEvent.change(screen.getByRole('textbox', { name: 'Colour code' }), { target: { value: 'ff7a1a' } });
-    fireEvent.click(screen.getByRole('button', { name: T.partEditor }));
+    openScreen(T.partEditor);
     fireEvent.click(screen.getByRole('radio', { name: C.layouts.three }));
     expect(screen.getByTestId('preview-original').style.getPropertyValue('--spice-button')).toBe('#1db954');
     expect(screen.getByTestId('preview').style.getPropertyValue('--spice-button')).toBe('#ff7a1a');

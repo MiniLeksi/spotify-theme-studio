@@ -4,7 +4,7 @@
 
 **Before you start:** Theme Studio is open and the two lights at the bottom say Spotify and Spicetify are ready.
 
-1. **Open the Icons screen.** Click **Icons** in the top bar.
+1. **Open the Icons screen.** On the Home page click **Icons** (under *Fine-tune*).
    *You see:* four choices (**Original Spotify**, **Rounded**, **Bold**, **Solid**) and a card for each of Spotify's icons (logo, play, pause, next, …). **Original Spotify** is selected.
 
 2. **Pick a whole set.** Click **Bold**.

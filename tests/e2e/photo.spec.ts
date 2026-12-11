@@ -2,6 +2,7 @@
 // the wallpaper preview and its controls work, and nothing spills at phone width.
 import { deflateSync } from 'node:zlib';
 import { expect, test, type Page } from '@playwright/test';
+import { openScreen } from './nav';
 
 /** A tiny valid PNG: `rgb(left)` on the left half, `rgb(right)` on the right. */
 function png(width: number, height: number, left: [number, number, number], right: [number, number, number]): Buffer {
@@ -108,7 +109,7 @@ test('Apply with a photo and the wallpaper works on the fake PC', async ({ page 
 test('the Photo screen fits from 320 to 1440 px, also with large text', async ({ page }) => {
   await page.goto('/?start=settings');
   await page.getByRole('radio', { name: 'Large' }).check({ force: true });
-  await page.getByRole('button', { name: 'Photo', exact: true }).click();
+  await openScreen(page, 'Photo');
   await choose(page, RED_BLUE);
   await page.getByRole('checkbox', { name: 'Show my picture behind Spotify' }).check();
   for (const width of [320, 480, 760, 1024, 1440]) {

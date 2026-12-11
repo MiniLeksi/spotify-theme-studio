@@ -9,6 +9,7 @@ import { App, type View } from './App';
 import { oneColourDesign } from './design';
 import { savedDesign } from './myDesigns';
 import { DESIGNS_TEXT as D, HOME_TEXT as H, TEXT } from './messages';
+import { openScreen } from './navigate.testkit';
 
 beforeEach(() => {
   window.localStorage.clear();
@@ -33,7 +34,7 @@ describe('Home', () => {
   it('is the first screen when the app starts there, with a door to every screen', async () => {
     await open();
     expect(screen.getByRole('heading', { name: H.title })).toBeTruthy();
-    for (const door of [H.doors.colour, H.doors.parts, H.doors.designs, H.doors.settings])
+    for (const door of [H.doors.colour, H.doors.parts, H.doors.designs, H.doors.icons, H.doors.menus])
       expect(doors().getByRole('button', { name: new RegExp(door.title) })).toBeTruthy();
     expect(screen.queryByRole('heading', { name: TEXT.colourPanel })).toBeNull();
   });
@@ -85,7 +86,7 @@ describe('My designs', () => {
   it('saves the design in progress under a name, and it is still there after a restart', async () => {
     const fake = await open(undefined, 'colour');
     fireEvent.change(document.querySelector('input[type=color]') as HTMLInputElement, { target: { value: '#8b5cf6' } });
-    go(D.nav);
+    openScreen(D.nav);
     await saveAs('Midnight mix');
     expect(screen.getByRole('listitem', { name: 'Midnight mix' })).toBeTruthy();
     cleanup();
@@ -121,7 +122,7 @@ describe('My designs', () => {
   it('Apply on a saved design applies that design (not the one in the editor)', async () => {
     const fake = await open(undefined, 'colour');
     fireEvent.change(document.querySelector('input[type=color]') as HTMLInputElement, { target: { value: '#8b5cf6' } });
-    go(D.nav);
+    openScreen(D.nav);
     await saveAs('Violet');
     fireEvent.change(document.querySelector('input[type=color]') as HTMLInputElement, { target: { value: '#ff0000' } });
     const card = screen.getByRole('listitem', { name: 'Violet' });
@@ -137,7 +138,7 @@ describe('My designs', () => {
   it('Edit brings a saved design back into the editor with its colour', async () => {
     await open(undefined, 'colour');
     fireEvent.change(document.querySelector('input[type=color]') as HTMLInputElement, { target: { value: '#8b5cf6' } });
-    go(D.nav);
+    openScreen(D.nav);
     await saveAs('Violet');
     fireEvent.change(document.querySelector('input[type=color]') as HTMLInputElement, { target: { value: '#ff0000' } });
     fireEvent.click(within(screen.getByRole('listitem', { name: 'Violet' })).getByRole('button', { name: D.edit }));

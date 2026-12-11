@@ -5,6 +5,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createFakeAdapters, type FakeAdapters } from '../adapters/fake';
 import { App } from './App';
+import { openScreen } from './navigate.testkit';
 import { DESIGNS_TEXT as D, MENUS_TEXT as M, TEXT } from './messages';
 
 beforeEach(() => {
@@ -81,30 +82,30 @@ describe('Menus screen', () => {
   it('saved designs keep their menu look, and editing one brings it back', async () => {
     const fake = await open();
     fireEvent.click(style(M.styles.tinted));
-    fireEvent.click(screen.getByRole('button', { name: D.nav }));
+    openScreen(D.nav);
     fireEvent.change(screen.getByRole('textbox', { name: D.nameLabel }), { target: { value: 'Glassy' } });
     fireEvent.click(screen.getByRole('button', { name: D.save }));
     await screen.findByText(D.saved('Glassy'));
     const saved = fake.calls.findLast((c) => c.method === 'saveDesign');
     expect(saved?.method === 'saveDesign' && saved.json).toContain('"style": "tinted"');
 
-    fireEvent.click(screen.getByRole('button', { name: M.nav }));
+    openScreen(M.nav);
     fireEvent.click(style(M.styles.normal));
-    fireEvent.click(screen.getByRole('button', { name: D.nav }));
+    openScreen(D.nav);
     fireEvent.click(within(screen.getByRole('listitem', { name: 'Glassy' })).getByRole('button', { name: D.edit }));
-    fireEvent.click(await screen.findByRole('button', { name: M.nav }));
+    openScreen(M.nav);
     expect((style(M.styles.tinted) as HTMLInputElement).checked).toBe(true);
   });
 
   it('regression: loading a glass design and then choosing Normal really turns the glass off (nothing lingers in the loaded design)', async () => {
     const fake = await open();
     fireEvent.click(style(M.styles.frosted));
-    fireEvent.click(screen.getByRole('button', { name: D.nav }));
+    openScreen(D.nav);
     fireEvent.change(screen.getByRole('textbox', { name: D.nameLabel }), { target: { value: 'Old glass' } });
     fireEvent.click(screen.getByRole('button', { name: D.save }));
     await screen.findByText(D.saved('Old glass'));
     fireEvent.click(within(screen.getByRole('listitem', { name: 'Old glass' })).getByRole('button', { name: D.edit }));
-    fireEvent.click(await screen.findByRole('button', { name: M.nav }));
+    openScreen(M.nav);
     fireEvent.click(style(M.styles.normal));
     expect(previewMenu()?.getAttribute('data-glass')).toBeNull();
     await applyNow(fake);

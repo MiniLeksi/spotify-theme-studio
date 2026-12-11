@@ -1,10 +1,11 @@
 // Owner journey for M2 (I-006 U-03): click a part in the preview, change it, see it change, Apply.
 import { expect, test } from '@playwright/test';
+import { openScreen } from './nav';
 
 test('click a part → the inspector follows → change its size → the preview changes → Apply', async ({ page }) => {
   await page.goto('/?start=colour');
   await expect(page.getByText('Spicetify 2.46.7')).toBeVisible();
-  await page.getByRole('button', { name: 'Part editor' }).click();
+  await openScreen(page, 'Part editor');
 
   await page.getByTestId('preview').locator('[data-part="card-titles"]').first().click();
   await expect(page.getByRole('radio', { name: 'Card titles' })).toBeChecked();
@@ -26,7 +27,7 @@ test('click a part → the inspector follows → change its size → the preview
 test('a part change repaints within 50 ms (median of 15, real browser)', async ({ page }) => {
   await page.goto('/?start=colour');
   await expect(page.getByText('Spicetify 2.46.7')).toBeVisible();
-  await page.getByRole('button', { name: 'Part editor' }).click();
+  await openScreen(page, 'Part editor');
   await page.getByRole('radio', { name: 'Song titles' }).check();
   const median = await page.evaluate(async () => {
     const slider = document.querySelector<HTMLInputElement>('.controls input[type=range]');
@@ -49,7 +50,7 @@ test('a part change repaints within 50 ms (median of 15, real browser)', async (
 test('narrow window → the part editor stays inside the window', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto('/?start=colour');
-  await page.getByRole('button', { name: 'Part editor' }).click();
+  await openScreen(page, 'Part editor');
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
@@ -61,7 +62,7 @@ test('fonts: pick a built-in font, a Windows font and a searched Google font; th
 }) => {
   await page.goto('/?start=colour');
   await expect(page.getByText('Spicetify 2.46.7')).toBeVisible();
-  await page.getByRole('button', { name: 'Part editor' }).click();
+  await openScreen(page, 'Part editor');
   await page.getByRole('radio', { name: 'Song titles' }).check();
   const title = page.getByTestId('preview').locator('[data-part="song-titles"]').first();
 
@@ -85,7 +86,7 @@ test('fonts: pick a built-in font, a Windows font and a searched Google font; th
 test('compare: three layouts, and Keep / Undo change what "kept" means', async ({ page }) => {
   await page.goto('/?start=colour');
   await expect(page.getByText('Spicetify 2.46.7')).toBeVisible();
-  await page.getByRole('button', { name: 'Part editor' }).click();
+  await openScreen(page, 'Part editor');
   await page.getByRole('radio', { name: 'Song titles' }).check();
   await page.getByRole('slider', { name: /^Size/ }).fill('40');
 
@@ -117,7 +118,7 @@ test('compare: three layouts, and Keep / Undo change what "kept" means', async (
 test('force: the checkbox is there for every part and ticking it reaches Apply', async ({ page }) => {
   await page.goto('/?start=colour');
   await expect(page.getByText('Spicetify 2.46.7')).toBeVisible();
-  await page.getByRole('button', { name: 'Part editor' }).click();
+  await openScreen(page, 'Part editor');
   await page.getByRole('radio', { name: 'Everything (default for all text)' }).check();
   await page.getByRole('button', { name: 'Fraunces', exact: true }).click();
   const box = page.getByRole('checkbox', { name: /Force: override Spotify/ });

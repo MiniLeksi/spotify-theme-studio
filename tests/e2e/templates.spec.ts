@@ -1,5 +1,6 @@
 // Templates and mixing (I-003): the owner's journeys in a real browser (fake PC behind it).
 import { expect, test, type Page } from '@playwright/test';
+import { openScreen } from './nav';
 
 const WIDTHS = [320, 480, 760, 1024, 1440] as const;
 
@@ -24,7 +25,7 @@ test('the gallery shows eight templates; using one changes the preview, mixing k
   await expect(page.getByText('Based on the template "Ember"')).toBeVisible();
   const ember = await button();
 
-  await page.getByRole('button', { name: 'Templates', exact: true }).click();
+  await openScreen(page, 'Templates');
   await page
     .getByRole('listitem', { name: 'Template Ocean' })
     .getByRole('button', { name: 'Just its colours' })
@@ -51,7 +52,7 @@ test('the gallery fits from 320 to 1440 px, also with large text and a gothic th
   await page.goto('/?start=settings');
   await page.getByRole('radio', { name: 'Large' }).check({ force: true });
   await page.getByRole('radio', { name: /Crypt/ }).check({ force: true });
-  await page.getByRole('button', { name: 'Templates', exact: true }).click();
+  await openScreen(page, 'Templates');
   for (const width of WIDTHS) {
     await page.setViewportSize({ width, height: 800 });
     expect(await sideways(page), `gallery: spill at ${String(width)}`).toBeLessThanOrEqual(0);

@@ -5,7 +5,7 @@
 **Before you start:** Theme Studio is open, the two lights at the bottom say Spotify and Spicetify are ready, and you have picked a colour
 on the **One colour** tab (the start colour, Spotify green, is fine).
 
-1. **Open the part editor.** Click **Part editor** in the top bar.
+1. **Open the part editor.** On the Home page click **Part editor** (under *Fine-tune*).
    *You see:* a **Parts** list on the left, "Song titles" already picked, and above the preview three small boxes: *Original Spotify*, *Kept version*, *Your change*.
 
 2. **Pick the part by clicking it.** Click any song title in the preview (for example *Night Drive*).

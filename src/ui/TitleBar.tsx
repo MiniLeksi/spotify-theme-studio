@@ -41,7 +41,6 @@ export function TitleBar({
 
   return (
     <div className="titlebar" data-tauri-drag-region>
-      <span className="led led-small" aria-hidden="true" data-tauri-drag-region />
       <span className="titlebar-name" data-tauri-drag-region>
         {APP_TITLE}
       </span>
