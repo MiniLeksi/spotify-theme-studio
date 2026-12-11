@@ -58,18 +58,58 @@ describe('renderer selectors', () => {
   });
 });
 
-describe('part catalogue selectors (I-006 U-01)', () => {
-  const classesOf = (selector: string) => [...selector.matchAll(/\.([A-Za-z_][\w-]*)/g)].map((m) => m[1] ?? '');
+describe('part catalogue selectors (I-006 U-01, rebuilt at the M2 check)', () => {
+  // The M2 check on the real Spotify showed that most selectors named classes that Spicetify's css-map still lists but Spotify
+  // no longer puts on any element. So parts must use hooks recorded from Spotify's real interface code (live-classes.txt),
+  // its data-testid values, or its data-encore-id component ids.
+  const lines = (name: string) =>
+    readFileSync(new URL(`../fixtures/spotify-1.3.13.2972/${name}`, import.meta.url), 'utf8')
+      .split(/\r?\n/)
+      .filter((line) => line.length > 0 && !line.startsWith('#'));
+  const live = new Set(lines('live-classes.txt'));
+  const testIds = new Set(lines('testids.txt'));
+  const encoreIds = new Set(lines('encore-ids.txt'));
+  const classesOf = (selector: string) =>
+    [...selector.replace(/"[^"]*"/g, '""').matchAll(/\.([A-Za-z_][\w-]*)/g)].map((m) => m[1] ?? '');
+  const attr = (selector: string, name: string) =>
+    [...selector.matchAll(new RegExp(`\\[${name}="([^"]+)"\\]`, 'g'))].map((m) => m[1] ?? '');
 
-  it.each(PART_IDS)('%s uses only class names from the recorded Spotify 1.3.13.2972 list', (id) => {
-    const names = PART_CATALOGUE[id].selectors.flatMap(classesOf);
-    expect(names.length).toBeGreaterThan(0);
-    expect(names.filter((name) => !recorded.has(name) && !SPOTIFY_OWN.test(name))).toEqual([]);
+  it.each(PART_IDS)('%s uses only hooks that really exist in Spotify 1.3.13.2972', (id) => {
+    const selectors = PART_CATALOGUE[id].selectors;
+    for (const selector of selectors) {
+      expect(
+        classesOf(selector).filter((name) => !live.has(name) && !SPOTIFY_OWN.test(name)),
+        `class in ${selector}`,
+      ).toEqual([]);
+      expect(
+        attr(selector, 'data-testid').filter((value) => !testIds.has(value)),
+        `data-testid in ${selector}`,
+      ).toEqual([]);
+      expect(
+        attr(selector, 'data-encore-id').filter((value) => !encoreIds.has(value)),
+        `data-encore-id in ${selector}`,
+      ).toEqual([]);
+    }
+    const hooks = selectors.flatMap((s) => [...classesOf(s), ...attr(s, 'data-testid'), ...attr(s, 'data-encore-id')]);
+    expect(hooks.length).toBeGreaterThan(0);
   });
 
   it('uses no hashed (version-fragile) class names', () => {
     const all = PART_IDS.flatMap((id) => PART_CATALOGUE[id].selectors.flatMap(classesOf));
     expect(all.filter((name) => /^[A-Za-z0-9]{20}$/.test(name))).toEqual([]);
+  });
+
+  it('regression: the big play button is styled on its button, not on the square wrapper around it', () => {
+    // M2 check: the owner's colour filled an invisible square (pink) behind the green circle, because the wrapper div
+    // `.main-playButton-PlayButton` was styled instead of the `button` inside it.
+    for (const selector of PART_CATALOGUE['play-button'].selectors) {
+      expect(selector).toMatch(/\.main-playButton-PlayButton\s+button$/);
+    }
+  });
+
+  it('regression: song titles use the class Spotify really sets (rowMainContentTitle), not the retired rowTitle', () => {
+    expect(PART_CATALOGUE['song-titles'].selectors).toEqual(['.main-trackList-rowMainContentTitle']);
+    expect(PART_CATALOGUE['artist-names'].selectors).toEqual(['.main-trackList-rowMainContentSubTitle']);
   });
 });
 

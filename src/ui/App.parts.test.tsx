@@ -94,7 +94,7 @@ describe('part editor', () => {
     await screen.findByText(TEXT.applied);
     const call = fake.calls.find((c) => c.method === 'applyTheme');
     expect(call?.method === 'applyTheme' && call.files.userCss).toMatch(
-      /\.main-trackList-rowTitle[^}]*font-size: 22px !important/,
+      /\.main-trackList-rowMainContentTitle[^}]*font-size: 22px !important/,
     );
   });
 

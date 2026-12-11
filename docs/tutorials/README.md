@@ -5,6 +5,7 @@ feature exists, so every step is real. Each one is assigned to a unit in an inte
 
 | Tutorial | Written in | Status |
 |---|---|---|
+| `restyle-a-part.md`: click a part, change its font and size, compare, apply | I-006 U-06 (Phase B) | written (B4) |
 | `first-theme.md`: pick a template, tweak one colour, apply it | I-003 U-05 (Phase B) | not started |
 | `photo-theme.md`: turn a favourite photo into a Spotify theme with wallpaper | I-004 U-05 (Phase B) | not started |
 

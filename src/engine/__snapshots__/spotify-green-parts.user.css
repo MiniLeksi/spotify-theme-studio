@@ -118,8 +118,8 @@ body,
 
 /* 8. Part styles (I-006 U-01): the owner's choices per part, made readable first. */
 /* Song titles */
-.main-trackList-rowTitle,
-.main-trackList-rowTitle * {
+.main-trackList-rowMainContentTitle,
+.main-trackList-rowMainContentTitle * {
   font-family: "Bahnschrift", sans-serif !important;
   font-size: 15px !important;
   font-weight: 700 !important;
@@ -127,23 +127,24 @@ body,
   text-shadow: 0px 2px 8px rgba(0, 0, 0, 0.4), 0px 0px 12px rgba(255, 0, 170, 0.6) !important;
 }
 /* Big play button */
-.main-playButton-PlayButton {
+.main-playButton-PlayButton button {
   background-color: #ffd400 !important;
   color: #000000 !important;
   border-radius: 999px !important;
   box-shadow: 0px 0px 10px rgba(255, 212, 0, 0.7) !important;
 }
 /* Round buttons */
-.main-playPauseButton-button,
-.main-skipBackButton-button,
-.main-skipForwardButton-button,
-.main-shuffleButton-button,
-.main-repeatButton-button {
+[data-testid="control-button-playpause"],
+[data-testid="control-button-skip-back"],
+[data-testid="control-button-skip-forward"],
+[data-testid="control-button-shuffle"],
+[data-testid="control-button-repeat"] {
   color: #ffffff !important;
   filter: drop-shadow(0px 0px 6px rgba(29, 185, 84, 0.8)) !important;
 }
 /* Cards */
-.main-card-card {
+[data-encore-id="card"],
+.main-card-cardContainer {
   background-color: #16251a !important;
   border-radius: 12px !important;
   padding: 6px !important;

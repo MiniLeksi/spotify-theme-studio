@@ -234,7 +234,9 @@ describe('renderSpicetifyTheme: part styles (I-006 U-01)', () => {
   });
 
   it('text parts: font, size, weight, colour, shadow and glow, on the text and inside it', () => {
-    const rule = renderTheme(every).block('.main-trackList-rowTitle,\n.main-trackList-rowTitle *');
+    const rule = renderTheme(every).block(
+      '.main-trackList-rowMainContentTitle,\n.main-trackList-rowMainContentTitle *',
+    );
     expect(rule).toContain('font-family: "Bahnschrift", sans-serif !important;');
     expect(rule).toContain('font-size: 15px !important;');
     expect(rule).toContain('font-weight: 700 !important;');
@@ -245,7 +247,7 @@ describe('renderSpicetifyTheme: part styles (I-006 U-01)', () => {
   });
 
   it('surfaces: background colour, corners, spacing, border and shadow', () => {
-    const rule = renderTheme(every).block('.main-card-card');
+    const rule = renderTheme(every).block('[data-encore-id="card"],\n.main-card-cardContainer');
     expect(rule).toContain('background-color: #16251a !important;');
     expect(rule).toContain('border-radius: 12px !important;');
     expect(rule).toContain('padding: 6px !important;');
@@ -254,10 +256,10 @@ describe('renderSpicetifyTheme: part styles (I-006 U-01)', () => {
   });
 
   it('buttons get a black or white label, whichever reads better (rule C4); icons glow with a drop shadow', () => {
-    const play = renderTheme(every).block('.main-playButton-PlayButton');
+    const play = renderTheme(every).block('.main-playButton-PlayButton button');
     expect(play).toContain('background-color: #ffd400 !important;');
     expect(play).toContain('color: #000000 !important;');
-    const icons = renderTheme(every).blockContaining('.main-playPauseButton-button');
+    const icons = renderTheme(every).blockContaining('[data-testid="control-button-playpause"]');
     expect(icons).toContain('filter: drop-shadow(0px 0px 6px rgba(29, 185, 84, 0.8)) !important;');
   });
 
@@ -279,7 +281,7 @@ describe('renderSpicetifyTheme: part styles (I-006 U-01)', () => {
 
   it('makes an unreadable part colour readable before writing it (even from a hand-edited file)', () => {
     const rule = renderTheme(styled({ 'song-titles': { colour: '#203020' } })).block(
-      '.main-trackList-rowTitle,\n.main-trackList-rowTitle *',
+      '.main-trackList-rowMainContentTitle,\n.main-trackList-rowMainContentTitle *',
     );
     expect(rule).not.toContain('#203020');
   });
