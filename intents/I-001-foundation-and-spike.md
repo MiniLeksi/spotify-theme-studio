@@ -1,3 +1,6 @@
+---
+done: true
+---
 # I-001: Prove Spotify can be recoloured on this PC
 
 - Status: done

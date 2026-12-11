@@ -1,3 +1,6 @@
+---
+done: false
+---
 # I-005: Never stuck with a broken Spotify
 
 - Status: todo

@@ -24,7 +24,7 @@ Two more folders sit beside Diátaxis:
 | A user-visible feature | `how-to/` (new task) and, when it's a main flow, `tutorials/` |
 | A file format, setting, command or colour rule | `reference/` |
 | Architecture, a trade-off, or "why" | `explanation/` and an ADR if it's hard to reverse |
-| Progress on planned work | The intent file's unit status and bolt log |
+| Progress on planned work | The intent file's unit status and bolt log; `done: true` at the top when the intent is finished |
 | Anything a future session must know first | `HANDOFF.md` → "Current state" |
 
 ## Index
@@ -32,5 +32,5 @@ Two more folders sit beside Diátaxis:
 - Explanation: [design](explanation/design.md) · [architecture](explanation/architecture.md) · [colour engine](explanation/colour-engine.md) · [risks](explanation/risks.md) · [spike findings](explanation/spike-findings.md) · [visual design](explanation/visual-design.md)
 - Reference: [engine and adapter API](reference/engine-api.md) · [testing](reference/testing.md) · [theme file](reference/theme-file-format.md) · [colour roles](reference/colour-roles.md) · [readability rules](reference/readability-rules.md) · [parts catalogue](reference/parts.md) · [icon catalogue](reference/icons.md) · [bundled assets](reference/bundled-assets.md) · [app settings](reference/app-settings.md) · [home and my designs](reference/my-designs.md) · [project structure](reference/project-structure.md) · [commands](reference/commands.md) · [environment](reference/environment.md)
 - How-to: [fix a bug with a regression test](how-to/fix-a-bug-with-a-regression-test.md) · [set up the dev environment](how-to/set-up-dev-environment.md) · [switch to desktop Spotify](how-to/switch-to-desktop-spotify.md) · [restore original Spotify](how-to/restore-original-spotify.md) · [re-apply after a Spotify update](how-to/reapply-after-spotify-update.md)
-- Tutorials: [index](tutorials/README.md), written in Phase B once the app exists
+- Tutorials: [index](tutorials/README.md) (restyle a part, first theme; photo and icons follow with their milestones)
 - ADRs: [index](adr/README.md)

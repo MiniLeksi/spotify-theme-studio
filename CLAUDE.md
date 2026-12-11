@@ -24,7 +24,7 @@ Design: `docs/explanation/design.md` · Architecture: `docs/explanation/architec
 - Before installing any tool, check for the newest version, then state which version you chose and why (preference P7).
 
 ## 3. Start of every session (in this order)
-1. Read `HANDOFF.md` (current state + your phase), this file, `owner-log/preferences.md`, the newest `owner-log/<date>.md`, and `intents/README.md`.
+1. Read `HANDOFF.md` (current state + your phase), this file, `owner-log/preferences.md`, the newest `owner-log/<date>.md`, and `intents/README.md`. **Skip intent files that start with `done: true`.** HANDOFF.md is kept short on purpose (P21).
 2. `git status` · `git log --oneline -10` · `git pull --ff-only`.
 3. Check that the model matches the phase in HANDOFF.md (**Phase A = Opus, Phase B = Sonnet**). If it doesn't, tell the owner and stop.
 4. Run `npm run check` (once the scaffold exists). It must be green **before** you change anything. If it's red, fixing it is your first job.
@@ -106,7 +106,8 @@ A `UserPromptSubmit` hook reminds you on every owner message. Don't ignore it.
   The table in `docs/README.md` says which pages a change touches. **Docs are updated in the same commit as the code.**
 - `docs/adr/`: one ADR per hard-to-reverse decision, from `0000-template.md`. Never rewrite an accepted decision; supersede it.
 - `intents/`: AWS **AI-DLC**. Intent → Units (acceptance criteria) → Bolts (logged iterations). Keep the status board in `intents/README.md` current.
-- `HANDOFF.md`: update **"Current state"** at the end of every session. It's the next session's entry point.
+- `HANDOFF.md`: rewrite **"Current state"** and the to-do table at the end of every session; **delete finished work** (git and the bolt logs keep it). Keep the file short.
+- Finished intents get `done: true` at the top of the file. Don't let running notes grow: summarise or delete what is done.
 - Evidence tags in docs (`[observed]`, `[doc]`, `[inferred]`, `[prior]`, `[assumed]`) per the `transparent-reasoning` skill.
   Never present a guess as observed.
 - Code comments explain *why*. Public functions get a doc comment with an example (`docs-and-comments`).
@@ -125,7 +126,7 @@ A `UserPromptSubmit` hook reminds you on every owner message. Don't ignore it.
 | `npm run build` | Release installer (milestone tags only) |
 Details: `docs/reference/commands.md`. **Keep these script names.** The docs and skills depend on them.
 
-## 11. Hooks in this repo (`.claude/settings.json`, installed by the owner from `docs/reference/claude-settings.template.json`; see HANDOFF §2.2)
+## 11. Hooks in this repo (`.claude/settings.json`, installed by the owner from `docs/reference/claude-settings.template.json`; see `docs/reference/claude-settings.template.json`)
 | Event | Script | Effect |
 |---|---|---|
 | SessionStart | `session-start.ps1` | Tells you what to read first, and shows git state |

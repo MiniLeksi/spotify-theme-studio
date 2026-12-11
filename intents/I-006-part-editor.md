@@ -1,3 +1,6 @@
+---
+done: true
+---
 # I-006: Click any part of Spotify and restyle it
 
 - Status: done (M2, `v0.2.0`, 2026-12-11); follow-up U-07 (force option) added at the owner's request

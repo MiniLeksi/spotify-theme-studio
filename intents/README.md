@@ -13,6 +13,9 @@ This folder follows the **AI-Driven Development Lifecycle** vocabulary ([ADR-000
 (unit, integration, system, e2e, performance), evidence for each ticked criterion in the bolt log, and a red → green → red → green
 regression test for every bug found along the way.
 
+**Done flag:** every intent file starts with a `done: true|false` line between `---` marks. Set it to `true` in the commit that finishes the last unit.
+**Sessions skip every file with `done: true`** (it only fills the context); the status board below says what each one delivered.
+
 Lifecycle of a unit: `todo → in-progress → done` (or `blocked: <reason>`). Statuses are updated **in the same commit**
 as the work, and the commit body carries `Refs: I-NNN/U-NN`.
 
@@ -27,7 +30,7 @@ as the work, and the commit body carries `Refs: I-NNN/U-NN`.
 | [I-004 My photo → matching Spotify](I-004-photo-theme.md) | M4 | A engine + B UI | in-progress: U-01, U-02 done (A10, A11) |
 | [I-007 Icons and logo](I-007-icons-and-logo.md) | M5 | A engine + B UI | in-progress: U-01 done (A11d) |
 | [I-005 Never stuck with a broken Spotify](I-005-safety-and-recovery.md) | M6 | A adapter + B UI | todo |
-| [I-008 App shell & personality](I-008-app-shell-and-personality.md) | owner wish list | B (Sonnet) | in-progress: U-01 to U-04 done |
+| [I-008 App shell & personality](I-008-app-shell-and-personality.md) | owner wish list | B (Sonnet) | in-progress: U-01 to U-05 done; U-06 logo, U-07 Spotify button, U-08 name wait for the owner |
 | [I-009 Home, My designs, favourites](I-009-home-my-designs-favourites.md) | with M3 | B (Sonnet) | in-progress: U-01, U-02 done |
 
 New intent? Copy [`_template.md`](_template.md).

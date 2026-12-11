@@ -1,3 +1,6 @@
+---
+done: false
+---
 # I-008: An app that feels like mine: responsive, themed, gothic, playful
 
 - Status: in progress (U-01 to U-05 done; U-06 logo needs the owner's picture, U-07 needs the owner's OK, U-08 name pick)

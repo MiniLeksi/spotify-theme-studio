@@ -1,3 +1,6 @@
+---
+done: false
+---
 # I-007: My own icons and logo in Spotify
 
 - Status: in-progress (U-01 done)

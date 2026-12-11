@@ -1,3 +1,6 @@
+---
+done: true
+---
 # I-002: Pick one colour and Spotify turns that colour, readably
 
 - Status: **done** 2026-12-11 (all units; M1 signed off by the owner, `v0.1.0` tagged; Phase A exit gate met)

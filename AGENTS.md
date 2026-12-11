@@ -5,7 +5,7 @@ Read it.** This file is the short version; if the two disagree, `CLAUDE.md` wins
 
 ## Project
 Theme Studio: a personal Windows app (Tauri 2 + React + TypeScript), a design control panel for the Spotify desktop app: templates, one colour
-or a photo as a starting point, per-part fonts/sizes/colours/shapes, icons and logo (ADR-0014). It applies designs **only via the Spicetify CLI**. Start at `HANDOFF.md`.
+or a photo as a starting point, per-part fonts/sizes/colours/shapes, icons and logo (ADR-0014). It applies designs **only via the Spicetify CLI**. Start at `HANDOFF.md`. (kept short: skip intent files starting with `done: true`)
 
 ## Must-follow rules
 1. The owner isn't an engineer. Never ask them technical questions; decide and document. Ask only about look and behaviour, or owner-only actions.

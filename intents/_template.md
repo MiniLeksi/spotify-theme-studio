@@ -1,3 +1,6 @@
+---
+done: false
+---
 # I-NNN: Outcome phrased from the owner's view
 
 - Status: todo | in-progress | done

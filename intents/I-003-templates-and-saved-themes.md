@@ -1,3 +1,6 @@
+---
+done: false
+---
 # I-003: Ready-made designs, my own designs, and mixing them
 
 - Status: in progress (U-01 to U-04 done and the tutorial written; waiting for the real-Spotify check and the owner's M3 sign-off, then tag `v0.3.0`)

@@ -1,3 +1,6 @@
+---
+done: false
+---
 # I-004: Turn my photo into a matching Spotify
 
 - Status: in-progress (U-01, U-02 done in Phase A; U-03…U-05 are Phase B, contract below)
