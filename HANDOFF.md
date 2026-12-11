@@ -28,6 +28,7 @@ The GitHub repo also has a `LICENSE` (MIT, added by Stefan Marinkov on GitHub); 
 2. **Sign-off for `v1.0.0`** after using the installed app (Claude then runs the Release workflow by hand with version `1.0.0`, flags the intents `done: true`).
 3. **Logo picture** (I-008 U-06, owner said it can wait), **OK for a Theme Studio button inside Spotify** (U-07, needs an ADR first), **pick of the app name** (U-08).
 4. Decide the licence line (above).
+5. **A UI change is planned for later** (owner, 2026-12-12, idea X12): wait for the owner to describe it; do not redesign anything before then.
 
 **Standing rules that matter most now:** ask before installing or downloading anything, naming the newest version (P19) · never ring the owner while they sleep (P16) ·
 no engine public API, theme format or ADR changes without asking (ADR-0011) · no subagents (ADR-0013) ·
