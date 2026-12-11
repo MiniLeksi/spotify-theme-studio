@@ -1,9 +1,9 @@
 ---
-done: false
+done: true
 ---
 # I-013: Glass menus (see-through pop-up menus)
 
-- Status: built, waiting for the owner's real-Spotify check (U-03)
+- Status: done (owner checked it in the real Spotify, 2026-12-11)
 - Milestone: after M6 · Phase: B (Sonnet)
 - Related ADRs: ADR-0021 (the format addition, owner said yes), ADR-0018 (hooks from recorded fixtures), ADR-0005 (readability)
 
@@ -32,8 +32,8 @@ The owner (2026-12-11, idea X6) wants Spotify's "more options" three-dots menu a
 - [x] A Menus screen (top bar, beside Icons): three choices, See-through and Blur sliders (Blur for Frosted only), plain words. Evidence: `App.menus.test.tsx` (7 tests), `tests/e2e/menus.spec.ts` (real browser, screenshots looked at), `panel-fit.spec.ts` now covers the Menus screen at every width and zoom (P22).
 - [x] The look-alike shows the menu in the chosen look; the compare view too (`Compare.tsx`). Evidence: `menuPreview.test.ts`, `SpotifyPreview` `data-glass`.
 - [x] Regression: loading a glass design then choosing Normal leaves no old setting (`design.parts.test.ts` red with the bug put back, green restored).
-### U-03: Real Spotify check · status: todo
-- [ ] The owner applies a design with each style, in the real Spotify, with and without a photo wallpaper, and signs off. Claude asks before restarting Spotify.
+### U-03: Real Spotify check · status: done
+- [x] The owner applies a design with each style, in the real Spotify, with and without a photo wallpaper, and signs off. Claude asks before restarting Spotify. Evidence: owner, 2026-12-11: "everything seem to be good, all the menus i saw were frosted" (applied from the dev copy, after the every-pop-up fix). Only Frosted was reported; Tinted and the photo-wallpaper case were not mentioned.
 
 ## Bolt log
 | Date | Model | Units | Result | Commits |

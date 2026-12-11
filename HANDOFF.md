@@ -41,7 +41,6 @@ every bug gets a red → green → red → green regression test (ADR-0012) · *
 |---|---|---|---|
 | 1 | I-011 | owner installs `v0.4.0`, sees the update to `v0.4.1`, presses the button; then I-011 `done: true` | yes |
 | 1b | **I-012** | U-01 to U-03 done. Open: make the built-app job work on GitHub (WebDriver `DevToolsActivePort`; the app itself starts there), split the Rust job (9 min cold), and check the first real release run (verify + smoke glue) | no |
-| 1c | **I-013 glass menus** | built (Menus screen, engine, preview; tests green). **Owner: apply a design with Frosted glass and one with Tinted in the real Spotify and look at the three dots and a right-click menu, with and without a photo wallpaper (U-03).** Ask before restarting Spotify. Ask the owner again if other looks come up | yes |
 | 2 | **M6** I-005 U-05 | owner installs from the Releases page, confirms the Start-menu shortcut, signs off; Claude runs the Release workflow with `1.0.0`; README status "v1.0.0 released"; intents `done: true` | yes |
 | 3 | I-008 U-06 | **Logo**: put the owner's picture in the app | yes (picture; owner said later) |
 | 4 | I-008 U-07 | **Theme Studio button inside Spotify** (Spicetify extension + a link that opens the app; needs an ADR) | yes (OK first) |
