@@ -150,7 +150,7 @@ export const INSPECTOR_TEXT = {
 export const FONT_TEXT = {
   font: 'Font',
   where: 'Where the font comes from',
-  tabs: { bundled: 'Built in', windows: 'On this PC', google: 'Google Fonts' },
+  tabs: { bundled: 'Built in', windows: 'This PC', google: 'Google' },
   using: 'Using',
   spotifyOwn: 'Spotify’s own font',
   loading: 'Looking at the fonts on this PC…',
@@ -161,4 +161,21 @@ export const FONT_TEXT = {
   use: 'Use',
   downloading: 'Downloading the font…',
   licence: 'Downloaded. It is free to use (an open licence); the licence note is saved with the font.',
+} as const;
+
+/** The compare view's words (I-006 U-05). */
+export const COMPARE_TEXT = {
+  layoutLabel: 'How to compare',
+  layouts: { closeup: 'Close-up', three: 'Side by side', slider: 'Slider' },
+  againstLabel: 'Compare with',
+  against: { original: 'Original Spotify', current: 'Kept version' },
+  original: 'Original Spotify',
+  current: 'Kept version',
+  change: 'Your change',
+  closeUp: 'Close-up of',
+  previewOf: 'preview of Spotify',
+  slide: 'Slide to compare',
+  keep: 'Keep change',
+  undo: 'Undo change',
+  pending: 'You have a change that is not kept yet.',
 } as const;

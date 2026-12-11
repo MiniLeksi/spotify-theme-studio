@@ -68,11 +68,11 @@ test('fonts: pick a built-in font, a Windows font and a searched Google font; th
   await page.getByRole('button', { name: 'Fraunces' }).click();
   await expect(title).toHaveCSS('font-family', /Fraunces/);
 
-  await page.getByText('On this PC', { exact: true }).click();
+  await page.getByText('This PC', { exact: true }).click();
   await page.getByRole('button', { name: 'Georgia' }).click();
   await expect(title).toHaveCSS('font-family', /Georgia/);
 
-  await page.getByText('Google Fonts', { exact: true }).click();
+  await page.getByText('Google', { exact: true }).click();
   await page.getByRole('searchbox', { name: 'Search Google Fonts' }).fill('lob');
   await page.getByRole('button', { name: 'Search', exact: true }).click();
   await page.getByRole('button', { name: 'Use Lobster' }).click();
@@ -80,4 +80,36 @@ test('fonts: pick a built-in font, a Windows font and a searched Google font; th
 
   await page.getByRole('button', { name: 'Apply' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Done.' })).toBeVisible();
+});
+
+test('compare: three layouts, and Keep / Undo change what "kept" means', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByText('Spicetify 2.46.7')).toBeVisible();
+  await page.getByRole('button', { name: 'Part editor' }).click();
+  await page.getByRole('radio', { name: 'Song titles' }).check();
+  await page.getByRole('slider', { name: /^Size/ }).fill('40');
+
+  // Close-up (default): three samples, only "Your change" differs from the original.
+  const fontSize = (id: string) =>
+    page
+      .getByTestId(`sample-${id}`)
+      .getByText('Night Drive')
+      .evaluate((el) => getComputedStyle(el).fontSize);
+  expect(await fontSize('Original Spotify')).toBe('20px');
+  expect(await fontSize('Your change')).toBe('32px');
+
+  await page.getByRole('button', { name: 'Keep change' }).click();
+  expect(await fontSize('Kept version')).toBe('32px');
+  await expect(page.getByRole('button', { name: 'Keep change' })).toBeDisabled();
+
+  await page.getByText('Side by side', { exact: true }).click();
+  await expect(page.getByTestId('preview-original')).toBeVisible();
+  await expect(page.getByTestId('preview-current')).toBeVisible();
+  await expect(page.getByTestId('preview')).toBeVisible();
+
+  await page.getByText('Slider', { exact: true }).click();
+  await expect(page.getByTestId('preview-before')).toBeAttached();
+  await page.getByRole('slider', { name: 'Slide to compare' }).fill('80');
+  const cut = await page.locator('.slider-layers').evaluate((el) => el.style.getPropertyValue('--cut'));
+  expect(cut).toBe('80%');
 });

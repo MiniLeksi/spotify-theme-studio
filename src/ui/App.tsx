@@ -11,7 +11,16 @@ import { renderSpicetifyTheme } from '../engine/render';
 import type { FontRef, PartStyle, Theme } from '../engine/theme';
 import { previewFontFaces } from './fontFaces';
 import { normaliseHex, oneColourDesign, START_CHOICE, withParts, type OneColourChoice } from './design';
-import { APP_TITLE, ERROR_MESSAGES, INSPECTOR_TEXT, SPICETIFY_INSTALL_COMMAND, statusLines, TEXT } from './messages';
+import {
+  APP_TITLE,
+  ERROR_MESSAGES,
+  COMPARE_TEXT,
+  INSPECTOR_TEXT,
+  SPICETIFY_INSTALL_COMMAND,
+  statusLines,
+  TEXT,
+} from './messages';
+import { Compare } from './screens/Compare';
 import { Inspector } from './screens/Inspector';
 import { SpotifyPreview } from './SpotifyPreview';
 import './app.css';
@@ -39,6 +48,8 @@ export function App({ adapters }: { adapters: Adapters }) {
   const [apply, setApply] = useState<Apply>({ state: 'idle' });
   const [view, setView] = useState<'colour' | 'parts'>('colour');
   const [parts, setParts] = useState<Theme['parts']>({});
+  // The parts as last kept; `parts` is the change in progress (Keep change commits it, Undo drops it).
+  const [kept, setKept] = useState<Theme['parts']>({});
   const [fonts, setFonts] = useState<FontRef[]>([]);
   const [fontFiles, setFontFiles] = useState<Record<string, string>>({});
   const [selected, setSelected] = useState<PartId>('song-titles');
@@ -48,6 +59,9 @@ export function App({ adapters }: { adapters: Adapters }) {
   const base = useMemo(() => oneColourDesign(choice, new Date(0).toISOString()), [choice]);
   const design = useMemo(() => withParts(base, parts, fonts), [base, parts, fonts]);
   // Notes about the selected part only (the engine's wording starts with the part's name).
+  const current = useMemo(() => withParts(base, kept, fonts), [base, kept, fonts]);
+  const original = useMemo(() => oneColourDesign(START_CHOICE, new Date(0).toISOString()), []);
+  const pending = JSON.stringify(parts) !== JSON.stringify(kept);
   const partNotes = useMemo(
     () => enforcePartReadability(parts, base.colours, base.mode).notes.filter((n) => n.startsWith(PARTS[selected])),
     [parts, base, selected],
@@ -256,13 +270,43 @@ export function App({ adapters }: { adapters: Adapters }) {
         </section>
 
         <section className="stage">
-          <SpotifyPreview
-            colours={design.colours}
-            parts={design.parts}
-            fonts={design.fonts}
-            selected={view === 'parts' ? selected : null}
-            onSelect={view === 'parts' ? setSelected : undefined}
-          />
+          {view === 'parts' ? (
+            <div className="stage-column">
+              <div className="compare-actions">
+                <button
+                  type="button"
+                  className="small"
+                  disabled={!pending}
+                  onClick={() => {
+                    setKept(parts);
+                  }}
+                >
+                  {COMPARE_TEXT.keep}
+                </button>
+                <button
+                  type="button"
+                  className="small"
+                  disabled={!pending}
+                  onClick={() => {
+                    setParts(kept);
+                    setApply({ state: 'idle' });
+                  }}
+                >
+                  {COMPARE_TEXT.undo}
+                </button>
+                {pending && <span className="field-label">{COMPARE_TEXT.pending}</span>}
+              </div>
+              <Compare
+                original={original}
+                current={current}
+                change={design}
+                selected={selected}
+                onSelect={setSelected}
+              />
+            </div>
+          ) : (
+            <SpotifyPreview colours={design.colours} parts={design.parts} fonts={design.fonts} />
+          )}
         </section>
       </main>
 

@@ -906,3 +906,137 @@ button {
 .font-search .font-list {
   flex-basis: 100%;
 }
+
+/* ---- Compare view ---- */
+
+.compare {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: min(100%, 980px);
+}
+
+.compare-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.samples {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.sample {
+  margin: 0;
+  text-align: center;
+  color: var(--desk-muted);
+  font-size: 13px;
+}
+
+.sample-stage {
+  display: grid;
+  place-items: center;
+  min-height: 84px;
+  margin-bottom: var(--space-1);
+  padding: var(--space-3);
+  border-radius: var(--r-window);
+  background: var(--spice-main);
+  color: var(--spice-text);
+}
+
+.sample-text {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.sample-surface {
+  padding: 10px 16px;
+  color: var(--spice-text);
+  font-size: 13px;
+}
+
+.sample-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--spice-button);
+  color: var(--spice-label-on-button);
+}
+
+.compare-three {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.compare-three figure,
+.sample-figure {
+  margin: 0;
+  min-width: 0;
+  color: var(--desk-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.compare-three .spotify {
+  zoom: 0.4;
+  width: 980px;
+  min-height: 0;
+}
+
+.slider-layers {
+  position: relative;
+}
+
+.slider-before {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 calc(100% - var(--cut)) 0 0);
+  pointer-events: none;
+}
+
+.slider-before .spotify {
+  width: 100%;
+}
+
+.slider-handle {
+  grid-template-columns: 120px minmax(0, 1fr) auto;
+}
+
+.compare-actions {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.stage-column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: min(100%, 980px);
+}
+
+.stage:has(.stage-column) {
+  place-items: start center;
+}
+
+/* The inspector's blocks keep their height and the panel scrolls; the segmented switches take as many columns as they have options. */
+.inspector > * {
+  flex: none;
+}
+
+.compare-bar .segmented,
+.font-picker .segmented {
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  grid-auto-flow: column;
+}
+
+.compare-bar .segment,
+.font-picker .segment {
+  padding: 7px 4px;
+  white-space: nowrap;
+}
