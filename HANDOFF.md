@@ -21,7 +21,7 @@ A leftover `vite` dev server from an earlier session may still run on port 1420 
 The GitHub repo also has a `LICENSE` (MIT, added by Stefan Marinkov on GitHub); the README still says "all rights reserved". **Owner to decide which is right.**
 
 **Releases work (2026-12-11):** `v0.4.0` and `v0.4.1` are on GitHub. **The owner installed `v0.4.0` and the one-click update to `v0.4.1` worked (verified on their PC); the owner's PC now has 0.4.1 installed via the installer.** I-011 is done. Type CI/build-only changes `build`, not `fix`, or they make a release.
-**CI (I-012):** U-02 done: `scripts/verify-release.ts` + `installer-smoke.yml` (install/start/uninstall on a clean machine, passed by hand). Their glue in `release.yml` is **unexercised until the next feat/fix release: check that run.** U-01: `ci.yml` runs 7 parallel jobs (all green except the quarantined built-app job: the app window does not start on GitHub's runner, see the intent for the next ideas). Rust is the longest job (9 min cold).
+**CI (I-012):** U-02 done: `scripts/verify-release.ts` + `installer-smoke.yml` (install/start/uninstall on a clean machine, passed by hand). Their glue in `release.yml` is **unexercised until the next feat/fix release: check that run.** U-01: `ci.yml` runs 6 parallel jobs, all green; the built-app job lives apart in `system.yml` (by hand or weekly) because ( the app window does not start on GitHub's runner, see the intent for the next ideas). Rust is the longest job (9 min cold).
 
 **Waiting on the owner (ask via AskUserQuestion when awake, never while asleep, P16):**
 1. **Install** the `setup.exe` from the Releases page once and say it works (I-005 U-05 / M6); then the update bar for `v0.4.1` shows by itself.

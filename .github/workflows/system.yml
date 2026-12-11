@@ -1,0 +1,37 @@
+# The real built app driven through its window (WebdriverIO + tauri-driver + Edge WebDriver), on GitHub's Windows machine.
+# NOT part of the release path yet (I-012): on GitHub's machine WebDriver cannot attach to the app's web view ("DevToolsActivePort file
+# doesn't exist") although the app itself starts there, and the failing job took 9 minutes on every push. These tests pass on the owner's
+# PC (npm run test:system). Run it by hand from the Actions tab, or weekly, while the cause is being found; when it is green, move the job
+# back into ci.yml.
+name: Built-app tests
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 5 * * 1'
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  system:
+    name: Built-app tests
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            src-tauri -> target/system-tests
+            tests/fixtures/fake-spicetify
+      - run: npm ci
+      - name: Install tauri-driver
+        run: cargo install tauri-driver --locked
+      - run: npm run test:system
