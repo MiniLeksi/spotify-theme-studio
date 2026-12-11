@@ -50,11 +50,23 @@ describe('panel width', () => {
     expect(clampPanelWidth(Number.NaN)).toBe(DEFAULT_PANEL_WIDTH);
   });
 
-  it('the text grows with the width, never below normal and never past 1.75 times', () => {
+  it('the text grows only a little with the width: never below normal, never past 1.35 times', () => {
     expect(panelGrow(DEFAULT_PANEL_WIDTH)).toBe(1);
     expect(panelGrow(MIN_PANEL_WIDTH)).toBe(1);
-    expect(panelGrow(DEFAULT_PANEL_WIDTH * 1.5)).toBeCloseTo(1.5, 5);
-    expect(panelGrow(MAX_PANEL_WIDTH)).toBeLessThanOrEqual(1.75);
-    expect(panelGrow(MAX_PANEL_WIDTH)).toBeGreaterThan(1.5);
+    expect(panelGrow(DEFAULT_PANEL_WIDTH * 1.5)).toBeGreaterThan(1.05);
+    expect(panelGrow(DEFAULT_PANEL_WIDTH * 1.5)).toBeLessThan(1.2);
+    expect(panelGrow(MAX_PANEL_WIDTH)).toBeLessThanOrEqual(1.35);
+    expect(panelGrow(MAX_PANEL_WIDTH)).toBeGreaterThan(1.2);
+  });
+
+  it('regression: a wider panel really gets more room, so text spreads onto fewer rows (room = width ÷ text growth)', () => {
+    const room = (width: number) => width / panelGrow(width);
+    let last = room(MIN_PANEL_WIDTH);
+    for (let w = MIN_PANEL_WIDTH + 20; w <= MAX_PANEL_WIDTH; w += 20) {
+      expect(room(w)).toBeGreaterThanOrEqual(last);
+      last = room(w);
+    }
+    expect(room(MAX_PANEL_WIDTH)).toBeGreaterThan(room(DEFAULT_PANEL_WIDTH) * 1.9);
+    expect(room(DEFAULT_PANEL_WIDTH * 1.5)).toBeGreaterThan(room(DEFAULT_PANEL_WIDTH) * 1.3);
   });
 });

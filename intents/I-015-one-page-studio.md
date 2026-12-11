@@ -38,6 +38,9 @@ The owner (2026-12-12, chat, with a reference picture of a dark, rounded, glassy
 ### U-04: Calmer welcome · status: done
 - [x] "Hello Johnny", no drips, in the app theme's colours and font. Evidence: `Welcome.test.tsx` (greeting; "regression: no blood drips"), `App.welcome.test.tsx`, e2e "the welcome wears the program's theme" (`zoom.spec.ts`), `responsive.spec.ts` welcome tests, system `window.spec.ts` ("Hello Johnny" in the real app).
 
+### U-05: A wider panel gives real room · status: done
+- [x] Dragging the left panel wider spreads text onto fewer rows, with only a little text growth (max 1.35×). Evidence: `zoom.test.ts` "regression: a wider panel really gets more room" (red before: growth was up to 1.75×), e2e "dragging the edge of the left panel really widens it" (a wrapped sentence got shorter; red before), `panel-fit.spec.ts` (still no spill at 200–720 px).
+
 ## Bolt log
 | Date | Model | Units | Result | Commits |
 |---|---|---|---|---|
@@ -45,3 +48,4 @@ The owner (2026-12-12, chat, with a reference picture of a dark, rounded, glassy
 | 2026-12-12 | Sonnet 5.5 | U-02 | Built as above. Review (inline): no blockers. A not-ready line is now coloured (`status-line-off`) because the dot was its only signal. Scroll bars are styled for every scroll area of the window, the preview's own too. | this commit |
 | 2026-12-12 | Sonnet 5.5 | U-03 | Bug in my first version: the window used `--seed` (the Spotify colour) for glow, open menu, Apply, focus rings. `--accent` now comes from the app theme (`--desk-text`); `--seed`/`--on-seed` stay as aliases of it for old CSS. Gothic themes keep their own tint through the `--desk-*` colours; their `glow` colour is not used (option to offer the owner). Review: no blockers. | this commit |
 | 2026-12-12 | Sonnet 5.5 | U-04 | Built as above. All gates green including the built-app tests (9 spec files) after the owner let me close the old test copy. Review: no blockers; the welcome's gothic Playfair look and `--glow` glow are gone on purpose. | this commit |
+| 2026-12-12 | Sonnet 5.5 | U-05 | Built as above. Supersedes the I-010 rule "panel text grows with width" (up to 1.75×). Gates: check, e2e 85, perf. Review: no blockers. | this commit |

@@ -143,7 +143,7 @@ export interface AppSettings {
   sounds: boolean;
   /** Window zoom, 1 = 100 % (buttons, text and spacing all scale). */
   zoom: number;
-  /** Width of the left panel in px; its text grows with it. */
+  /** Width of the left panel in px; it gets real room and its text grows a little. */
   panelWidth: number;
 }
 

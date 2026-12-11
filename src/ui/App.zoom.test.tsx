@@ -86,13 +86,14 @@ describe('resizable left panel', () => {
   const grow = () => document.documentElement.style.getPropertyValue('--panel-grow');
   const width = () => document.documentElement.style.getPropertyValue('--panel-width');
 
-  it('the colour screen has a drag edge; arrow keys widen the panel and its text grows with it', async () => {
+  it('the colour screen has a drag edge; arrow keys widen the panel and its text grows a little with it', async () => {
     await open();
     expect(width()).toBe('260px');
     const edge = screen.getByRole('separator', { name: R.label });
     for (let i = 0; i < 5; i += 1) fireEvent.keyDown(edge, { key: 'ArrowRight', shiftKey: true });
     expect(width()).toBe('500px');
-    expect(Number(grow())).toBeGreaterThan(1.5);
+    expect(Number(grow())).toBeGreaterThan(1.1);
+    expect(Number(grow())).toBeLessThanOrEqual(1.35);
     expect(stored().panelWidth).toBe(500);
   });
 

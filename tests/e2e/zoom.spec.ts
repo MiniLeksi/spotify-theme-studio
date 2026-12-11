@@ -46,15 +46,17 @@ test('Ctrl and + / − / 0 zoom from the keyboard', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Zoom back to 100 %' })).toHaveText('100 %');
 });
 
-test('dragging the edge of the left panel makes it wider, its text bigger, and the preview narrower, without spilling', async ({
+test('dragging the edge of the left panel really widens it: text only a little bigger, long text spreads onto fewer rows, the preview narrower, no spill', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1200, height: 800 });
-  await page.goto('/?start=colour');
+  await page.goto('/?start=menus');
   await page.getByRole('heading', { level: 1 }).click();
-  const panel = page.locator('section.panel:not([hidden])').first();
+  const panel = page.locator('.dock');
   const before = (await panel.boundingBox())?.width ?? 0;
-  const titleBefore = await height(page, '.panel-title');
+  const titleBefore = await height(page, '.dock-title');
+  const hint = '.menus-panel p'; // a sentence that wraps onto several rows in a narrow panel
+  const hintBefore = await height(page, hint);
   const previewBefore = (await page.getByTestId('preview').boundingBox())?.width ?? 0;
 
   const edge = page.getByRole('separator', { name: 'Resize the left panel' });
@@ -68,7 +70,12 @@ test('dragging the edge of the left panel makes it wider, its text bigger, and t
 
   const after = (await panel.boundingBox())?.width ?? 0;
   expect(after).toBeGreaterThan(before + 150);
-  expect(await height(page, '.panel-title')).toBeGreaterThan(titleBefore * 1.4);
+  const titleAfter = await height(page, '.dock-title');
+  expect(titleAfter).toBeGreaterThan(titleBefore); // the text grows a little ...
+  expect(titleAfter).toBeLessThan(titleBefore * 1.4);
+  // ... but the sentence really spreads onto fewer rows (its height, with the little text growth taken out, shrinks).
+  const growth = titleAfter / titleBefore;
+  expect((await height(page, hint)) / growth).toBeLessThan(hintBefore * 0.75);
   expect((await page.getByTestId('preview').boundingBox())?.width ?? 0).toBeLessThan(previewBefore);
   const spill = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(spill).toBeLessThanOrEqual(0);

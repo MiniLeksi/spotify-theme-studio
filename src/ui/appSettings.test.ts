@@ -81,7 +81,7 @@ describe('zoom and panel width settings', () => {
   it('set the panel width, how much its text grows, and the app text scale as CSS variables', () => {
     const wide = settingsVariables({ ...DEFAULT_SETTINGS, panelWidth: 390, textSize: 'large' });
     expect(wide['--panel-width']).toBe('390px');
-    expect(Number(wide['--panel-grow'])).toBeCloseTo(1.5, 5);
+    expect(Number(wide['--panel-grow'])).toBeCloseTo(1.125, 5);
     expect(wide['--app-text-scale']).toBe(String(TEXT_SIZES.large));
     expect(settingsVariables(DEFAULT_SETTINGS)['--panel-grow']).toBe('1');
   });

@@ -1799,7 +1799,7 @@ button {
   text-align: center;
 }
 
-/* The left panel: its width is the owner's (--panel-width) and its text grows with it (--panel-grow). */
+/* The left panel: its width is the owner's (--panel-width) and its text grows a little with it (--panel-grow, max 1.35); the rest of the width is real room. */
 .bench {
   position: relative;
 }
