@@ -150,6 +150,30 @@ describe('renderSpicetifyTheme: photo wallpaper (I-004 U-02)', () => {
     expect(frame).not.toContain('background-image');
   });
 
+  it('regression: playlist, album and artist headers and the Home header are see-through, not a solid square over the photo', () => {
+    // The theme paints these solid (section 5). On the photo they must not, or a dark block hides the wallpaper (owner, 2026-12-11).
+    const { userCss } = renderSpicetifyTheme(withWallpaper(), { wallpaper: picture });
+    const wallpaperPart = userCss.slice(userCss.indexOf('/* 7. Photo wallpaper'));
+    const rule = /([^{}]*\.main-entityHeader-backgroundColor[^{}]*)\{([^{}]*)\}/.exec(wallpaperPart);
+    expect(rule, 'a header rule inside the wallpaper section').not.toBeNull();
+    const [, selectors = '', body = ''] = rule ?? [];
+    for (const selector of [
+      '.main-entityHeader-backgroundColor[data-seamless-gradient]',
+      '.main-actionBarBackground-background',
+      '.playlist-playlist-actionBarBackground-background',
+      '.main-home-homeHeader',
+    ]) {
+      expect(selectors, selector).toContain(selector);
+    }
+    expect(body).toContain('background-color: transparent !important;');
+    expect(body).toContain('background-image: none !important;');
+  });
+
+  it('adds no header rule when the wallpaper is off (the solid theme headers stay)', () => {
+    const { userCss } = renderSpicetifyTheme(spotifyGreen());
+    expect(userCss).not.toContain('data-seamless-gradient');
+  });
+
   it('makes the panels see-through with the same strengths rule C6 checks', () => {
     const css = renderTheme(withWallpaper(), { wallpaper: picture });
     const panels = css.blocks('.encore-dark-theme,\n.encore-dark-theme .encore-base-set').at(-1) ?? '';

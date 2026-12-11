@@ -149,3 +149,18 @@ body {
 .main-nowPlayingBar-nowPlayingBar {
   background-color: rgba(var(--spice-rgb-player), 0.5) !important;
 }
+/* The big header on playlist, album and artist pages (and the Home header) is painted solid in section 5, and Spotify
+   itself gives playlist headers a solid #121212 on top. On the photo that showed as a dark square hiding the wallpaper
+   (owner, 2026-12-11), so here they are fully see-through like the rest. The sticky top bar keeps a light backing so
+   its text stays readable over scrolling rows. */
+.main-entityHeader-backgroundColor,
+.main-entityHeader-backgroundColor[data-seamless-gradient],
+.main-actionBarBackground-background,
+.playlist-playlist-actionBarBackground-background,
+.main-home-homeHeader {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+.main-topBar-background {
+  background-color: rgba(var(--spice-rgb-main), 0.35) !important;
+}
