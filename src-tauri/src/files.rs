@@ -42,10 +42,26 @@ pub fn write_atomic(path: &Path, contents: &[u8]) -> Result<(), AppError> {
         let _ = fs::remove_file(&temp);
         return Err(AppError::file(&temp, &e));
     }
-    fs::rename(&temp, path).map_err(|e| {
+    rename_over(&temp, path).map_err(|e| {
         let _ = fs::remove_file(&temp);
         AppError::file(path, &e)
     })
+}
+
+/// `fs::rename` over an existing file. On Windows, when another thread is replacing the same file at that very moment,
+/// the system answers "access denied" for a few milliseconds; asking again a moment later works. A file that really is
+/// locked (Spotify holding it) keeps refusing and is reported after about a tenth of a second.
+fn rename_over(from: &Path, to: &Path) -> std::io::Result<()> {
+    let mut tries = 0;
+    loop {
+        match fs::rename(from, to) {
+            Err(e) if e.kind() == std::io::ErrorKind::PermissionDenied && tries < 50 => {
+                tries += 1;
+                std::thread::sleep(std::time::Duration::from_millis(2));
+            }
+            other => return other,
+        }
+    }
 }
 
 #[cfg(test)]
@@ -106,14 +122,14 @@ mod tests {
     fn regression_parallel_writes_to_one_file_all_succeed_and_leave_one_whole_version() {
         let dir = temp("parallel");
         let file = dir.join("design.json");
-        let versions: Vec<String> = (0..16)
+        let versions: Vec<String> = (0..24)
             .map(|i| format!("{{\"v\":{i},\"pad\":\"{}\"}}", "x".repeat(20_000)))
             .collect();
         std::thread::scope(|scope| {
             for v in &versions {
                 let file = &file;
                 scope.spawn(move || {
-                    for _ in 0..10 {
+                    for _ in 0..25 {
                         write_atomic(file, v.as_bytes()).unwrap();
                     }
                 });

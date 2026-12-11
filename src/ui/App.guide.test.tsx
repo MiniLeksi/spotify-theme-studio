@@ -13,7 +13,7 @@ beforeEach(() => {
 afterEach(cleanup);
 
 const guide = () => screen.queryByRole('region', { name: G.title });
-async function open(environment: Environment) {
+function open(environment: Environment) {
   const fake = createFakeAdapters(environment);
   render(<App adapters={fake} />);
   return fake;
@@ -21,7 +21,7 @@ async function open(environment: Environment) {
 
 describe('environment guide', () => {
   it('is not shown on a healthy PC', async () => {
-    await open(HEALTHY_ENVIRONMENT);
+    open(HEALTHY_ENVIRONMENT);
     await screen.findByText('Spicetify 2.46.7');
     expect(guide()).toBeNull();
   });
@@ -29,7 +29,7 @@ describe('environment guide', () => {
   it('Spicetify missing: numbered steps with the install command and a Copy button', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
-    await open({ ...HEALTHY_ENVIRONMENT, spicetifyVersion: null });
+    open({ ...HEALTHY_ENVIRONMENT, spicetifyVersion: null });
     const inGuide = within(await screen.findByRole('region', { name: G.title }));
     expect(inGuide.getByText(G.spicetifyHeading)).toBeTruthy();
     expect(inGuide.getByText(SPICETIFY_INSTALL_COMMAND)).toBeTruthy();
@@ -41,13 +41,13 @@ describe('environment guide', () => {
   });
 
   it('Store Spotify: explains the switch to the desktop version (the owner does it, never the app)', async () => {
-    await open({ ...HEALTHY_ENVIRONMENT, spotify: 'store' });
+    open({ ...HEALTHY_ENVIRONMENT, spotify: 'store' });
     expect(await screen.findByText(G.storeHeading)).toBeTruthy();
     expect(screen.getByText(new RegExp('spotify.com/download'))).toBeTruthy();
   });
 
   it('no Spotify at all: says to install it from spotify.com', async () => {
-    await open({ spotify: 'missing', spotifyVersion: null, spicetifyVersion: null });
+    open({ spotify: 'missing', spotifyVersion: null, spicetifyVersion: null });
     expect(await screen.findByText(G.missingHeading)).toBeTruthy();
     expect(screen.getByText(G.spicetifyHeading)).toBeTruthy();
   });
@@ -69,10 +69,10 @@ describe('environment guide', () => {
   });
 
   it('"Continue without applying" lets the owner keep designing, and Apply stays off', async () => {
-    await open({ ...HEALTHY_ENVIRONMENT, spicetifyVersion: null });
+    open({ ...HEALTHY_ENVIRONMENT, spicetifyVersion: null });
     await screen.findByRole('region', { name: G.title });
     fireEvent.click(screen.getByRole('button', { name: G.continue }));
     expect(guide()).toBeNull();
-    expect((screen.getByRole('button', { name: 'Apply' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByRole('button', { name: 'Apply' })).toHaveProperty('disabled', true);
   });
 });
