@@ -52,8 +52,9 @@ jobs:
       - run: npm ci
       - run: npm run test:integration
 
-  rust:
-    name: Rust clippy and tests
+  # Two jobs so clippy (type-checks everything) and the tests (build + run) overlap instead of queueing: the single job took 9 minutes cold.
+  rust-clippy:
+    name: Rust clippy
     runs-on: windows-latest
     timeout-minutes: 40
     steps:
@@ -64,12 +65,26 @@ jobs:
         with: { components: clippy }
       - uses: Swatinem/rust-cache@v2
         with:
+          workspaces: src-tauri
+      - run: npm ci
+      - run: npm run rust:clippy
+
+  rust-test:
+    name: Rust tests
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
           workspaces: |
             src-tauri
             tests/fixtures/fake-spicetify
       - run: npm ci
       - run: npm run fake-spicetify:build # the Rust tests drive this stand-in for spicetify
-      - run: npm run rust:clippy
       - run: npm run rust:test
 
   e2e:
@@ -86,6 +101,8 @@ jobs:
         with: { node-version: 24, cache: npm }
       - run: npm ci
       - run: npx playwright test --shard=${{ matrix.shard }}/2
+        env:
+          PERF_MARGIN: 2 # shared GitHub machines are slower and noisier than the owner's PC; a 50 ms budget measured 50.4 ms once
 
   perf:
     name: Performance budgets
@@ -97,3 +114,5 @@ jobs:
         with: { node-version: 24, cache: npm }
       - run: npm ci
       - run: npm run test:perf
+        env:
+          PERF_MARGIN: 2 # shared machines are slower and noisier than the owner's PC (docs/reference/testing.md)

@@ -1,5 +1,6 @@
 // Owner journeys for M1 (I-002 U-06) in real Edge with the fake PC (`?pc=` picks which PC it pretends to be).
 import { expect, test, type Page } from '@playwright/test';
+import { perfMargin } from '../perf/budget';
 
 const buttonColour = (page: Page) =>
   page.getByTestId('preview').evaluate((el) => (el as HTMLElement).style.getPropertyValue('--spice-button'));
@@ -51,7 +52,7 @@ test('the preview repaints within 50 ms of a colour change (median of 15, real b
     samples.sort((a, b) => a - b);
     return samples[7] ?? Number.NaN;
   });
-  expect(median, `median input-to-paint ${median.toFixed(1)} ms`).toBeLessThan(50);
+  expect(median, `median input-to-paint ${median.toFixed(1)} ms`).toBeLessThan(50 * perfMargin());
   // The last run really changed the preview (else the timing would measure nothing).
   expect(await buttonColour(page)).not.toBe('#1db954');
 });

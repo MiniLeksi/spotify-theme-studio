@@ -1,0 +1,43 @@
+# TEMPORARY experiment (I-012): can the app's web view be reached when the app runs as an ordinary (non-administrator) user?
+# On GitHub's machine the runner is an administrator and the debug port never answered. Delete this file after the run.
+name: Probe web view as ordinary user
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Install the released app, copy it where another user can run it
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          gh release download v0.5.1 --repo ${{ github.repository }} --pattern '*setup.exe' --dir "$env:RUNNER_TEMP"
+          $setup = Get-ChildItem "$env:RUNNER_TEMP" -Filter '*setup.exe' | Select-Object -First 1
+          Start-Process $setup.FullName -ArgumentList '/S' -Wait
+          Copy-Item "$env:LOCALAPPDATA\Theme Studio" C:\TS -Recurse
+          New-Item -ItemType Directory C:\probe-data | Out-Null
+          icacls C:\TS /grant 'Users:(OI)(CI)RX' /T | Out-Null
+          icacls C:\probe-data /grant 'Users:(OI)(CI)F' | Out-Null
+          $pw = ConvertTo-SecureString 'Pr0be!Pass-9x' -AsPlainText -Force
+          New-LocalUser -Name probe -Password $pw -PasswordNeverExpires | Out-Null
+          Add-LocalGroupMember -Group Users -Member probe
+          [Environment]::SetEnvironmentVariable('WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS', '--remote-debugging-port=9222', 'Machine')
+          [Environment]::SetEnvironmentVariable('THEME_STUDIO_DATA_DIR', 'C:\probe-data', 'Machine')
+          [Environment]::SetEnvironmentVariable('THEME_STUDIO_UPDATE_URL', 'http://127.0.0.1:9/never', 'Machine')
+      - name: Start it as the ordinary user and ask the debug port
+        shell: powershell
+        run: |
+          $cred = New-Object System.Management.Automation.PSCredential('.\probe', (ConvertTo-SecureString 'Pr0be!Pass-9x' -AsPlainText -Force))
+          $p = Start-Process C:\TS\theme-studio.exe -Credential $cred -LoadUserProfile -WorkingDirectory C:\TS -PassThru
+          Write-Host "started pid $($p.Id)"
+          $answered = $false
+          foreach ($i in 1..30) {
+            Start-Sleep 1
+            try { $r = Invoke-WebRequest -UseBasicParsing http://127.0.0.1:9222/json/version -TimeoutSec 2; Write-Host "PORT ANSWERED after $i s: $($r.Content)"; $answered = $true; break } catch { }
+          }
+          Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'theme-studio|msedgewebview2' } | Select-Object ProcessId, Name, @{n='user';e={ (Invoke-CimMethod -InputObject $_ -MethodName GetOwner).User }} | Format-Table | Out-String | Write-Host
+          if (-not $answered) { Write-Host 'PORT NEVER ANSWERED'; exit 1 }
