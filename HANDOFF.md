@@ -20,7 +20,9 @@ Set it with `gh secret set TAURI_SIGNING_PRIVATE_KEY --repo MiniLeksi/spotify-th
 A leftover `vite` dev server from an earlier session may still run on port 1420 (not started by Claude; if e2e shows a blank page, `touch src/ui/App.tsx`).
 The GitHub repo also has a `LICENSE` (MIT, added by Stefan Marinkov on GitHub); the README still says "all rights reserved". **Owner to decide which is right.**
 
-**Release pipeline status:** the first run failed (a real bug, fixed in `fca1975`: version stamp now comes after the check); the signing secret is still missing, so the build step cannot pass yet. **Also fixed late:** the Photo sliders were only ~70 px wide (felt like they did not slide); name and value now share a line and the slider spans the panel (regression test in `panel-fit.spec.ts`).
+**Release pipeline status (update):** the owner allowed it and the signing secret was set at 18:47 UTC on 2026-12-11. The run queued after that (for `0a385bb`) is the first that can sign; expect release `v0.4.0` with installer, `.sig` and `latest.json`. Check `gh run list` / the Releases page, tick I-011 U-04 only when the three files are there. (The run started before the secret may have failed at signing: that is expected.)
+
+**Release pipeline status (earlier):** the first run failed (a real bug, fixed in `fca1975`: version stamp now comes after the check); the signing secret is still missing, so the build step cannot pass yet. **Also fixed late:** the Photo sliders were only ~70 px wide (felt like they did not slide); name and value now share a line and the slider spans the panel (regression test in `panel-fit.spec.ts`).
 
 **Waiting on the owner (ask via AskUserQuestion when awake, never while asleep, P16):**
 1. **Allow the signing secret** (above) so the first release can be made, then **install** the `setup.exe` from the Releases page once and say it works (I-005 U-05 / M6). After a second release the owner can see the update banner for real.
