@@ -30,7 +30,9 @@ $zip = Join-Path $dir 'edgedriver_win64.zip'
 $url = "https://msedgedriver.microsoft.com/$version/edgedriver_win64.zip"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $zip
-Expand-Archive -Path $zip -DestinationPath $dir -Force
+# Plain .NET unzip: Expand-Archive fails on GitHub's runners (Windows PowerShell 5.1 meets a newer .NET: "no overload for ExtractToDirectory").
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+[System.IO.Compression.ZipFile]::ExtractToDirectory($zip, $dir)
 Remove-Item $zip
 
 # Check what we got before anyone runs it: right file, signed by Microsoft, right version.

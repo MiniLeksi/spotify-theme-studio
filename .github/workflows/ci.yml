@@ -68,6 +68,7 @@ jobs:
             src-tauri
             tests/fixtures/fake-spicetify
       - run: npm ci
+      - run: npm run fake-spicetify:build # the Rust tests drive this stand-in for spicetify
       - run: npm run rust:clippy
       - run: npm run rust:test
 
