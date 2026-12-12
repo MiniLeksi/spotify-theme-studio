@@ -1,4 +1,4 @@
-//! Finds Theme Studio's own open window and brings it to the front, for the button's helper (ADR-0025).
+//! Finds Morphfy JS's own open window and brings it to the front, for the button's helper (ADR-0025).
 
 use std::path::Path;
 
@@ -77,7 +77,7 @@ pub fn show_existing(exe: &Path) -> bool {
 }
 
 /// Restores `window` if it is minimised and puts it in front of the other windows. Used by the button's helper for an
-/// open Theme Studio, and by a Theme Studio the helper has just started (Windows would otherwise leave it behind the
+/// open Morphfy JS, and by a Morphfy JS the helper has just started (Windows would otherwise leave it behind the
 /// window the owner clicked in).
 ///
 /// ```
@@ -121,7 +121,7 @@ pub fn bring_forward(window: isize) {
     }
 }
 
-/// Other systems have no Theme Studio window to find.
+/// Other systems have no Morphfy JS window to find.
 #[cfg(not(windows))]
 pub fn show_existing(_exe: &Path) -> bool {
     false

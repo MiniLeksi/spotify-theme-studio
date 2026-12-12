@@ -1,4 +1,4 @@
-// The window's own buttons (I-008 U-03): Theme Studio draws its own title bar, so minimise, maximise and close are ours.
+// The window's own buttons (I-008 U-03): Morphfy JS draws its own title bar, so minimise, maximise and close are ours.
 // A separate small seam from `Adapters` (those read and write the PC; these only move the window).
 
 import { getCurrentWebview } from '@tauri-apps/api/webview';

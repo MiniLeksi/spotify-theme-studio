@@ -1,7 +1,7 @@
-# The launch case of the Spotify button (tests/system/button.spec.ts): Theme Studio is closed, another program's window is in
+# The launch case of the Spotify button (tests/system/button.spec.ts): Morphfy JS is closed, another program's window is in
 # front and had the last key press (as Spotify does after a click), and the helper starts the app. Says whether the app's
 # window ends up in front. Works on a copy of the program with its own port and empty data folder, so it never meets an open
-# Theme Studio, and stops only what it started.
+# Morphfy JS, and stops only what it started.
 param([Parameter(Mandatory)][string]$App, [Parameter(Mandatory)][string]$Work, [int]$Port = 4019)
 Add-Type @'
 using System; using System.Runtime.InteropServices;
@@ -13,7 +13,7 @@ public static class W {
   [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern IntPtr FindWindowEx(IntPtr p, IntPtr a, string c, string t);
   [DllImport("user32.dll")] public static extern int GetWindowThreadProcessId(IntPtr h, out int id);
   public static int Depth(IntPtr wanted) { var h = GetTopWindow(IntPtr.Zero); int z = 0; while (h != IntPtr.Zero) { z++; if (h == wanted) return z; h = GetWindow(h, 2); } return -1; }
-  public static IntPtr Of(int pid) { var h = IntPtr.Zero; while ((h = FindWindowEx(IntPtr.Zero, h, "Tauri Window", "Theme Studio")) != IntPtr.Zero) { int id; GetWindowThreadProcessId(h, out id); if (id == pid && IsWindowVisible(h)) return h; } return IntPtr.Zero; }
+  public static IntPtr Of(int pid) { var h = IntPtr.Zero; while ((h = FindWindowEx(IntPtr.Zero, h, "Tauri Window", "Morphfy JS")) != IntPtr.Zero) { int id; GetWindowThreadProcessId(h, out id); if (id == pid && IsWindowVisible(h)) return h; } return IntPtr.Zero; }
 }
 '@
 New-Item -ItemType Directory -Force "$Work\data" | Out-Null
@@ -26,7 +26,7 @@ $env:THEME_STUDIO_DATA_DIR = "$Work\data"
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -Name K -Namespace N -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetForegroundWindow(System.IntPtr h); [DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, System.UIntPtr e);'
 $form = New-Object System.Windows.Forms.Form
-$form.Text = 'Theme Studio test: stand-in for Spotify'
+$form.Text = 'Morphfy JS test: stand-in for Spotify'
 $form.WindowState = 'Maximized'
 $form.Add_Shown({
   [N.K]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero); [void][N.K]::SetForegroundWindow($form.Handle); [N.K]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero)

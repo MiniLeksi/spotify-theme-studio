@@ -27,7 +27,7 @@ pub fn write_atomic(path: &Path, contents: &[u8]) -> Result<(), AppError> {
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default();
-    // Process id + write number: unique across Theme Studio windows and across this process's threads.
+    // Process id + write number: unique across Morphfy JS windows and across this process's threads.
     let temp = dir.join(format!(
         ".{name}.{}-{}.tmp",
         std::process::id(),

@@ -107,12 +107,12 @@ describe('parseTheme rejects broken themes with readable messages', () => {
 
   it('an unknown part, naming it', () => {
     const raw = { ...minimal(), parts: { 'song-titles': {}, sparkles: { size: 12 } } };
-    expect(errorsOf(raw)).toContain('parts.sparkles is not a part Theme Studio knows.');
+    expect(errorsOf(raw)).toContain('parts.sparkles is not a part Morphfy JS knows.');
   });
 
   it('an unknown icon, naming it', () => {
     const raw = { ...minimal(), icons: { rocket: { asset: 'pack:rounded/rocket', mode: 'mask' } } };
-    expect(errorsOf(raw)).toContain('icons.rocket is not an icon Theme Studio knows.');
+    expect(errorsOf(raw)).toContain('icons.rocket is not an icon Morphfy JS knows.');
   });
 
   it('a part that uses a font the theme does not list', () => {
@@ -144,14 +144,14 @@ describe('parseTheme rejects broken themes with readable messages', () => {
     expect(errorsOf(raw).some((e) => e.startsWith('wallpaper.image'))).toBe(true);
   });
 
-  it('a file that is not a Theme Studio theme at all', () => {
-    expect(errorsOf('hello')).toEqual(['This is not a Theme Studio theme (expected a JSON object).']);
-    expect(errorsOf({ name: 'x' })).toEqual(['This is not a Theme Studio theme (schemaVersion is missing).']);
+  it('a file that is not a Morphfy JS theme at all', () => {
+    expect(errorsOf('hello')).toEqual(['This is not a Morphfy JS theme (expected a JSON object).']);
+    expect(errorsOf({ name: 'x' })).toEqual(['This is not a Morphfy JS theme (schemaVersion is missing).']);
   });
 
-  it('a theme from a newer Theme Studio, with advice', () => {
+  it('a theme from a newer Morphfy JS, with advice', () => {
     expect(errorsOf({ ...minimal(), schemaVersion: 2 })).toEqual([
-      'This theme was made by a newer Theme Studio (format 2; this app reads format 1). Update Theme Studio to open it.',
+      'This theme was made by a newer Morphfy JS (format 2; this app reads format 1). Update Morphfy JS to open it.',
     ]);
   });
 

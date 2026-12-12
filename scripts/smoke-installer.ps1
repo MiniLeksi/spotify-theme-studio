@@ -1,10 +1,10 @@
 <#
 .SYNOPSIS
-  Installs a PUBLISHED Theme Studio release the way the owner does, starts it, and uninstalls it (I-012 U-02, ADR-0020).
+  Installs a PUBLISHED Morphfy JS release the way the owner does, starts it, and uninstalls it (I-012 U-02, ADR-0020).
 
 .DESCRIPTION
   Runs on GitHub's clean Windows machine only (.github/workflows/installer-smoke.yml). NEVER run it on the owner's PC: it uninstalls
-  Theme Studio. Checks, in order: the silent install works and needs no administrator question, the app and its uninstaller are where
+  Morphfy JS. Checks, in order: the silent install works and needs no administrator question, the app and its uninstaller are where
   they should be, Windows lists the right version, the app starts and stays running for several seconds on a throwaway data folder,
   and the silent uninstall removes the program, its Start-menu shortcut and its Windows entry.
 
@@ -32,17 +32,17 @@ Check ($null -ne $setup) "the release has an installer ($($setup.Name))"
 # 1. Install, silently.
 $install = Start-Process -FilePath $setup.FullName -ArgumentList '/S' -PassThru -Wait
 Check ($install.ExitCode -eq 0) "silent install finished without an error (exit code $($install.ExitCode))"
-$dir = Join-Path $env:LOCALAPPDATA 'Theme Studio'
+$dir = Join-Path $env:LOCALAPPDATA 'Morphfy JS'
 $exe = Join-Path $dir 'theme-studio.exe'
 $uninstaller = Join-Path $dir 'uninstall.exe'
 Check (Test-Path $exe) 'the app is installed for this user, in their own folder'
 Check (Test-Path $uninstaller) 'the uninstaller is installed beside it'
-$shortcut = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Theme Studio.lnk'
-Check (Test-Path $shortcut) 'the Start menu has a Theme Studio shortcut'
+$shortcut = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Morphfy JS.lnk'
+Check (Test-Path $shortcut) 'the Start menu has a Morphfy JS shortcut'
 
 $entry = Get-ChildItem 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall' -ErrorAction SilentlyContinue |
-  ForEach-Object { Get-ItemProperty $_.PSPath } | Where-Object { $_.DisplayName -eq 'Theme Studio' }
-Check ($null -ne $entry) 'Windows lists Theme Studio under installed apps'
+  ForEach-Object { Get-ItemProperty $_.PSPath } | Where-Object { $_.DisplayName -eq 'Morphfy JS' }
+Check ($null -ne $entry) 'Windows lists Morphfy JS under installed apps'
 Check ($entry.DisplayVersion -eq $version) "Windows lists version $version (it says '$($entry.DisplayVersion)')"
 if (Test-Path $exe) {
   $fileVersion = (Get-Item $exe).VersionInfo.ProductVersion
@@ -73,8 +73,8 @@ if (Test-Path $uninstaller) {
 Check (-not (Test-Path $exe)) 'the program file is gone after uninstall'
 Check (-not (Test-Path $shortcut)) 'the Start menu shortcut is gone after uninstall'
 $left = Get-ChildItem 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall' -ErrorAction SilentlyContinue |
-  ForEach-Object { Get-ItemProperty $_.PSPath } | Where-Object { $_.DisplayName -eq 'Theme Studio' }
-Check ($null -eq $left) 'Windows no longer lists Theme Studio after uninstall'
+  ForEach-Object { Get-ItemProperty $_.PSPath } | Where-Object { $_.DisplayName -eq 'Morphfy JS' }
+Check ($null -eq $left) 'Windows no longer lists Morphfy JS after uninstall'
 
 if ($problems.Count -gt 0) { Write-Host "`n$($problems.Count) problem(s)."; exit 1 }
 Write-Host "`nInstall, start and uninstall of $Tag all worked."

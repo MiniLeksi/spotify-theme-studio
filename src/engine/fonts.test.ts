@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BUNDLED_FONTS } from './fonts';
 
-describe('BUNDLED_FONTS (the starter fonts shipped with Theme Studio)', () => {
+describe('BUNDLED_FONTS (the starter fonts shipped with Morphfy JS)', () => {
   it('has about 20 fonts with unique ids and families', () => {
     expect(BUNDLED_FONTS.length).toBeGreaterThanOrEqual(18);
     expect(new Set(BUNDLED_FONTS.map((f) => f.id)).size).toBe(BUNDLED_FONTS.length);

@@ -1,4 +1,4 @@
-//! Theme Studio's Rust shell.
+//! Morphfy JS's Rust shell.
 //!
 //! The shell stays thin on purpose (docs/explanation/architecture.md): it owns the things a web page
 //! cannot do (run `spicetify`, read and write files in the app's data folder) and exposes them as
@@ -24,9 +24,9 @@ pub mod window;
 /// `tauri.conf.json` can be checked against the same value.
 ///
 /// ```
-/// assert_eq!(theme_studio_lib::APP_TITLE, "Theme Studio");
+/// assert_eq!(theme_studio_lib::APP_TITLE, "Morphfy JS");
 /// ```
-pub const APP_TITLE: &str = "Theme Studio";
+pub const APP_TITLE: &str = "Morphfy JS";
 
 /// Starts the desktop app. Called from `main.rs`; on mobile targets Tauri calls it directly.
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -87,7 +87,7 @@ pub fn run() {
             commands::install_update,
         ])
         .run(tauri::generate_context!())
-        .expect("error while running Theme Studio");
+        .expect("error while running Morphfy JS");
 }
 
 /// When the Spotify button is on, makes sure its helper is waiting and still starts with Windows (the program may have

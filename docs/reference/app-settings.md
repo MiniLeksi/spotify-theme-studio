@@ -1,6 +1,6 @@
-# App settings (Theme Studio's own look)
+# App settings (Morphfy JS's own look)
 
-Settings change **Theme Studio's window only**. They never touch the owner's Spotify design or the theme file. Code: `src/ui/appSettings.ts`, screen `src/ui/screens/Settings.tsx`.
+Settings change **Morphfy JS's window only**. They never touch the owner's Spotify design or the theme file. Code: `src/ui/appSettings.ts`, screen `src/ui/screens/Settings.tsx`.
 
 ## What can be chosen
 | Setting | Choices | Default |

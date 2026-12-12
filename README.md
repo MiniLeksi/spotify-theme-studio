@@ -1,4 +1,4 @@
-# Theme Studio
+# Morphfy JS
 
 *logo.png*
 
@@ -12,7 +12,7 @@ what you pick. With a photo, Spotify can also show it as a blurred, filtered wal
 > icons and logo (M5) and the safety net with the finished installer (M6, `v1.0.0`). What is left, in order: [`HANDOFF.md`](HANDOFF.md).
 
 ## How it works
-Theme Studio turns your choice into a colour scheme, checks every text/background pair for readability, previews it on a
+Morphfy JS turns your choice into a colour scheme, checks every text/background pair for readability, previews it on a
 Spotify look-alike, and applies it through [Spicetify](https://spicetify.app), the open-source tool that safely patches Spotify.
 One click restores the original Spotify.
 

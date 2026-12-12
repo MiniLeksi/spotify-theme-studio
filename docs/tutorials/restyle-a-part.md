@@ -2,7 +2,7 @@
 
 *Tutorial · about 5 minutes · you finish with Spotify's song titles in a font and size you chose. Every step says what you should see.*
 
-**Before you start:** Theme Studio is open, the two lights at the bottom say Spotify and Spicetify are ready, and you have picked a colour
+**Before you start:** Morphfy JS is open, the two lights at the bottom say Spotify and Spicetify are ready, and you have picked a colour
 on the **One colour** tab (the start colour, Spotify green, is fine).
 
 1. **Open the part editor.** In the left column click **Part editor** (under *Fine-tune*): it drops open.
@@ -18,7 +18,7 @@ on the **One colour** tab (the start colour, Spotify green, is fine).
 
 4. **Search a Google font (needs the internet).** Click **Google**, type `lobster`, press **Search**, then click **Use Lobster**.
    *You see:* "Downloaded. It is free to use…" and the preview in the new font. The font is saved on your PC, so it works offline from now on.
-   Offline? You see "Theme Studio needs the internet for this", and the other two places still work.
+   Offline? You see "Morphfy JS needs the internet for this", and the other two places still work.
 
 5. **Make it bigger.** Drag **Size** to the right.
    *You see:* the titles grow. If you chose a colour that is hard to read, a note says it was made lighter or darker; readability is guaranteed.

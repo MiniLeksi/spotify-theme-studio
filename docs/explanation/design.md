@@ -1,4 +1,4 @@
-# Design: Theme Studio
+# Design: Morphfy JS
 
 *Explanation · agreed with the owner 2026-12-10, **widened the same day to a design control panel** ([ADR-0014](../adr/0014-design-control-panel.md)) · decisions live in [`../adr/`](../adr/README.md)*
 
@@ -18,7 +18,7 @@ You can swap Spotify's icons and logo too. **Apply** pushes the design into real
 ## The screen (sketch; the look itself is chosen from the prototypes in `prototypes/`)
 
 ```
- ┌───────────────────────────── Theme Studio window ─────────────────────────────┐
+ ┌───────────────────────────── Morphfy JS window ─────────────────────────────┐
  │ [Templates] [One colour] [Photo] [Editor] [Icons] [My designs]                 │
  │ ┌─────────────┐ ┌──────────────────────────────────────┐ ┌──────────────────┐  │
  │ │ source /    │ │   LIVE PREVIEW (Spotify look-alike)  │ │ INSPECTOR        │  │

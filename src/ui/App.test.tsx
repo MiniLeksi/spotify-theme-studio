@@ -32,7 +32,7 @@ async function ready(fake = createFakeAdapters()) {
 describe('App', () => {
   it('shows the app name as the main heading', async () => {
     await ready();
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Theme Studio');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Morphfy JS');
   });
 
   it('starts from Spotify green and shows both status lights ready', async () => {

@@ -61,7 +61,7 @@ download browser drivers on install, which the owner never approved and we don't
 ## The Claude app has its own private AppData `[observed]` 2026-12-12
 New folders that programs started by Claude's tools create under `%APPDATA%` / `%LOCALAPPDATA%` are kept in
 `%LOCALAPPDATA%\Packages\Claude_pzs8sxrjxfjjc\LocalCache\`. Tool calls see them merged over the real folders; the owner's own
-programs (the installed Theme Studio, their terminal) do not. That is why the app once said Spicetify was missing although tool
+programs (the installed Morphfy JS, their terminal) do not. That is why the app once said Spicetify was missing although tool
 calls found it.
 - Run anything that reads or changes Spicetify or other AppData files **in the Terminal panel** (`run_in_terminal`), and start app
   copies meant for the owner there too.

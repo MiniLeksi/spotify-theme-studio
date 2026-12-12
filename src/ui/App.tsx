@@ -172,7 +172,7 @@ export function App({
   const [guideHidden, setGuideHidden] = useState(false);
   const [recheck, setRecheck] = useState(0);
   const [view, setView] = useState<'home' | 'settings'>(start === 'settings' ? 'settings' : 'home');
-  // The Theme Studio button in Spotify (ADR-0025): asked when Settings opens.
+  // The Morphfy JS button in Spotify (ADR-0025): asked when Settings opens.
   const [buttonAdded, setButtonAdded] = useState(false);
   const [buttonBusy, setButtonBusy] = useState(false);
   const [buttonProblem, setButtonProblem] = useState<AppErrorKind | undefined>();
@@ -465,7 +465,7 @@ export function App({
     };
   }, [adapters]);
 
-  // Theme Studio's own updates (ADR-0020): looked for at start and every 6 hours; nothing is installed without the click.
+  // Morphfy JS's own updates (ADR-0020): looked for at start and every 6 hours; nothing is installed without the click.
   const [appUpdate, setAppUpdate] = useState<UpdateInfo | null>(null);
   const [appUpdateLater, setAppUpdateLater] = useState<string | null>(null);
   const [appUpdateState, setAppUpdateState] = useState<'idle' | 'installing' | { failed: AppError }>('idle');

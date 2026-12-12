@@ -61,7 +61,7 @@ export interface IconHit {
   licence: string;
 }
 
-/** A newer version of Theme Studio itself that is ready to install. */
+/** A newer version of Morphfy JS itself that is ready to install. */
 export interface UpdateInfo {
   /** For example `0.6.0`. */
   version: string;
@@ -78,11 +78,11 @@ export interface Adapters {
   applyTheme(id: string, files: SpicetifyFiles): Promise<Result<void, AppError>>;
   /** The last finished apply, or null when nothing was applied yet. A new Spotify version means an update wiped it. */
   readLastApply(): Promise<Result<LastApply | null, AppError>>;
-  /** Is a newer version of Theme Studio published? `null`: this one is the newest. Never installs anything. */
+  /** Is a newer version of Morphfy JS published? `null`: this one is the newest. Never installs anything. */
   checkForUpdate(): Promise<Result<UpdateInfo | null, AppError>>;
   /** Downloads and installs the newest version, then reopens the app. Only the owner's click may call this. */
   installUpdate(): Promise<Result<void, AppError>>;
-  /** Whether the Theme Studio button is in Spotify (ADR-0025). */
+  /** Whether the Morphfy JS button is in Spotify (ADR-0025). */
   spotifyButtonAdded(): Promise<Result<boolean, AppError>>;
   /** Adds the button to Spotify and starts its waiting helper. Spotify restarts. */
   addSpotifyButton(): Promise<Result<void, AppError>>;
@@ -110,11 +110,11 @@ export interface Adapters {
   searchIcons(query: string): Promise<Result<IconHit[], AppError>>;
   /** The SVG text of one icon from `searchIcons` (clean it with `sanitiseSvg` before saving). */
   fetchIconSvg(id: string): Promise<Result<string, AppError>>;
-  /** Makes Theme Studio's own Spotify shortcuts (Desktop, Start menu) with this icon (a square PNG, base64). The owner's own shortcuts are never touched. */
+  /** Makes Morphfy JS's own Spotify shortcuts (Desktop, Start menu) with this icon (a square PNG, base64). The owner's own shortcuts are never touched. */
   setShortcutIcon(pngBase64: string): Promise<Result<void, AppError>>;
-  /** Removes Theme Studio's shortcuts again (the original Spotify shortcuts were never changed). */
+  /** Removes Morphfy JS's shortcuts again (the original Spotify shortcuts were never changed). */
   resetShortcutIcon(): Promise<Result<void, AppError>>;
-  /** True when Theme Studio's own shortcut icon is in place. */
+  /** True when Morphfy JS's own shortcut icon is in place. */
   shortcutIconActive(): Promise<Result<boolean, AppError>>;
   /**
    * Saves a photo the window already shrank to a JPEG (base64, no `data:` prefix) as `images/<sha256>.jpg` and returns that

@@ -2,7 +2,7 @@
 
 *Tutorial · about 5 minutes · you finish with Spotify's buttons drawn in a new style, one icon of your own choosing, and a Spotify shortcut with its own icon. Every step says what you should see.*
 
-**Before you start:** Theme Studio is open and the two lights at the bottom say Spotify and Spicetify are ready.
+**Before you start:** Morphfy JS is open and the two lights at the bottom say Spotify and Spicetify are ready.
 
 1. **Open the Icons screen.** In the left column click **Icons** (under *Fine-tune*): it drops open.
    *You see:* four choices (**Original Spotify**, **Rounded**, **Bold**, **Solid**) and a card for each of Spotify's icons (logo, play, pause, next, …). **Original Spotify** is selected.
@@ -26,6 +26,6 @@
 6. **Save it.** Open **My designs**, name it and press **Save design**. Icons are part of the design, so applying or editing it later brings them back.
 
 7. **A Spotify shortcut with its own icon.** Back on the Icons screen, under **Spotify shortcut**, press **Make a Spotify shortcut with this icon**.
-   *You see:* *Look for "Spotify (Theme Studio)" on your Desktop and in the Start menu.* It is a second shortcut wearing your Spotify logo icon; your own Spotify shortcuts and Spotify itself are not changed. Windows draws the icon of Spotify's open window itself, so that one may still show Spotify's own icon. To remove the shortcut press **Remove my shortcut**.
+   *You see:* *Look for "Spotify (Morphfy JS)" on your Desktop and in the Start menu.* It is a second shortcut wearing your Spotify logo icon; your own Spotify shortcuts and Spotify itself are not changed. Windows draws the icon of Spotify's open window itself, so that one may still show Spotify's own icon. To remove the shortcut press **Remove my shortcut**.
 
-**Going back:** choose **Original Spotify** and press **Apply**, or use **Restore original Spotify** in My designs to remove everything Theme Studio did.
+**Going back:** choose **Original Spotify** and press **Apply**, or use **Restore original Spotify** in My designs to remove everything Morphfy JS did.

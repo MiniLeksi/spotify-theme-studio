@@ -1,4 +1,4 @@
-//! Reading files back out of Theme Studio's data folder as data URIs, for the engine's `RenderAssets`
+//! Reading files back out of Morphfy JS's data folder as data URIs, for the engine's `RenderAssets`
 //! (fonts now, photos and icons later). Only `assets/…` and `images/…` can be read, never anything else on the PC.
 
 use crate::error::{AppError, ErrorKind};
@@ -65,7 +65,7 @@ pub fn resolve(places: &Places, relative: &str) -> Result<PathBuf, AppError> {
     if !(root == "assets" || root == "images") || rest.is_empty() || !rest.iter().all(plain) {
         return Err(AppError::new(
             ErrorKind::Refused,
-            format!("not a file Theme Studio may read: {relative}"),
+            format!("not a file Morphfy JS may read: {relative}"),
         ));
     }
     Ok(rest

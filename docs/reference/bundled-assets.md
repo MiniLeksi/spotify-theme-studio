@@ -3,7 +3,7 @@
 *Reference · source of truth: `BUNDLED_FONTS` in `src/engine/fonts.ts` (I-006 U-02) and, later, the icon packs (I-007 U-01).
 `tests/integration/docs-assets.test.ts` checks that this page lists every bundled font with the licence the code records.*
 
-Theme Studio is a personal tool (ADR-0002) and these files are never redistributed beyond the owner's PC, but only assets whose
+Morphfy JS is a personal tool (ADR-0002) and these files are never redistributed beyond the owner's PC, but only assets whose
 licence allows copying and bundling are accepted anyway, so the public repository stays clean.
 
 ## Fonts
@@ -23,7 +23,7 @@ synthesised bold. The variable fonts carry their whole weight range.
 **Fonts downloaded from Google Fonts** are saved as `assets/fonts/google-<name>.woff2` with a `google-<name>.licence.txt` note. Only families
 that Google's own catalogue marks `isOpenSource` are accepted; anything else is refused with a plain message.
 
-Files: `assets/fonts/<id>.woff2` in Theme Studio's data folder; the latin subset of the variable font where one exists.
+Files: `assets/fonts/<id>.woff2` in Morphfy JS's data folder; the latin subset of the variable font where one exists.
 
 | Id | Family | Style group | Weights | Licence | Source |
 |---|---|---|---|---|---|
@@ -50,9 +50,9 @@ Files: `assets/fonts/<id>.woff2` in Theme Studio's data folder; the latin subset
 
 Windows fonts (Segoe UI, Bahnschrift, …) are never copied: a design names them and Spotify draws them from Windows.
 
-## Theme Studio's own window fonts
+## Morphfy JS's own window fonts
 
-Not for designs: these draw Theme Studio's own "Mixing desk" window (docs/explanation/visual-design.md §1). They come from npm as
+Not for designs: these draw Morphfy JS's own "Mixing desk" window (docs/explanation/visual-design.md §1). They come from npm as
 pinned dependencies and are bundled into the app by Vite, so the window needs no internet. The owner approved the download on 2026-12-11.
 
 | Font | Package | Version | Licence | Used for |

@@ -4,7 +4,7 @@
 import type { AppErrorKind, Environment } from '../adapters';
 
 /** The app's name, shown as the window title and the main heading. Must match `APP_TITLE` in src-tauri/src/lib.rs. */
-export const APP_TITLE = 'Theme Studio';
+export const APP_TITLE = 'Morphfy JS';
 
 /** The command that installs Spicetify, shown with a copy button when it is missing (ADR-0007: the app never runs it). */
 export const SPICETIFY_INSTALL_COMMAND =
@@ -24,7 +24,7 @@ export const TEXT = {
   applying: 'Applying… Spotify is restarting.',
   applied: 'Done. Spotify restarted with your colours.',
   checking: 'Checking Spotify and Spicetify…',
-  checkFailed: 'Couldn’t check Spotify and Spicetify. Close Theme Studio and open it again.',
+  checkFailed: 'Couldn’t check Spotify and Spicetify. Close Morphfy JS and open it again.',
   copyFailed: 'Couldn’t copy. Select the command and press Ctrl+C.',
   copy: 'Copy',
   copied: 'Copied',
@@ -45,7 +45,7 @@ export interface StatusLine {
  *
  * @example
  * statusLines({ spotify: 'desktop', spotifyVersion: '1.3.13', spicetifyVersion: null })[1].help;
- * // 'Spicetify is needed to apply designs. Open PowerShell, paste this command, press Enter, then reopen Theme Studio.'
+ * // 'Spicetify is needed to apply designs. Open PowerShell, paste this command, press Enter, then reopen Morphfy JS.'
  */
 export function statusLines(environment: Environment): [StatusLine, StatusLine] {
   const spotify: StatusLine =
@@ -60,14 +60,14 @@ export function statusLines(environment: Environment): [StatusLine, StatusLine] 
         : {
             ready: false,
             label: 'Spotify not found',
-            help: 'Install Spotify from spotify.com, then reopen Theme Studio.',
+            help: 'Install Spotify from spotify.com, then reopen Morphfy JS.',
           };
   const spicetify: StatusLine =
     environment.spicetifyVersion === null
       ? {
           ready: false,
           label: 'Spicetify missing',
-          help: 'Spicetify is needed to apply designs. Open PowerShell, paste this command, press Enter, then reopen Theme Studio.',
+          help: 'Spicetify is needed to apply designs. Open PowerShell, paste this command, press Enter, then reopen Morphfy JS.',
           showInstallCommand: true,
         }
       : { ready: true, label: `Spicetify ${environment.spicetifyVersion}` };
@@ -99,15 +99,15 @@ export const ERROR_MESSAGES: Record<AppErrorKind, { message: string; action: str
       'If Spotify just updated, follow “Re-apply after a Spotify update” in the docs. Otherwise press Apply again.',
   },
   'file-io': {
-    message: 'Theme Studio couldn’t save its files.',
+    message: 'Morphfy JS couldn’t save its files.',
     action: 'Check the disk isn’t full, then press Apply again.',
   },
   offline: {
-    message: 'Theme Studio needs the internet for this, and couldn’t reach it.',
+    message: 'Morphfy JS needs the internet for this, and couldn’t reach it.',
     action: 'Check your connection and try again. Your built-in and Windows fonts still work.',
   },
   refused: {
-    message: 'Theme Studio can’t use that one.',
+    message: 'Morphfy JS can’t use that one.',
     action: 'Pick another. Only free fonts that allow copying are accepted.',
   },
   'update-failed': {
@@ -115,8 +115,8 @@ export const ERROR_MESSAGES: Record<AppErrorKind, { message: string; action: str
     action: 'Your current version still works. Try again in a little while.',
   },
   'installed-only': {
-    message: 'This copy of Theme Studio is for development and can’t add the button.',
-    action: 'Open the installed Theme Studio and add it there.',
+    message: 'This copy of Morphfy JS is for development and can’t add the button.',
+    action: 'Open the installed Morphfy JS and add it there.',
   },
   unknown: {
     message: 'Something unexpected went wrong.',
@@ -195,7 +195,7 @@ export const COMPARE_TEXT = {
 export const SETTINGS_TEXT = {
   open: 'Settings',
   title: 'Settings',
-  intro: "These change how Theme Studio itself looks. Your Spotify design isn't touched.",
+  intro: "These change how Morphfy JS itself looks. Your Spotify design isn't touched.",
   theme: 'App theme',
   textSize: 'Text size',
   sizes: { small: 'Small', medium: 'Medium', large: 'Large' },
@@ -213,7 +213,7 @@ export const SETTINGS_TEXT = {
   reset: 'Back to the original look',
   button: 'Button in Spotify',
   buttonHint:
-    'A button at the top of Spotify that opens Theme Studio. A tiny helper waits for it and starts with Windows. Spotify restarts when you add or remove it.',
+    'A button at the top of Spotify that opens Morphfy JS. A tiny helper waits for it and starts with Windows. Spotify restarts when you add or remove it.',
   buttonAdd: 'Add the button',
   buttonRemove: 'Remove the button',
   buttonOn: 'The button is in Spotify.',
@@ -326,7 +326,7 @@ export const ICONS_TEXT = {
     'Windows draws the icon of Spotify’s open window itself, so that one may still show Spotify’s own icon.',
   shortcutMake: 'Make a Spotify shortcut with this icon',
   shortcutReset: 'Remove my shortcut',
-  shortcutDone: 'Done. Look for “Spotify (Theme Studio)” on your Desktop and in the Start menu.',
+  shortcutDone: 'Done. Look for “Spotify (Morphfy JS)” on your Desktop and in the Start menu.',
   shortcutGone: 'Done. My shortcut is gone; your own Spotify shortcuts are as they were.',
   shortcutNoPicture: 'That picture can’t be drawn as an icon. Pick another logo picture.',
 } as const;
@@ -334,7 +334,7 @@ export const ICONS_TEXT = {
 /** The environment guide (I-005 U-04): shown when Spotify or Spicetify isn't ready. */
 export const GUIDE_TEXT = {
   title: 'Let’s get Spotify ready',
-  intro: 'Theme Studio needs the desktop version of Spotify and a small helper called Spicetify. Here is what to do.',
+  intro: 'Morphfy JS needs the desktop version of Spotify and a small helper called Spicetify. Here is what to do.',
   storeHeading: 'Switch to the desktop version of Spotify',
   storeSteps: [
     'Close Spotify completely (right-click its icon near the clock, then Quit).',
@@ -366,12 +366,12 @@ export const UPDATED_TEXT = {
   dismiss: 'Hide this',
 } as const;
 
-/** The words for updating Theme Studio itself (I-011, ADR-0020). */
+/** The words for updating Morphfy JS itself (I-011, ADR-0020). */
 export const APP_UPDATE_TEXT = {
-  title: 'A new version of Theme Studio is ready.',
+  title: 'A new version of Morphfy JS is ready.',
   now: 'Update now',
   later: 'Later',
-  installing: 'Updating… Theme Studio will close and open again in a moment.',
+  installing: 'Updating… Morphfy JS will close and open again in a moment.',
 } as const;
 
 /** The house icon, and the "Last applied" card at the top of My designs (I-009, moved there by I-015). */
@@ -469,7 +469,7 @@ export const DESIGNS_TEXT = {
   damagedWhy: 'What is wrong',
   forName: (name: string) => `Actions for ${name}`,
   restoreHeading: 'Go back to the original Spotify',
-  restoreHelp: 'Takes all of Theme Studio’s changes out of Spotify. Your saved designs stay here.',
+  restoreHelp: 'Takes all of Morphfy JS’s changes out of Spotify. Your saved designs stay here.',
   restore: 'Restore original Spotify',
   restoreAsk: 'This puts Spotify back to normal and restarts it, so your music stops for a moment. Go ahead?',
   restoreYes: 'Yes, restore',
@@ -533,9 +533,9 @@ export const PHOTO_TEXT = {
   inputLabel: 'Choose a picture',
   reading: 'Reading the picture…',
   problems: {
-    type: 'That file is not a picture Theme Studio can use. Choose a JPG, PNG or WebP.',
+    type: 'That file is not a picture Morphfy JS can use. Choose a JPG, PNG or WebP.',
     size: 'That picture is bigger than 30 MB. Choose a smaller one.',
-    unreadable: 'Theme Studio could not read that picture. Try another one.',
+    unreadable: 'Morphfy JS could not read that picture. Try another one.',
   },
   swatchesLabel: 'Colours in your picture',
   swatchesHint: 'Press a colour to use it as the main (accent) colour.',

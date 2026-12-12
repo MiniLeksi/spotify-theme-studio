@@ -1,4 +1,4 @@
-// The Theme Studio button in Spotify (I-008 U-07, ADR-0025) in the REAL built app: Settings adds it (fake spicetify), the
+// The Morphfy JS button in Spotify (I-008 U-07, ADR-0025) in the REAL built app: Settings adds it (fake spicetify), the
 // real waiting helper starts, a press "from Spotify" brings the open window up instead of starting a second app, a web
 // page is refused, and removing the button stops the helper.
 import { $, browser, expect } from '@wdio/globals';
@@ -46,7 +46,7 @@ const inFront = () =>
     .toString()
     .trim();
 
-describe('the Theme Studio button in Spotify (real app)', () => {
+describe('the Morphfy JS button in Spotify (real app)', () => {
   after(async () => {
     await fetch(`${helper}/quit`, { method: 'POST' }).catch(() => undefined);
   });

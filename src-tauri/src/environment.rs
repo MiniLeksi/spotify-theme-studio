@@ -17,7 +17,7 @@ pub enum SpotifyBuild {
     Missing,
 }
 
-/// The answer to "can Theme Studio apply a design here?", sent to the UI.
+/// The answer to "can Morphfy JS apply a design here?", sent to the UI.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Environment {

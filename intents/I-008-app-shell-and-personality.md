@@ -62,9 +62,9 @@ Later on 2026-12-12 they chose a drawing in the swirl-and-halftone style (record
 - [x] The helper that waits for it costs next to nothing (no window, no web view; measured). Evidence (release build, 20 s idle):
       1.5 MB private memory, 0 ms processor time, 4 threads, no window, no web view process.
 
-### U-08: Name ideas · status: todo
+### U-08: Name ideas · status: done (2026-12-12: "Morphfy JS", for now)
 **Acceptance criteria:**
-- [ ] A list of name ideas; the owner picks; the name is changed in one place (`APP_TITLE`) with its tests.
+- [x] A list of name ideas; the owner picks; the name is changed in one place (`APP_TITLE`) with its tests. Evidence: `owner-log/ideas.md` X13 to X19; the owner: "lets for now name it Morphfy JS"; `tests/integration/app-name.test.ts`. Not one place after all: window config, installer, Spotify button and release check name it too, and that test holds them together.
 
 ## Bolt log
 | Date | Model | Units | Result | Commits |

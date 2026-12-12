@@ -1,6 +1,6 @@
 # Make Spotify's buttons glass
 
-1. Open Theme Studio and open **Buttons** in the left column (under Fine-tune).
+1. Open Morphfy JS and open **Buttons** in the left column (under Fine-tune).
 2. For each group pick **Solid** or **Glass**: *Home and search*, *Create and library filters*, *Play, skip, shuffle and repeat*.
 3. Move **See-through** and **Blur** until it looks right. The Spotify look-alike in the middle shows it at once.
 4. Press **Apply**. Spotify restarts with your glass buttons. A photo wallpaper shows through them best.

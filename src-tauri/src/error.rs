@@ -14,11 +14,11 @@ pub enum ErrorKind {
     SpicetifyMissing,
     /// The Microsoft Store build of Spotify is installed; Spicetify can't theme it.
     SpotifyStoreVersion,
-    /// A file Spicetify or Theme Studio needs is in use (Spotify still running).
+    /// A file Spicetify or Morphfy JS needs is in use (Spotify still running).
     SpotifyRunningLocked,
     /// Spicetify ran but reported a failure.
     ApplyFailed,
-    /// Reading or writing one of Theme Studio's own files failed.
+    /// Reading or writing one of Morphfy JS's own files failed.
     FileIo,
     /// A download needed the internet and could not reach it.
     Offline,

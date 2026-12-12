@@ -1,6 +1,6 @@
 # How to restore original Spotify
 
-*How-to · works whether or not Theme Studio is running.*
+*How-to · works whether or not Morphfy JS is running.*
 
 - **In the app** (after I-005): My themes → **Restore original Spotify**.
 - **Without the app**: close Spotify, then run:

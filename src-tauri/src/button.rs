@@ -1,4 +1,4 @@
-//! The Theme Studio button inside Spotify (ADR-0025): the Spicetify extension, the small waiting helper that answers it,
+//! The Morphfy JS button inside Spotify (ADR-0025): the Spicetify extension, the small waiting helper that answers it,
 //! and starting that helper with Windows while the button is on.
 //!
 //! The helper is this same program started with `--listen`: no window, no web view, one thread asleep in `accept`.
@@ -17,9 +17,9 @@ pub const PORT: u16 = 47821;
 /// Starts the program as the waiting helper instead of the app.
 pub const LISTEN_ARGUMENT: &str = "--listen";
 
-/// Tells a Theme Studio the helper starts to put itself in front.
+/// Tells a Morphfy JS the helper starts to put itself in front.
 pub const FROM_BUTTON_ARGUMENT: &str = "--from-button";
-/// The web origin Spotify's own window has; only it may ask to open Theme Studio.
+/// The web origin Spotify's own window has; only it may ask to open Morphfy JS.
 pub const SPOTIFY_ORIGIN: &str = "https://xpui.app.spotify.com";
 /// The extension's file name in Spicetify's `Extensions` folder.
 pub const EXTENSION_FILE: &str = "theme-studio-button.js";
@@ -269,7 +269,7 @@ pub fn stop_listening() {
     let _ = ask(environment_port(), "POST /quit HTTP/1.1");
 }
 
-/// The helper's whole life: wait for a press, open Theme Studio, wait again. Returns when told to quit, or at once if
+/// The helper's whole life: wait for a press, open Morphfy JS, wait again. Returns when told to quit, or at once if
 /// another helper already has the port.
 pub fn run_listener() {
     let Ok(listener) = TcpListener::bind((Ipv4Addr::LOCALHOST, environment_port())) else {
@@ -419,7 +419,7 @@ mod tests {
 
     #[test]
     fn starting_with_windows_is_one_value_under_the_users_run_key() {
-        let exe = Path::new(r"C:\Program Files\Theme Studio\theme-studio.exe");
+        let exe = Path::new(r"C:\Program Files\Morphfy JS\theme-studio.exe");
         assert_eq!(
             run_key_arguments(exe, true),
             [
@@ -430,7 +430,7 @@ mod tests {
                 "/t",
                 "REG_SZ",
                 "/d",
-                "\"C:\\Program Files\\Theme Studio\\theme-studio.exe\" --listen",
+                "\"C:\\Program Files\\Morphfy JS\\theme-studio.exe\" --listen",
                 "/f",
             ]
         );

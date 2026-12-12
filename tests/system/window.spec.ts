@@ -2,7 +2,7 @@
 // and the maximise and minimise buttons really move the window.
 import { $, browser, expect } from '@wdio/globals';
 
-describe('Theme Studio title bar', () => {
+describe('Morphfy JS title bar', () => {
   it('greets the owner when it opens', async () => {
     await expect($('.welcome')).toHaveText(expect.stringContaining('Hello Johnny'));
   });

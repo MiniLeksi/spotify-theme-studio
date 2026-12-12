@@ -172,7 +172,7 @@ describe('applying a design through the built app', () => {
     expect(one).toEqual({ ok: false, error: { kind: 'refused', detail: expect.stringContaining('not an icon name') } });
   });
 
-  it("makes Theme Studio's own Spotify shortcuts with a custom icon, removes them again, and never touches Spotify.exe", async () => {
+  it("makes Morphfy JS's own Spotify shortcuts with a custom icon, removes them again, and never touches Spotify.exe", async () => {
     const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
     const exe = `${tmp}data\\Spotify\\Spotify.exe`;
     const before = createHash('sha256').update(readFileSync(exe)).digest('hex');
@@ -184,7 +184,7 @@ describe('applying a design through the built app', () => {
     expect(await command('set_shortcut_icon', { pngBase64: png })).toEqual({ ok: true, value: null });
     expect(await command('shortcut_icon_active')).toEqual({ ok: true, value: true });
     for (const folder of ['Desktop', 'StartMenu']) {
-      const link = `${tmp}data\\${folder}\\Spotify (Theme Studio).lnk`;
+      const link = `${tmp}data\\${folder}\\Spotify (Morphfy JS).lnk`;
       expect(existsSync(link)).toBe(true);
       // Ask Windows what the shortcut points at and wears.
       const said = execFileSync(
@@ -204,7 +204,7 @@ describe('applying a design through the built app', () => {
 
     expect(await command('reset_shortcut_icon')).toEqual({ ok: true, value: null });
     expect(await command('shortcut_icon_active')).toEqual({ ok: true, value: false });
-    expect(existsSync(`${tmp}data\\Desktop\\Spotify (Theme Studio).lnk`)).toBe(false);
+    expect(existsSync(`${tmp}data\\Desktop\\Spotify (Morphfy JS).lnk`)).toBe(false);
     expect(readFileSync(own, 'utf8')).toBe("the owner's own shortcut");
     expect(createHash('sha256').update(readFileSync(exe)).digest('hex')).toBe(before);
     rmSync(own, { force: true });

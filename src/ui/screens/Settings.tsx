@@ -1,4 +1,4 @@
-// The app's own settings (I-008 U-02): theme, text size, font. These restyle Theme Studio's window only.
+// The app's own settings (I-008 U-02): theme, text size, font. These restyle Morphfy JS's window only.
 // Each setting is its own panel (a card with a title), and the choices inside a panel stand one under the other
 // (owner, 2026-12-12, I-015 U-07). The app themes are the exception: two columns, so all show without scrolling, and
 // Text size sits above Welcome and sounds (owner, 2026-12-12, later).

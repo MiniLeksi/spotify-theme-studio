@@ -1,6 +1,6 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "Theme Studio",
+  "productName": "Morphfy JS",
   "version": "0.1.0",
   "identifier": "io.github.minileksi.themestudio",
   "build": {
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Theme Studio",
+        "title": "Morphfy JS",
         "width": 1280,
         "height": 820,
         "minWidth": 360,

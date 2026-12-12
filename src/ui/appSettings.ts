@@ -1,4 +1,4 @@
-// The app's own look (I-008 U-02): which app theme, how big the text, which font. These change Theme Studio's window,
+// The app's own look (I-008 U-02): which app theme, how big the text, which font. These change Morphfy JS's window,
 // never the owner's Spotify design. Remembered in the window's own storage (`localStorage`), so no PC access is needed.
 
 import { gradientCss } from '../engine/gradient';

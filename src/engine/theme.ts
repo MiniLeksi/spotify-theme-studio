@@ -36,7 +36,7 @@ export type WallpaperFilter = (typeof WALLPAPER_FILTERS)[number];
 /** The blurred photo behind Spotify's panels. Defaults (visual-design.md §3): blur 16, dim 0.55. */
 export interface Wallpaper {
   enabled: boolean;
-  /** Copied photo, relative to Theme Studio's data folder, e.g. `images/<sha256>.jpg`. */
+  /** Copied photo, relative to Morphfy JS's data folder, e.g. `images/<sha256>.jpg`. */
   image: string;
   /** Blur in px, 0–64. */
   blur: number;
@@ -85,7 +85,7 @@ export interface FontRef {
   id: string;
   family: string;
   source: 'bundled' | 'windows' | 'google' | 'upload';
-  /** Relative to Theme Studio's data folder, e.g. `assets/fonts/inter.woff2`. Required unless source is `windows`. */
+  /** Relative to Morphfy JS's data folder, e.g. `assets/fonts/inter.woff2`. Required unless source is `windows`. */
   file?: string;
   weights: number[];
 }
@@ -162,7 +162,7 @@ export function migrateTheme(
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*-[0-9a-f]{4}$/;
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const ISO_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
-/** A file inside Theme Studio's data folder: images/… or assets/…, plain names only (no "..", no drive, no "\"). */
+/** A file inside Morphfy JS's data folder: images/… or assets/…, plain names only (no "..", no drive, no "\"). */
 const DATA_PATH = /^(images|assets)(\/[A-Za-z0-9_-][A-Za-z0-9._-]*)+$/;
 const PACK_ASSET = /^pack:[a-z0-9-]+\/[a-z0-9-]+$/;
 
@@ -235,7 +235,7 @@ class Checker {
     if (!this.has(obj, key, path)) return;
     const value = obj[key];
     if (typeof value === 'string' && DATA_PATH.test(value)) return;
-    this.fail(`${path} ${show(value)} must be a file inside Theme Studio's folder, like images/ab12.jpg.`);
+    this.fail(`${path} ${show(value)} must be a file inside Morphfy JS's folder, like images/ab12.jpg.`);
   }
 
   object(obj: Json, key: string, path: string): Json | undefined {
@@ -264,16 +264,16 @@ class Checker {
  * if (!result.ok) showDamaged(result.error); // ['colours.subtext is missing.', …]
  */
 export function parseTheme(input: unknown): Result<Theme, string[]> {
-  if (!isObject(input)) return err(['This is not a Theme Studio theme (expected a JSON object).']);
+  if (!isObject(input)) return err(['This is not a Morphfy JS theme (expected a JSON object).']);
   if (!Object.hasOwn(input, 'schemaVersion'))
-    return err(['This is not a Theme Studio theme (schemaVersion is missing).']);
+    return err(['This is not a Morphfy JS theme (schemaVersion is missing).']);
   const version = input.schemaVersion;
   if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) {
     return err([`schemaVersion must be a whole number of at least 1, not ${show(version)}.`]);
   }
   if (version > SCHEMA_VERSION) {
     return err([
-      `This theme was made by a newer Theme Studio (format ${String(version)}; this app reads format ${String(SCHEMA_VERSION)}). Update Theme Studio to open it.`,
+      `This theme was made by a newer Morphfy JS (format ${String(version)}; this app reads format ${String(SCHEMA_VERSION)}). Update Morphfy JS to open it.`,
     ]);
   }
 
@@ -448,7 +448,7 @@ function checkParts(c: Checker, raw: Json, fontIds: Set<string>): void {
   for (const [id, style] of Object.entries(parts)) {
     const path = `parts.${id}`;
     if (!isPartId(id)) {
-      c.fail(`${path} is not a part Theme Studio knows.`);
+      c.fail(`${path} is not a part Morphfy JS knows.`);
       continue;
     }
     if (!isObject(style)) {
@@ -503,7 +503,7 @@ function checkIcons(c: Checker, raw: Json): void {
   for (const [id, ref] of Object.entries(icons)) {
     const path = `icons.${id}`;
     if (!isIconId(id)) {
-      c.fail(`${path} is not an icon Theme Studio knows.`);
+      c.fail(`${path} is not an icon Morphfy JS knows.`);
       continue;
     }
     if (!isObject(ref)) {

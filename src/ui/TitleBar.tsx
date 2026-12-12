@@ -1,4 +1,4 @@
-// Theme Studio's own title bar (I-008 U-03), in place of the generic Windows one. The empty parts of the bar are the drag
+// Morphfy JS's own title bar (I-008 U-03), in place of the generic Windows one. The empty parts of the bar are the drag
 // area (`data-tauri-drag-region`: Tauri moves the window on drag and maximises it on double-click); the three buttons are
 // ordinary buttons, so the keyboard and screen readers work.
 

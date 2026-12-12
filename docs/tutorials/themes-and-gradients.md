@@ -16,6 +16,6 @@
 If a note says it was softened a little more, a colour was too bright (or dark) for the text to read well on it.
 A photo background hides the gradient; switch the photo background off to see it.
 
-## Change how Theme Studio itself looks
+## Change how Morphfy JS itself looks
 Open **Settings** (the gear) and pick an app theme. **Tokyo Night**, **Circuito**, **Sunset**, **Blue Hour**, **Deep Navy**
 and **Jellyfish** have a fade behind the window. This never changes Spotify.

@@ -82,7 +82,7 @@ describe('checkRelease: the files of one release agree with each other', () => {
   });
 
   it('names the installer the way the README and the update file expect', () => {
-    expect(name).toBe('Theme.Studio_1.2.3_x64-setup.exe');
+    expect(name).toBe('Morphfy.JS_1.2.3_x64-setup.exe');
   });
 
   it('finds nothing wrong with a complete release', () => {

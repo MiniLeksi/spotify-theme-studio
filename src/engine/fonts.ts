@@ -1,10 +1,10 @@
-// Fonts (I-006 U-02): the starter fonts shipped with Theme Studio, and the @font-face block for the fonts a design uses.
+// Fonts (I-006 U-02): the starter fonts shipped with Morphfy JS, and the @font-face block for the fonts a design uses.
 // Fonts are embedded as data URIs (Spotify needs no file access, like the wallpaper). Windows fonts are used by name.
 
 import { PART_CATALOGUE, PART_IDS } from './parts';
 import type { FontRef, Theme } from './theme';
 
-/** A font that ships with Theme Studio. Its file is `assets/fonts/<id>.woff2` in the app's data folder. */
+/** A font that ships with Morphfy JS. Its file is `assets/fonts/<id>.woff2` in the app's data folder. */
 export interface BundledFont {
   id: string;
   family: string;

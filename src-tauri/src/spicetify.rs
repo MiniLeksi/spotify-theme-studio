@@ -1,4 +1,4 @@
-//! Running the Spicetify CLI, the only way Theme Studio changes Spotify (ADR-0001, `.claude/skills/spicetify-ops`).
+//! Running the Spicetify CLI, the only way Morphfy JS changes Spotify (ADR-0001, `.claude/skills/spicetify-ops`).
 
 use crate::error::{AppError, ErrorKind};
 use crate::places::{THEME_FOLDER, check_design_id};

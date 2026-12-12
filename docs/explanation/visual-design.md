@@ -3,9 +3,9 @@
 *Explanation · chosen by the owner on 2026-12-10 from the prototypes in [`prototypes/`](../../prototypes/) (serve with `node prototypes/serve.mjs`, then open
 http://localhost:4317). Every UI unit (I-002 U-06, I-006, I-003, I-004, I-007) follows this page. Changing a choice needs the owner's OK (log it in the owner log).*
 
-## 1. Theme Studio's own window: "Mixing desk" (prototype 1, option B)
+## 1. Morphfy JS's own window: "Mixing desk" (prototype 1, option B)
 
-**Concept:** *Theme Studio feels like a studio mixing console, because the owner is tuning their music player.* Dark graphite hardware,
+**Concept:** *Morphfy JS feels like a studio mixing console, because the owner is tuning their music player.* Dark graphite hardware,
 real-looking faders, (the glowing light was removed in I-014).
 
 | Token | Value | Use |

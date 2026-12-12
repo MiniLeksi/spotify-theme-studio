@@ -1,6 +1,6 @@
 # HANDOFF: start here (every session)
 
-Entry point for every new Claude session on Theme Studio. Read this, then `CLAUDE.md` (all rules), `owner-log/preferences.md`,
+Entry point for every new Claude session on Morphfy JS (formerly Theme Studio). Read this, then `CLAUDE.md` (all rules), `owner-log/preferences.md`,
 the newest `owner-log/<date>.md` and `intents/README.md`. **Keep this file short** (owner, 2026-12-11, P21): when work is finished, delete it from here.
 Git history and the intent bolt logs keep the record. Skip every intent file whose first lines say `done: true`.
 
@@ -9,18 +9,18 @@ Git history and the intent bolt logs keep the record. Skip every intent file who
 ## 1. Current state  *(rewrite at the end of every session, don't append)*
 
 **As of 2026-12-12, Phase B (Sonnet).** Versions are made by the release pipeline (ADR-0020; never tag by hand); `v0.12.0` has the palette themes, templates and gradients. Nothing is waiting to be built.
-The app is one page (I-015). The **Theme Studio button in Spotify** (I-008 U-07, ADR-0025) works on the owner's Spotify.
+The app is one page (I-015). The **Morphfy JS button in Spotify** (I-008 U-07, ADR-0025) works on the owner's Spotify.
 Their button currently runs the release build in `src-tauri/target/release` until they install the released version and open it once (a running helper locks that file: rename it before a release build).
 The background gradient (I-017, ADR-0024) is owner-approved on real Spotify.
 **Open report (2026-12-12):** Spotify once showed "not responding" after that apply; reopening fixed it. Six timed restarts did not reproduce it. If it recurs, examine it while still frozen (ask them not to close it).
-The Claude app's private storage: see `docs/reference/environment.md`. The **app icon** is the owner's pick from 2026-12-12 (record, treble clef, dot patches; masters in `assets/app-icon/`, I-008 U-06, done): they said to leave it for now. Drafts are local in `icon-ideas/`. Names are in `owner-log/ideas.md` X13/X14 (no pick).
+The Claude app's private storage: see `docs/reference/environment.md`. The **app icon** is the owner's pick from 2026-12-12 (record, treble clef, dot patches; masters in `assets/app-icon/`, I-008 U-06, done): they said to leave it for now. Drafts are local in `icon-ideas/`. The app is named **Morphfy JS** ("for now"; hidden names, data folder and identifier still say theme-studio, so designs and updates carry on).
 
 **Last gates (2026-12-12):** `npm run check` green after the icon change; e2e, perf and system last ran green before it (no UI, engine or IPC change since).
 
 **Waiting on the owner (ask via AskUserQuestion when awake, never while asleep, P16):**
 1. **Install** the newest `setup.exe` from GitHub Releases (or press **Update now**), check the Start-menu shortcut, use it, say it works (I-005 U-05). Then **v1.0.0**: after `test:all` green and the coverage floors, run the Release workflow by hand with version `1.0.0`, set finished intents `done: true`. The owner said on 2026-12-12 they had not tried the installed app yet.
 2. **Licence:** GitHub has an MIT `LICENSE`; the README says "all rights reserved". Owner decides.
-3. Later: the name (I-008 U-08).
+3. Nothing on the name: **Morphfy JS**, "for now" (2026-12-12). Their installed list still shows a broken "Theme Studio 0.4.1" entry and a Desktop shortcut with no files behind them; only they remove those.
 
 **Standing rules that matter most now:** ask before installing or downloading anything, naming the newest version (P19) · never ring the owner while they sleep (P16) ·
 no engine public API, theme format or ADR changes without asking (ADR-0011) · no subagents (ADR-0013) ·
@@ -33,7 +33,6 @@ every bug gets a red → green → red → green regression test (ADR-0012) · *
 | # | Unit | What happens | Owner needed? |
 |---|---|---|---|
 | 2 | **M6** I-005 U-05 | owner installs from the Releases page, confirms the Start-menu shortcut, signs off; Claude runs the Release workflow with `1.0.0`; README status "v1.0.0 released"; intents `done: true` | yes |
-| 5 | I-008 U-08 | **App name**: owner picks from the list, changed in one place (`APP_TITLE`) | yes (pick) |
 
 Optional, only if the owner wants it: a true blackletter font for the gothic theme (download, so ask first, P19).
 
@@ -48,7 +47,7 @@ this file explains how to maintain the app (Spotify updates: the app now shows a
 1. Claude desktop app → **Code** tab → new session → folder **`C:\Users\GLOBAL\Music\spotify customizer`**, model **Sonnet** (Phase B).
 2. Paste this and send:
 ```
-You are the Phase B (Sonnet) implementer for Theme Studio. Read HANDOFF.md, CLAUDE.md, owner-log/preferences.md,
+You are the Phase B (Sonnet) implementer for Morphfy JS. Read HANDOFF.md, CLAUDE.md, owner-log/preferences.md,
 the newest owner-log entry and intents/README.md, then load the theme-studio-workflow skill and follow it.
 Work through the list in HANDOFF.md section 2 in order, one unit at a time, one commit per unit, pushing after each.
 Do not change the engine's public API, the theme file format or any ADR without asking me first (ADR-0011).

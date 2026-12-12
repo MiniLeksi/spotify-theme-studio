@@ -20,7 +20,7 @@ describe('statusLines', () => {
     expect(spotify).toEqual({
       ready: false,
       label: 'Spotify not found',
-      help: 'Install Spotify from spotify.com, then reopen Theme Studio.',
+      help: 'Install Spotify from spotify.com, then reopen Morphfy JS.',
     });
   });
 

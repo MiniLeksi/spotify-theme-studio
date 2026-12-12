@@ -52,7 +52,7 @@ every rule, so the fix always finishes.
 *Code: `src/engine/wallpaper.ts` (rule C6, the look's CSS) and `render.ts` section 7 (the layers). Reference: readability-rules.md C6.*
 
 The spike proved the mechanism (spike-findings finding 5): the photo sits on the page itself, the window frame blurs it with
-`backdrop-filter`, and Spotify's panels become see-through. Theme Studio keeps that and adds the owner's looks:
+`backdrop-filter`, and Spotify's panels become see-through. Morphfy JS keeps that and adds the owner's looks:
 
 | Layer (bottom → top) | What it is | Why there |
 |---|---|---|

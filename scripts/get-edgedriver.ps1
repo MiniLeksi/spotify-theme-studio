@@ -3,7 +3,7 @@
   Downloads the Microsoft Edge WebDriver (msedgedriver.exe) that matches the installed WebView2 runtime.
 
 .DESCRIPTION
-  tauri-driver drives Theme Studio's window through msedgedriver, and msedgedriver must have the SAME
+  tauri-driver drives Morphfy JS's window through msedgedriver, and msedgedriver must have the SAME
   version as the WebView2 runtime, or the session fails to start. WebView2 updates itself with Edge, so
   this script reads the installed version and fetches the matching driver into .tools/ (git-ignored).
   Owner approved this download on 2026-12-10 (owner-log, "Test helper downloads").
@@ -16,7 +16,7 @@ $ErrorActionPreference = 'Stop'
 
 $key = 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
 $version = (Get-ItemProperty $key -ErrorAction SilentlyContinue).pv
-if (-not $version) { throw 'WebView2 runtime not found (registry key missing). Theme Studio needs it anyway: install it from Microsoft.' }
+if (-not $version) { throw 'WebView2 runtime not found (registry key missing). Morphfy JS needs it anyway: install it from Microsoft.' }
 if ($version -notmatch '^\d+(\.\d+){3}$') { throw "Unexpected WebView2 version text: '$version'" }
 
 $repo = Split-Path -Parent $PSScriptRoot

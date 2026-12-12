@@ -1,7 +1,7 @@
 //! A Spotify shortcut with the owner's icon (I-007 U-04).
 //!
 //! Windows takes a program's icon from the program itself, and Spotify's files may never be changed (ADR-0001), so the
-//! running window's icon cannot be replaced. What Theme Studio can do is make **its own** shortcut to Spotify, on the Desktop
+//! running window's icon cannot be replaced. What Morphfy JS can do is make **its own** shortcut to Spotify, on the Desktop
 //! and in the Start menu, with a different icon. Only those two files (named [`SHORTCUT_NAME`]) and the `.ico` next to the
 //! app's data are ever created, changed or deleted; the owner's own Spotify shortcuts and `Spotify.exe` are never touched.
 //!
@@ -16,8 +16,10 @@ use crate::places::Places;
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
-/// The file name of the shortcuts Theme Studio makes; nothing else is ever deleted.
-pub const SHORTCUT_NAME: &str = "Spotify (Theme Studio).lnk";
+/// The file name of the shortcuts Morphfy JS makes; nothing else is ever deleted.
+pub const SHORTCUT_NAME: &str = "Spotify (Morphfy JS).lnk";
+/// What the shortcuts were called before the app was renamed (2026-12-12): ours too, so they are cleared away.
+const OLD_SHORTCUT_NAME: &str = "Spotify (Theme Studio).lnk";
 
 /// Makes a shortcut file: `(shortcut, target, icon)`. The app uses [`make_with_windows`]; tests pass a recorder.
 pub type MakeShortcut<'a> = &'a dyn Fn(&Path, &Path, &Path) -> Result<(), AppError>;
@@ -82,7 +84,7 @@ fn ico_file(places: &Places) -> PathBuf {
     places.app_dir().join("shortcut").join("spotify.ico")
 }
 
-/// True when Theme Studio's own Spotify shortcut icon is in place.
+/// True when Morphfy JS's own Spotify shortcut icon is in place.
 pub fn is_active(places: &Places) -> bool {
     ico_file(places).is_file()
 }
@@ -108,22 +110,28 @@ pub fn set_icon(
     write_atomic(&icon, &ico)?;
     for dir in dirs {
         std::fs::create_dir_all(dir).map_err(|e| AppError::file(dir, &e))?;
+        remove_if_there(&dir.join(OLD_SHORTCUT_NAME))?;
         make(&dir.join(SHORTCUT_NAME), &target, &icon)?;
     }
     Ok(())
 }
 
-/// Takes Theme Studio's shortcuts and icon away again: the owner's own Spotify shortcuts were never touched, so they are the
+/// Takes Morphfy JS's shortcuts and icon away again: the owner's own Spotify shortcuts were never touched, so they are the
 /// original. Nothing there is fine.
 pub fn reset_icon(places: &Places, dirs: &[PathBuf]) -> Result<(), AppError> {
-    let gone = |path: &Path| match std::fs::remove_file(path) {
+    for dir in dirs {
+        remove_if_there(&dir.join(SHORTCUT_NAME))?;
+        remove_if_there(&dir.join(OLD_SHORTCUT_NAME))?;
+    }
+    remove_if_there(&ico_file(places))
+}
+
+/// Deletes a file of ours; one that is not there is fine.
+fn remove_if_there(path: &Path) -> Result<(), AppError> {
+    match std::fs::remove_file(path) {
         Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(AppError::file(path, &e)),
         _ => Ok(()),
-    };
-    for dir in dirs {
-        gone(&dir.join(SHORTCUT_NAME))?;
     }
-    gone(&ico_file(places))
 }
 
 /// Makes a shortcut with Windows' scripting host. Paths travel in environment variables, never inside the script text.
@@ -248,7 +256,7 @@ mod tests {
         let made = made.into_inner();
         assert_eq!(made.len(), 2);
         for ((link, target, icon), folder) in made.iter().zip(&dirs) {
-            assert_eq!(link, &folder.join("Spotify (Theme Studio).lnk"));
+            assert_eq!(link, &folder.join("Spotify (Morphfy JS).lnk"));
             assert_eq!(target, &p.spotify_exe());
             assert_eq!(
                 icon,
@@ -281,6 +289,25 @@ mod tests {
         assert_eq!(std::fs::read(p.spotify_exe()).unwrap(), b"original");
         // Resetting again, with nothing there, is fine.
         reset_icon(&p, std::slice::from_ref(&desktop)).unwrap();
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn shortcuts_from_before_the_rename_are_cleared_away() {
+        let (p, dir) = places("renamed");
+        let desktop = dir.join("Desktop");
+        std::fs::create_dir_all(&desktop).unwrap();
+        let make = |link: &Path, _: &Path, _: &Path| {
+            std::fs::write(link, "ours").map_err(|e| AppError::file(link, &e))
+        };
+        let old = desktop.join(OLD_SHORTCUT_NAME);
+        std::fs::write(&old, "ours, old name").unwrap();
+        set_icon(&p, std::slice::from_ref(&desktop), &base64(&png(16)), &make).unwrap();
+        assert!(old != desktop.join(SHORTCUT_NAME) && !old.exists(), "made");
+        assert!(desktop.join(SHORTCUT_NAME).is_file());
+        std::fs::write(&old, "ours, old name").unwrap();
+        reset_icon(&p, std::slice::from_ref(&desktop)).unwrap();
+        assert!(!old.exists(), "removed");
         std::fs::remove_dir_all(dir).unwrap();
     }
 
