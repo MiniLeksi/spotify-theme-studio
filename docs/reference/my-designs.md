@@ -10,7 +10,7 @@ The app is one page (I-015): the **My designs** menu in the left column holds **
 - **Picking a design** (clicking its colours or name) puts it in the preview and in every menu, so each change from then on is made to it. My designs stays open and the card is marked **In the preview now**. The design just saved is marked the same way. Picking a template (all of it) or a new photo starts something new and removes the mark.
 - The marked card has **Save changes**: it writes what the preview shows into that design (same file, name and creation date). Picking the card again brings back the saved version.
 - Each card has **Apply** (needs Spicetify ready). On a card that is not marked it shows that design in the preview and writes it to Spotify; on the marked card it writes what the preview shows. **Edit** picks the design, opens its One colour or Photo menu and folds My designs. **Rename**, **Delete** (asks first: "Delete … for good?").
-- A photo design whose picture cannot be opened says so on its card.
+- A photo design whose picture cannot be opened says so on its card. The picture is read back from its data URI without `fetch`, because the app's security rule (the CSP in `tauri.conf.json`) refuses that; only the built app has the rule, so `tests/system/photo.spec.ts` covers it.
 - A file that cannot be read shows as **Damaged** with the reasons and only **Delete**.
 - Id rule: slug of the name + 4 random hex digits, so two designs with similar names never share a file.
 

@@ -47,6 +47,17 @@ async function decode(blob: Blob): Promise<PhotoResult> {
 }
 
 /**
+ * A `data:<type>;base64,…` text as a file in memory. Decoded here rather than with `fetch`: the installed app's security
+ * rule (the CSP in tauri.conf.json) refuses to fetch data URIs, and the browser tests run without that rule.
+ */
+function blobFrom(uri: string): Blob {
+  const match = /^data:([^;,]*);base64,(.*)$/s.exec(uri);
+  if (!match) throw new Error('not a data URI');
+  const bytes = Uint8Array.from(atob(match[2] ?? ''), (c) => c.charCodeAt(0));
+  return new Blob([bytes], { type: match[1] ?? '' });
+}
+
+/**
  * The reader the app uses.
  *
  * @example
@@ -60,7 +71,7 @@ export function canvasPhotoReader(): PhotoReader {
     },
     fromDataUri: async (uri) => {
       try {
-        return await decode(await (await fetch(uri)).blob());
+        return await decode(blobFrom(uri));
       } catch {
         return { ok: false, problem: 'unreadable' };
       }

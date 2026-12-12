@@ -71,4 +71,18 @@ describe('Photo designs in the built app', () => {
     expect(saved.source.image).toBe(`images/${images()[0] ?? ''}`);
     expect(saved.wallpaper.enabled).toBe(true);
   });
+
+  // The installed app has a security rule (the CSP in tauri.conf.json) that the browser tests do not: only here does it bite.
+  it('regression: opens a saved photo design again, picture and all', async () => {
+    await browser.refresh(); // nothing of the picture is left in the window
+    await $('h1').click(); // skip the welcome
+    await openScreen($, 'My designs');
+    const card = $('li[aria-label="Sunset"]');
+    await card.$('button[aria-label="Show \\"Sunset\\" in the preview"]').click();
+    await browser.waitUntil(
+      async () => (await card.getText()).match(/In the preview now|could not be opened/) !== null,
+    );
+    expect(await card.getText()).toContain('In the preview now');
+    await expect($('[data-testid="preview-wallpaper"]')).toBeExisting();
+  });
 });
