@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Theme Studio logo options</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 28px;
+        background: #101114;
+        color: #e8e6ee;
+        font:
+          15px/1.45 'Segoe UI',
+          sans-serif;
+        width: 1144px;
+      }
+      h1 {
+        margin: 0 0 4px;
+        font-size: 24px;
+      }
+      h2 {
+        margin: 26px 0 10px;
+        font-size: 15px;
+        letter-spacing: 0.04em;
+        color: #b9b5c8;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .card {
+        background: #191a1f;
+        border: 1px solid #2c2e37;
+        border-radius: 16px;
+        padding: 18px;
+        display: grid;
+        grid-template-columns: 200px 1fr;
+        gap: 18px;
+        align-items: center;
+      }
+      .name {
+        font-size: 19px;
+        font-weight: 700;
+      }
+      .why {
+        color: #b9b5c8;
+        margin: 4px 0 14px;
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 8px 12px;
+        border-radius: 10px;
+        margin-top: 8px;
+      }
+      .dark {
+        background: #202020;
+      }
+      .light {
+        background: #eef0f4;
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute">
+      <defs>
+        <!-- 1. Stained glass: a gothic window whose panes are an equaliser. -->
+        <clipPath id="arch">
+          <path d="M60 222V118A100 100 0 0 1 128 24A100 100 0 0 1 196 118V222Z" />
+        </clipPath>
+        <symbol id="glass" viewBox="0 0 256 256">
+          <rect width="256" height="256" rx="56" fill="#0d0a14" />
+          <rect
+            x="2"
+            y="2"
+            width="252"
+            height="252"
+            rx="54"
+            fill="none"
+            stroke="#fff"
+            stroke-opacity="0.16"
+            stroke-width="4"
+          />
+          <g clip-path="url(#arch)">
+            <rect x="60" y="20" width="136" height="202" fill="#2a2440" />
+            <rect x="60" y="138" width="34" height="84" fill="#e0243a" />
+            <rect x="94" y="78" width="34" height="144" fill="#a78bfa" />
+            <rect x="128" y="112" width="34" height="110" fill="#ff6b81" />
+            <rect x="162" y="158" width="34" height="64" fill="#7be0b2" />
+            <circle cx="128" cy="54" r="15" fill="#ffc94d" stroke="#0d0a14" stroke-width="7" />
+            <g stroke="#0d0a14" stroke-width="7" fill="none">
+              <path d="M94 24V222M128 24V222M162 24V222" />
+              <path d="M60 138H94M94 78H128M128 112H162M162 158H196" />
+            </g>
+          </g>
+          <path
+            d="M60 222V118A100 100 0 0 1 128 24A100 100 0 0 1 196 118V222Z"
+            fill="none"
+            stroke="#d9d4ea"
+            stroke-width="9"
+            stroke-linejoin="round"
+          />
+        </symbol>
+
+        <!-- 2. Black rose on a record. -->
+        <symbol id="rose" viewBox="0 0 256 256">
+          <rect width="256" height="256" rx="56" fill="#16070d" />
+          <rect
+            x="2"
+            y="2"
+            width="252"
+            height="252"
+            rx="54"
+            fill="none"
+            stroke="#fff"
+            stroke-opacity="0.16"
+            stroke-width="4"
+          />
+          <circle cx="128" cy="128" r="104" fill="#07050a" stroke="#5a2a3a" stroke-width="3" />
+          <g fill="none" stroke="#2c1c26" stroke-width="3">
+            <circle cx="128" cy="128" r="92" />
+            <circle cx="128" cy="128" r="81" />
+          </g>
+          <g fill="#8e1531" stroke="#16070d" stroke-width="4">
+            <circle cx="128" cy="96" r="38" />
+            <circle cx="160" cy="119" r="38" />
+            <circle cx="148" cy="157" r="38" />
+            <circle cx="108" cy="157" r="38" />
+            <circle cx="96" cy="119" r="38" />
+          </g>
+          <circle cx="128" cy="130" r="47" fill="#c31f42" stroke="#16070d" stroke-width="4" />
+          <g fill="none" stroke="#3f0715" stroke-width="6" stroke-linecap="round">
+            <path d="M93 122C98 162 150 176 166 139" />
+            <path
+              d="M160 112C146 88 108 92 101 120C96 146 128 160 147 144C162 130 152 108 132 108C116 108 112 126 122 134C130 140 142 134 138 124"
+            />
+          </g>
+        </symbol>
+
+        <!-- 3. Dripping play. -->
+        <linearGradient id="blood" x1="0" y1="50" x2="0" y2="230" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#ff7d91" />
+          <stop offset="1" stop-color="#d11236" />
+        </linearGradient>
+        <symbol id="drip" viewBox="0 0 256 256">
+          <rect width="256" height="256" rx="56" fill="#120b0e" />
+          <rect
+            x="2"
+            y="2"
+            width="252"
+            height="252"
+            rx="54"
+            fill="none"
+            stroke="#fff"
+            stroke-opacity="0.16"
+            stroke-width="4"
+          />
+          <g fill="url(#blood)">
+            <path
+              d="M72 52C72 40 84 34 94 40L198 104C210 112 210 126 198 133L184 140.5C181 142 180 146 180 152V176A8 8 0 0 1 164 176V160C164 154 161 153 156 155L146 160.5C140 164 138 167 138 174V220A10 10 0 0 1 118 220V188C118 180 114 178 108 180.5L100 185C96 187 94 190 94 196V205A11 11 0 0 1 72 205Z"
+            />
+            <path d="M172 194C178 205 183 210 183 217A11 11 0 0 1 161 217C161 210 166 205 172 194Z" />
+          </g>
+        </symbol>
+
+        <!-- 4. Moon and play. -->
+        <mask id="crescent">
+          <rect width="256" height="256" fill="#000" />
+          <circle cx="118" cy="132" r="90" fill="#fff" />
+          <circle cx="160" cy="102" r="76" fill="#000" />
+        </mask>
+        <linearGradient id="moonlight" x1="30" y1="40" x2="180" y2="220" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#efeaff" />
+          <stop offset="1" stop-color="#8f6cf5" />
+        </linearGradient>
+        <symbol id="moon" viewBox="0 0 256 256">
+          <rect width="256" height="256" rx="56" fill="#0b0a16" />
+          <rect
+            x="2"
+            y="2"
+            width="252"
+            height="252"
+            rx="54"
+            fill="none"
+            stroke="#fff"
+            stroke-opacity="0.16"
+            stroke-width="4"
+          />
+          <rect width="256" height="256" fill="url(#moonlight)" mask="url(#crescent)" />
+          <path
+            d="M132 92L190 126L132 160Z"
+            fill="#a78bfa"
+            stroke="#a78bfa"
+            stroke-width="12"
+            stroke-linejoin="round"
+          />
+          <g fill="#efeaff">
+            <path d="M196 40Q200 58 218 62Q200 66 196 84Q192 66 174 62Q192 58 196 40Z" />
+            <path d="M212 180Q214 190 224 192Q214 194 212 204Q210 194 200 192Q210 190 212 180Z" />
+          </g>
+        </symbol>
+
+        <!-- 5. Colour record: a vinyl whose label is a colour wheel. -->
+        <symbol id="vinyl" viewBox="0 0 256 256">
+          <rect width="256" height="256" rx="56" fill="#1b1d20" />
+          <rect
+            x="2"
+            y="2"
+            width="252"
+            height="252"
+            rx="54"
+            fill="none"
+            stroke="#fff"
+            stroke-opacity="0.16"
+            stroke-width="4"
+          />
+          <circle cx="128" cy="128" r="104" fill="#08090a" stroke="#4a4e57" stroke-width="3" />
+          <g fill="none" stroke="#26282e" stroke-width="3">
+            <circle cx="128" cy="128" r="92" />
+            <circle cx="128" cy="128" r="81" />
+          </g>
+          <g stroke-width="58" fill="none">
+            <path stroke="#ff5468" d="M128 99A29 29 0 0 1 153.1 113.5" />
+            <path stroke="#ffb02e" d="M153.1 113.5A29 29 0 0 1 153.1 142.5" />
+            <path stroke="#e8e337" d="M153.1 142.5A29 29 0 0 1 128 157" />
+            <path stroke="#3ddc84" d="M128 157A29 29 0 0 1 102.9 142.5" />
+            <path stroke="#35b6ff" d="M102.9 142.5A29 29 0 0 1 102.9 113.5" />
+            <path stroke="#a06bff" d="M102.9 113.5A29 29 0 0 1 128 99" />
+          </g>
+          <circle cx="128" cy="128" r="13" fill="#1b1d20" />
+          <path
+            d="M52 92A84 84 0 0 1 92 52"
+            fill="none"
+            stroke="#fff"
+            stroke-opacity="0.45"
+            stroke-width="7"
+            stroke-linecap="round"
+          />
+        </symbol>
+
+        <!-- 6. Three sliders. -->
+        <symbol id="sliders" viewBox="0 0 256 256">
+          <rect width="256" height="256" rx="56" fill="#202226" />
+          <rect
+            x="2"
+            y="2"
+            width="252"
+            height="252"
+            rx="54"
+            fill="none"
+            stroke="#fff"
+            stroke-opacity="0.16"
+            stroke-width="4"
+          />
+          <g stroke="#4a4e57" stroke-width="16" stroke-linecap="round">
+            <path d="M70 52V204M128 52V204M186 52V204" />
+          </g>
+          <g stroke-width="16" stroke-linecap="round">
+            <path stroke="#ff6b81" d="M70 204V160" />
+            <path stroke="#3ddc84" d="M128 204V92" />
+            <path stroke="#a78bfa" d="M186 204V130" />
+          </g>
+          <g stroke="#202226" stroke-width="7">
+            <circle cx="70" cy="156" r="30" fill="#ff6b81" />
+            <circle cx="128" cy="88" r="30" fill="#3ddc84" />
+            <circle cx="186" cy="126" r="30" fill="#a78bfa" />
+          </g>
+        </symbol>
+      </defs>
+    </svg>
+
+    <h1>Theme Studio: logo ideas</h1>
+    <div class="why">Big picture, then the real small sizes (48, 32, 16 pixels) on a dark and a light taskbar.</div>
+    <div id="cards"></div>
+
+    <script>
+      const groups = [
+        [
+          'GOTHIC',
+          [
+            ['1', 'glass', 'Stained glass', 'A cathedral window whose panes are a sound equaliser.'],
+            ['2', 'rose', 'Black rose record', 'A rose blooming on a vinyl record.'],
+          ],
+        ],
+        [
+          'PLAYFUL',
+          [
+            ['3', 'drip', 'Dripping play', 'A play button that drips, like your welcome screen.'],
+            ['4', 'moon', 'Moon and play', 'A crescent moon holding a play button.'],
+          ],
+        ],
+        [
+          'STUDIO',
+          [
+            ['5', 'vinyl', 'Colour record', 'A record with a colour wheel: music plus colours.'],
+            ['6', 'sliders', 'Three sliders', 'A mixing desk: you tune the look.'],
+          ],
+        ],
+      ];
+      const icon = (id, size) => `<svg width="${size}" height="${size}"><use href="#${id}" /></svg>`;
+      const strip = (id, kind) => `<div class="bar ${kind}">${icon(id, 48)}${icon(id, 32)}${icon(id, 16)}</div>`;
+      document.getElementById('cards').innerHTML = groups
+        .map(
+          ([title, cards]) =>
+            `<h2>${title}</h2><div class="row">${cards
+              .map(
+                ([n, id, name, why]) =>
+                  `<div class="card">${icon(id, 200)}<div><div class="name">${n}. ${name}</div><div class="why">${why}</div>${strip(id, 'dark')}${strip(id, 'light')}</div></div>`,
+              )
+              .join('')}</div>`,
+        )
+        .join('');
+    </script>
+  </body>
+</html>
