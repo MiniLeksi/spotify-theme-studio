@@ -20,7 +20,7 @@ The Claude app's private storage: see `docs/reference/environment.md`. The **app
 **Waiting on the owner (ask via AskUserQuestion when awake, never while asleep, P16):**
 1. **Test results** for the installed app (I-005 U-05): Start-menu shortcut, everyday use, photo design and icons on real Spotify. Then **v1.0.0**: after `test:all` green and the coverage floors, run the Release workflow by hand with version `1.0.0`, set finished intents `done: true`.
 2. **Licence:** GitHub has an MIT `LICENSE`; the README says "all rights reserved". Owner decides.
-3. Nothing on the name: **Morphfy JS Atelier**, "for now" (2026-12-12). An old **0.4.1** copy is still installed inside the Claude app's private storage (see `docs/reference/environment.md`), and their Desktop "Theme Studio" shortcut opens it. Ask before deleting that shortcut; do not uninstall for them.
+3. Nothing on the name: **Morphfy JS Atelier**, "for now" (2026-12-12). An old **0.4.1** copy is still installed inside the Claude app's private storage (see `docs/reference/environment.md`); its Desktop shortcut went to the Recycle Bin at their request. Do not uninstall it for them.
 
 **Standing rules that matter most now:** ask before installing or downloading anything, naming the newest version (P19) · never ring the owner while they sleep (P16) ·
 no engine public API, theme format or ADR changes without asking (ADR-0011) · no subagents (ADR-0013) ·
