@@ -1558,6 +1558,35 @@ button {
   overflow: hidden;
 }
 
+/* A template with a gradient: the sidebar is see-through, like in Spotify. */
+.mini-gradient .mini-side {
+  opacity: 0.35;
+}
+
+/* The gradient menu's colour pickers, side by side. */
+.gradient-colours {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.gradient-colour {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  font-size: var(--step-small, 0.8rem);
+}
+
+.gradient-colour input[type='color'] {
+  width: 3rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 1px solid var(--desk-line);
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+}
+
 .mini-side {
   border-radius: 5px;
   background: var(--spice-sidebar);

@@ -1,6 +1,7 @@
 // The app's own look (I-008 U-02): which app theme, how big the text, which font. These change Theme Studio's window,
 // never the owner's Spotify design. Remembered in the window's own storage (`localStorage`), so no PC access is needed.
 
+import { gradientCss } from '../engine/gradient';
 import { clampPanelWidth, DEFAULT_PANEL_WIDTH, panelGrow } from './zoom';
 
 /** The colours one app theme sets. Names follow the CSS variables in app.css (`--desk-900` …). */
@@ -24,7 +25,12 @@ export interface AppTheme {
   blurb: string;
   gothic: boolean;
   colours: AppThemeColours;
+  /** A fade behind the window, 2–4 colours from top left to bottom right. Absent keeps the plain look. */
+  gradient?: readonly string[];
 }
+
+/** How much of a card covers the fade behind it (the rest shows through). */
+export const CARD_COVER = 0.72;
 
 /** The first theme is the default, "Mixing desk": its values are exactly the ones in app.css. */
 export const APP_THEMES: readonly [AppTheme, ...AppTheme[]] = [
@@ -113,6 +119,114 @@ export const APP_THEMES: readonly [AppTheme, ...AppTheme[]] = [
       glow: '#7be0b2',
     },
   },
+  {
+    id: 'tokyo-night',
+    name: 'Tokyo Night',
+    blurb: 'Deep violet fading into neon pink.',
+    gothic: false,
+    colours: {
+      desk900: '#0d0a2a',
+      desk850: '#110d33',
+      desk800: '#17123f',
+      desk700: '#2a1e5c',
+      deskLine: '#45307a',
+      deskWell: '#0b0822',
+      text: '#f5e9ff',
+      muted: '#cdb4e6',
+      glow: '#ff7ee3',
+    },
+    gradient: ['#130f40', '#3d1d6b', '#681664'],
+  },
+  {
+    id: 'circuito',
+    name: 'Circuito',
+    blurb: 'Ocean blue fading into teal.',
+    gothic: false,
+    colours: {
+      desk900: '#03131f',
+      desk850: '#041a2a',
+      desk800: '#052236',
+      desk700: '#0a3a50',
+      deskLine: '#135668',
+      deskWell: '#020d16',
+      text: '#e4fff8',
+      muted: '#a3d8d2',
+      glow: '#22d3c5',
+    },
+    gradient: ['#042a4a', '#074a58', '#084d52'],
+  },
+  {
+    id: 'sunset',
+    name: 'Sunset',
+    blurb: 'Night plum fading into dusk rose.',
+    gothic: false,
+    colours: {
+      desk900: '#14122a',
+      desk850: '#1d1a39',
+      desk800: '#2a1a42',
+      desk700: '#451952',
+      deskLine: '#662549',
+      deskWell: '#0f0d20',
+      text: '#fbeae6',
+      muted: '#e0bcb9',
+      glow: '#f39f5a',
+    },
+    gradient: ['#1d1a39', '#451952', '#662549'],
+  },
+  {
+    id: 'blue-hour',
+    name: 'Blue Hour',
+    blurb: 'Navy sky turning rose.',
+    gothic: false,
+    colours: {
+      desk900: '#0a1522',
+      desk850: '#0f1d2f',
+      desk800: '#15283c',
+      desk700: '#26425a',
+      deskLine: '#3b5c7a',
+      deskWell: '#07101b',
+      text: '#f0e6ee',
+      muted: '#bccbe0',
+      glow: '#c38eb4',
+    },
+    gradient: ['#0f1d2f', '#243e55', '#47354e'],
+  },
+  {
+    id: 'deep-navy',
+    name: 'Deep Navy',
+    blurb: 'Deep navy with a pearl aqua light.',
+    gothic: false,
+    colours: {
+      desk900: '#0a0b36',
+      desk850: '#0c0d45',
+      desk800: '#141760',
+      desk700: '#28327a',
+      deskLine: '#3e5ba3',
+      deskWell: '#07082a',
+      text: '#eef3ff',
+      muted: '#c3d3f2',
+      glow: '#75cbd1',
+    },
+    gradient: ['#0c0d45', '#243a80', '#1e455a'],
+  },
+  {
+    id: 'jellyfish',
+    name: 'Jellyfish',
+    blurb: 'Dark water with a cerise glow.',
+    gothic: false,
+    colours: {
+      desk900: '#0c001c',
+      desk850: '#13002a',
+      desk800: '#1d0436',
+      desk700: '#3a1e67',
+      deskLine: '#55308a',
+      deskWell: '#080013',
+      text: '#fbe9f4',
+      muted: '#d6b4dc',
+      glow: '#e65a98',
+    },
+    gradient: ['#13002a', '#3a1e67', '#741052'],
+  },
 ];
 
 /** Text sizes as a factor of the normal size. */
@@ -159,7 +273,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
 
 /** The CSS variables a choice sets on the window's root element. */
 export function settingsVariables(settings: AppSettings): Record<string, string> {
-  const c = (APP_THEMES.find((t) => t.id === settings.theme) ?? APP_THEMES[0]).colours;
+  const theme = APP_THEMES.find((t) => t.id === settings.theme) ?? APP_THEMES[0];
+  const c = theme.colours;
   const font = APP_FONTS.find((f) => f.id === settings.font) ?? APP_FONTS[0];
   return {
     '--desk-900': c.desk900,
@@ -171,6 +286,13 @@ export function settingsVariables(settings: AppSettings): Record<string, string>
     '--desk-text': c.text,
     '--desk-muted': c.muted,
     '--glow': c.glow,
+    // Always set, so switching back from a theme with a fade removes it.
+    '--desk-gradient': theme.gradient
+      ? gradientCss(theme.gradient, 160)
+      : 'linear-gradient(160deg, var(--desk-700), var(--desk-850) 55%, var(--desk-900))',
+    '--card': theme.gradient
+      ? `color-mix(in srgb, var(--desk-well) ${String(CARD_COVER * 100)}%, transparent)`
+      : 'var(--desk-well)',
     '--text-scale': String(TEXT_SIZES[settings.textSize]),
     '--app-text-scale': String(TEXT_SIZES[settings.textSize]),
     '--panel-width': `${String(clampPanelWidth(settings.panelWidth))}px`,

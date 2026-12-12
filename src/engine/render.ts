@@ -7,7 +7,8 @@ import { renderFontFaces } from './fonts';
 import { renderIcons, type IconId } from './icons';
 import { renderPartStyles } from './partStyles';
 import { ROLES } from './roles';
-import type { Theme } from './theme';
+import type { Theme, Wallpaper } from './theme';
+import { gradientCss, readableDim, type Gradient } from './gradient';
 import { GRAIN_MAX_ALPHA, PANEL_ALPHA, photoFilterCss, VIGNETTE_ALPHA } from './wallpaper';
 import { renderMenuCss } from './menus';
 import { renderButtonCss } from './buttons';
@@ -43,7 +44,7 @@ export interface SpicetifyFiles {
 export function renderSpicetifyTheme(theme: Theme, assets: RenderAssets = {}): SpicetifyFiles {
   const userCss =
     renderUserCss(theme) +
-    renderWallpaper(theme, assets) +
+    renderBackdrop(theme, assets) +
     (theme.menus ? renderMenuCss(theme.colours, theme.menus) : '') +
     (theme.buttons ? renderButtonCss(theme.colours, theme.buttons) : '') +
     renderPartStyles(theme) +
@@ -288,9 +289,29 @@ function renderNowPlayingPanel(): string {
 `;
 }
 
-function renderWallpaper(theme: Theme, assets: RenderAssets): string {
-  const w = theme.wallpaper;
-  if (!w?.enabled) return '';
+/** What shows behind Spotify's see-through panels: the photo wallpaper, else the background gradient, else nothing. */
+function renderBackdrop(theme: Theme, assets: RenderAssets): string {
+  if (theme.wallpaper?.enabled) return renderWallpaper(theme.wallpaper, assets);
+  return theme.gradient ? renderGradient(theme, theme.gradient) : '';
+}
+
+function renderGradient(theme: Theme, g: Gradient): string {
+  const dim = readableDim(theme.colours, g);
+  return `
+/* 7. Background gradient (ADR-0024). The gradient sits on <body>; the window frame covers it with the frame colour at
+      ${String(Math.round(dim * 100))} % (never less than text needs, rule C6); panels are see-through on top. */
+body {
+  background-color: #000;
+  background-image: ${gradientCss(g.colours, g.angle)};
+  background-attachment: fixed;
+}
+.Root__top-container {
+  background-color: rgba(var(--spice-rgb-sidebar), ${String(dim)}) !important;
+}
+${renderSeeThrough()}`;
+}
+
+function renderWallpaper(w: Wallpaper, assets: RenderAssets): string {
   if (assets.wallpaper === undefined) throw new RangeError('The wallpaper is on but its picture was not provided.');
   if (!IMAGE_DATA_URI.test(assets.wallpaper)) {
     throw new RangeError('The wallpaper picture must be a base64 JPEG, PNG or WebP data URI.');
@@ -327,7 +348,12 @@ body {
   -webkit-backdrop-filter: ${filter};
   backdrop-filter: ${filter};
 }
-.Root__nav-bar {
+${renderSeeThrough()}`;
+}
+
+/** The panels, headers and pages made see-through, so what is on <body> shows: the same for a photo and a gradient. */
+function renderSeeThrough(): string {
+  return `.Root__nav-bar {
   background-color: transparent !important;
 }
 .encore-dark-theme .encore-app-frame-set,

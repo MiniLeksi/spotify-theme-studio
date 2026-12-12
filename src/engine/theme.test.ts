@@ -462,3 +462,25 @@ describe('buttons (glass buttons, ADR-0022): one optional field, format stays v1
     expect(!parsed.ok && parsed.error.join(' ')).toContain(where);
   });
 });
+
+describe('gradient (background gradient, ADR-0024): one optional field, format stays v1', () => {
+  const withGradient = (gradient: unknown): unknown => ({ ...minimal(), gradient });
+
+  it('round-trips a gradient and stores its colours in lowercase', () => {
+    const parsed = parseTheme(withGradient({ colours: ['#130F40', '#c724b1'], angle: 160, dim: 0.35 }));
+    expect(parsed.ok && parsed.value.gradient).toEqual({ colours: ['#130f40', '#c724b1'], angle: 160, dim: 0.35 });
+  });
+
+  it.each([
+    [{ colours: ['#000000'], angle: 0, dim: 0 }, 'gradient.colours'],
+    [{ colours: ['#000000', '#111111', '#222222', '#333333', '#444444'], angle: 0, dim: 0 }, 'gradient.colours'],
+    [{ colours: ['#000000', 'red'], angle: 0, dim: 0 }, 'gradient.colours[1]'],
+    [{ colours: ['#000000', '#ffffff'], angle: 361, dim: 0 }, 'gradient.angle'],
+    [{ colours: ['#000000', '#ffffff'], angle: 0, dim: 1 }, 'gradient.dim'],
+    ['rainbow', 'gradient'],
+  ])('refuses %j and names the field', (gradient, path) => {
+    const parsed = parseTheme(withGradient(gradient));
+    expect(parsed.ok).toBe(false);
+    expect(!parsed.ok && parsed.error.join(' ')).toContain(path);
+  });
+});

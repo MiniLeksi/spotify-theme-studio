@@ -11,6 +11,7 @@ import { ROLES, type Colours } from '../engine/roles';
 import { labelOn } from '../engine/contrast';
 import type { FontRef, Theme, WallpaperFilter } from '../engine/theme';
 import { GRAIN_MAX_ALPHA, photoFilterCss, VIGNETTE_ALPHA } from '../engine/wallpaper';
+import { gradientCss, readableDim, type Gradient } from '../engine/gradient';
 import type { PreviewIcons } from './iconPacks';
 import type { ButtonGroup, ButtonLook } from '../engine/buttons';
 import type { MenuLook } from '../engine/menus';
@@ -71,6 +72,8 @@ export interface PreviewParts {
   menus?: MenuLook;
   /** Which groups of buttons are glass (I-016). */
   buttons?: ButtonLook;
+  /** The background gradient (ADR-0024); a photo wallpaper, when given, shows instead. */
+  gradient?: Gradient;
 }
 
 /**
@@ -90,6 +93,7 @@ export function SpotifyPreview({
   icons = {},
   menus,
   buttons,
+  gradient,
   label = TEXT.previewLabel,
   testId = 'preview',
 }: { colours: Colours; label?: string; testId?: string } & PreviewParts) {
@@ -135,7 +139,9 @@ export function SpotifyPreview({
   const root = part('everything');
   return (
     <div
-      className={(onSelect ? 'spotify spotify-pickable' : 'spotify') + (wallpaper ? ' spotify-wallpaper' : '')}
+      className={
+        (onSelect ? 'spotify spotify-pickable' : 'spotify') + (wallpaper || gradient ? ' spotify-wallpaper' : '')
+      }
       {...root}
       style={{ ...spiceVariables(colours), ...root.style }}
       role="img"
@@ -169,6 +175,24 @@ export function SpotifyPreview({
               ...(wallpaper.grain > 0
                 ? { backgroundImage: grainUrl(Math.round(wallpaper.grain * GRAIN_MAX_ALPHA * 1000) / 1000) }
                 : {}),
+            }}
+          />
+        </>
+      )}
+      {!wallpaper && gradient && (
+        <>
+          <span
+            className="sp-wall"
+            aria-hidden="true"
+            data-testid="preview-wallpaper"
+            style={{ backgroundImage: gradientCss(gradient.colours, gradient.angle) }}
+          />
+          <span
+            className="sp-wall-dim"
+            aria-hidden="true"
+            data-testid="preview-dim"
+            style={{
+              background: `color-mix(in srgb, var(--spice-sidebar) ${String(Math.round(readableDim(colours, gradient) * 100))}%, transparent)`,
             }}
           />
         </>

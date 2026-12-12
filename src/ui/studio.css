@@ -23,7 +23,7 @@
   background:
     radial-gradient(900px 520px at 12% -8%, color-mix(in oklab, var(--accent) 9%, transparent), transparent 65%),
     radial-gradient(800px 480px at 100% 105%, color-mix(in oklab, var(--accent) 6%, transparent), transparent 65%),
-    linear-gradient(160deg, var(--desk-700), var(--desk-850) 55%, var(--desk-900));
+    var(--desk-gradient, linear-gradient(160deg, var(--desk-700), var(--desk-850) 55%, var(--desk-900)));
 }
 
 .strip {

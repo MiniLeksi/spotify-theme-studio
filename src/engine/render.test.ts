@@ -558,3 +558,40 @@ describe('glass buttons in user.css (I-016, ADR-0022)', () => {
     expect(all.indexOf('7c. Glass buttons')).toBeGreaterThan(all.indexOf('control-button-playpause'));
   });
 });
+
+describe('a background gradient (ADR-0024)', () => {
+  const gradient = { colours: ['#130f40', '#5b2a86', '#c724b1'], angle: 160, dim: 0.35 };
+  const css = (change: Partial<Theme> = {}) => renderSpicetifyTheme(spotifyGreen(change)).userCss;
+
+  it('paints the colours behind Spotify and makes the panels see-through', () => {
+    const rules = renderTheme(spotifyGreen({ gradient }));
+    expect(rules.block('body')).toContain('linear-gradient(160deg, #130f40, #5b2a86, #c724b1)');
+    expect(rules.block('.Root__top-container')).toMatch(/background-color: rgba\(var\(--spice-rgb-sidebar\), 0\.\d+\)/);
+    expect(rules.block('.Root__top-container')).not.toContain('backdrop-filter');
+    // The same see-through panels as on a photo.
+    const section = css({ gradient }).split('Background gradient (ADR-0024)')[1];
+    expect(section).toContain('rgba(var(--spice-rgb-player)');
+    expect(section).toContain('.Root__right-sidebar');
+  });
+
+  it('covers a bright gradient more than asked, so text stays readable', () => {
+    const bright = { colours: ['#ffffff', '#ff7ee3'], angle: 0, dim: 0 };
+    const dim = /--spice-rgb-sidebar\), ([0-9.]+)\)/.exec(css({ gradient: bright }))?.[1];
+    expect(Number(dim)).toBeGreaterThan(0.3);
+  });
+
+  it('adds nothing when the design has none, and gives way to a photo wallpaper', () => {
+    expect(css()).not.toContain('Background gradient');
+    const wallpaper = {
+      enabled: true,
+      image: 'images/a.jpg',
+      filter: 'original',
+      blur: 16,
+      dim: 0.55,
+      grain: 0,
+    } as const;
+    const assets = { wallpaper: 'data:image/jpeg;base64,AAAA' };
+    const both = renderSpicetifyTheme(spotifyGreen({ gradient, wallpaper }), assets).userCss;
+    expect(both).toBe(renderSpicetifyTheme(spotifyGreen({ wallpaper }), assets).userCss);
+  });
+});

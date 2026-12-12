@@ -29,3 +29,5 @@ The Settings page shows one **panel** (a rounded card with a title) per setting,
 
 ## Tests
 `appSettings.test.ts` (themes, variables, saving), `App.settings.test.tsx` (the screen), `tests/e2e/responsive.spec.ts` (Settings and large text fit from 320 to 1440 px; choice survives a reload).
+
+Six app themes (Tokyo Night, Circuito, Sunset, Blue Hour, Deep Navy, Jellyfish) come from the owner's palettes and have a fade behind the window; their cards cover 72 % of it (`CARD_COVER`).

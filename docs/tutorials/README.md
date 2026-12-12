@@ -11,5 +11,6 @@ feature exists, so every step is real. Each one is assigned to a unit in an inte
 | `change-icons.md`: pick an icon pack, give one icon your own picture, make a Spotify shortcut | I-007 U-05 (Phase B) | written (M5), real-Spotify check waits for the owner |
 | `glass-menus.md`: frosted or tinted pop-up menus | I-013 U-02 (Phase B) | written; real-Spotify check waits for the owner |
 | `glass-buttons.md`: glass or solid buttons | I-016 U-01 (Phase B) | written; real-Spotify check waits for the owner |
+| `themes-and-gradients.md`: palette templates and your own gradient | I-017 (Phase B) | written; real-Spotify check waits for the owner |
 
 Rules: one path through, no options. Screenshots in `docs/tutorials/img/`. Every step says what you should see.

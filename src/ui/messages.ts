@@ -255,6 +255,23 @@ export const MENUS_TEXT = {
   raised: 'A little less see-through than you asked, so the text stays easy to read.',
 } as const;
 
+export const GRADIENT_TEXT = {
+  title: 'Gradient',
+  intro: 'Let colours fade into each other behind Spotify. The panels turn see-through so you can see them.',
+  switchLabel: 'Background gradient',
+  off: 'Off',
+  on: 'On',
+  colour: (n: number) => `Colour ${String(n)}`,
+  add: 'Add a colour',
+  remove: 'Remove a colour',
+  angle: 'Direction',
+  dim: 'Soften',
+  softened: 'Softened a little more than you asked, so the text stays easy to read.',
+  photoShowing:
+    'Your photo is on the background right now, so the gradient is hidden. Switch the photo background off to see it.',
+  summary: (colours: number) => `${String(colours)} colours`,
+} as const;
+
 export const ICONS_TEXT = {
   nav: 'Icons',
   title: 'Icons',
@@ -378,6 +395,7 @@ export const STUDIO_TEXT = {
     icons: { title: 'Icons', blurb: 'Swap Spotify’s icons for a whole set, or one at a time.' },
     menus: { title: 'Menus', blurb: 'Make pop-up menus frosted or tinted glass.' },
     buttons: { title: 'Buttons', blurb: 'Glass or solid: home, search, library and player buttons.' },
+    gradient: { title: 'Gradient', blurb: 'Colours that fade into each other behind Spotify.' },
     designs: { title: 'My designs', blurb: 'Your saved designs: switch with one click.' },
   },
   soon: 'Coming soon',

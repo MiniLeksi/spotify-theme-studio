@@ -9,7 +9,7 @@ import { TEMPLATES, templateById } from './templates';
 const URI = 'data:font/woff2;base64,d09GMgABAAAAAA';
 
 describe('TEMPLATES', () => {
-  it('has the eight designs from the plan, with unique ids', () => {
+  it('has the eight designs from the plan and the owner’s six palettes, with unique ids', () => {
     expect(TEMPLATES.map((t) => t.name)).toEqual([
       'Midnight',
       'Ember',
@@ -19,8 +19,14 @@ describe('TEMPLATES', () => {
       'Lilac',
       'Graphite',
       'Paper light',
+      'Tokyo Night',
+      'Circuito',
+      'Sunset',
+      'Blue Hour',
+      'Frost',
+      'Jellyfish',
     ]);
-    expect(new Set(TEMPLATES.map((t) => t.id)).size).toBe(8);
+    expect(new Set(TEMPLATES.map((t) => t.id)).size).toBe(14);
   });
 
   for (const template of TEMPLATES) {
@@ -86,7 +92,23 @@ describe('TEMPLATES', () => {
     expect(templateById('constructor')).toBeUndefined();
   });
 
-  it('there is one light template and the rest are dark', () => {
-    expect(TEMPLATES.filter((t) => t.mode === 'light').map((t) => t.name)).toEqual(['Paper light']);
+  it('the six palette templates come with a gradient made of colours from their picture', () => {
+    // The colour codes printed on the owner's reference pictures (2026-12-12).
+    const palettes: Record<string, string[]> = {
+      'Tokyo Night': ['#130f40', '#5b2a86', '#c724b1', '#ff7ee3'],
+      Circuito: ['#042a4a', '#0e7c86', '#22d3c5', '#9bfce0'],
+      Sunset: ['#1d1a39', '#451952', '#662549', '#ae445a', '#f39f5a', '#e8bcb9'],
+      'Blue Hour': ['#0f1d2f', '#26425a', '#86a8cf', '#e1cbd7', '#c38eb4'],
+      Frost: ['#dae8fb', '#f2d2ff', '#75cbd1', '#3e5ba3', '#0c0d45'],
+      Jellyfish: ['#13002a', '#2a0245', '#3a1e67', '#38518e', '#e65a98', '#5491b3', '#d3197e'],
+    };
+    expect(TEMPLATES.filter((t) => t.gradient).map((t) => t.name)).toEqual(Object.keys(palettes));
+    for (const template of TEMPLATES.filter((t) => t.gradient)) {
+      for (const colour of template.gradient?.colours ?? []) expect(palettes[template.name]).toContain(colour);
+    }
+  });
+
+  it('there are two light templates and the rest are dark', () => {
+    expect(TEMPLATES.filter((t) => t.mode === 'light').map((t) => t.name)).toEqual(['Paper light', 'Frost']);
   });
 });

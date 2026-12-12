@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { contrastRatio } from '../engine/contrast';
+import { gradientSamples } from '../engine/gradient';
+import { mixColours } from '../engine/wallpaper';
 import {
   APP_FONTS,
   APP_THEMES,
+  CARD_COVER,
   DEFAULT_SETTINGS,
   loadSettings,
   saveSettings,
@@ -42,6 +45,45 @@ describe('app themes', () => {
       }
     });
   }
+});
+
+describe('app themes with a gradient (from the owner’s palettes, 2026-12-12)', () => {
+  const faded = APP_THEMES.filter((t) => t.gradient);
+
+  it('are the six palettes', () => {
+    expect(faded.map((t) => t.name)).toEqual([
+      'Tokyo Night',
+      'Circuito',
+      'Sunset',
+      'Blue Hour',
+      'Deep Navy',
+      'Jellyfish',
+    ]);
+  });
+
+  for (const theme of faded) {
+    it(`${theme.name}: text stays readable over every part of its fade, on the window and on the see-through cards`, () => {
+      const c = theme.colours;
+      for (const stop of gradientSamples(theme.gradient ?? [])) {
+        // The window's soft corner glow adds up to 9 % of the text colour; a card covers the fade at CARD_COVER.
+        for (const ground of [mixColours(stop, c.text, 0.09), mixColours(stop, c.deskWell, CARD_COVER)]) {
+          expect(contrastRatio(c.text, ground), `text on ${ground}`).toBeGreaterThanOrEqual(7);
+          expect(contrastRatio(c.muted, ground), `muted on ${ground}`).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    });
+  }
+
+  it('paints the fade behind the window and lets the cards show it; other themes stay as they were', () => {
+    const tokyo = settingsVariables({ ...DEFAULT_SETTINGS, theme: 'tokyo-night' });
+    expect(tokyo['--desk-gradient']).toContain('linear-gradient(160deg, #130f40');
+    expect(tokyo['--card']).toBe(`color-mix(in srgb, var(--desk-well) ${String(CARD_COVER * 100)}%, transparent)`);
+    const plain = settingsVariables(DEFAULT_SETTINGS);
+    expect(plain['--desk-gradient']).toBe(
+      'linear-gradient(160deg, var(--desk-700), var(--desk-850) 55%, var(--desk-900))',
+    );
+    expect(plain['--card']).toBe('var(--desk-well)');
+  });
 });
 
 describe('settings variables', () => {

@@ -11,6 +11,7 @@ export type GlyphName =
   | 'icons'
   | 'menus'
   | 'buttons'
+  | 'gradient'
   | 'designs'
   | 'chevron'
   | 'compare';
@@ -29,6 +30,7 @@ const PATHS: Record<GlyphName, string[]> = {
   icons: ['M12 3.8 15 9.5H9Z', 'M5 13.5h6v6H5Z', 'M16.5 19.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z'],
   menus: ['M5 5h14v4H5Z', 'M5 11h14v4H5Z', 'M5 17h9v2.5H5Z'],
   buttons: ['M8 8h8a4 4 0 0 1 0 8H8a4 4 0 0 1 0-8Z', 'M8.5 12h7'],
+  gradient: ['M4 5h16v14H4Z', 'M4 19 20 5', 'M4 13 12 5', 'M12 19l8-8'],
   designs: ['M6.5 3.8h11v16.4L12 16.6l-5.5 3.6Z'],
   chevron: ['M6 9.5l6 6 6-6'],
   compare: ['M4 5h7v14H4Z', 'M13 5h7v14h-7Z'],

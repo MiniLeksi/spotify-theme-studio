@@ -1,7 +1,9 @@
 // Turning the One-colour controls into a design (I-002 U-06). Pure: the screen calls it on every colour change.
 
+import { TEMPLATES } from '../engine/templates';
 import type { Mode } from '../engine/contrast';
 import type { ButtonLook } from '../engine/buttons';
+import type { Gradient } from '../engine/gradient';
 import type { MenuLook } from '../engine/menus';
 import { enforcePartReadability } from '../engine/partStyles';
 import { schemeFromSeed } from '../engine/scheme';
@@ -93,4 +95,29 @@ export function withButtons(design: Theme, buttons: ButtonLook | undefined): The
   const copy: Theme = { ...design };
   delete copy.buttons;
   return buttons && buttons.glass.length > 0 ? { ...copy, buttons } : copy;
+}
+
+/**
+ * The design with this background gradient, replacing whatever it carried. Undefined means a plain background: the design
+ * then has no `gradient` at all, so it renders exactly as before gradients (ADR-0024).
+ *
+ * @example
+ * withGradient(design, { colours: ['#130f40', '#c724b1'], angle: 160, dim: 0.35 }).gradient?.angle; // 160
+ */
+export function withGradient(design: Theme, gradient: Gradient | undefined): Theme {
+  const copy: Theme = { ...design };
+  delete copy.gradient;
+  return gradient ? { ...copy, gradient } : copy;
+}
+
+/**
+ * What is left of the gradient when the design gets new colours (a new seed colour or photo): a gradient that is still
+ * exactly a template's goes with that template's colours; one the owner made or changed stays.
+ *
+ * @example
+ * withoutTemplateGradient(TEMPLATES[8]?.gradient); // undefined
+ */
+export function withoutTemplateGradient(gradient: Gradient | undefined): Gradient | undefined {
+  const asIs = JSON.stringify(gradient);
+  return TEMPLATES.some((t) => t.gradient && JSON.stringify(t.gradient) === asIs) ? undefined : gradient;
 }

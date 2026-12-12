@@ -11,6 +11,7 @@ const VIEWS = [
   'icons',
   'menus',
   'buttons',
+  'gradient',
   'designs',
   'settings',
   'templates',

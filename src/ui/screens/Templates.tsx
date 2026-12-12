@@ -3,6 +3,7 @@
 
 import type { Theme } from '../../engine/theme';
 import type { TemplateLayer } from '../../engine/mix';
+import { gradientCss } from '../../engine/gradient';
 import { TEMPLATES_TEXT as T } from '../messages';
 import { spiceVariables } from '../SpotifyPreview';
 
@@ -10,7 +11,16 @@ import { spiceVariables } from '../SpotifyPreview';
 function Mini({ template }: { template: Theme }) {
   const heading = template.fonts.find((f) => f.id === template.parts['big-headings']?.font);
   return (
-    <div className="mini" style={spiceVariables(template.colours)} aria-hidden="true">
+    <div
+      className={template.gradient ? 'mini mini-gradient' : 'mini'}
+      style={{
+        ...spiceVariables(template.colours),
+        ...(template.gradient
+          ? { backgroundImage: gradientCss(template.gradient.colours, template.gradient.angle) }
+          : {}),
+      }}
+      aria-hidden="true"
+    >
       <span className="mini-side" />
       <span className="mini-main">
         <span className="mini-heading" style={heading ? { fontFamily: `"${heading.family}", serif` } : undefined}>

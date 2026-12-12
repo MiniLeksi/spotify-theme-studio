@@ -15,6 +15,8 @@ import {
   oneColourDesign,
   START_CHOICE,
   withButtons,
+  withGradient,
+  withoutTemplateGradient,
   withMenus,
   withParts,
   type OneColourChoice,
@@ -27,6 +29,7 @@ import {
   COMPARE_TEXT,
   HOME_TEXT,
   BUTTONS_TEXT,
+  GRADIENT_TEXT,
   MENUS_TEXT,
   OWNER_NAME,
   PHOTO_TEXT,
@@ -82,6 +85,8 @@ import { EnvironmentGuide } from './screens/EnvironmentGuide';
 import { Icons } from './screens/Icons';
 import { Buttons } from './screens/Buttons';
 import { Menus } from './screens/Menus';
+import { GradientControls } from './screens/Gradient';
+import type { Gradient } from '../engine/gradient';
 import type { ButtonLook } from '../engine/buttons';
 import type { MenuLook } from '../engine/menus';
 import type { IconPainter } from './iconPainter';
@@ -115,7 +120,7 @@ const UPDATE_CHECK_MS = 6 * 60 * 60 * 1000;
 /** The menus in the left column, top to bottom, in the groups the owner sees. */
 const MENU_GROUPS = [
   { id: 'start', sections: ['colour', 'photo', 'templates'] },
-  { id: 'tune', sections: ['parts', 'icons', 'menus', 'buttons'] },
+  { id: 'tune', sections: ['parts', 'icons', 'menus', 'buttons', 'gradient'] },
   { id: 'keep', sections: ['designs'] },
 ] as const;
 export type Section = (typeof MENU_GROUPS)[number]['sections'][number];
@@ -127,6 +132,7 @@ const SECTION_GLYPH = {
   icons: 'icons',
   menus: 'menus',
   buttons: 'buttons',
+  gradient: 'gradient',
   designs: 'designs',
 } as const;
 
@@ -190,6 +196,8 @@ export function App({
   const [menus, setMenus] = useState<MenuLook | undefined>();
   // Glass buttons (I-016): applied as chosen, like the menus. Undefined is all solid.
   const [buttons, setButtons] = useState<ButtonLook | undefined>();
+  // The background gradient (ADR-0024): applied as chosen, like the menus. Undefined is a plain background.
+  const [gradient, setGradient] = useState<Gradient | undefined>();
   const [fontFiles, setFontFiles] = useState<Record<string, string>>({});
   const [selected, setSelected] = useState<PartId>('song-titles');
   const [copy, setCopy] = useState<'idle' | 'copied' | 'failed'>('idle');
@@ -212,14 +220,14 @@ export function App({
     [choice, baseOverride, photoBuilt],
   );
   const design = useMemo(
-    () => withButtons(withMenus({ ...withParts(base, parts, fonts), icons }, menus), buttons),
-    [base, parts, fonts, icons, menus, buttons],
+    () => withGradient(withButtons(withMenus({ ...withParts(base, parts, fonts), icons }, menus), buttons), gradient),
+    [base, parts, fonts, icons, menus, buttons, gradient],
   );
   // Notes about the selected part only (the engine's wording starts with the part's name).
   // The icons are not part of the "change in progress" (they are applied as chosen), so the kept design wears them too.
   const current = useMemo(
-    () => withButtons(withMenus({ ...withParts(base, kept, fonts), icons }, menus), buttons),
-    [base, kept, fonts, icons, menus, buttons],
+    () => withGradient(withButtons(withMenus({ ...withParts(base, kept, fonts), icons }, menus), buttons), gradient),
+    [base, kept, fonts, icons, menus, buttons, gradient],
   );
   const original = useMemo(() => oneColourDesign(START_CHOICE, new Date(0).toISOString()), []);
   const pending = JSON.stringify(parts) !== JSON.stringify(kept);
@@ -451,6 +459,7 @@ export function App({
     surprise();
     setBaseOverride(undefined);
     setPhoto(undefined);
+    setGradient(withoutTemplateGradient);
     setChoice((c) => ({ ...c, seed }));
     setHexText(seed.slice(1));
     setApply({ state: 'idle' });
@@ -590,6 +599,8 @@ export function App({
       setPhoto(undefined);
       const name = layer === 'all' ? template.name : `${template.name} colours`;
       setBaseOverride({ ...mixed, name, id: layer === 'all' ? template.id : mixed.id });
+      // The gradient is part of a template's colours: taking them takes it, or takes the old one away.
+      setGradient(template.gradient);
     }
     if (layer !== 'colours') {
       setParts(mixed.parts);
@@ -615,6 +626,7 @@ export function App({
     surprise();
     setBaseOverride(undefined);
     setPhoto(result.photo);
+    setGradient(withoutTemplateGradient);
     setPhotoSettings((s) => ({ ...s, accentIndex: undefined }));
     setApply({ state: 'idle' });
   }
@@ -642,6 +654,7 @@ export function App({
       setIcons(theme.icons);
       setMenus(theme.menus);
       setButtons(theme.buttons);
+      setGradient(theme.gradient);
       setApply({ state: 'idle' });
       showMenu('photo');
       foldMenu('designs');
@@ -666,6 +679,7 @@ export function App({
     setIcons(theme.icons);
     setMenus(theme.menus);
     setButtons(theme.buttons);
+    setGradient(theme.gradient);
     setApply({ state: 'idle' });
     showMenu('colour');
     foldMenu('designs');
@@ -718,6 +732,8 @@ export function App({
         return design.menus ? MENUS_TEXT.styles[design.menus.style] : undefined;
       case 'buttons':
         return design.buttons ? BUTTONS_TEXT.summary(design.buttons.glass) : undefined;
+      case 'gradient':
+        return design.gradient ? GRADIENT_TEXT.summary(design.gradient.colours.length) : undefined;
       case 'designs': {
         const n = saved.filter((e) => 'theme' in e).length;
         return n > 0 ? HOME_TEXT.savedCount(n) : undefined;
@@ -1008,6 +1024,14 @@ export function App({
                   )}
                   {id === 'menus' && <Menus look={menus} colours={design.colours} onChange={setMenus} />}
                   {id === 'buttons' && <Buttons look={buttons} colours={design.colours} onChange={setButtons} />}
+                  {id === 'gradient' && (
+                    <GradientControls
+                      value={gradient}
+                      colours={design.colours}
+                      photoShowing={design.wallpaper?.enabled ?? false}
+                      onChange={setGradient}
+                    />
+                  )}
                   {id === 'designs' && (
                     <>
                       <LastApplied
@@ -1123,6 +1147,7 @@ export function App({
                 icons={shownIcons}
                 {...(design.menus ? { menus: design.menus } : {})}
                 {...(design.buttons ? { buttons: design.buttons } : {})}
+                {...(design.gradient ? { gradient: design.gradient } : {})}
                 {...(photo && design.wallpaper?.enabled
                   ? {
                       wallpaper: {

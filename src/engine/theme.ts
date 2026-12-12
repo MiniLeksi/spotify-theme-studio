@@ -7,6 +7,7 @@ import type { Mode } from './contrast';
 import { isIconId, type IconId } from './icons';
 import { MENU_BLUR_MAX, MENU_CLARITY_MAX, MENU_STYLES, type MenuLook } from './menus';
 import { BUTTON_GROUPS, type ButtonLook } from './buttons';
+import { GRADIENT_DIM_MAX, GRADIENT_MAX_COLOURS, GRADIENT_MIN_COLOURS, type Gradient } from './gradient';
 import { isPartId, type PartId } from './parts';
 import { err, ok, type Result } from './result';
 import { ROLES, type Colours } from './roles';
@@ -108,6 +109,8 @@ export interface Theme {
   menus?: MenuLook;
   /** Glass buttons (ADR-0022). Absent means every button stays solid. */
   buttons?: ButtonLook;
+  /** Background gradient (ADR-0024). Absent means a plain background; a photo wallpaper, when on, shows instead. */
+  gradient?: Gradient;
   parts: Partial<Record<PartId, PartStyle>>;
   fonts: FontRef[];
   icons: Partial<Record<IconId, IconRef>>;
@@ -278,6 +281,7 @@ export function parseTheme(input: unknown): Result<Theme, string[]> {
   if (Object.hasOwn(raw, 'wallpaper')) checkWallpaper(c, raw);
   if (Object.hasOwn(raw, 'menus')) checkMenus(c, raw);
   if (Object.hasOwn(raw, 'buttons')) checkButtons(c, raw);
+  if (Object.hasOwn(raw, 'gradient')) checkGradient(c, raw);
   const fontIds = checkFonts(c, raw);
   checkParts(c, raw, fontIds);
   checkIcons(c, raw);
@@ -352,6 +356,28 @@ function checkMenus(c: Checker, raw: Json): void {
   c.oneOf(m, 'style', 'menus.style', MENU_STYLES);
   c.number(m, 'clarity', 'menus.clarity', 0, MENU_CLARITY_MAX);
   c.number(m, 'blur', 'menus.blur', 0, MENU_BLUR_MAX);
+}
+
+function checkGradient(c: Checker, raw: Json): void {
+  const g = c.object(raw, 'gradient', 'gradient');
+  if (!g) return;
+  if (c.has(g, 'colours', 'gradient.colours')) {
+    const list = g.colours;
+    if (!Array.isArray(list) || list.length < GRADIENT_MIN_COLOURS || list.length > GRADIENT_MAX_COLOURS) {
+      c.fail(
+        `gradient.colours must be a list of ${String(GRADIENT_MIN_COLOURS)} to ${String(GRADIENT_MAX_COLOURS)} colours.`,
+      );
+    } else {
+      // The same colour rule as everywhere else, entry by entry (and the same lowercasing).
+      const entries = Object.fromEntries(list.map((value, i) => [String(i), value as unknown]));
+      list.forEach((_, i) => {
+        c.hex(entries, String(i), `gradient.colours[${String(i)}]`);
+      });
+      g.colours = list.map((_, i) => entries[String(i)]);
+    }
+  }
+  c.number(g, 'angle', 'gradient.angle', 0, 360);
+  c.number(g, 'dim', 'gradient.dim', 0, GRADIENT_DIM_MAX);
 }
 
 function checkButtons(c: Checker, raw: Json): void {

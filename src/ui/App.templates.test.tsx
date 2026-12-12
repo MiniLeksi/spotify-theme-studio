@@ -26,9 +26,9 @@ const use = (name: string, button: string) => {
 };
 
 describe('Templates gallery', () => {
-  it('shows a card for each of the eight templates, with a way to take it whole or in layers', async () => {
+  it('shows a card for each of the fourteen templates, with a way to take it whole or in layers', async () => {
     await open();
-    expect(screen.getAllByRole('listitem')).toHaveLength(8);
+    expect(screen.getAllByRole('listitem')).toHaveLength(14);
     for (const t of TEMPLATES) {
       const c = card(t.name);
       for (const label of [T.useWhole, T.colours, T.fontsAndShapes])

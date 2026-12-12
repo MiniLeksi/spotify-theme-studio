@@ -5,6 +5,7 @@
 import { APP_FONTS, APP_THEMES, DEFAULT_SETTINGS, TEXT_SIZES, type AppSettings, type TextSizeId } from '../appSettings';
 import { DEFAULT_PANEL_WIDTH, stepZoom, ZOOM_STEPS, zoomPercent } from '../zoom';
 import { SETTINGS_TEXT } from '../messages';
+import { gradientCss } from '../../engine/gradient';
 
 /**
  * The Settings screen: one panel per setting. Every choice is a radio group, so the keyboard works (arrow keys) and a screen reader names it.
@@ -35,7 +36,11 @@ export function Settings({ settings, onChange }: { settings: AppSettings; onChan
                   }}
                 />
                 <span className="theme-swatches" aria-hidden="true">
-                  {[theme.colours.desk900, theme.colours.desk700, theme.colours.glow].map((colour) => (
+                  {[
+                    theme.gradient ? gradientCss(theme.gradient, 90) : theme.colours.desk900,
+                    theme.colours.desk700,
+                    theme.colours.glow,
+                  ].map((colour) => (
                     <span key={colour} style={{ background: colour }} />
                   ))}
                 </span>

@@ -216,6 +216,18 @@ const parsed = parseTheme(JSON.parse(json));                  // ok, or the list
 | `GLASS_BUTTONS` | const | selectors per group | Home/search, Create/filters, player buttons |
 | `renderButtonCss` | function | `string` | `user.css` section 7c; empty when no group is glass |
 
+### `src/engine/gradient.ts`
+| Name | Kind | Value / shape | Notes |
+|---|---|---|---|
+| `Gradient` | interface | `{ colours: string[]; angle: number; dim: number }` | The theme's optional `gradient` ([ADR-0024](../adr/0024-background-gradient-on-designs.md)); absent = plain |
+| `GRADIENT_MIN_COLOURS` | const | `2` | |
+| `GRADIENT_MAX_COLOURS` | const | `4` | |
+| `GRADIENT_DIM_MAX` | const | `0.9` | |
+| `GRADIENT_DEFAULTS` | const | `{ angle: 160, dim: 0.35 }` | For a new gradient |
+| `gradientCss` | function | `gradientCss(colours: readonly string[], angle: number): string` | The CSS `linear-gradient(…)` |
+| `gradientSamples` | function | `gradientSamples(colours: readonly string[]): string[]` | The colours and 8 blends between neighbours, for the readability check |
+| `readableDim` | function | `readableDim(colours: Colours, gradient: Gradient): number` | Rule C6 over the fade: the asked cover, or just enough more for text to stay readable |
+
 ### `src/engine/menus.ts`
 | Export | Kind | Signature | Notes |
 |---|---|---|---|

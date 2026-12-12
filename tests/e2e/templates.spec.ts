@@ -8,9 +8,9 @@ async function sideways(page: Page): Promise<number> {
   return page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 }
 
-test('the gallery shows eight templates; using one changes the preview, mixing keeps the rest', async ({ page }) => {
+test('the gallery shows fourteen templates; using one changes the preview, mixing keeps the rest', async ({ page }) => {
   await page.goto('/?start=templates');
-  await expect(page.locator('.template-grid > li')).toHaveCount(8);
+  await expect(page.locator('.template-grid > li')).toHaveCount(14);
 
   const button = () =>
     page
