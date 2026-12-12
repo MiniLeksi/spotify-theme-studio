@@ -48,6 +48,9 @@ The owner (2026-12-12, chat, with a reference picture of a dark, rounded, glassy
 ### U-07: Settings as panels · status: done
 - [x] Each setting (App theme, Text size, Zoom, App font, Welcome and sounds) is its own card side by side; its choices stand one under the other; nothing spills at 320 to 1500 px with the biggest text. Evidence: `App.settings.test.tsx` "one panel per setting", e2e `settings-panels.spec.ts` (cards do not overlap, choices stacked inside the card, no spill at 4 widths).
 
+### U-08: A wider preview on a big window · status: done
+- [x] On a full-screen window the Spotify preview is wide (up to 1360 px, was stuck at 754 px of a 1685 px card), and on smaller windows it fills its card without spilling. Evidence: e2e `preview-size.spec.ts` (red before: 754 px; 10 cases at 1986/1366/1100/900/420 px, colour and Part editor views).
+
 ## Bolt log
 | Date | Model | Units | Result | Commits |
 |---|---|---|---|---|
@@ -58,3 +61,4 @@ The owner (2026-12-12, chat, with a reference picture of a dark, rounded, glassy
 | 2026-12-12 | Sonnet 5.5 | U-05 | Built as above. Supersedes the I-010 rule "panel text grows with width" (up to 1.75×). Gates: check, e2e 85, perf. Review: no blockers. | this commit |
 | 2026-12-12 | Sonnet 5.5 | U-06 | Built as above. Both bugs came from my own first version (pill buttons; a fixed-row grid that the update banners were never part of). Review: no blockers. | this commit |
 | 2026-12-12 | Sonnet 5.5 | U-07 | Built as above (new text: the "Welcome and sounds" panel title). No new settings. Looked at 1500 and 420 px in the browser pane. Review: no blockers. | this commit |
+| 2026-12-12 | Sonnet 5.5 | U-08 | Cause: the preview card centres its children, so the preview's box shrank to its content; the 980 px cap was never the limit. Fixed by stretching the box to the card and raising the caps (`.spotify`, `.compare`) to 1360 px. Review: no blockers. | this commit |

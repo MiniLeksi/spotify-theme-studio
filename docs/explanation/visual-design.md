@@ -53,3 +53,5 @@ real-looking faders, (the glowing light was removed in I-014).
 - Click a part in the preview (dashed outline on hover, solid outline when selected) or pick it from the part list; the inspector shows only the controls that part allows.
   "Keep change" commits to the current version; "Undo" drops the pending change.
 - Copying a part from another template shows three samples before accepting: the part in the source template, in the current design, and the result (4b).
+
+**Preview size (2026-12-12):** the Spotify look-alike fills the middle card up to 1360 px wide, so a full-screen window gets a big preview and a small window a snug one that never spills.

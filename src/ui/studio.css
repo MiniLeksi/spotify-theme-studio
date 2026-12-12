@@ -464,9 +464,20 @@
 .stage-body {
   display: grid;
   flex: 1;
-  place-items: center;
+  align-self: stretch; /* the card centres its children, which shrank this to the preview's content */
+  /* One column as wide as the card: without this the column shrank to the preview's content and the preview never grew (owner, 2026-12-12). */
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
   min-height: 0;
   overflow: auto;
+}
+
+.stage-body > * {
+  min-width: 0;
+}
+
+.stage-body .spotify {
+  margin-inline: auto;
 }
 
 /* Pills, like the reference's buttons. */
