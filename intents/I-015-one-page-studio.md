@@ -51,7 +51,7 @@ The owner (2026-12-12, chat, with a reference picture of a dark, rounded, glassy
 ### U-08: A wider preview on a big window · status: done
 - [x] On a full-screen window the Spotify preview is wide (up to 1360 px, was stuck at 754 px of a 1685 px card), and on smaller windows it fills its card without spilling. Evidence: e2e `preview-size.spec.ts` (red before: 754 px; 10 cases at 1986/1366/1100/900/420 px, colour and Part editor views).
 
-### U-09: Centred preview, tidier Settings · status: done
+### U-09: Centred preview, tidier Settings · status: done (owner: "Looks good", 2026-12-12)
 - [x] The preview stays in the middle whatever menu was opened; folding the Part editor brings the plain preview back. Evidence: `layout.spec.ts` "regression: the preview stays centred".
 - [x] App themes in two columns, all visible without scrolling; Text size above Welcome. Evidence: `layout.spec.ts` (1920 × 1000 and 1280 × 820).
 
