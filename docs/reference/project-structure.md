@@ -33,11 +33,13 @@ spotify customizer/            ← repo root (note the space: always quote paths
 │  └─ ui/                      React: App.tsx (Mixing-desk window, One colour), app.css (its tokens and styles), SpotifyPreview.tsx
 │                              (look-alike painted with --spice-<role>), design.ts (controls → design), messages.ts (all owner-facing text)
 │                              lint forbids importing @tauri-apps/* here
+├─ assets/app-icon/           the app icon's masters: `icon.png` (1024, detailed) and `small-16…64.png` (no dots, thicker lines)
 ├─ src-tauri/                  Rust shell
 │  ├─ Cargo.toml               crate `theme-studio`, library `theme_studio_lib`
 │  ├─ tauri.conf.json          window (label "main", title "Theme Studio", 1280×820), strict CSP, NSIS bundle
 │  ├─ capabilities/default.json  permissions granted to the "main" window
-│  ├─ icons/                   app icons (placeholder Tauri icons until I-007)
+│  ├─ icons/                   app icons, generated from `assets/app-icon/`: `npx tauri icon assets/app-icon/icon.png`,
+│  │                           delete the `android/`, `ios/` and `64x64.png` it adds, then `node scripts/pack-app-icon.mjs`
 │  ├─ src/main.rs, src/lib.rs  entry + `run()`, `APP_TITLE`, command registration
 │  ├─ src/                     commands.rs (thin Tauri commands), places.rs (folders + test seams, design-id check), files.rs
 │  │                           (atomic write), spicetify.rs (runs the CLI, no console window), store.rs (designs + theme files),

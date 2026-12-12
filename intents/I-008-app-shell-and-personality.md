@@ -51,6 +51,7 @@ design is applied, plus surprise easter eggs), a logo, and a small button inside
 
 ### U-06: Logo · status: in progress
 2026-12-12: the owner asked to brainstorm it with Claude drawing; 26 options in `design/logo/` (`options.png` to `options4.png`), the owner decides further. Prompt for their own attempt: `design/logo/prompt.md`.
+Later on 2026-12-12 they chose a drawing in the swirl-and-halftone style (record, treble clef bottom left, dot patches top left and lower right) and said to try it: it is now the window and app icon (`assets/app-icon/`, `tests/integration/app-icon.test.ts`). Waiting for their verdict on how it looks in use.
 **Acceptance criteria:**
 - [ ] Image prompt delivered (transparent background); when the owner supplies the picture, it is the window and app icon.
 
