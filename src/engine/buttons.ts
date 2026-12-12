@@ -31,7 +31,7 @@ export const BUTTON_DEFAULTS = { clarity: 0.45, blur: 14 } as const;
 
 const PLAY = '.Root__now-playing-bar [data-testid="control-button-playpause"]';
 // Spotify's filter pills (xpui-modules.js): data-encore-id="chip". An older form paints a span inside the pill, a newer
-// one paints the pill itself. The chosen filter stays solid so it stands out.
+// one paints the pill itself. The chosen filter gets its own accent glass below.
 const CHIP = '.main-yourLibraryX-filterArea [data-encore-id="chip"]:not([aria-checked="true"])';
 // "+ Create" is the library header's one plain (non-Encore) button besides the "Your Library" title, which slides its
 // icon in on hover and must not get a bubble (owner, 2026-12-12).
@@ -39,6 +39,13 @@ const CREATE =
   '.main-yourLibraryX-header button[type="button"]:not([data-encore-id]):not(.main-yourLibraryX-collapseButton button)';
 const controls = (names: string[]): string[] =>
   names.map((n) => `.Root__now-playing-bar [data-testid="control-button-${n}"]`);
+
+/** The chosen filter pill, in both forms. */
+const CHOSEN = '.main-yourLibraryX-filterArea [data-encore-id="chip"][aria-checked="true"]';
+/** The ✕ that clears the filters. */
+const CLEAR = '.main-yourLibraryX-filterArea [data-encore-id="chipClear"]';
+/** The chosen pill's accent glass is never clearer than this, so it still stands out from the others. */
+const CHOSEN_MIN_OPACITY = 0.7;
 
 /**
  * The Spotify elements each group covers.
@@ -51,7 +58,7 @@ export const GLASS_BUTTONS: Record<ButtonGroup, readonly string[]> = {
     '.Root__globalNav .main-globalNav-navLink',
     '.main-globalNav-searchInputContainer .main-topBar-searchBar',
   ],
-  library: [CREATE, `${CHIP}:not([class*="legacy-chip"])`, `${CHIP} > [class*="chip__inner"]`],
+  library: [CREATE, CLEAR, `${CHIP}:not([class*="legacy-chip"])`, `${CHIP} > [class*="chip__inner"]`],
   player: [PLAY, ...controls(['skip-back', 'skip-forward', 'shuffle', 'repeat', 'seek-back-15', 'seek-forward-15'])],
 };
 
@@ -88,7 +95,20 @@ export function renderButtonCss(colours: Colours, look: ButtonLook): string {
   for (const group of BUTTON_GROUPS) {
     if (!look.glass.includes(group)) continue;
     if (group !== 'player') {
-      parts.push(glassRule(GLASS_BUTTONS[group], surface, blur, '\n  border-radius: 9999px !important;'));
+      const pill = '\n  border-radius: 9999px !important;';
+      parts.push(glassRule(GLASS_BUTTONS[group], surface, blur, pill));
+      // The chosen filter keeps the accent, as glass (owner, 2026-12-12: "even when frosted it gets the primary color").
+      if (group === 'library') {
+        const strength = Math.round(Math.max(CHOSEN_MIN_OPACITY, 1 - asked) * 100) / 100;
+        const word = labelOn(mixColours(colours.main, colours.button, strength));
+        const chosen = [`${CHOSEN}:not([class*="legacy-chip"])`, `${CHOSEN} > [class*="chip__inner"]`];
+        parts.push(glassRule(chosen, `rgba(var(--spice-rgb-button), ${String(strength)})`, blur, pill));
+        parts.push(`${CHOSEN},
+${CHOSEN} * {
+  color: ${word} !important;
+}
+`);
+      }
       continue;
     }
     // The player: play/pause keeps the accent (see-through), the others get a glass circle.

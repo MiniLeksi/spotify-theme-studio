@@ -5,4 +5,4 @@
 3. Move **See-through** and **Blur** until it looks right. The Spotify look-alike in the middle shows it at once.
 4. Press **Apply**. Spotify restarts with your glass buttons. A photo wallpaper shows through them best.
 
-The filter you have selected in the library stays solid so it stands out. To go back, pick **Solid** for every group and press Apply.
+The filter you have selected is filled with your accent colour (as glass, when the library buttons are glass), so it stands out. To go back, pick **Solid** for every group and press Apply.

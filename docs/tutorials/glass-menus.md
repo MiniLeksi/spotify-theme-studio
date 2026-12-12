@@ -19,4 +19,6 @@
 5. **Apply.** Click **Apply** (Spotify restarts; Theme Studio asks first). Then click the three dots on a song, right-click a song, open **Add to playlist** from that menu, and click into the search box.
    *You see:* every one of those pop-ups (the menu, the playlist list that opens beside it, the Recent searches list, the sort and device lists) looks like the look-alike. Hover hints (tooltips) stay solid. **Normal** brings the solid menu back.
 
+One menu cannot be styled: the **three dots at the very top left** of the Spotify window (File, Edit, View, Playback, Help). The Spotify program draws it itself, outside the page a design can reach.
+
 The choice is part of your design: **My designs → Save** keeps it, and **Edit** brings it back.

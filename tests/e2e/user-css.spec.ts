@@ -151,13 +151,9 @@ test.describe('glass buttons on the library', () => {
       </body></html>`);
   });
 
-  test('regression: the Playlists and Albums pills are glass, in both forms; the chosen one stays solid', async ({
-    page,
-  }) => {
+  test('regression: the Playlists and Albums pills are glass, in both forms', async ({ page }) => {
     await expect(page.locator('#playlists > span')).toHaveCSS('backdrop-filter', 'blur(14px)');
     await expect(page.locator('#newer')).toHaveCSS('backdrop-filter', 'blur(14px)');
-    await expect(page.locator('#chosen > span')).toHaveCSS('backdrop-filter', 'none');
-    await expect(page.locator('#chosen > span')).toHaveCSS('background-color', 'rgb(40, 40, 40)');
   });
 
   test('regression: "+ Create" is glass, but the Your Library title gets no bubble', async ({ page }) => {
@@ -186,4 +182,46 @@ test('regression: the text under a playlist title follows the design, not the co
   await expect(page.locator('#meta')).toHaveCSS('color', rgb(colours.subtext));
   // Only the header: cards that bring their own background keep their own text colour.
   await expect(page.locator('#other')).toHaveCSS('color', 'rgb(18, 52, 86)');
+});
+
+// A chosen filter pill (owner, 2026-12-12: "when selected its not showing glass or color, it stays the original").
+// Spotify makes it white with its inverted colour set; the older form paints the span inside, the newer the pill itself.
+test.describe('a chosen filter pill', () => {
+  const spotify = `
+.encore-inverted-light-set{--background-base:#fff;--text-base:#000}
+.e-101111-legacy-chip__inner,.e-101111-chip,.e-101111-chip-clear{background-color:rgb(40,40,40);color:var(--text-base)}
+.e-101111-legacy-chip__inner--selected,.e-101111-chip[aria-checked=true]{background-color:var(--background-base)}`;
+  const rgbParts = (hex: string) => [1, 3, 5].map((i) => String(parseInt(hex.slice(i, i + 2), 16))).join(', ');
+  const chips = (buttons?: Theme['buttons']) => {
+    const { userCss } = renderSpicetifyTheme(buttons ? { ...theme, buttons } : theme);
+    const rgbVars = `:root{${ROLES.map((r) => `--spice-rgb-${r}:${rgbParts(colours[r])};`).join('')}}`;
+    return `<!doctype html><html><head>
+      <style>${spiceVars}${rgbVars}</style><style>${spotify}</style><style>${userCss}</style></head>
+      <body class="encore-dark-theme">
+        <div class="main-yourLibraryX-filterArea"><div role="listbox">
+          <button id="clear" class="e-101111-chip-clear" data-encore-id="chipClear">x</button>
+          <div class="e-101111-legacy-chip" data-encore-id="chip" role="presentation" aria-checked="true">
+            <span id="older" class="e-101111-legacy-chip__inner e-101111-legacy-chip__inner--selected encore-inverted-light-set"><span id="older-word">Playlists</span></span></div>
+          <div id="newer" class="e-101111-chip encore-inverted-light-set" data-encore-id="chip" aria-checked="true">By you</div>
+        </div></div>
+      </body></html>`;
+  };
+
+  test('regression: it wears the design accent, not Spotify white, with a readable word', async ({ page }) => {
+    await page.setContent(chips());
+    for (const id of ['#older', '#newer']) {
+      await expect(page.locator(id)).toHaveCSS('background-color', rgb(colours.button));
+      await expect(page.locator(id)).toHaveCSS('color', rgb(labelOn(colours.button)));
+    }
+    await expect(page.locator('#older-word')).toHaveCSS('color', rgb(labelOn(colours.button)));
+  });
+
+  test('regression: with glass buttons it is accent glass, and the clear button is glass too', async ({ page }) => {
+    await page.setContent(chips({ glass: ['library'], clarity: 0.45, blur: 14 }));
+    for (const id of ['#older', '#newer']) {
+      await expect(page.locator(id)).toHaveCSS('background-color', `rgba(${rgbParts(colours.button)}, 0.7)`);
+      await expect(page.locator(id)).toHaveCSS('backdrop-filter', 'blur(14px)');
+    }
+    await expect(page.locator('#clear')).toHaveCSS('backdrop-filter', 'blur(14px)');
+  });
 });

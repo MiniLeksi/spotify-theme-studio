@@ -75,8 +75,10 @@ test('all three groups glass: each button is see-through and blurred; the chosen
     expect(await alphaOf(page, id), id).toBeGreaterThan(0);
     expect(await blurOf(page, id), id).toBe('blur(14px)');
   }
-  expect(await alphaOf(page, 'chip-on')).toBe(1);
-  expect(await blurOf(page, 'chip-on')).toBe('none');
+  // The chosen filter is glass too, in the accent colour (owner, 2026-12-12).
+  expect(await blurOf(page, 'chip-on')).toBe('blur(14px)');
+  const chosen = await page.locator('#chip-on').evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(chosen).toContain(rgbOf(colours.button).replaceAll(',', ', '));
   expect(await blurOf(page, 'expand')).toBe('none');
   // The glass play button keeps a green (accent) fill, not Spotify's white.
   const play = await page.locator('#play').evaluate((el) => getComputedStyle(el).backgroundColor);

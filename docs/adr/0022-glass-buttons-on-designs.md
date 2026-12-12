@@ -1,6 +1,6 @@
 # 0022. A button style on designs (glass buttons)
 
-- Status: Accepted
+- Status: Accepted (point 3's "the selected pill stays solid" replaced by ADR-0023)
 - Date: 2026-12-12
 - Decided by: the owner (chat, 2026-12-12: "make it so i can choose whether to be glass or solid color", with a picture of Home, the search bar, Create and the library pills; asked, and said yes to one new setting saved with each design, adding the play, shuffle and other player buttons too). The shape is Claude's.
 - Related: ADR-0021 (the same pattern for menus), ADR-0015 (theme file format), ADR-0018 (Spotify hooks), ADR-0011 (Phase B may not change the format without the owner), I-016

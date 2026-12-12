@@ -136,6 +136,19 @@ function renderUserCss(theme: Theme): string {
   --essential-base: ${label};
 }
 
+/* A chosen filter pill (Playlists, All…) wears the accent too (owner, 2026-12-12: Spotify draws it white). The older
+   form of pill paints the span inside, the newer one itself. */
+[data-encore-id="chip"][aria-checked="true"]:not([class*="legacy-chip"]),
+[data-encore-id="chip"] > [class*="chip__inner--selected"] {
+  background-color: var(--spice-button) !important;
+}
+[data-encore-id="chip"][aria-checked="true"],
+[data-encore-id="chip"][aria-checked="true"] * {
+  --text-base: ${label} !important;
+  --essential-base: ${label} !important;
+  color: ${label} !important;
+}
+
 /* 4. Window background and the player bar. */
 body,
 .Root__top-container {
