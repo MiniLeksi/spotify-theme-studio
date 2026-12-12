@@ -60,11 +60,11 @@ The C6 check is in `contrast.ts` and uses the *filtered* photo colours.
 - [x] `docs/tutorials/photo-theme.md` written.
 - [ ] The owner confirms M4 on real Spotify. Tag `v0.4.0`.
 
-### U-06: See-through Now Playing panel · Phase B · status: done; owner check pending
+### U-06: See-through Now Playing panel · Phase B · status: done
 The owner (2026-12-12): the right-hand panel stayed solid while the rest showed the photo.
 **Acceptance criteria:**
 - [x] On a photo the panel is one see-through layer like the other panels, its cards are see-through, the black ring round it is gone, and its scrolled title bar stays readable. Evidence: `tests/e2e/user-css.spec.ts` › `the Now Playing panel on a photo` (2 regression tests, red → green → red → green).
-- [ ] The owner sees it on real Spotify.
+- [x] The owner sees it on real Spotify. Evidence: the owner's "Looks good" (2026-12-12) on an applied photo design.
 
 ## Bolt log
 | Date | Model | Units | Result | Commits |
