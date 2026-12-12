@@ -1,0 +1,66 @@
+% Logo ideas 10 to 12, drawn with TikZ. One icon per page.
+% Run:  pdflatex --enable-installer -output-directory=design/logo/out design/logo/draw.tex
+\documentclass[tikz]{standalone}
+\usepackage{yfonts}
+\pdfmapfile{+yfrak.map} % smooth outlines of the blackletter (package yfonts-t1)
+
+\definecolor{ink}{HTML}{0D0914}
+\definecolor{wine}{HTML}{190710}
+\definecolor{blood}{HTML}{E0243A}
+\definecolor{rose}{HTML}{FF6B81}
+\definecolor{violet}{HTML}{A78BFA}
+\definecolor{moss}{HTML}{7BE0B2}
+\definecolor{gold}{HTML}{FFC94D}
+\definecolor{silver}{HTML}{D9D4EA}
+
+% The rounded app-icon tile, 20 units wide, with a thin rim.
+\newcommand{\iconbase}[1]{%
+  \useasboundingbox (-10,-10) rectangle (10,10);
+  \fill[#1,rounded corners=4.375cm] (-10,-10) rectangle (10,10);
+  \draw[white,opacity=0.16,line width=9pt,rounded corners=4.22cm] (-9.84,-9.84) rectangle (9.84,9.84);
+}
+
+\begin{document}
+
+% 10. Gothic rose window: eight pointed petals of glass around a play button.
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \iconbase{ink}
+  \foreach \i [evaluate=\i as \a using 45*\i+90] in {0,...,7} {
+    \pgfmathparse{{"blood","violet","rose","moss"}[mod(\i,4)]}
+    \edef\glass{\pgfmathresult}
+    \fill[\glass] (\a-16:3.4) .. controls (\a-22:6.2) and (\a-12:7.3) .. (\a:8.0)
+      .. controls (\a+12:7.3) and (\a+22:6.2) .. (\a+16:3.4) -- cycle;
+    \draw[silver,line width=7pt,line join=round] (\a-16:3.4) .. controls (\a-22:6.2) and (\a-12:7.3) .. (\a:8.0)
+      .. controls (\a+12:7.3) and (\a+22:6.2) .. (\a+16:3.4) -- cycle;
+    \fill[gold] (\a+22.5:7.0) circle (0.62);
+    \draw[silver,line width=5pt] (\a+22.5:7.0) circle (0.62);
+  }
+  \draw[silver,line width=11pt] (0,0) circle (8.6);
+  \fill[gold] (0,0) circle (3.0);
+  \draw[silver,line width=9pt] (0,0) circle (3.4);
+  \fill[ink,rounded corners=4pt] (-1.05,1.7) -- (1.95,0) -- (-1.05,-1.7) -- cycle;
+\end{tikzpicture}
+
+% 11. Gothic monogram: the initials in old blackletter inside a ring of rays.
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \iconbase{wine}
+  \foreach \i in {0,...,47} {
+    \draw[blood,line width=5pt,line cap=round] (7.5*\i:7.9) -- (7.5*\i:{8.4+0.5*mod(\i,2)});
+  }
+  \draw[silver,line width=8pt] (0,0) circle (7.2);
+  \draw[rose,line width=3pt] (0,0) circle (6.6);
+  \node[text=silver,scale=27] at (0,0.1) {\textgoth{TS}};
+\end{tikzpicture}
+
+% 12. Sound bloom: one wobbling line, turned and recoloured again and again.
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \iconbase{ink}
+  \foreach \i [evaluate=\i as \mix using 14*\i, evaluate=\i as \turn using 5*\i, evaluate=\i as \size using 8.3-0.72*\i] in {0,...,7} {
+    \draw[violet!\mix!rose,line width=7pt]
+      plot[domain=0:360,samples=241,smooth cycle] ({\x+\turn}:{\size*(0.86+0.14*cos(8*\x))});
+  }
+  \fill[silver] (0,0) circle (2.3);
+  \fill[ink,rounded corners=3pt] (-0.75,1.2) -- (1.4,0) -- (-0.75,-1.2) -- cycle;
+\end{tikzpicture}
+
+\end{document}

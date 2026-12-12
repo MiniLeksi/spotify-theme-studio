@@ -18,6 +18,8 @@
 | Rust | rustc / cargo 1.100.1, toolchain `stable-x86_64-pc-windows-msvc` | 2026-12-10 |
 | Windows toasts | enabled for Windows PowerShell's app ID (used by `.claude/hooks/notify.ps1`) | 2026-12-10 |
 | C++ build tools version | **VS 2022 Build Tools** (17.x) on purpose, although VS 2026 Build Tools (18.x, `Microsoft.VisualStudio.BuildTools`) exists: 2022 is what the Rust/Tauri toolchain is most widely tested against, and it's supported to 2032. Switch only if a tool requires it | 2026-12-10 |
+| Python | **3.15.2** (newest), per user, `%LOCALAPPDATA%\Programs\Python\Python315\python.exe`; installed with winget with the owner's OK. The plain `python` command in an already-open shell still finds the Store shortcut. Used only for the logo drawings (`design/logo/`), which need `pillow`, `numpy`, `pypdfium2` in a temporary environment | 2026-12-12 |
+| LaTeX | **MiKTeX 25.12** (newest), per user, `%LOCALAPPDATA%\Programs\MiKTeX`; winget, owner's OK. Run it from the Terminal panel so fetched packages land in the real folders. Extra package: `yfonts-t1` (smooth gothic lettering) | 2026-12-12 |
 | GitHub | account `MiniLeksi`, signed in via `gh` (keyring, HTTPS). Remote: **public** https://github.com/MiniLeksi/spotify-theme-studio. Commit author: `MiniLeksi <88887789+MiniLeksi@users.noreply.github.com>` (repo-local git config) | 2026-12-10 |
 
 ## Project toolchain (chosen 2026-12-10, I-002 U-01; newest at the time per preference P7)
