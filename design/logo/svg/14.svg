@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- 14. Duck DJ -->
+  <defs>
+    <radialGradient id="y" cx="0.38" cy="0.3" r="0.85">
+      <stop offset="0" stop-color="#fff0a8" />
+      <stop offset="0.55" stop-color="#ffd23f" />
+      <stop offset="1" stop-color="#ee9a00" />
+    </radialGradient>
+  </defs>
+  <path d="M84 290C60 30 452 30 428 290" fill="none" stroke="#2a1830" stroke-width="40" stroke-linecap="round" />
+  <path d="M240 112C214 66 236 34 282 28C262 50 266 66 284 74C304 56 330 62 338 82C310 80 294 94 290 116Z" fill="url(#y)" stroke="#2a1830" stroke-width="14" stroke-linejoin="round" />
+  <circle cx="256" cy="282" r="178" fill="url(#y)" stroke="#2a1830" stroke-width="16" />
+  <g fill="#1d1024">
+    <ellipse cx="192" cy="246" rx="30" ry="40" />
+    <ellipse cx="320" cy="246" rx="30" ry="40" />
+  </g>
+  <g fill="#fff">
+    <circle cx="203" cy="231" r="12" />
+    <circle cx="331" cy="231" r="12" />
+    <circle cx="183" cy="264" r="5" />
+    <circle cx="311" cy="264" r="5" />
+  </g>
+  <g fill="#ff6b81" opacity="0.6">
+    <ellipse cx="146" cy="314" rx="30" ry="18" />
+    <ellipse cx="366" cy="314" rx="30" ry="18" />
+  </g>
+  <path d="M166 334C190 296 226 290 256 298C286 290 322 296 346 334C322 396 190 396 166 334Z" fill="#ff8a1e" stroke="#2a1830" stroke-width="14" stroke-linejoin="round" />
+  <path d="M172 336C222 356 290 356 340 336" fill="none" stroke="#2a1830" stroke-width="11" stroke-linecap="round" />
+  <g stroke="#2a1830" stroke-width="16">
+    <rect x="38" y="236" width="80" height="132" rx="38" fill="#e0243a" />
+    <rect x="394" y="236" width="80" height="132" rx="38" fill="#e0243a" />
+  </g>
+  <g stroke="#ff8ea0" stroke-width="12" stroke-linecap="round">
+    <path d="M62 274V318M450 274V318" />
+  </g>
+</svg>

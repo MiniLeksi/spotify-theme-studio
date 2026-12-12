@@ -50,7 +50,7 @@ design is applied, plus surprise easter eggs), a logo, and a small button inside
 - [x] No sound before the owner's first click; every sound is under 1.5 s and quiet. Evidence: `sounds.test.ts` › `makes no sound before the first click…`, `… shorter than 1.5 s and quiet` for each of the 7 sounds.
 
 ### U-06: Logo · status: in progress
-2026-12-12: the owner asked to brainstorm it with Claude drawing; twelve options in `design/logo/` (`options.png`, `options2.png`), the owner decides further. Prompt for their own attempt: `design/logo/prompt.md`.
+2026-12-12: the owner asked to brainstorm it with Claude drawing; twenty options in `design/logo/` (`options.png`, `options2.png`, `options3.png`), the owner decides further. Prompt for their own attempt: `design/logo/prompt.md`.
 **Acceptance criteria:**
 - [ ] Image prompt delivered (transparent background); when the owner supplies the picture, it is the window and app icon.
 

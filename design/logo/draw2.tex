@@ -1,0 +1,38 @@
+% Logo idea 20: a hexagonal crystal, drawn with TikZ.
+% Run:  pdflatex -output-directory=design/logo/out design/logo/draw2.tex
+\documentclass[tikz]{standalone}
+
+\definecolor{ink}{HTML}{1A0C24}
+\definecolor{edge}{HTML}{E9E2FF}
+\definecolor{violet}{HTML}{A78BFA}
+\definecolor{plum}{HTML}{4A1F8F}
+\definecolor{rose}{HTML}{FF6B81}
+\definecolor{wine}{HTML}{8D1F55}
+\definecolor{gold}{HTML}{FFD978}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,line join=round]
+  \useasboundingbox (-10,-10) rectangle (10,10);
+  % six outer corners (o0..o5) and six inner corners (i0..i5), starting at the top
+  \foreach \k in {0,...,5} {
+    \coordinate (o\k) at (90+60*\k:9.3);
+    \coordinate (i\k) at (90+60*\k:5.2);
+  }
+  % the six sloping faces, lit from the upper left
+  \foreach \k/\next/\glass in {0/1/violet!45!white, 1/2/violet, 2/3/plum, 3/4/wine!60!plum, 4/5/wine, 5/0/rose} {
+    \fill[\glass] (o\k) -- (o\next) -- (i\next) -- (i\k) -- cycle;
+  }
+  % the flat top
+  \shade[top color=rose!55!violet, bottom color=plum!75!ink] (i0) -- (i1) -- (i2) -- (i3) -- (i4) -- (i5) -- cycle;
+  \draw[edge,line width=5pt] (i0) -- (i1) -- (i2) -- (i3) -- (i4) -- (i5) -- cycle;
+  \foreach \k in {0,...,5} {\draw[edge,line width=5pt] (o\k) -- (i\k);}
+  \draw[ink,line width=16pt] (o0) -- (o1) -- (o2) -- (o3) -- (o4) -- (o5) -- cycle;
+  \draw[edge,line width=5pt] (o0) -- (o1) -- (o2) -- (o3) -- (o4) -- (o5) -- cycle;
+  \fill[gold,rounded corners=7pt] (-1.7,2.7) -- (3.0,0) -- (-1.7,-2.7) -- cycle;
+  % a glint
+  \fill[white] (-5.6,4.6) .. controls (-5.4,3.4) and (-5.0,3.0) .. (-3.8,2.8)
+    .. controls (-5.0,2.6) and (-5.4,2.2) .. (-5.6,1.0)
+    .. controls (-5.8,2.2) and (-6.2,2.6) .. (-7.4,2.8)
+    .. controls (-6.2,3.0) and (-5.8,3.4) .. cycle;
+\end{tikzpicture}
+\end{document}

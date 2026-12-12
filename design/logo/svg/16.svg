@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- 16. Vinyl moth: each wing is cut from a record, so its grooves curve round the body -->
+  <defs>
+    <path id="upper" d="M250 208C206 96 108 40 30 58C8 130 40 214 98 248C150 278 214 262 250 242Z" />
+    <path id="lower" d="M250 254C194 260 116 284 96 340C80 392 108 452 160 464C214 462 244 372 256 292Z" />
+    <clipPath id="cu"><use href="#upper" /></clipPath>
+    <clipPath id="cl"><use href="#lower" /></clipPath>
+    <radialGradient id="w" cx="256" cy="244" r="260" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff6b81" />
+      <stop offset="0.45" stop-color="#8d1f55" />
+      <stop offset="1" stop-color="#2c1246" />
+    </radialGradient>
+    <g id="wings">
+      <g stroke="#e3dcf5" stroke-width="12" stroke-linejoin="round" fill="url(#w)">
+        <use href="#upper" />
+        <use href="#lower" />
+      </g>
+      <g clip-path="url(#cu)" fill="none" stroke="#f4c6e4" stroke-opacity="0.4" stroke-width="5">
+        <circle cx="256" cy="244" r="76" /><circle cx="256" cy="244" r="112" /><circle cx="256" cy="244" r="148" /><circle cx="256" cy="244" r="184" /><circle cx="256" cy="244" r="220" />
+      </g>
+      <g clip-path="url(#cl)" fill="none" stroke="#f4c6e4" stroke-opacity="0.4" stroke-width="5">
+        <circle cx="256" cy="244" r="76" /><circle cx="256" cy="244" r="112" /><circle cx="256" cy="244" r="148" /><circle cx="256" cy="244" r="184" />
+      </g>
+      <circle cx="112" cy="140" r="30" fill="#ffd978" stroke="#2c1246" stroke-width="12" />
+      <circle cx="152" cy="388" r="18" fill="#ffd978" stroke="#2c1246" stroke-width="9" />
+    </g>
+  </defs>
+  <use href="#wings" />
+  <use href="#wings" transform="matrix(-1 0 0 1 512 0)" />
+  <g fill="none" stroke="#e3dcf5" stroke-width="9" stroke-linecap="round">
+    <path d="M240 156C222 100 184 62 132 56M272 156C290 100 328 62 380 56" />
+    <path d="M224 122L192 128M224 122L230 90M204 94L172 100M204 94L208 60M180 72L150 80M180 72L180 38M156 60L132 74M156 60L150 30" />
+    <path d="M288 122L320 128M288 122L282 90M308 94L340 100M308 94L304 60M332 72L362 80M332 72L332 38M356 60L380 74M356 60L362 30" />
+  </g>
+  <g fill="#1a0c24" stroke="#e3dcf5" stroke-width="10">
+    <ellipse cx="256" cy="330" rx="30" ry="100" />
+    <ellipse cx="256" cy="232" rx="42" ry="58" />
+    <circle cx="256" cy="172" r="32" />
+  </g>
+  <path d="M214 204L224 188L236 198L246 182L256 196L266 182L276 198L288 188L298 204C284 218 228 218 214 204Z" fill="#e3dcf5" />
+  <path d="M242 226L280 248L242 270Z" fill="#ffd978" stroke="#ffd978" stroke-width="8" stroke-linejoin="round" />
+  <path d="M236 326H276M238 356H274M242 386H270" stroke="#e3dcf5" stroke-width="7" stroke-linecap="round" />
+</svg>

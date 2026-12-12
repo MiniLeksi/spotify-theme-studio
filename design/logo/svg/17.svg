@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- 17. Sound potion -->
+  <defs>
+    <clipPath id="flask">
+      <path d="M206 92V196C128 224 80 290 80 354C80 442 158 490 256 490C354 490 432 442 432 354C432 290 384 224 306 196V92Z" />
+    </clipPath>
+    <linearGradient id="l" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff6b81" />
+      <stop offset="0.5" stop-color="#c23ca0" />
+      <stop offset="1" stop-color="#4a1f8f" />
+    </linearGradient>
+  </defs>
+  <path d="M206 92V196C128 224 80 290 80 354C80 442 158 490 256 490C354 490 432 442 432 354C432 290 384 224 306 196V92Z" fill="#cfc6ee" fill-opacity="0.35" />
+  <g clip-path="url(#flask)">
+    <path d="M60 318H104V286H146V340H188V258H230V322H272V232H314V304H356V270H398V330H452V512H60Z" fill="url(#l)" stroke="url(#l)" stroke-width="22" stroke-linejoin="round" />
+    <g fill="#fff" opacity="0.75">
+      <circle cx="170" cy="400" r="17" />
+      <circle cx="304" cy="380" r="11" />
+      <circle cx="338" cy="428" r="22" />
+      <circle cx="248" cy="444" r="8" />
+      <circle cx="286" cy="200" r="9" />
+      <circle cx="244" cy="150" r="13" />
+    </g>
+  </g>
+  <path d="M206 92V196C128 224 80 290 80 354C80 442 158 490 256 490C354 490 432 442 432 354C432 290 384 224 306 196V92" fill="none" stroke="#2a1840" stroke-width="22" stroke-linejoin="round" />
+  <rect x="180" y="70" width="152" height="40" rx="16" fill="#d9d4ea" stroke="#2a1840" stroke-width="16" />
+  <path d="M208 70L214 26Q216 16 226 16H286Q296 16 298 26L304 70Z" fill="#b9793f" stroke="#2a1840" stroke-width="14" stroke-linejoin="round" />
+  <path d="M120 330C126 290 152 262 180 248" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round" opacity="0.85" />
+</svg>
