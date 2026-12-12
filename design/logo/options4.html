@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Theme Studio logo options 21 to 26</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 28px;
+        width: 1144px;
+        background: #101114;
+        color: #e8e6ee;
+        font:
+          14px/1.4 'Segoe UI',
+          sans-serif;
+      }
+      h1 {
+        margin: 0 0 4px;
+        font-size: 24px;
+      }
+      .why {
+        color: #b9b5c8;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-top: 18px;
+      }
+      .card {
+        background: #191a1f;
+        border: 1px solid #2c2e37;
+        border-radius: 16px;
+        overflow: hidden;
+      }
+      .big {
+        display: grid;
+        place-items: center;
+        padding: 16px 0;
+        background: linear-gradient(135deg, #202225 50%, #e9ebf0 50%);
+      }
+      .text {
+        padding: 10px 14px 0;
+      }
+      .name {
+        font-size: 17px;
+        font-weight: 700;
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        padding: 9px;
+      }
+      .dark {
+        background: #202020;
+      }
+      .light {
+        background: #eef0f4;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Theme Studio: logo ideas, part 4</h1>
+    <div class="why">
+      Drawn in HTML. Transparent background (shown half on dark, half on light), with the taskbar sizes underneath.
+    </div>
+    <div class="grid" id="cards"></div>
+
+    <svg width="0" height="0" style="position: absolute">
+      <defs>
+        <linearGradient id="crimson" x1="0.2" y1="0" x2="0.7" y2="1">
+          <stop offset="0" stop-color="#ff8a9b" />
+          <stop offset="0.45" stop-color="#e0244a" />
+          <stop offset="1" stop-color="#6d0b33" />
+        </linearGradient>
+        <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fff" stop-opacity="0.9" />
+          <stop offset="1" stop-color="#fff" stop-opacity="0" />
+        </linearGradient>
+        <!-- blur, then harden the edge: separate shapes melt into one -->
+        <filter id="goo" x="0" y="0" width="512" height="512" filterUnits="userSpaceOnUse">
+          <feGaussianBlur stdDeviation="11" />
+          <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 26 -12" />
+        </filter>
+        <filter id="frost" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="24" />
+        </filter>
+
+        <!-- 21. Melting heart -->
+        <symbol id="heart" viewBox="0 0 512 512">
+          <g filter="url(#goo)" fill="#b3123f">
+            <path
+              d="M256 138C300 46 484 54 484 204C484 290 400 350 256 420C112 350 28 290 28 204C28 54 212 46 256 138Z"
+            />
+            <rect x="142" y="300" width="50" height="130" rx="25" />
+            <circle cx="167" cy="430" r="33" />
+            <rect x="232" y="370" width="48" height="112" rx="24" />
+            <circle cx="256" cy="474" r="31" />
+            <rect x="330" y="310" width="42" height="80" rx="21" />
+            <circle cx="351" cy="386" r="26" />
+          </g>
+          <path
+            d="M256 146C300 62 468 68 468 204C468 278 392 336 256 404C120 336 44 278 44 204C44 68 212 62 256 146Z"
+            fill="url(#crimson)"
+          />
+          <path d="M78 196C78 112 168 86 222 138C170 128 112 150 102 224C88 224 78 214 78 196Z" fill="url(#gloss)" />
+          <ellipse cx="410" cy="150" rx="16" ry="30" transform="rotate(-40 410 150)" fill="#fff" opacity="0.55" />
+          <path
+            d="M212 180L330 248L212 316Z"
+            fill="#fff0f3"
+            stroke="#fff0f3"
+            stroke-width="30"
+            stroke-linejoin="round"
+          />
+        </symbol>
+
+        <!-- 22. Frosted glass over a colour record (the wedges are added by the script) -->
+        <clipPath id="pane"><rect x="206" y="206" width="288" height="288" rx="72" /></clipPath>
+        <symbol id="glassrecord" viewBox="0 0 512 512">
+          <use href="#disc" />
+          <g clip-path="url(#pane)">
+            <rect x="206" y="206" width="288" height="288" fill="#2a1a45" opacity="0.55" />
+            <use href="#disc" filter="url(#frost)" opacity="0.85" />
+            <rect x="206" y="206" width="288" height="288" fill="#fff" opacity="0.16" />
+          </g>
+          <rect x="210" y="210" width="280" height="280" rx="68" fill="none" stroke="url(#gloss)" stroke-width="8" />
+          <rect
+            x="207"
+            y="207"
+            width="286"
+            height="286"
+            rx="71"
+            fill="none"
+            stroke="#fff"
+            stroke-opacity="0.45"
+            stroke-width="3"
+          />
+          <path d="M312 292L412 350L312 408Z" fill="#fff" stroke="#fff" stroke-width="28" stroke-linejoin="round" />
+        </symbol>
+
+        <!-- 23. Eclipse: a ring of colour round a dark moon -->
+        <radialGradient id="dark" cx="0.62" cy="0.66" r="0.75">
+          <stop offset="0" stop-color="#2a1742" />
+          <stop offset="1" stop-color="#07040d" />
+        </radialGradient>
+        <symbol id="eclipse" viewBox="0 0 512 512">
+          <use href="#corona" />
+          <circle cx="240" cy="242" r="196" fill="url(#dark)" />
+          <circle cx="240" cy="242" r="196" fill="none" stroke="#fff" stroke-opacity="0.35" stroke-width="4" />
+          <path
+            d="M204 170L332 244L204 318Z"
+            fill="#f4efff"
+            stroke="#f4efff"
+            stroke-width="26"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M397 82C404 122 412 130 452 137C412 144 404 152 397 192C390 152 382 144 342 137C382 130 390 122 397 82Z"
+            fill="#fff"
+          />
+        </symbol>
+
+        <!-- 24. Night cat -->
+        <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#4b2f6b" />
+          <stop offset="1" stop-color="#170c27" />
+        </linearGradient>
+        <radialGradient id="eye" cx="0.5" cy="0.6" r="0.6">
+          <stop offset="0" stop-color="#fff6b0" />
+          <stop offset="1" stop-color="#ffb02e" />
+        </radialGradient>
+        <symbol id="cat" viewBox="0 0 512 512">
+          <path
+            d="M86 270L78 52Q80 30 100 40L194 112Q256 96 318 112L412 40Q432 30 434 52L426 270C446 392 372 476 256 476C140 476 66 392 86 270Z"
+            fill="url(#fur)"
+            stroke="#cdbcf5"
+            stroke-width="14"
+            stroke-linejoin="round"
+          />
+          <path d="M108 80L168 128L112 172Z M404 80L344 128L400 172Z" fill="#ff6b81" />
+          <path
+            d="M70 264C66 60 446 60 442 264"
+            fill="none"
+            stroke="#8f6cf5"
+            stroke-width="30"
+            stroke-linecap="round"
+          />
+          <path
+            d="M118 162C146 126 198 111 246 111"
+            fill="none"
+            stroke="#fff"
+            stroke-opacity="0.5"
+            stroke-width="7"
+            stroke-linecap="round"
+          />
+          <g fill="url(#eye)">
+            <path d="M132 290C150 236 220 240 236 290C214 338 152 336 132 290Z" />
+            <path d="M276 290C292 240 362 236 380 290C360 336 298 338 276 290Z" />
+          </g>
+          <g fill="#120a1f">
+            <ellipse cx="190" cy="289" rx="13" ry="34" />
+            <ellipse cx="322" cy="289" rx="13" ry="34" />
+          </g>
+          <g fill="#fff">
+            <circle cx="201" cy="272" r="9" />
+            <circle cx="333" cy="272" r="9" />
+          </g>
+          <path d="M238 362H274L256 382Z" fill="#ff6b81" stroke="#ff6b81" stroke-width="10" stroke-linejoin="round" />
+          <path
+            d="M256 388C252 414 226 418 214 402M256 388C260 414 286 418 298 402"
+            fill="none"
+            stroke="#cdbcf5"
+            stroke-width="9"
+            stroke-linecap="round"
+          />
+          <path
+            d="M170 376L110 366M170 398L116 408M342 376L402 366M342 398L396 408"
+            stroke="#cdbcf5"
+            stroke-width="7"
+            stroke-linecap="round"
+          />
+          <g stroke="#cdbcf5" stroke-width="10">
+            <rect x="34" y="236" width="78" height="126" rx="36" fill="#8f6cf5" />
+            <rect x="400" y="236" width="78" height="126" rx="36" fill="#8f6cf5" />
+          </g>
+        </symbol>
+
+        <!-- 25. Headphone bat -->
+        <symbol id="bat" viewBox="0 0 512 512">
+          <path
+            id="wing"
+            d="M214 262C190 180 116 128 14 118C54 158 66 204 52 262C90 242 122 252 130 298C154 274 188 284 200 326C206 310 214 304 226 300Z"
+            fill="url(#fur)"
+            stroke="#cdbcf5"
+            stroke-width="12"
+            stroke-linejoin="round"
+          />
+          <use href="#wing" transform="matrix(-1 0 0 1 512 0)" />
+          <path
+            d="M168 250L164 120Q168 104 182 116L226 168Q256 160 286 168L330 116Q344 104 348 120L344 250C356 336 316 396 256 396C196 396 156 336 168 250Z"
+            fill="url(#fur)"
+            stroke="#cdbcf5"
+            stroke-width="12"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M162 250C154 104 358 104 350 250"
+            fill="none"
+            stroke="#ff4d6d"
+            stroke-width="22"
+            stroke-linecap="round"
+          />
+          <g fill="#ff6b81">
+            <ellipse cx="220" cy="262" rx="24" ry="28" />
+            <ellipse cx="292" cy="262" rx="24" ry="28" />
+          </g>
+          <g fill="#fff">
+            <circle cx="228" cy="252" r="9" />
+            <circle cx="300" cy="252" r="9" />
+          </g>
+          <path d="M220 326Q256 352 292 326" fill="none" stroke="#cdbcf5" stroke-width="9" stroke-linecap="round" />
+          <path d="M232 334L242 358L252 340Z M260 340L270 358L280 334Z" fill="#fff" />
+          <g stroke="#cdbcf5" stroke-width="9">
+            <rect x="136" y="226" width="48" height="90" rx="23" fill="#ff4d6d" />
+            <rect x="328" y="226" width="48" height="90" rx="23" fill="#ff4d6d" />
+          </g>
+        </symbol>
+
+        <!-- 26. Count Quack -->
+        <radialGradient id="duck" cx="0.38" cy="0.3" r="0.85">
+          <stop offset="0" stop-color="#fff3b8" />
+          <stop offset="0.55" stop-color="#ffd23f" />
+          <stop offset="1" stop-color="#e88f00" />
+        </radialGradient>
+        <clipPath id="skull"><circle cx="256" cy="244" r="166" /></clipPath>
+        <symbol id="count" viewBox="0 0 512 512">
+          <path
+            d="M118 276L22 132Q18 122 30 126L172 196H340L482 126Q494 122 490 132L394 276C452 342 450 430 412 488H100C62 430 60 342 118 276Z"
+            fill="#1d0c24"
+            stroke="#cdbcf5"
+            stroke-width="11"
+            stroke-linejoin="round"
+          />
+          <path d="M60 164L170 220L134 306Z M452 164L342 220L378 306Z" fill="#c31f42" />
+          <circle cx="256" cy="244" r="166" fill="url(#duck)" stroke="#2a1830" stroke-width="14" />
+          <path
+            d="M80 60H432V182C404 152 372 136 338 134C300 134 272 154 256 196C240 154 212 134 174 134C140 136 108 152 80 182Z"
+            fill="#1d0c24"
+            clip-path="url(#skull)"
+          />
+          <path
+            d="M172 116C198 100 224 94 250 96"
+            fill="none"
+            stroke="#7a5c9e"
+            stroke-width="11"
+            stroke-linecap="round"
+          />
+          <g fill="#fff" stroke="#2a1830" stroke-width="9">
+            <ellipse cx="192" cy="236" rx="34" ry="38" />
+            <ellipse cx="320" cy="236" rx="34" ry="38" />
+          </g>
+          <g fill="#c31f42">
+            <circle cx="198" cy="242" r="21" />
+            <circle cx="314" cy="242" r="21" />
+          </g>
+          <g fill="#2a1830">
+            <circle cx="198" cy="242" r="9" />
+            <circle cx="314" cy="242" r="9" />
+          </g>
+          <g fill="#fff">
+            <circle cx="207" cy="232" r="7" />
+            <circle cx="323" cy="232" r="7" />
+          </g>
+          <path d="M148 180L232 204M364 180L280 204" stroke="#2a1830" stroke-width="15" stroke-linecap="round" />
+          <path
+            d="M222 344L236 402L252 350Z M260 350L276 402L290 344Z"
+            fill="#fff"
+            stroke="#2a1830"
+            stroke-width="8"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M162 314C188 278 226 272 256 280C286 272 324 278 350 314C326 368 186 368 162 314Z"
+            fill="#ff8a1e"
+            stroke="#2a1830"
+            stroke-width="13"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M170 316C220 334 292 334 342 316"
+            fill="none"
+            stroke="#2a1830"
+            stroke-width="10"
+            stroke-linecap="round"
+          />
+          <circle cx="256" cy="448" r="34" fill="#c31f42" stroke="#ffd978" stroke-width="10" />
+          <path d="M247 432L274 448L247 464Z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round" />
+          <path d="M94 236C86 4 426 4 418 236" fill="none" stroke="#c31f42" stroke-width="28" stroke-linecap="round" />
+          <g fill="#c31f42" stroke="#2a1830" stroke-width="12">
+            <rect x="58" y="210" width="68" height="118" rx="33" />
+            <rect x="386" y="210" width="68" height="118" rx="33" />
+          </g>
+        </symbol>
+      </defs>
+    </svg>
+
+    <script>
+      // Rings of colour, made of thin wedges (SVG has no sweep gradient).
+      const NS = 'http://www.w3.org/2000/svg';
+      const sweep = (id, cx, cy, inner, outer, stops) => {
+        const group = document.createElementNS(NS, 'g');
+        group.id = id;
+        const mix = (t) => {
+          const at = t * stops.length;
+          const a = stops[Math.floor(at) % stops.length];
+          const b = stops[(Math.floor(at) + 1) % stops.length];
+          const f = at % 1;
+          return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * f)).join(',')})`;
+        };
+        const point = (r, angle) => `${cx + r * Math.cos(angle)} ${cy + r * Math.sin(angle)}`;
+        const steps = 120;
+        for (let k = 0; k < steps; k++) {
+          const from = (k / steps) * 2 * Math.PI - Math.PI / 2;
+          const to = from + (2 * Math.PI) / steps + 0.012;
+          const wedge = document.createElementNS(NS, 'path');
+          wedge.setAttribute(
+            'd',
+            `M${point(outer, from)}A${outer} ${outer} 0 0 1 ${point(outer, to)}L${point(inner, to)}A${inner} ${inner} 0 0 0 ${point(inner, from)}Z`,
+          );
+          wedge.setAttribute('fill', mix(k / steps));
+          group.appendChild(wedge);
+        }
+        document.querySelector('defs').appendChild(group);
+        return group;
+      };
+      const disc = sweep('disc', 214, 214, 46, 206, [
+        [255, 77, 109],
+        [255, 176, 46],
+        [123, 224, 178],
+        [56, 182, 255],
+        [143, 108, 245],
+        [224, 67, 180],
+      ]);
+      for (const r of [86, 126, 166]) {
+        const groove = document.createElementNS(NS, 'circle');
+        for (const [k, v] of Object.entries({
+          cx: 214,
+          cy: 214,
+          r,
+          fill: 'none',
+          stroke: '#fff',
+          'stroke-opacity': 0.3,
+          'stroke-width': 5,
+        }))
+          groove.setAttribute(k, v);
+        disc.appendChild(groove);
+      }
+      sweep('corona', 256, 256, 150, 226, [
+        [255, 107, 129],
+        [255, 201, 77],
+        [123, 224, 178],
+        [96, 165, 250],
+        [167, 139, 250],
+      ]);
+
+      const cards = [
+        [21, 'heart', 'Melting heart', 'Glossy, dripping, with a play button.'],
+        [22, 'glassrecord', 'Frosted record', 'Frosted glass over colours, like your glass buttons.'],
+        [23, 'eclipse', 'Eclipse', 'A dark moon with a ring of every colour.'],
+        [24, 'cat', 'Night cat', 'Golden eyes and headphones.'],
+        [25, 'bat', 'Headphone bat', 'Small fangs, big sound.'],
+        [26, 'count', 'Count Quack', 'Your duck, gone vampire.'],
+      ];
+      const icon = (id, size) => `<svg width="${size}" height="${size}"><use href="#${id}" /></svg>`;
+      const strip = (id, kind) => `<div class="bar ${kind}">${icon(id, 48)}${icon(id, 32)}${icon(id, 16)}</div>`;
+      document.getElementById('cards').innerHTML = cards
+        .map(
+          ([n, id, name, why]) =>
+            `<div class="card"><div class="big">${icon(id, 270)}</div><div class="text"><div class="name">${n}. ${name}</div><div class="why">${why}</div></div>${strip(id, 'dark')}${strip(id, 'light')}</div>`,
+        )
+        .join('');
+    </script>
+  </body>
+</html>
