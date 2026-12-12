@@ -166,3 +166,24 @@ test.describe('glass buttons on the library', () => {
     await expect(page.locator('#title')).toHaveCSS('box-shadow', 'none');
   });
 });
+
+// The small text under a playlist title (owner, 2026-12-12: "everywhere its diff"). Spotify takes a colour from each
+// cover and sets it inline (9730.js): on the description's wrapper, which has no class, and on the meta line beside it.
+test('regression: the text under a playlist title follows the design, not the cover art', async ({ page }) => {
+  const { userCss } = renderSpicetifyTheme(theme);
+  const spotify = '.sub{color:var(--text-subdued)} .link{color:var(--text-bright-accent)}';
+  await page.setContent(`<!doctype html><html><head>
+    <style>${spiceVars}</style><style>${spotify}</style><style>${userCss}</style></head>
+    <body class="encore-dark-theme">
+      <div style="--text-subdued:#8ab4f8;--text-bright-accent:#8ab4f8">
+        <p class="sub" id="description">and love wants us dead</p><a class="link" id="link">a link</a>
+      </div>
+      <div class="main-entityHeader-metaData" style="--text-subdued:#f1a2bc"><span class="sub" id="meta">53 songs</span></div>
+      <section style="--text-subdued:#123456"><span class="sub" id="other">a card with its own colours</span></section>
+    </body></html>`);
+  await expect(page.locator('#description')).toHaveCSS('color', rgb(colours.subtext));
+  await expect(page.locator('#link')).toHaveCSS('color', rgb(colours.button));
+  await expect(page.locator('#meta')).toHaveCSS('color', rgb(colours.subtext));
+  // Only the header: cards that bring their own background keep their own text colour.
+  await expect(page.locator('#other')).toHaveCSS('color', 'rgb(18, 52, 86)');
+});

@@ -33,7 +33,7 @@ real-looking faders, (the glowing light was removed in I-014).
 
 - **Default colour fill: "Deep"** (2a, option A): near-black surfaces with a hint of the hue, text near-white, accent = the seed colour.
   Rich and Light stay available as a per-design choice later, but new designs start Deep.
-- **Album-art areas follow the theme** (2b, option B): lyrics background and lines, the Now Playing card, playlist/album header gradients and the Home header
+- **Album-art areas follow the theme** (2b, option B): lyrics background and lines, the Now Playing card, playlist/album header gradients, the small header text (description, song count; 2026-12-12) and the Home header
   are painted in theme colours, not the per-song album colours. The renderer must override them (selectors: `lyrics-lyrics-*`, `main-entityHeader-*`,
   `main-nowPlayingView-*` from Spicetify's css-map; see [spike-findings](spike-findings.md) finding 3). Readability rules then apply to these areas too.
 - 2c (Spotify font) was overtaken by the part editor: fonts are chosen per part (ADR-0014).

@@ -184,6 +184,15 @@ body,
 .main-nowPlayingView-lyricsGradient {
   background: none !important;
 }
+/* The small text under a title (description, "53 songs") too: Spotify takes a colour from each cover and sets it
+      inline, so every playlist looked different (owner, 2026-12-12). The description's wrapper has no class; it is the
+      one beside the meta line. */
+.main-entityHeader-metaData[style*="--text-subdued"],
+[style*="--text-subdued"]:has(~ .main-entityHeader-metaData) {
+  --text-base: var(--spice-text) !important;
+  --text-subdued: var(--spice-subtext) !important;
+  --text-bright-accent: var(--spice-button) !important;
+}
 
 /* 6. Version-fragile (Spotify 1.3.13.2972): hashed class names change with Spotify updates. Harmless when missing.
       This one re-defines the accent as hard-coded green in the player bar (spike finding 4). */
