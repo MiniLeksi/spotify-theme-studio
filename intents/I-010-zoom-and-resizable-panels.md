@@ -1,9 +1,9 @@
 ---
-done: false
+done: true
 ---
 # I-010: Zoom the whole app and resize the left panel
 
-- Status: in progress (built and unit/e2e tested; the real-app system test and the owner's look are left)
+- Status: **done** 2026-12-12 (the owner signed off version 1.0 on 2026-12-12). Before that: in progress (built and unit/e2e tested; the real-app system test and the owner's look are left)
 - Milestone: with M4 · Phase: B (Sonnet)
 - Related ADRs: none
 

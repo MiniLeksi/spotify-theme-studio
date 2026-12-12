@@ -1,9 +1,9 @@
 ---
-done: false
+done: true
 ---
 # I-005: Never stuck with a broken Spotify
 
-- Status: in-progress (U-01 to U-04 done; U-05 waits: the installer build needs a download, and the owner installs it)
+- Status: **done** 2026-12-12 (the owner signed off version 1.0 on 2026-12-12). Before that: in-progress (U-01 to U-04 done; U-05 waits: the installer build needs a download, and the owner installs it)
 - Milestone: M6 (`v1.0.0`) · Phase: adapter A (Opus, inside I-002 U-05), UI B (Sonnet)
 
 ## Intent
@@ -40,7 +40,7 @@ Rules: [ADR-0007](../docs/adr/0007-spicetify-install-manual.md), [ADR-0016](../d
 **Acceptance criteria:**
 - [x] When Store Spotify is detected, Spotify or Spicetify is missing, a friendly full-screen guide shows the steps from the how-to docs, with a copy button, "Check again" and "Continue without applying". Evidence: `App.guide.test.tsx` (6 tests), e2e `guide.spec.ts` (3 tests), looked at in a screenshot.
 
-### U-05: Release build + v1.0.0 · Phase B · status: blocked: needs the owner (download approval for the installer tool, install, sign-off)
+### U-05: Release build + v1.0.0 · Phase B · status: done (2026-12-12; installed for them at their request, the owner signed off version 1.0 on 2026-12-12)
 **Acceptance criteria:**
 - [ ] `npm run build` produces an installer. The owner installs it, a Start-menu shortcut works, and the owner confirms.
 - [ ] README "Status" updated. Tag `v1.0.0`.
@@ -52,3 +52,4 @@ Rules: [ADR-0007](../docs/adr/0007-spicetify-install-manual.md), [ADR-0016](../d
 | 2026-12-11 | Sonnet 5.5 | U-02 | Restore section at the bottom of My designs (`onRestore` prop, `DESIGNS_TEXT.restore*`). Review: failure goes through `ERROR_MESSAGES` only. No blockers | this commit |
 | 2026-12-11 | Sonnet 5.5 | U-03 | Guard test for all screens at once (+ per-screen behaviour tests already existed). No code change needed: the UI already never read `detail`. Review: no blockers | this commit |
 | 2026-12-11 | Sonnet 5.5 | U-04 | `EnvironmentGuide` (layer below the title bar, three situations, Check again re-runs `detectEnvironment`). **Decision:** the owner can dismiss it ("Continue without applying") so designing still works; the status-bar help stays. Existing tests that looked at the status bar now dismiss the guide first. The app never installs or uninstalls anything (CLAUDE.md §5.4). Review: no blockers | this commit |
+| 2026-12-12 | Sonnet 5.5 | U-05 | v0.18.0 installed from the release; owner: "what i tested worked fine", then "Yes, make it 1.0". `test:all` green (927 unit, 218 integration, cargo, 134 browser, 10/10 built-app files, 18 budgets); coverage 94.75 % of lines, engine 99.65 %. The screenshot checklist of `testing.md` section 5 was not run: Claude may not view Spotify, and the owner tested it themselves. One Spotify error page seen on the way (HANDOFF). |

@@ -1,9 +1,9 @@
 ---
-done: false
+done: true
 ---
 # I-015: One-page studio (menus on the left, live Spotify preview in the middle)
 
-- Status: built; waits for the owner to look at it and say what to fix
+- Status: **done** 2026-12-12 (the owner signed off version 1.0 on 2026-12-12). Before that: built; waits for the owner to look at it and say what to fix
 - Milestone: after M6 · Phase: B (Sonnet)
 - Related: I-014 (top bar), idea X12, [visual-design.md](../docs/explanation/visual-design.md)
 

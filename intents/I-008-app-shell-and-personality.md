@@ -1,9 +1,9 @@
 ---
-done: false
+done: true
 ---
 # I-008: An app that feels like mine: responsive, themed, gothic, playful
 
-- Status: in progress (U-01 to U-05 done; U-06 logo needs the owner's picture, U-07 done, U-08 name pick)
+- Status: **done** 2026-12-12 (the owner signed off version 1.0 on 2026-12-12). Before that: in progress (U-01 to U-05 done; U-06 logo needs the owner's picture, U-07 done, U-08 name pick)
 - Milestone: between M3 and M4 (owner wish list, 2026-12-11; not in the ADR-0014 plan) · Phase: B
 - Related ADRs: 0002 (personal tool), 0014, 0019 (force option), 0020 (Spotify launcher, when decided)
 

@@ -1,9 +1,9 @@
 ---
-done: false
+done: true
 ---
 # I-004: Turn my photo into a matching Spotify
 
-- Status: built (U-01 to U-05); waiting for the owner's real-Spotify check and M4 sign-off, then tag `v0.4.0`
+- Status: **done** 2026-12-12 (the owner signed off version 1.0 on 2026-12-12). Before that: built (U-01 to U-05); waiting for the owner's real-Spotify check and M4 sign-off, then tag `v0.4.0`
 - Milestone: M4 (`v0.4.0`) · Phase: engine A (Opus), UI B (Sonnet)
 - Related ADRs: 0003, 0005, 0014
 
@@ -55,7 +55,7 @@ The C6 check is in `contrast.ts` and uses the *filtered* photo colours.
 - [x] When the renderer refuses a design as too big (`RangeError`), its plain message is shown and Apply does nothing else. Evidence: `App.photo.test.tsx` › `a design too big for Spotify is refused…` (unit; the real canvas never produces a picture that large, so there is no e2e for it).
 - [x] The slider shows the darkening the engine actually used (`fix.dim`), and the readability note appears. Evidence: `a white photo: the engine raises the darkening…` (mutation: slider bound to the owner's value → red); e2e `wallpaper on… a white picture is darkened`.
 
-### U-05: Tutorial "photo-theme" + owner check · Phase B · status: tutorial written; owner check pending
+### U-05: Tutorial "photo-theme" + owner check · Phase B · status: done (the owner signed off version 1.0 on 2026-12-12; they applied a photo design on real Spotify)
 **Acceptance criteria:**
 - [x] `docs/tutorials/photo-theme.md` written.
 - [ ] The owner confirms M4 on real Spotify. Tag `v0.4.0`.

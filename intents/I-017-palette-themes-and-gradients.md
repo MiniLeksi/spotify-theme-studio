@@ -1,6 +1,9 @@
+---
+done: true
+---
 # I-017: Palette themes and gradients
 
-- Status: built; waits for the owner to look
+- Status: **done** 2026-12-12 (the owner signed off version 1.0 on 2026-12-12). Before that: built; waits for the owner to look
 - Milestone: after M6 · Phase: B
 - Related ADRs: 0024, 0005, 0015
 

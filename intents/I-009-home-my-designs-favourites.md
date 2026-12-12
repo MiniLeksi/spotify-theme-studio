@@ -1,6 +1,9 @@
+---
+done: true
+---
 # I-009: A home to come back to: Home page, My designs, favourites
 
-- Status: **done** 2026-12-11 (U-01 to U-03)
+- Status: **done** 2026-12-12 (the owner signed off version 1.0 on 2026-12-12). Before that: **done** 2026-12-11 (U-01 to U-03)
 - Milestone: with M3 (I-003 U-03 "My themes" is the same feature as U-02 here; build them as one) · Phase: B
 - Related ADRs: 0014 (design control panel), 0019 (force option)
 

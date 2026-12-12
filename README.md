@@ -6,10 +6,9 @@ A design control panel for the Spotify desktop app on Windows. Start from a **te
 then restyle any part you like: fonts and text sizes, colours, corner roundness and spacing, icons and the logo. Text stays readable no matter
 what you pick. With a photo, Spotify can also show it as a blurred, filtered wallpaper.
 
-> **Status (2026-12-11): `v0.3.0` released (M3).** Pick a template, one colour or restyle single parts (fonts, sizes, colours, shapes, with an optional
-> "force" to beat Spotify's own styling), mix templates, save your own designs, preview them next to the original and Apply: real Spotify restarts in your design,
-> readable everywhere. The app is one page (menus on the left, a live Spotify preview in the middle), with five app themes, its own title bar and a few surprises. Still to come: favourites, photos with wallpaper (M4),
-> icons and logo (M5) and the safety net with the finished installer (M6, `v1.0.0`). What is left, in order: [`HANDOFF.md`](HANDOFF.md).
+> **Status (2026-12-12): v1.0.0 released.** Start from a template, one colour or a photo, restyle single parts, icons, menus, buttons and gradients,
+> see it in a live preview and press Apply: real Spotify restarts in your design. Restore brings back the original look. The app installs from the
+> [Releases page](https://github.com/MiniLeksi/spotify-theme-studio/releases) and updates itself with one click. Open reports: [`HANDOFF.md`](HANDOFF.md).
 
 ## How it works
 Morphfy JS Atelier turns your choice into a colour scheme, checks every text/background pair for readability, previews it on a
