@@ -15,7 +15,7 @@ The background gradient (I-017, ADR-0024) is owner-approved on real Spotify.
 **Open report (2026-12-12):** Spotify once showed "not responding" after that apply; reopening fixed it. Six timed restarts did not reproduce it. If it recurs, examine it while still frozen (ask them not to close it).
 The Claude app's private storage: see `docs/reference/environment.md`. The **app icon** is the owner's pick from 2026-12-12 (record, treble clef, dot patches; masters in `assets/app-icon/`, I-008 U-06, done): they said to leave it for now. Drafts are local in `icon-ideas/`. The app is named **Morphfy JS** ("for now"; hidden names, data folder and identifier still say theme-studio, so designs and updates carry on).
 
-**Last gates (2026-12-12):** `npm run check` green after the icon change; e2e, perf and system last ran green before it (no UI, engine or IPC change since).
+**Last gates (2026-12-12):** `npm run check`, e2e, perf and system all green after the rename.
 
 **Waiting on the owner (ask via AskUserQuestion when awake, never while asleep, P16):**
 1. **Install** the newest `setup.exe` from GitHub Releases (or press **Update now**), check the Start-menu shortcut, use it, say it works (I-005 U-05). Then **v1.0.0**: after `test:all` green and the coverage floors, run the Release workflow by hand with version `1.0.0`, set finished intents `done: true`. The owner said on 2026-12-12 they had not tried the installed app yet.
