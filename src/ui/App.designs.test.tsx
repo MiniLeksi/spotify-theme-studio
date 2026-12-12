@@ -100,12 +100,13 @@ describe('My designs', () => {
     expect((nameBox() as HTMLInputElement).value).toBe('Mine');
   });
 
-  it('Apply on a saved design applies that design (not the one in the editor)', async () => {
+  it('Apply on a saved design that is not the one showing applies it (not what is in the editor)', async () => {
     const fake = await open(undefined, 'colour');
     fireEvent.change(document.querySelector('input[type=color]') as HTMLInputElement, { target: { value: '#8b5cf6' } });
     openScreen(D.nav);
     await saveAs('Violet');
     fireEvent.change(document.querySelector('input[type=color]') as HTMLInputElement, { target: { value: '#ff0000' } });
+    await saveAs('Red'); // now "Red" is the one showing
     const card = screen.getByRole('listitem', { name: 'Violet' });
     fireEvent.click(within(card).getByRole('button', { name: D.apply }));
     await screen.findByText(TEXT.applied);
@@ -182,5 +183,98 @@ describe('My designs', () => {
     render(<App adapters={fake} start="designs" />);
     const card = await screen.findByRole('listitem', { name: 'Mine' });
     expect(within(card).getByRole('button', { name: D.apply })).toHaveProperty('disabled', true);
+  });
+});
+
+describe('picking a saved design (owner, 2026-12-12: see it in the preview, then change it)', () => {
+  const accent = () =>
+    document.querySelector<HTMLElement>('[data-testid="preview"]')?.style.getPropertyValue('--spice-button');
+  const card = (name: string) => within(screen.getByRole('listitem', { name }));
+  const show = (name: string) => card(name).getByRole('button', { name: D.show(name) });
+  const colour = (hex: string) =>
+    fireEvent.change(document.querySelector('input[type=color]') as HTMLInputElement, { target: { value: hex } });
+  const stored = (fake: FakeAdapters) => {
+    const call = fake.calls.findLast((c) => c.method === 'saveDesign');
+    return call?.method === 'saveDesign'
+      ? { id: call.id, json: JSON.parse(call.json) as Record<string, unknown> }
+      : null;
+  };
+
+  /** Saves "Purple", then moves the editor to orange. */
+  async function purpleSaved() {
+    const fake = await open(undefined, 'colour');
+    colour('#8b5cf6');
+    const purple = accent();
+    openScreen(D.nav);
+    await saveAs('Purple');
+    openScreen('One colour');
+    colour('#f97316');
+    openScreen(D.nav);
+    expect(accent()).not.toBe(purple);
+    return { fake, purple: purple as string };
+  }
+
+  it('regression: clicking a saved design shows it in the preview, and My designs stays open', async () => {
+    const { purple } = await purpleSaved();
+    fireEvent.click(show('Purple'));
+    await waitFor(() => {
+      expect(accent()).toBe(purple);
+    });
+    expect(card('Purple').getByText(D.showing)).toBeTruthy();
+    expect(screen.getByRole('textbox', { name: D.nameLabel })).toBeTruthy();
+  });
+
+  it('regression: Apply on a saved design also shows it in the preview', async () => {
+    const { purple } = await purpleSaved();
+    await saveAs('Orange'); // Purple is not the one showing
+    fireEvent.click(card('Purple').getByRole('button', { name: D.apply }));
+    await screen.findByText(TEXT.applied);
+    expect(accent()).toBe(purple);
+  });
+
+  it('a change after picking it shows in the preview, and "Save changes" writes it into that design', async () => {
+    const { fake } = await purpleSaved();
+    const first = stored(fake);
+    fireEvent.click(show('Purple'));
+    await waitFor(() => {
+      expect(card('Purple').getByText(D.showing)).toBeTruthy();
+    });
+    openScreen('One colour');
+    colour('#22c55e');
+    const green = accent();
+    openScreen(D.nav);
+    fireEvent.click(card('Purple').getByRole('button', { name: D.saveChanges }));
+    await screen.findByText(D.savedChanges('Purple'));
+    const after = stored(fake);
+    expect(after?.id).toBe(first?.id);
+    expect(after?.json.name).toBe('Purple');
+    expect(after?.json.createdAt).toBe(first?.json.createdAt);
+    expect((after?.json.colours as Record<string, string>).button).toBe(green);
+  });
+
+  it('Apply on the design you are changing applies what the preview shows', async () => {
+    const { fake } = await purpleSaved();
+    fireEvent.click(show('Purple'));
+    await waitFor(() => {
+      expect(card('Purple').getByText(D.showing)).toBeTruthy();
+    });
+    openScreen('One colour');
+    colour('#22c55e');
+    const green = accent() as string;
+    openScreen(D.nav);
+    fireEvent.click(card('Purple').getByRole('button', { name: D.apply }));
+    await screen.findByText(TEXT.applied);
+    expect(accent()).toBe(green);
+    const call = fake.calls.findLast((c) => c.method === 'applyTheme');
+    expect(call?.method === 'applyTheme' && call.files.colorIni.toLowerCase()).toContain(green.slice(1).toLowerCase());
+    // …and under its own name, so "Last applied" and "Apply again" mean this design.
+    expect(call?.method === 'applyTheme' && call.id).toBe(stored(fake)?.id);
+  });
+
+  it('the design you have just saved is the one marked as showing', async () => {
+    await purpleSaved();
+    await saveAs('Orange');
+    expect(card('Orange').getByText(D.showing)).toBeTruthy();
+    expect(card('Purple').queryByText(D.showing)).toBeNull();
   });
 });

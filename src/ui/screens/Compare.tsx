@@ -7,6 +7,7 @@ import type { Theme } from '../../engine/theme';
 import { previewIcons } from '../iconPacks';
 import { COMPARE_TEXT as T } from '../messages';
 import { previewStyle } from '../partPreview';
+import { previewWallpaper } from '../previewWallpaper';
 import { SpotifyPreview, spiceVariables, type PreviewParts } from '../SpotifyPreview';
 
 export const COMPARE_LAYOUTS = ['closeup', 'three', 'slider'] as const;
@@ -21,6 +22,8 @@ export interface CompareProps {
   change: Theme;
   /** The icon pictures that are files (asset path → data URI), so the previews can draw them. */
   iconFiles?: Readonly<Record<string, string>>;
+  /** The picked photo, for designs whose wallpaper is switched on. */
+  photoUri?: string;
   selected: PartId;
   onSelect: (id: PartId) => void;
 }
@@ -56,23 +59,27 @@ export function Sample({ design, part, label }: { design: Theme; part: PartId; l
  * @example
  * <Compare original={o} current={c} change={d} selected="song-titles" onSelect={setSelected} />
  */
-export function Compare({ original, current, change, iconFiles = {}, selected, onSelect }: CompareProps) {
+export function Compare({ original, current, change, iconFiles = {}, photoUri, selected, onSelect }: CompareProps) {
   const [layout, setLayout] = useState<CompareLayout>('closeup');
   const [against, setAgainst] = useState<'original' | 'current'>('original');
   const [position, setPosition] = useState(50);
 
-  const show = (design: Theme, extra: PreviewParts = {}) => ({
-    colours: design.colours,
-    parts: design.parts,
-    fonts: design.fonts,
-    icons: previewIcons(design.icons, iconFiles),
-    ...(design.menus ? { menus: design.menus } : {}),
-    ...(design.hoverLabels ? { hoverLabels: design.hoverLabels } : {}),
-    ...(design.buttons ? { buttons: design.buttons } : {}),
-    ...(design.gradient ? { gradient: design.gradient } : {}),
-    selected,
-    ...extra,
-  });
+  const show = (design: Theme, extra: PreviewParts = {}) => {
+    const wallpaper = previewWallpaper(design, photoUri);
+    return {
+      ...(wallpaper ? { wallpaper } : {}),
+      colours: design.colours,
+      parts: design.parts,
+      fonts: design.fonts,
+      icons: previewIcons(design.icons, iconFiles),
+      ...(design.menus ? { menus: design.menus } : {}),
+      ...(design.hoverLabels ? { hoverLabels: design.hoverLabels } : {}),
+      ...(design.buttons ? { buttons: design.buttons } : {}),
+      ...(design.gradient ? { gradient: design.gradient } : {}),
+      selected,
+      ...extra,
+    };
+  };
   const before = against === 'original' ? original : current;
 
   return (

@@ -116,3 +116,40 @@ test("regression: the program's own colours (open menu, Apply, glow) do not chan
   await page.locator('input[type=color]').fill('#ff7a1a');
   expect(await look()).toEqual(before);
 });
+
+test('My designs: clicking a saved design shows it in the preview, and a change can be saved back into it', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1300, height: 900 });
+  await page.goto('/?start=colour');
+  await expect(page.getByText('Spicetify 2.46.7')).toBeVisible();
+  const preview = page.locator('[data-testid="preview"]');
+  const accent = () => preview.evaluate((el) => (el as HTMLElement).style.getPropertyValue('--spice-button'));
+  const colour = (hex: string) => page.locator('input[type=color]').first().fill(hex);
+  const nav = page.getByRole('navigation', { name: 'Design menus' });
+
+  await colour('#8b5cf6');
+  const purple = await accent();
+  await nav.getByRole('button', { name: 'My designs' }).click();
+  await page.getByRole('textbox', { name: 'Name' }).fill('Purple');
+  await page.getByRole('button', { name: 'Save design' }).click();
+  await expect(page.getByText('Saved as "Purple".')).toBeVisible();
+  await colour('#f97316');
+  expect(await accent()).not.toBe(purple);
+
+  const card = page.getByRole('listitem', { name: 'Purple' });
+  await card.getByRole('button', { name: 'Show "Purple" in the preview' }).click();
+  expect(await accent()).toBe(purple);
+  await expect(card.getByRole('button', { name: 'Save changes' })).toBeVisible();
+
+  await colour('#22c55e');
+  const green = await accent();
+  await card.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByText('Saved your changes to "Purple".')).toBeVisible();
+  await colour('#f97316');
+  await card.getByRole('button', { name: 'Show "Purple" in the preview' }).click();
+  expect(await accent()).toBe(green);
+  await card.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: 'test-results/designs-shown.png' });
+});

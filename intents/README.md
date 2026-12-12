@@ -31,7 +31,7 @@ as the work, and the commit body carries `Refs: I-NNN/U-NN`.
 | [I-007 Icons and logo](I-007-icons-and-logo.md) | M5 | A engine + B UI | in-progress: U-01 to U-04 done; U-05 (real-Spotify check, `v0.5.0`) waits for the owner |
 | [I-005 Never stuck with a broken Spotify](I-005-safety-and-recovery.md) | M6 | A adapter + B UI | in-progress: U-01 to U-04 done; U-05 (installer, owner install, `v1.0.0`) waits |
 | [I-008 App shell & personality](I-008-app-shell-and-personality.md) | owner wish list | B (Sonnet) | in-progress: U-01 to U-05 and U-07 done; U-06 logo, U-08 name wait for the owner |
-| [I-009 Home, My designs, favourites](I-009-home-my-designs-favourites.md) | with M3 | B (Sonnet) | **done** 2026-12-11 |
+| [I-009 Home, My designs, favourites](I-009-home-my-designs-favourites.md) | with M3 | B (Sonnet) | U-04 waits for the owner to try it (U-01 to U-03 done) |
 | [I-010 Zoom and resizable left panel](I-010-zoom-and-resizable-panels.md) | with M4 | B (Sonnet) | built and system-tested in the real app; owner confirmed zoom and panel work (2026-12-11) |
 | [I-011 Releases and one-click updates](I-011-releases-and-one-click-updates.md) | M6 | B (Sonnet) | done (released twice; the owner's update to 0.4.1 verified)|
 | [I-012 CI and build confidence](I-012-ci-and-build-confidence.md) | M6 | B (Sonnet) | done (the built-app job runs on GitHub as an ordinary user; one watch item) |

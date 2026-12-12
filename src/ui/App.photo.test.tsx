@@ -249,3 +249,31 @@ describe('leaving the photo', () => {
     expect(fake.calls.some((c) => c.method === 'saveImage')).toBe(false);
   });
 });
+
+describe('regression: the photo stays in the preview while you change things', () => {
+  it('keeps the wallpaper when the Part editor brings up the compare view', async () => {
+    await open();
+    pick();
+    await screen.findByText(T.swatchesLabel);
+    fireEvent.click(screen.getByRole('checkbox', { name: T.wallpaperOn }));
+    const wall = () => document.querySelector('[data-testid="preview"] [data-testid="preview-wallpaper"]');
+    expect(wall()).toBeTruthy();
+    openScreen('Part editor');
+    expect(screen.getByRole('button', { name: 'Compare' }).getAttribute('aria-pressed')).toBe('true');
+    expect(wall()).toBeTruthy();
+  });
+
+  it('says so when a saved photo design’s picture cannot be opened, instead of doing nothing', async () => {
+    const fake = createFakeAdapters();
+    await open({ fake });
+    pick();
+    await screen.findByText(T.swatchesLabel);
+    openScreen('My designs');
+    fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), { target: { value: 'Holiday' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save design' }));
+    await screen.findByText('Saved as "Holiday".');
+    fake.readAsset = () => Promise.resolve({ ok: false, error: { kind: 'unknown', detail: 'gone' } });
+    fireEvent.click(within(screen.getByRole('listitem', { name: 'Holiday' })).getByRole('button', { name: 'Edit' }));
+    await screen.findByText('The picture of "Holiday" could not be opened.');
+  });
+});

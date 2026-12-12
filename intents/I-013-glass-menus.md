@@ -35,12 +35,12 @@ The owner (2026-12-11, idea X6) wants Spotify's "more options" three-dots menu a
 ### U-03: Real Spotify check · status: done
 - [x] The owner applies a design with each style, in the real Spotify, with and without a photo wallpaper, and signs off. Claude asks before restarting Spotify. Evidence: owner, 2026-12-11: "everything seem to be good, all the menus i saw were frosted" (applied from the dev copy, after the every-pop-up fix). Only Frosted was reported; Tinted and the photo-wallpaper case were not mentioned.
 
-### U-04: Hover labels, solid or frosted (ADR-0026, owner 2026-12-12) · status: in-progress (waits for the real-Spotify check)
+### U-04: Hover labels, solid or frosted (ADR-0026, owner 2026-12-12) · status: done (the owner: they work)
 **Acceptance criteria:**
 - [x] Inside the Menus menu: Normal / Your colour / Frosted glass for the hover labels. Evidence: `src/ui/App.menus.test.tsx` ("hover labels"),
       `tests/e2e/menus.spec.ts` ("Hover labels").
 - [x] Readable in both looks; designs without the choice render as before. Evidence: `src/engine/menus.test.ts` ("hover labels"), theme tests.
-- [ ] Seen on the owner's real Spotify.
+- [x] Seen on the owner's real Spotify. Evidence: the owner, 2026-12-12: "yea they work".
 
 ## Bolt log
 | Date | Model | Units | Result | Commits |

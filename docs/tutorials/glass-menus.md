@@ -25,4 +25,4 @@
 
 One menu cannot be styled: the **three dots at the very top left** of the Spotify window (File, Edit, View, Playback, Help). The Spotify program draws it itself, outside the page a design can reach.
 
-The choice is part of your design: **My designs → Save** keeps it, and **Edit** brings it back.
+The choice is part of your design: **My designs → Save** keeps it, and clicking the saved design there brings it back.

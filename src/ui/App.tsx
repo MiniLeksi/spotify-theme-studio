@@ -40,11 +40,13 @@ import {
   SPICETIFY_INSTALL_COMMAND,
   statusLines,
   TEXT,
+  DESIGNS_TEXT,
 } from './messages';
 import { Compare } from './screens/Compare';
 import { extractPalette } from '../engine/extract';
 import { applyTemplateLayer, type TemplateLayer } from '../engine/mix';
 import { TEMPLATES } from '../engine/templates';
+import { previewWallpaper } from './previewWallpaper';
 import { LastApplied } from './screens/LastApplied';
 import { DockSection } from './DockSection';
 import { PhotoScreen } from './screens/Photo';
@@ -65,7 +67,7 @@ import { PanelResizer } from './screens/PanelResizer';
 import { PartMix } from './screens/PartMix';
 import { Settings } from './screens/Settings';
 import { Templates } from './screens/Templates';
-import { choiceOf, newDesignId, readSaved, renamed, savedDesign, type SavedEntry } from './myDesigns';
+import { choiceOf, newDesignId, readSaved, renamed, savedDesign, updatedDesign, type SavedEntry } from './myDesigns';
 import {
   loadFavourites,
   rememberColour,
@@ -204,6 +206,11 @@ export function App({
   const [buttons, setButtons] = useState<ButtonLook | undefined>();
   // The background gradient (ADR-0024): applied as chosen, like the menus. Undefined is a plain background.
   const [gradient, setGradient] = useState<Gradient | undefined>();
+  // The saved design in the preview (changes since it was picked can be saved back into it).
+  const [editing, setEditing] = useState<string | undefined>();
+  const [designProblem, setDesignProblem] = useState<{ id: string; text: string } | undefined>();
+  // Picking a second design while a photo is still opening must not be overtaken by the first.
+  const loadCount = useRef(0);
   const [fontFiles, setFontFiles] = useState<Record<string, string>>({});
   const [selected, setSelected] = useState<PartId>('song-titles');
   const [copy, setCopy] = useState<'idle' | 'copied' | 'failed'>('idle');
@@ -249,6 +256,7 @@ export function App({
       ),
     [base, kept, fonts, icons, menus, hoverLabels, buttons, gradient],
   );
+  const wallpaper = previewWallpaper(design, photo?.dataUri);
   const original = useMemo(() => oneColourDesign(START_CHOICE, new Date(0).toISOString()), []);
   const pending = JSON.stringify(parts) !== JSON.stringify(kept);
   const partNotes = useMemo(
@@ -521,10 +529,11 @@ export function App({
     return withImage(theme, saved.value);
   }
 
-  async function applyDesign() {
+  async function applyDesign(saved?: Theme) {
     const now = new Date().toISOString();
     setApply({ state: 'applying' });
-    const ready = await withSavedPicture({ ...design, createdAt: now, updatedAt: now });
+    const shown = saved ? updatedDesign(design, saved, now) : { ...design, createdAt: now, updatedAt: now };
+    const ready = await withSavedPicture(shown);
     if (ready) await applyTheme(ready);
   }
 
@@ -609,7 +618,22 @@ export function App({
     const result = await adapters.saveDesign(theme.id, serialiseTheme(theme));
     if (!result.ok) return { ok: false };
     await refreshSaved();
+    // What is in the preview is this design now.
+    setEditing(theme.id);
     return { ok: true, name };
+  }
+
+  /** Writes what the preview shows into the saved design it came from (same name, same place in the list). */
+  async function saveChanges(): Promise<boolean> {
+    const existing = editing === undefined ? undefined : savedTheme(editing);
+    if (!existing) return false;
+    const withPicture = await withSavedPicture(design);
+    if (!withPicture) return false;
+    const theme = updatedDesign(withPicture, existing, new Date().toISOString());
+    const result = await adapters.saveDesign(theme.id, serialiseTheme(theme));
+    if (!result.ok) return false;
+    await refreshSaved();
+    return true;
   }
 
   async function renameSaved(id: string, name: string): Promise<boolean> {
@@ -631,6 +655,7 @@ export function App({
   function useTemplate(template: Theme, layer: TemplateLayer) {
     const mixed = applyTemplateLayer(design, template, layer);
     if (layer === 'icons') return;
+    if (layer === 'all') setEditing(undefined);
     if (layer !== 'fonts-and-shapes') {
       setPhoto(undefined);
       const name = layer === 'all' ? template.name : `${template.name} colours`;
@@ -660,6 +685,7 @@ export function App({
       return;
     }
     surprise();
+    setEditing(undefined);
     setBaseOverride(undefined);
     setPhoto(result.photo);
     setGradient(withoutTemplateGradient);
@@ -667,49 +693,51 @@ export function App({
     setApply({ state: 'idle' });
   }
 
-  /** Opens a saved design in the editor (colour screen) so the owner can change it. */
-  async function editSaved(id: string) {
+  /**
+   * Puts a saved design into the preview and the menus, so every change from here on is made to it. False when it could not
+   * be opened (a photo design whose picture is gone), or when another design was picked in the meantime.
+   */
+  async function loadSaved(id: string, then?: () => void): Promise<boolean> {
     const theme = savedTheme(id);
-    if (!theme) return;
+    if (!theme) return false;
+    const mine = ++loadCount.current;
+    setDesignProblem(undefined);
+    let loaded: LoadedPhoto | undefined;
     if (theme.source.kind === 'photo') {
       const read = await adapters.readAsset(theme.source.image);
-      const loaded = read.ok && photos ? await photos.fromDataUri(read.value) : undefined;
-      if (!loaded?.ok) return;
+      const opened = read.ok && photos ? await photos.fromDataUri(read.value) : undefined;
+      if (mine !== loadCount.current) return false;
+      if (!opened?.ok) {
+        setDesignProblem({ id, text: DESIGNS_TEXT.pictureFailed(theme.name) });
+        return false;
+      }
+      loaded = opened.photo;
+    }
+    if (theme.source.kind === 'photo') {
       const w = theme.wallpaper;
       setBaseOverride(undefined);
-      setPhoto(loaded.photo);
       setPhotoSettings({
         accentIndex: theme.source.accentIndex,
         wallpaperOn: w?.enabled ?? false,
         look: w ? { blur: w.blur, dim: w.dim, filter: w.filter, grain: w.grain } : DEFAULT_PHOTO_SETTINGS.look,
       });
       setChoice((c) => ({ ...c, mode: theme.mode }));
-      setParts(theme.parts);
-      setKept(theme.parts);
-      setFonts(theme.fonts);
-      setIcons(theme.icons);
-      setMenus(theme.menus);
-      setHoverLabels(theme.hoverLabels);
-      setButtons(theme.buttons);
-      setGradient(theme.gradient);
-      setApply({ state: 'idle' });
-      showMenu('photo');
-      foldMenu('designs');
-      return;
-    }
-    setPhoto(undefined);
-    const picked = choiceOf(theme);
-    if (picked) {
-      setBaseOverride(undefined);
-      setChoice(picked);
-      setHexText(picked.seed.slice(1));
     } else {
-      setBaseOverride(theme);
-      if (theme.source.kind === 'template' && theme.source.seed) {
-        setChoice({ seed: theme.source.seed, mode: theme.mode });
-        setHexText(theme.source.seed.slice(1));
+      const picked = choiceOf(theme);
+      if (picked) {
+        setBaseOverride(undefined);
+        setChoice(picked);
+        setHexText(picked.seed.slice(1));
+      } else {
+        setBaseOverride(theme);
+        setChoice((c) => ({ ...c, mode: theme.mode }));
+        if (theme.source.kind === 'template' && theme.source.seed) {
+          setChoice({ seed: theme.source.seed, mode: theme.mode });
+          setHexText(theme.source.seed.slice(1));
+        }
       }
     }
+    setPhoto(loaded);
     setParts(theme.parts);
     setKept(theme.parts);
     setFonts(theme.fonts);
@@ -718,9 +746,31 @@ export function App({
     setHoverLabels(theme.hoverLabels);
     setButtons(theme.buttons);
     setGradient(theme.gradient);
+    setEditing(id);
     setApply({ state: 'idle' });
-    showMenu('colour');
-    foldMenu('designs');
+    // Called here, not after an await, so a design with no picture opens in one step.
+    then?.();
+    return true;
+  }
+
+  /** Picks a saved design and opens the menu its main colour (or photo) is changed in. */
+  async function editSaved(id: string) {
+    const kind = savedTheme(id)?.source.kind;
+    await loadSaved(id, () => {
+      showMenu(kind === 'photo' ? 'photo' : 'colour');
+      foldMenu('designs');
+    });
+  }
+
+  /**
+   * Apply on a saved design's card: the preview shows it and Spotify gets it. On the design already in the preview it applies
+   * what the preview shows, so changes made since are not thrown away.
+   */
+  async function applySaved(id: string) {
+    const theme = savedTheme(id);
+    if (!theme) return;
+    if (id === editing) await applyDesign(theme);
+    else if (await loadSaved(id)) await applyTheme(theme);
   }
 
   async function copyCommand() {
@@ -1099,9 +1149,14 @@ export function App({
                         loadFailed={savedFailed}
                         canApply={ready && apply.state !== 'applying'}
                         onSave={saveCurrent}
+                        editing={editing}
+                        problem={designProblem}
+                        onShow={(designId) => {
+                          void loadSaved(designId);
+                        }}
+                        onSaveChanges={saveChanges}
                         onApply={(designId) => {
-                          const theme = savedTheme(designId);
-                          if (theme) void applyTheme(theme);
+                          void applySaved(designId);
                         }}
                         onEdit={(designId) => {
                           void editSaved(designId);
@@ -1189,6 +1244,7 @@ export function App({
                 current={current}
                 change={design}
                 iconFiles={iconFiles}
+                {...(photo ? { photoUri: photo.dataUri } : {})}
                 selected={selected}
                 onSelect={pickPart}
               />
@@ -1202,17 +1258,7 @@ export function App({
                 {...(design.hoverLabels ? { hoverLabels: design.hoverLabels } : {})}
                 {...(design.buttons ? { buttons: design.buttons } : {})}
                 {...(design.gradient ? { gradient: design.gradient } : {})}
-                {...(photo && design.wallpaper?.enabled
-                  ? {
-                      wallpaper: {
-                        uri: photo.dataUri,
-                        blur: design.wallpaper.blur,
-                        dim: design.wallpaper.dim,
-                        filter: design.wallpaper.filter,
-                        grain: design.wallpaper.grain,
-                      },
-                    }
-                  : {})}
+                {...(wallpaper ? { wallpaper } : {})}
               />
             )}
           </div>

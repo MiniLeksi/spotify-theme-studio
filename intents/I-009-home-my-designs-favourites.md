@@ -1,6 +1,3 @@
----
-done: true
----
 # I-009: A home to come back to: Home page, My designs, favourites
 
 - Status: **done** 2026-12-11 (U-01 to U-03)
@@ -43,8 +40,16 @@ those, and (3) open the app on a **Home page**, not on "pick a colour". (Owner m
 ## Open questions
 - None for now (look-and-feel decisions go to the owner with a preview when U-01 is built).
 
+### U-04: Picking a saved design shows it, and changes can be saved into it (owner 2026-12-12) · status: in-progress (waits for the owner to try it)
+**Acceptance criteria:**
+- [x] Clicking a saved design (or its Apply) shows it in the preview. Evidence: `App.designs.test.tsx` ("picking a saved design"), `tests/e2e/home.spec.ts`.
+- [x] A change after that shows in the preview and can be saved into the same design. Evidence: same.
+- [x] A photo design keeps its picture in the preview while parts are restyled (the compare view dropped it). Evidence: `App.photo.test.tsx` ("regression").
+- [ ] Tried by the owner.
+
 ## Bolt log
 | Date | Model | Units | Result | Commits |
 |---|---|---|---|---|
 | 2026-12-11 | Sonnet 5.5 (Phase B) | U-01, U-02 | `Home` and `MyDesigns` screens, `myDesigns.ts` (slug + 4-hex ids, name checks, reading files incl. damaged ones), `lastApplied.ts`; `App` got `start` (Home in the real app, colour in small tests; `?start=` for browser tests) and `applyTheme(theme)` shared by Apply, saved designs and Apply again. **Decisions:** delete asks inline ("Delete … for good? Yes/Keep it") instead of an undo toast, simpler and safe; Edit works for colour-made designs only until templates/photos exist; last-applied lives in the window storage. **Found while testing:** WebDriver's `clear()` sends no input event, so the welcome ending mid-typing restored old text in a system test (not a real-typing bug); the test now dismisses the welcome first. Mutation: delete without calling the adapter → `delete asks first…` red, restored. Review (inline): no blockers; nit: cards show a colour strip, not a full mini preview | this commit |
 | 2026-12-11 | Sonnet 5.5 (Phase B) | U-03 | `favourites.ts` (load/save defensive, toggle, `rememberColour` last 8 applied colours, `usedColours`), `Star`, `ColourPicks`, stars and a filter in `FontPicker`. **Decisions:** fonts are starred by family name (one star across Built in / This PC / Google); "colours the owner has used" = the colour in use + the last 8 applied + starred; the Google filter applies to the shown search results (no offline list of Google fonts to filter). Review (inline): no blockers; nit: no star on whole saved designs (they already live in My designs) | this commit |
+| 2026-12-12 | Sonnet 5.5 | U-04 | Test-first; each fix red, green, red, green. Inline review: no blockers; a second click on a picked design goes back to the saved version (documented). | this commit |

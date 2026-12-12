@@ -16,6 +16,10 @@ export function MyDesigns({
   loadFailed,
   canApply,
   onSave,
+  editing,
+  problem,
+  onShow,
+  onSaveChanges,
   onApply,
   onEdit,
   onRename,
@@ -26,6 +30,13 @@ export function MyDesigns({
   loadFailed: boolean;
   canApply: boolean;
   onSave: (name: string) => Promise<SaveOutcome>;
+  /** The saved design that is in the preview, if any. */
+  editing?: string | undefined;
+  /** Why a design could not be opened, shown on its card. */
+  problem?: { id: string; text: string } | undefined;
+  onShow: (id: string) => void;
+  /** Writes what the preview shows into the design in `editing`. */
+  onSaveChanges: () => Promise<boolean>;
   onApply: (id: string) => void;
   onEdit: (id: string) => void;
   onRename: (id: string, name: string) => Promise<boolean>;
@@ -54,6 +65,11 @@ export function MyDesigns({
     } else {
       setMessage({ kind: 'error', text: T.saveFailed });
     }
+  }
+
+  async function saveChanges(designName: string) {
+    const ok = await onSaveChanges();
+    setMessage(ok ? { kind: 'ok', text: T.savedChanges(designName) } : { kind: 'error', text: T.saveFailed });
   }
 
   async function finishRename(entry: { id: string; theme: { name: string } }) {
@@ -134,13 +150,17 @@ export function MyDesigns({
             );
           }
           const { theme } = entry;
+          const shown = editing === entry.id;
+          const swatches = (
+            <span className="home-swatches" aria-hidden="true">
+              {[theme.colours.sidebar, theme.colours.main, theme.colours.button, theme.colours.text].map((c, i) => (
+                <span key={i} style={{ background: c }} />
+              ))}
+            </span>
+          );
           return (
-            <li key={entry.id} className="design-card" aria-label={theme.name}>
-              <span className="home-swatches" aria-hidden="true">
-                {[theme.colours.sidebar, theme.colours.main, theme.colours.button, theme.colours.text].map((c, i) => (
-                  <span key={i} style={{ background: c }} />
-                ))}
-              </span>
+            <li key={entry.id} className={shown ? 'design-card design-shown' : 'design-card'} aria-label={theme.name}>
+              {renaming?.id === entry.id && swatches}
               {renaming?.id === entry.id ? (
                 <form
                   className="rename-form"
@@ -177,8 +197,21 @@ export function MyDesigns({
                   {renameError !== null && <span className="field-error">{renameError}</span>}
                 </form>
               ) : (
-                <strong className="design-name">{theme.name}</strong>
+                <button
+                  type="button"
+                  className="design-show"
+                  aria-label={T.show(theme.name)}
+                  aria-pressed={shown}
+                  onClick={() => {
+                    onShow(entry.id);
+                  }}
+                >
+                  {swatches}
+                  <strong className="design-name">{theme.name}</strong>
+                </button>
               )}
+              {shown && <span className="field-label">{T.showing}</span>}
+              {problem?.id === entry.id && <span className="field-error">{problem.text}</span>}
               {deleting === entry.id ? (
                 <div className="design-actions" role="group" aria-label={T.deleteAsk(theme.name)}>
                   <span>{T.deleteAsk(theme.name)}</span>
@@ -205,6 +238,11 @@ export function MyDesigns({
                 </div>
               ) : (
                 <div className="design-actions" role="group" aria-label={T.forName(theme.name)}>
+                  {shown && (
+                    <button type="button" className="small" onClick={() => void saveChanges(theme.name)}>
+                      {T.saveChanges}
+                    </button>
+                  )}
                   <button
                     type="button"
                     className="small"

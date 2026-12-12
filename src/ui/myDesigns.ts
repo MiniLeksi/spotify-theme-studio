@@ -65,6 +65,21 @@ export function savedDesign(design: Theme, name: string, id: string, now: string
   return { ...design, builtIn: undefined, id, name, createdAt: now, updatedAt: now };
 }
 
+/**
+ * `existing` with what is in the preview now: same file, name and creation date.
+ *
+ * @example
+ * updatedDesign(design, saved, new Date().toISOString()).id === saved.id;
+ */
+export function updatedDesign(design: Theme, existing: Theme, now: string): Theme {
+  return {
+    ...savedDesign(design, existing.name, existing.id, now),
+    createdAt: existing.createdAt,
+    // A design that was opened and saved again must not collect the same engine notes twice.
+    adjustments: [...new Set(design.adjustments)],
+  };
+}
+
 /** The same design under a new name. */
 export function renamed(theme: Theme, name: string, now: string): Theme {
   return { ...theme, name, updatedAt: now };

@@ -1492,6 +1492,25 @@ button {
   height: 34px;
 }
 
+.design-shown {
+  border-color: var(--desk-text);
+}
+
+/* The colours and name are one button: clicking a saved design shows it in the preview. */
+.design-show {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
 .design-name {
   overflow-wrap: anywhere;
 }
