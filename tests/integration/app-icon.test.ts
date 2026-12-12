@@ -38,4 +38,8 @@ describe('the app icon', () => {
     expect(entries.find((e) => e.size === 128)?.data.equals(read('src-tauri', 'icons', '128x128.png'))).toBe(true);
     expect(entries.find((e) => e.size === 256)?.data.equals(read('src-tauri', 'icons', '128x128@2x.png'))).toBe(true);
   });
+
+  it('regression: a changed icon is built into the app again, not taken from the last build', () => {
+    expect(read('src-tauri', 'build.rs').toString()).toContain('cargo:rerun-if-changed=icons');
+  });
 });
