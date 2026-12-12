@@ -1,4 +1,4 @@
-// Updating Morphfy JS in the REAL built app (I-011 U-02, ADR-0020): the app asks a local fake "GitHub" (the address comes
+// Updating Morphfy JS Atelier in the REAL built app (I-011 U-02, ADR-0020): the app asks a local fake "GitHub" (the address comes
 // from THEME_STUDIO_UPDATE_URL, set in wdio.conf.ts) whether a newer version exists. A newer version shows the banner; a click
 // downloads it, and because the fake's file is not signed with the app's key, the real signature check must REFUSE it:
 // the owner sees a plain message, the app keeps running, and nothing was installed. (A genuine signed update is proven by the
@@ -11,7 +11,7 @@ let server: Server | undefined;
 let version = '99.0.0';
 let downloads = 0;
 
-const BANNER = 'A new version of Morphfy JS is ready.';
+const BANNER = 'A new version of Morphfy JS Atelier is ready.';
 
 before(async () => {
   server = createServer((request, response) => {
@@ -51,7 +51,7 @@ after(async () => {
 
 const bodyText = () => browser.execute(() => document.body.innerText);
 
-describe('Morphfy JS updates itself (real app)', () => {
+describe('Morphfy JS Atelier updates itself (real app)', () => {
   it('a published newer version shows the banner on start, and the Update now click is refused when the file is not signed', async () => {
     version = '99.0.0';
     await browser.refresh(); // the check runs when the page starts

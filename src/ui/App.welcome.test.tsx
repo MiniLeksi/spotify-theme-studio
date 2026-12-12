@@ -19,9 +19,19 @@ const open = async () => {
 const welcome = () => screen.queryByRole('region', { name: WELCOME_TEXT.label });
 
 describe('welcome in the app', () => {
-  it('greets "Hello Johnny" when the app opens', async () => {
+  it('greets "Welcome Johnny" when the app opens', async () => {
     await open();
-    expect(welcome()?.textContent).toContain('Hello Johnny');
+    expect(welcome()?.textContent).toContain('Welcome Johnny');
+  });
+
+  it('greets with the name typed in Settings the next time, even after "back to the original look"', async () => {
+    await open();
+    fireEvent.click(screen.getByRole('button', { name: SETTINGS_TEXT.open }));
+    fireEvent.change(screen.getByRole('textbox', { name: SETTINGS_TEXT.callMe }), { target: { value: 'DJ Duck' } });
+    fireEvent.click(screen.getByRole('button', { name: SETTINGS_TEXT.reset }));
+    cleanup();
+    await open();
+    expect(welcome()?.textContent).toContain('Welcome DJ Duck');
   });
 
   it('a click anywhere skips it, and it stays gone', async () => {

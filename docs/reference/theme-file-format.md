@@ -4,7 +4,7 @@
 (`Theme` type, `parseTheme` validator, `migrateTheme`, `serialiseTheme`). Keep both in sync; tests in `theme.test.ts`.*
 
 Saved at `%APPDATA%\ThemeStudio\themes\<id>.json`. UTF-8, pretty-printed (2 spaces), final newline, one design per file.
-Photos, fonts and icons used by a design are copied into Morphfy JS's data folder (`images/<sha256>.jpg`,
+Photos, fonts and icons used by a design are copied into Morphfy JS Atelier's data folder (`images/<sha256>.jpg`,
 `assets/fonts/…`, `assets/icons/…`), so a design survives the original file being moved or deleted.
 
 ```jsonc
@@ -27,7 +27,7 @@ Photos, fonts and icons used by a design are copied into Morphfy JS's data folde
   },
   "wallpaper": {                    // optional
     "enabled": true,
-    "image": "images/ab12….jpg",    // inside Morphfy JS's folder (see "Paths" below)
+    "image": "images/ab12….jpg",    // inside Morphfy JS Atelier's folder (see "Paths" below)
     "blur": 16,                     // px, 0–64 (default 16)
     "dim": 0.55,                    // 0–0.9, opacity of the darkening overlay (default 0.55; rule C6 may raise it)
     "filter": "original",           // original | black-and-white | duotone | vivid | faded
@@ -109,5 +109,5 @@ the file but drawn nowhere.
 - Unknown fields are preserved on save (forward compatibility).
 - `parseTheme` returns **every** problem at once, in plain words (e.g. `colours.subtext is missing.`).
 - A file that fails validation is **not deleted**. It's listed as "damaged" in My themes, with a Delete button.
-- A file from a newer Morphfy JS is refused with advice to update; nothing is changed.
+- A file from a newer Morphfy JS Atelier is refused with advice to update; nothing is changed.
 - `schemaVersion` bumps only for breaking changes, and needs a migration step in `migrateTheme` (`src/engine/theme.ts`), a test and an ADR.

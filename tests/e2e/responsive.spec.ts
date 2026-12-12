@@ -146,10 +146,10 @@ test('the window draws its own title bar: three buttons, Maximize turns into Res
   expect(await sideways(page)).toBeLessThanOrEqual(0);
 });
 
-test('welcome: "Hello Johnny" shows on open, lets clicks through, and a click skips it', async ({ page }) => {
+test('welcome: "Welcome Johnny" shows on open, lets clicks through, and a click skips it', async ({ page }) => {
   await page.goto('/?start=colour');
   const welcome = page.getByRole('region', { name: 'Welcome' });
-  await expect(welcome).toContainText('Hello Johnny');
+  await expect(welcome).toContainText('Welcome Johnny');
   await expect(welcome.locator('.drip')).toHaveCount(0);
   // Clicking a button underneath works at once (the overlay never blocks) and also skips the welcome.
   await page.getByRole('button', { name: 'Settings' }).click();

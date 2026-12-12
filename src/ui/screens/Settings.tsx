@@ -1,9 +1,17 @@
-// The app's own settings (I-008 U-02): theme, text size, font. These restyle Morphfy JS's window only.
+// The app's own settings (I-008 U-02): theme, text size, font. These restyle Morphfy JS Atelier's window only.
 // Each setting is its own panel (a card with a title), and the choices inside a panel stand one under the other
 // (owner, 2026-12-12, I-015 U-07). The app themes are the exception: two columns, so all show without scrolling, and
 // Text size sits above Welcome and sounds (owner, 2026-12-12, later).
 
-import { APP_FONTS, APP_THEMES, DEFAULT_SETTINGS, TEXT_SIZES, type AppSettings, type TextSizeId } from '../appSettings';
+import {
+  APP_FONTS,
+  APP_THEMES,
+  CALL_ME_MAX,
+  DEFAULT_SETTINGS,
+  TEXT_SIZES,
+  type AppSettings,
+  type TextSizeId,
+} from '../appSettings';
 import { DEFAULT_PANEL_WIDTH, stepZoom, ZOOM_STEPS, zoomPercent } from '../zoom';
 import { ERROR_MESSAGES, SETTINGS_TEXT } from '../messages';
 import type { AppErrorKind } from '../../adapters/types';
@@ -106,6 +114,18 @@ export function Settings({
                   }}
                 />
                 {SETTINGS_TEXT.welcome}
+              </label>
+
+              <label className="call-me">
+                <span className="field-label">{SETTINGS_TEXT.callMe}</span>
+                <input
+                  type="text"
+                  value={settings.callMe}
+                  maxLength={CALL_ME_MAX}
+                  onChange={(e) => {
+                    onChange({ ...settings, callMe: e.target.value });
+                  }}
+                />
               </label>
 
               <label className="check">
@@ -227,7 +247,8 @@ export function Settings({
         type="button"
         className="small settings-reset"
         onClick={() => {
-          onChange(DEFAULT_SETTINGS);
+          // The name is who they are, not how the app looks: going back to the original look keeps it.
+          onChange({ ...DEFAULT_SETTINGS, callMe: settings.callMe });
         }}
       >
         {SETTINGS_TEXT.reset}

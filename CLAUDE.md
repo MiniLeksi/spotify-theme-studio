@@ -1,4 +1,4 @@
-# CLAUDE.md: Morphfy JS rulebook
+# CLAUDE.md: Morphfy JS Atelier rulebook
 
 **Every Claude session in this repo follows every rule here.** This file is canonical. `AGENTS.md` is a short copy for
 other AI tools; if they disagree, this file wins. If this file disagrees with an *Accepted* ADR, the ADR wins, so fix this file
@@ -7,7 +7,7 @@ in the same commit.
 ---
 
 ## 1. The project in one paragraph
-Morphfy JS (called Theme Studio until 2026-12-12; the repo, the skills and hidden names still say theme-studio) is a personal Windows desktop app (Tauri 2 + React + TypeScript): a **design control panel** for the owner's Spotify desktop
+Morphfy JS Atelier (called Theme Studio until 2026-12-12; the repo, the skills and hidden names still say theme-studio) is a personal Windows desktop app (Tauri 2 + React + TypeScript): a **design control panel** for the owner's Spotify desktop
 app (ADR-0014). It starts a design from a **template**, a **single colour**, or a **photo** (optionally as a blurred, filtered wallpaper), lets the owner
 restyle **individual parts** (fonts, sizes, colours, shapes) and **icons/logo**, previews it on a Spotify look-alike with a compare view, and applies it
 **only through the Spicetify CLI**.

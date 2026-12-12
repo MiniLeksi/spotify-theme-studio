@@ -4,7 +4,7 @@ import { $, browser } from '@wdio/globals';
 
 const width = () => browser.execute(() => window.innerWidth);
 
-describe('Morphfy JS zoom', () => {
+describe('Morphfy JS Atelier zoom', () => {
   it('regression: zoom in shrinks the page width and zoom reset restores it', async () => {
     const before = await width();
     await $('[aria-label="Zoom in"]').click();

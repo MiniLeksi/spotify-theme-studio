@@ -29,7 +29,7 @@ export type IconId = keyof typeof ICONS;
 /** Every icon id, in catalogue order. */
 export const ICON_IDS = Object.keys(ICONS) as IconId[];
 
-/** True when `id` is an icon Morphfy JS knows. */
+/** True when `id` is an icon Morphfy JS Atelier knows. */
 export function isIconId(id: string): id is IconId {
   return Object.hasOwn(ICONS, id);
 }

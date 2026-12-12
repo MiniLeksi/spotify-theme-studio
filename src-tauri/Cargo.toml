@@ -1,7 +1,7 @@
 [package]
 name = "theme-studio"
 version = "0.1.0"
-description = "Morphfy JS: a personal design control panel for the Spotify desktop app"
+description = "Morphfy JS Atelier: a personal design control panel for the Spotify desktop app"
 authors = ["MiniLeksi"]
 license = ""
 repository = "https://github.com/MiniLeksi/spotify-theme-studio"
@@ -25,7 +25,7 @@ tauri-plugin-log = "2"
 ureq = "3.6.0"
 tauri-plugin-updater = "2.14.1"
 
-# Bringing Morphfy JS's window to the front from the button's helper (ADR-0025). Already in the tree through Tauri.
+# Bringing Morphfy JS Atelier's window to the front from the button's helper (ADR-0025). Already in the tree through Tauri.
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61", features = [
   "Win32_Foundation",

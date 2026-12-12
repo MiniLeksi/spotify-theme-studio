@@ -9,9 +9,9 @@ import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-/** The installer's file name for `version`, as tauri-action names it. Example: `installerName('1.2.3')` is `Morphfy.JS_1.2.3_x64-setup.exe`. */
+/** The installer's file name for `version`, as tauri-action names it. Example: `installerName('1.2.3')` is `Morphfy.JS.Atelier_1.2.3_x64-setup.exe`. */
 export function installerName(version: string): string {
-  return `Morphfy.JS_${version}_x64-setup.exe`;
+  return `Morphfy.JS.Atelier_${version}_x64-setup.exe`;
 }
 
 const text = (b64: string): string => Buffer.from(b64.trim(), 'base64').toString('utf8');

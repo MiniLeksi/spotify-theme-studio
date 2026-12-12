@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { BUTTON_PORT, runOrThrow, UPDATE_PORT } from './harness';
 
 const repo = fileURLToPath(new URL('../../', import.meta.url));
-// Its own build folder: Windows locks a running .exe, so a Morphfy JS window the owner left open (built in
+// Its own build folder: Windows locks a running .exe, so a Morphfy JS Atelier window the owner left open (built in
 // src-tauri/target/debug by `npm run dev` or by hand) would otherwise make the build fail (LNK1104, 2026-12-11).
 const target = `${repo}src-tauri\\target\\system-tests`;
 const app = `${target}\\debug\\theme-studio.exe`;

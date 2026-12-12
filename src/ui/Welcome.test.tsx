@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// The welcome (I-008 U-04, calmed on 2026-12-12): "Hello Johnny" in the app theme's colours, no drips; any click or key skips it; it never blocks clicks.
+// The welcome (I-008 U-04, calmed on 2026-12-12): "Welcome Johnny, to Morphfy JS Atelier" in the app theme's colours, no drips; any click or key skips it; it never blocks clicks.
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WELCOME_TEXT as T } from './messages';
@@ -14,10 +14,15 @@ afterEach(() => {
 });
 
 describe('Welcome', () => {
-  it('greets the owner by name with "Hello"', () => {
+  it('greets by name, with the app name smaller underneath', () => {
     render(<Welcome name="Johnny" onDone={() => undefined} />);
-    expect(screen.getByRole('region', { name: T.label }).textContent).toContain('Hello Johnny');
-    expect(screen.getByRole('region', { name: T.label }).textContent).not.toContain('Hi ');
+    expect(document.querySelector('.welcome-text')?.textContent).toBe('Welcome Johnny');
+    expect(document.querySelector('.welcome-to')?.textContent).toBe('to Morphfy JS Atelier');
+  });
+
+  it('without a name it just says welcome', () => {
+    render(<Welcome name="  " onDone={() => undefined} />);
+    expect(document.querySelector('.welcome-text')?.textContent).toBe('Welcome');
   });
 
   it('regression: no blood drips under the words', () => {

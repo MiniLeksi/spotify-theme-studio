@@ -1009,6 +1009,23 @@ button {
   flex-basis: 100%;
 }
 
+/* The name the welcome uses (Settings). */
+.call-me {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.call-me input {
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--desk-line);
+  border-radius: var(--r-control);
+  background: var(--desk-well);
+  color: inherit;
+  font: inherit;
+}
+
 /* ---- Compare view ---- */
 
 .compare {
@@ -1321,7 +1338,7 @@ button {
   cursor: pointer;
 }
 
-/* ---- The welcome (I-008 U-04, calmed on 2026-12-12): only the app theme's colours and font ---- */
+/* ---- The welcome (I-008 U-04): the app theme's colours, script lettering ---- */
 
 .welcome {
   position: fixed;
@@ -1332,8 +1349,8 @@ button {
   pointer-events: none; /* never in the way: the app underneath stays clickable */
   background: radial-gradient(
     ellipse at center,
-    color-mix(in oklab, var(--desk-900) 88%, transparent),
-    transparent 72%
+    color-mix(in oklab, var(--desk-900) 97%, transparent) 45%,
+    color-mix(in oklab, var(--desk-900) 82%, transparent)
   );
   animation:
     welcome-in 0.7s var(--ease) both,
@@ -1346,17 +1363,29 @@ button {
   text-align: center;
 }
 
+/* Flowing formal lettering (owner, 2026-12-12): looping capitals for the greeting, a plainer script that stays readable
+   for the small line. */
 .welcome-text {
   display: block;
-  font: 700 clamp(36px, 9vw, 110px) / 1.1 var(--text);
-  letter-spacing: 0.01em;
+  font:
+    400 clamp(44px, 10vw, 128px) / 1.5 'Ballet',
+    var(--text);
   color: var(--desk-text);
   text-shadow: 0 0 40px color-mix(in oklab, var(--desk-text) 30%, transparent);
+  overflow-wrap: anywhere;
+}
+
+.welcome-to {
+  display: block;
+  font:
+    400 clamp(24px, 4vw, 46px) / 1.4 'Pinyon Script',
+    var(--text);
+  color: var(--desk-muted);
 }
 
 .welcome-skip {
   position: absolute;
-  bottom: -0.4em;
+  bottom: -1.4em;
   left: 0;
   right: 0;
   color: var(--desk-muted);

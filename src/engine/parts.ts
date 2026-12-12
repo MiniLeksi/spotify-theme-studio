@@ -36,7 +36,7 @@ export type PartId = keyof typeof PARTS;
 /** All part ids in catalogue order. */
 export const PART_IDS = Object.keys(PARTS) as PartId[];
 
-/** True when `id` is a part Morphfy JS knows. */
+/** True when `id` is a part Morphfy JS Atelier knows. */
 export function isPartId(id: string): id is PartId {
   return Object.hasOwn(PARTS, id);
 }

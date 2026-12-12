@@ -2,7 +2,7 @@
 
 *Reference · folders marked (planned) don't exist yet. Update this page when folders change. Last checked against the code: I-002 U-08.*
 
-The app is called **Morphfy JS** (Theme Studio until 2026-12-12). Hidden names kept on purpose, so saved designs, the Spotify
+The app is called **Morphfy JS Atelier** (Theme Studio until 2026-12-12). Hidden names kept on purpose, so saved designs, the Spotify
 button and updates carry on: the identifier `io.github.minileksi.themestudio`, the data folder `ThemeStudio`, the Spicetify
 theme `ThemeStudio`, `theme-studio.exe`, `theme-studio-button.js` and the repository name.
 
@@ -23,7 +23,7 @@ spotify customizer/            ← repo root (note the space: always quote paths
 ├─ owner-log/                  the owner's diary (every message, preferences, ideas)
 ├─ prototypes/                 throwaway design pages the owner picked from (node prototypes/serve.mjs)
 ├─ spike/                      M0 spike theme + wallpaper experiment (reference for render.ts)
-├─ index.html                  Vite page entry (title "Morphfy JS")
+├─ index.html                  Vite page entry (title "Morphfy JS Atelier")
 ├─ src/                        TypeScript
 │  ├─ main.tsx                 loads the window's two fonts, creates the adapters once, mounts <App/> into #root
 │  ├─ fonts.d.ts               type stub for the display-font package (it ships CSS only)
@@ -40,7 +40,7 @@ spotify customizer/            ← repo root (note the space: always quote paths
 ├─ assets/app-icon/           the app icon's masters: `icon.png` (1024, detailed) and `small-16…64.png` (no dots, thicker lines)
 ├─ src-tauri/                  Rust shell
 │  ├─ Cargo.toml               crate `theme-studio`, library `theme_studio_lib`
-│  ├─ tauri.conf.json          window (label "main", title "Morphfy JS", 1280×820), strict CSP, NSIS bundle
+│  ├─ tauri.conf.json          window (label "main", title "Morphfy JS Atelier", 1280×820), strict CSP, NSIS bundle
 │  ├─ capabilities/default.json  permissions granted to the "main" window
 │  ├─ icons/                   app icons, generated from `assets/app-icon/`: `npx tauri icon assets/app-icon/icon.png`,
 │  │                           delete the `android/`, `ios/` and `64x64.png` it adds, then `node scripts/pack-app-icon.mjs`

@@ -1,7 +1,8 @@
-// The app's own look (I-008 U-02): which app theme, how big the text, which font. These change Morphfy JS's window,
+// The app's own look (I-008 U-02): which app theme, how big the text, which font. These change Morphfy JS Atelier's window,
 // never the owner's Spotify design. Remembered in the window's own storage (`localStorage`), so no PC access is needed.
 
 import { gradientCss } from '../engine/gradient';
+import { OWNER_NAME } from './messages';
 import { clampPanelWidth, DEFAULT_PANEL_WIDTH, panelGrow } from './zoom';
 
 /** The colours one app theme sets. Names follow the CSS variables in app.css (`--desk-900` …). */
@@ -251,8 +252,10 @@ export interface AppSettings {
   theme: string;
   textSize: TextSizeId;
   font: string;
-  /** Show the "Hello Johnny" welcome when the app opens. */
+  /** Show the welcome when the app opens. */
   welcome: boolean;
+  /** What the welcome calls the owner; empty means just "Welcome". */
+  callMe: string;
   /** The duck quack and the surprise sounds. */
   sounds: boolean;
   /** Window zoom, 1 = 100 % (buttons, text and spacing all scale). */
@@ -261,11 +264,15 @@ export interface AppSettings {
   panelWidth: number;
 }
 
+/** The longest name the welcome takes, so it always fits the window. */
+export const CALL_ME_MAX = 24;
+
 export const DEFAULT_SETTINGS: AppSettings = {
   theme: 'mixing-desk',
   textSize: 'medium',
   font: 'figtree',
   welcome: true,
+  callMe: OWNER_NAME,
   sounds: true,
   zoom: 1,
   panelWidth: DEFAULT_PANEL_WIDTH,
@@ -330,6 +337,7 @@ export function loadSettings(storage: SettingsStorage): AppSettings {
       ? (saved.textSize as TextSizeId)
       : DEFAULT_SETTINGS.textSize;
   const welcome = typeof saved.welcome === 'boolean' ? saved.welcome : DEFAULT_SETTINGS.welcome;
+  const callMe = typeof saved.callMe === 'string' ? saved.callMe.slice(0, CALL_ME_MAX) : DEFAULT_SETTINGS.callMe;
   const sounds = typeof saved.sounds === 'boolean' ? saved.sounds : DEFAULT_SETTINGS.sounds;
   const zoom =
     typeof saved.zoom === 'number' && Number.isFinite(saved.zoom)
@@ -337,7 +345,7 @@ export function loadSettings(storage: SettingsStorage): AppSettings {
       : DEFAULT_SETTINGS.zoom;
   const panelWidth =
     typeof saved.panelWidth === 'number' ? clampPanelWidth(saved.panelWidth) : DEFAULT_SETTINGS.panelWidth;
-  return { theme, textSize: size, font, welcome, sounds, zoom, panelWidth };
+  return { theme, textSize: size, font, welcome, callMe, sounds, zoom, panelWidth };
 }
 
 /** Remembers the settings. A storage that refuses is ignored: the choice then lasts until the window closes. */

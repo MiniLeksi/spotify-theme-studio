@@ -2,7 +2,7 @@
 
 *Tutorial · about 5 minutes · you finish with Spotify wearing a ready-made look that you tweaked and saved as your own. Every step says what you should see.*
 
-**Before you start:** Morphfy JS is open and the two lights at the bottom say Spotify and Spicetify are ready. (Screenshots are not in this tutorial yet; the owner can add them with Win + Shift + S.)
+**Before you start:** Morphfy JS Atelier is open and the two lights at the bottom say Spotify and Spicetify are ready. (Screenshots are not in this tutorial yet; the owner can add them with Win + Shift + S.)
 
 1. **Open the gallery.** In the left column click **Templates** (under *Start a design*): it drops open.
    *You see:* eight cards (Midnight, Ember, Moss, Sakura, Ocean, Lilac, Graphite, Paper light), each with a small picture in its own colours.
@@ -24,4 +24,4 @@
    *You see:* "Done. Spotify restarted with your colours." and your look in Spotify. The top of the **My designs** menu now shows it as *Last applied*, with **Apply again**.
 
 **If something looks wrong:** every colour is checked for readability, so text never disappears into its background; if a mix needed a fix, a note under the part says so.
-To go back to how Spotify looks without Morphfy JS, see the restore steps in the how-to guides.
+To go back to how Spotify looks without Morphfy JS Atelier, see the restore steps in the how-to guides.

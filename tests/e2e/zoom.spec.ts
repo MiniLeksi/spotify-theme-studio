@@ -118,14 +118,19 @@ test('at phone width the edge is hidden and the panel stacks as before; zoomed i
   expect(spill).toBeLessThanOrEqual(0);
 });
 
-test("the welcome wears the program's theme: its colours and font, no drips", async ({ page }) => {
+test("the welcome wears the program's theme colours, in script lettering, with no drips", async ({ page }) => {
   await page.addInitScript(() => {
     window.localStorage.setItem('theme-studio.settings', JSON.stringify({ theme: 'blood-moon', font: 'typewriter' }));
   });
   await page.goto('/');
   const words = page.locator('.welcome-text');
-  await expect(words).toHaveText('Hello Johnny');
+  await expect(words).toHaveText('Welcome Johnny');
   await expect(page.locator('.drip')).toHaveCount(0);
   await expect(words).toHaveCSS('color', 'rgb(241, 223, 227)'); // Blood moon's text colour (--desk-text)
-  expect(await words.evaluate((el) => getComputedStyle(el).fontFamily)).toContain('Consolas'); // the app font from Settings
+  expect(await words.evaluate((el) => getComputedStyle(el).fontFamily)).toContain('Ballet');
+  // The lettering really is there, not a stand-in (it ships inside the app).
+  expect(await page.evaluate(() => document.fonts.check('40px Ballet'))).toBe(true);
+  expect(
+    await page.evaluate(() => [...document.fonts].some((f) => f.family.includes('Ballet') && f.status === 'loaded')),
+  ).toBe(true);
 });

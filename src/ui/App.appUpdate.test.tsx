@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Updating Morphfy JS itself (I-011 U-02, ADR-0020): checked at start and every 6 hours, one button, plain words.
+// Updating Morphfy JS Atelier itself (I-011 U-02, ADR-0020): checked at start and every 6 hours, one button, plain words.
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFakeAdapters, HEALTHY_ENVIRONMENT } from '../adapters/fake';

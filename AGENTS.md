@@ -4,7 +4,7 @@ Instructions for any AI coding agent (Codex, Copilot, Cursor, Claude…). **`CLA
 Read it.** This file is the short version; if the two disagree, `CLAUDE.md` wins.
 
 ## Project
-Morphfy JS: a personal Windows app (Tauri 2 + React + TypeScript), a design control panel for the Spotify desktop app: templates, one colour
+Morphfy JS Atelier: a personal Windows app (Tauri 2 + React + TypeScript), a design control panel for the Spotify desktop app: templates, one colour
 or a photo as a starting point, per-part fonts/sizes/colours/shapes, icons and logo (ADR-0014). It applies designs **only via the Spicetify CLI**. Start at `HANDOFF.md`. (kept short: skip intent files starting with `done: true`)
 
 ## Must-follow rules

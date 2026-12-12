@@ -32,7 +32,6 @@ import {
   BUTTONS_TEXT,
   GRADIENT_TEXT,
   MENUS_TEXT,
-  OWNER_NAME,
   PHOTO_TEXT,
   SETTINGS_TEXT,
   STUDIO_TEXT,
@@ -172,7 +171,7 @@ export function App({
   const [guideHidden, setGuideHidden] = useState(false);
   const [recheck, setRecheck] = useState(0);
   const [view, setView] = useState<'home' | 'settings'>(start === 'settings' ? 'settings' : 'home');
-  // The Morphfy JS button in Spotify (ADR-0025): asked when Settings opens.
+  // The Morphfy JS Atelier button in Spotify (ADR-0025): asked when Settings opens.
   const [buttonAdded, setButtonAdded] = useState(false);
   const [buttonBusy, setButtonBusy] = useState(false);
   const [buttonProblem, setButtonProblem] = useState<AppErrorKind | undefined>();
@@ -465,7 +464,7 @@ export function App({
     };
   }, [adapters]);
 
-  // Morphfy JS's own updates (ADR-0020): looked for at start and every 6 hours; nothing is installed without the click.
+  // Morphfy JS Atelier's own updates (ADR-0020): looked for at start and every 6 hours; nothing is installed without the click.
   const [appUpdate, setAppUpdate] = useState<UpdateInfo | null>(null);
   const [appUpdateLater, setAppUpdateLater] = useState<string | null>(null);
   const [appUpdateState, setAppUpdateState] = useState<'idle' | 'installing' | { failed: AppError }>('idle');
@@ -843,7 +842,7 @@ export function App({
       {win && <TitleBar window={win} zoom={settings.zoom} onZoom={changeZoom} />}
       {win && greeting && settings.welcome && (
         <Welcome
-          name={OWNER_NAME}
+          name={settings.callMe}
           onDone={() => {
             setGreeting(false);
           }}

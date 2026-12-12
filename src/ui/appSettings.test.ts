@@ -6,6 +6,7 @@ import {
   APP_FONTS,
   APP_THEMES,
   CARD_COVER,
+  CALL_ME_MAX,
   DEFAULT_SETTINGS,
   loadSettings,
   saveSettings,
@@ -135,6 +136,7 @@ describe('remembering settings', () => {
     textSize: 'small',
     font: 'serif',
     welcome: false,
+    callMe: 'DJ Duck',
     sounds: false,
     zoom: 1.25,
     panelWidth: 340,
@@ -161,6 +163,15 @@ describe('remembering settings', () => {
   it('the welcome switch is remembered, and anything but true/false means on', () => {
     expect(loadSettings(memory(JSON.stringify({ welcome: false }))).welcome).toBe(false);
     expect(loadSettings(memory(JSON.stringify({ welcome: 'no' }))).welcome).toBe(true);
+  });
+
+  it('remembers what to call the owner, keeps it short, and starts with their first name', () => {
+    const load = (callMe: unknown) => loadSettings(memory(JSON.stringify({ callMe }))).callMe;
+    expect(DEFAULT_SETTINGS.callMe).toBe('Johnny');
+    expect(load('DJ Duck')).toBe('DJ Duck');
+    expect(load('')).toBe('');
+    expect(load(7)).toBe('Johnny');
+    expect(load('x'.repeat(80))).toHaveLength(CALL_ME_MAX);
   });
 
   it('a storage that refuses to save does not break the app', () => {

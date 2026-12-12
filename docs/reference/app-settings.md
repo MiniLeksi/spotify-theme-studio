@@ -1,6 +1,6 @@
-# App settings (Morphfy JS's own look)
+# App settings (Morphfy JS Atelier's own look)
 
-Settings change **Morphfy JS's window only**. They never touch the owner's Spotify design or the theme file. Code: `src/ui/appSettings.ts`, screen `src/ui/screens/Settings.tsx`.
+Settings change **Morphfy JS Atelier's window only**. They never touch the owner's Spotify design or the theme file. Code: `src/ui/appSettings.ts`, screen `src/ui/screens/Settings.tsx`.
 
 ## What can be chosen
 | Setting | Choices | Default |
@@ -9,7 +9,8 @@ Settings change **Morphfy JS's window only**. They never touch the owner's Spoti
 | Text size | Small (×0.9), Medium (×1), Large (×1.2) | Medium |
 | App font | Figtree, Segoe UI, Palatino, Consolas | Figtree |
 | Sounds | on / off: the duck quack and surprise sounds | on |
-| Welcome | on / off: the "Hello Johnny" greeting when the app opens | on |
+| Welcome | on / off: the greeting when the app opens | on |
+| What should the app call you? | the name in the greeting, up to 24 letters; empty greets with just "Welcome". "Back to the original look" keeps it | Johnny |
 
 The Spotify preview does not follow the text size: it stands for Spotify, not for the app.
 
@@ -21,7 +22,7 @@ Not a stored setting: it is on when the extension file is in Spicetify's `Extens
 ([how-to](../how-to/use-the-spotify-button.md), [ADR-0025](../adr/0025-theme-studio-button-and-waiting-helper.md)).
 
 ## The welcome
-`src/ui/Welcome.tsx`: "Hello Johnny" in the app theme's text colour and the app font from Settings, over a soft fade of the theme's darkest colour (no drips, no fixed red: changed on 2026-12-12). It floats over the app and **lets clicks through**; any click or key press (or 4.5 s) ends it. With "reduce motion" it does not animate. It is drawn only when the window has its own title bar (`App window=…`).
+`src/ui/Welcome.tsx`: "Welcome <name>" with "to Morphfy JS Atelier" smaller under it, over a soft fade of the theme's darkest colour, in the theme's text colours. The lettering is Ballet (greeting) and Pinyon Script (app name), both bundled with the app and free to use (OFL). It floats over the app and **lets clicks through**; any click or key press (or 4.5 s) ends it. With "reduce motion" it does not animate. It is drawn only when the window has its own title bar (`App window=…`).
 
 ## Sounds
 `src/ui/sounds.ts`: every sound is a small recipe of tones played with Web Audio (no files, no licences): **duck quack** (when Apply is pressed) and six surprises: boing, slide whistle, bubble pop, sad trombone, rubber squeak, magic chime. Rules: quiet (master volume 0.35), each under 1.5 s, silent until the first click or key press, a surprise only on ~1 in 8 ordinary actions (picking a colour, dark/light, Keep change, Settings) and never twice within 8 s, and the Sounds switch mutes everything. The sound itself is `[inferred]` to sound right until the owner listens.

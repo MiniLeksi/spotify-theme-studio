@@ -15,7 +15,7 @@ const files = (path: string): string[] =>
 
 describe('app name', () => {
   it('is the name the owner picked', () => {
-    expect(APP_TITLE).toBe('Morphfy JS');
+    expect(APP_TITLE).toBe('Morphfy JS Atelier');
   });
 
   it('is the same in the window, the page, the installer, the Spotify button and the release check', () => {

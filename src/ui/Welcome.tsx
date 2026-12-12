@@ -1,6 +1,6 @@
-// The welcome (I-008 U-04, calmed on 2026-12-12): "Hello Johnny" in the app theme's colours and font, fading in and out when the app opens.
-// It floats over the app and lets clicks through (`pointer-events: none`), so it can never get in the way: any click or
-// key press skips it, and it leaves by itself. With "reduce motion" it does not animate (app.css).
+// The welcome (I-008 U-04): "Welcome <name>" in flowing script with the app's name under it, fading in and out when the app
+// opens. It floats over the app and lets clicks through (`pointer-events: none`), so it can never get in the way: any click
+// or key press skips it, and it leaves by itself. With "reduce motion" it does not animate (app.css).
 
 import { useEffect, useRef } from 'react';
 import { WELCOME_TEXT } from './messages';
@@ -42,6 +42,7 @@ export function Welcome({ name, onDone }: { name: string; onDone: () => void }) 
     <div className="welcome" role="region" aria-label={WELCOME_TEXT.label} data-click-through="true">
       <div className="welcome-words">
         <span className="welcome-text">{WELCOME_TEXT.greeting(name)}</span>
+        <span className="welcome-to">{WELCOME_TEXT.to}</span>
         <span className="welcome-skip">{WELCOME_TEXT.skip}</span>
       </div>
     </div>

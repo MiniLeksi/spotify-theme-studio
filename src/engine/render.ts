@@ -65,7 +65,7 @@ const KEY_WIDTH = Math.max(...ROLES.map((r) => r.length));
 
 function renderColorIni(theme: Theme): string {
   const lines = [
-    `; Morphfy JS: ${oneLine(theme.name)}. Written on every Apply; edits here are overwritten.`,
+    `; Morphfy JS Atelier: ${oneLine(theme.name)}. Written on every Apply; edits here are overwritten.`,
     `; Hex without "#" is Spicetify's format.`,
     `[${theme.id}]`,
     ...ROLES.map((role) => `${role.padEnd(KEY_WIDTH)} = ${theme.colours[role].slice(1)}`),
@@ -75,7 +75,7 @@ function renderColorIni(theme: Theme): string {
 
 function renderUserCss(theme: Theme): string {
   const label = labelOn(theme.colours.button);
-  return `/* Morphfy JS: ${commentSafe(theme.name)} (${theme.id}). Written on every Apply; edits here are overwritten. */
+  return `/* Morphfy JS Atelier: ${commentSafe(theme.name)} (${theme.id}). Written on every Apply; edits here are overwritten. */
 
 /* 1. Token bridge, base set. Spotify colours its UI with "Encore" tokens that Spicetify does not rewire, so each token
       is mapped to a colour role here (spike finding 1). The base set covers the main view and the library panel. */

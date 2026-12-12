@@ -1,7 +1,7 @@
 # Installs a PUBLISHED release on a clean Windows machine, starts it, and uninstalls it (I-012 U-02).
 # Called by release.yml after every release; run it by hand ("Run workflow", give a tag like v0.4.1) to test an older release.
 # This is the only place the installer is ever run: scripts/smoke-installer.ps1 refuses to run anywhere else, because it
-# uninstalls Morphfy JS.
+# uninstalls Morphfy JS Atelier.
 name: Installer smoke test
 
 on:

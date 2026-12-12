@@ -6,7 +6,7 @@ Exact function signatures: [engine-api.md](../reference/engine-api.md). The seam
 ## Big picture
 
 ```
-┌──────────────────────── Morphfy JS (Tauri 2 app) ────────────────────────┐
+┌──────────────────────── Morphfy JS Atelier (Tauri 2 app) ────────────────────────┐
 │                                                                             │
 │  React UI (src/ui)                                                          │
 │    screens, preview mock, controls  ──uses──►  engine (src/engine)          │

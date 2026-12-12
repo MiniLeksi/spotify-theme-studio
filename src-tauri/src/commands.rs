@@ -59,7 +59,7 @@ pub fn spicetify_restore() -> Result<(), AppError> {
     spicetify(&places()?).restore()
 }
 
-/// Whether the Morphfy JS button is in Spotify (ADR-0025).
+/// Whether the Morphfy JS Atelier button is in Spotify (ADR-0025).
 #[tauri::command(async)]
 pub fn spotify_button_status() -> Result<bool, AppError> {
     Ok(button::is_added(&places()?))
@@ -166,7 +166,7 @@ pub fn fetch_icon_svg(id: String) -> Result<String, AppError> {
     crate::icons::fetch_icon_svg(&id, &crate::google::fetch_online)
 }
 
-/// Makes Morphfy JS's own Spotify shortcuts (Desktop and Start menu) with the given icon (a PNG as base64).
+/// Makes Morphfy JS Atelier's own Spotify shortcuts (Desktop and Start menu) with the given icon (a PNG as base64).
 #[tauri::command(async)]
 pub fn set_shortcut_icon(png_base64: String) -> Result<(), AppError> {
     let places = places()?;
@@ -179,7 +179,7 @@ pub fn set_shortcut_icon(png_base64: String) -> Result<(), AppError> {
     )
 }
 
-/// Removes Morphfy JS's shortcuts and their icon again.
+/// Removes Morphfy JS Atelier's shortcuts and their icon again.
 #[tauri::command(async)]
 pub fn reset_shortcut_icon() -> Result<(), AppError> {
     let places = places()?;
@@ -187,7 +187,7 @@ pub fn reset_shortcut_icon() -> Result<(), AppError> {
     crate::shortcut::reset_icon(&places, &dirs)
 }
 
-/// True when Morphfy JS's own Spotify shortcut icon is in place.
+/// True when Morphfy JS Atelier's own Spotify shortcut icon is in place.
 #[tauri::command(async)]
 pub fn shortcut_icon_active() -> Result<bool, AppError> {
     Ok(crate::shortcut::is_active(&places()?))
@@ -199,7 +199,7 @@ pub fn save_image(jpeg_base64: String) -> Result<String, AppError> {
     crate::assets::save_image(&places()?, &jpeg_base64)
 }
 
-/// Is a newer version of Morphfy JS published? `None`: this is the newest.
+/// Is a newer version of Morphfy JS Atelier published? `None`: this is the newest.
 #[tauri::command]
 pub async fn check_for_update(
     app: tauri::AppHandle,

@@ -8,7 +8,7 @@ use crate::error::{AppError, ErrorKind};
 use std::ffi::OsString;
 use std::path::PathBuf;
 
-/// The Spicetify theme folder name Morphfy JS writes into (`Themes\ThemeStudio`).
+/// The Spicetify theme folder name Morphfy JS Atelier writes into (`Themes\ThemeStudio`).
 pub const THEME_FOLDER: &str = "ThemeStudio";
 
 /// The two per-user roots everything else is built from.
@@ -53,7 +53,7 @@ impl Places {
         })
     }
 
-    /// Morphfy JS's own data folder (`%APPDATA%\ThemeStudio`).
+    /// Morphfy JS Atelier's own data folder (`%APPDATA%\ThemeStudio`).
     pub fn app_dir(&self) -> PathBuf {
         self.roaming.join("ThemeStudio")
     }
@@ -76,7 +76,7 @@ impl Places {
             .join(THEME_FOLDER)
     }
 
-    /// Spicetify's folder for extensions, where the Morphfy JS button's file goes.
+    /// Spicetify's folder for extensions, where the Morphfy JS Atelier button's file goes.
     pub fn spicetify_extensions_dir(&self) -> PathBuf {
         self.roaming.join("spicetify").join("Extensions")
     }

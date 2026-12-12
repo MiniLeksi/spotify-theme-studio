@@ -96,7 +96,7 @@ describe('Settings screen', () => {
   });
 });
 
-describe('the Morphfy JS button in Spotify (I-008 U-07)', () => {
+describe('the Morphfy JS Atelier button in Spotify (I-008 U-07)', () => {
   async function open(fake = createFakeAdapters()) {
     render(<App adapters={fake} start="settings" />);
     await screen.findByText('Spicetify 2.46.7');

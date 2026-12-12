@@ -1,16 +1,16 @@
-# How to install Morphfy JS and keep it up to date
+# How to install Morphfy JS Atelier and keep it up to date
 
 *How-to · for the owner · [ADR-0020](../adr/0020-releases-and-one-click-updates.md)*
 
 ## Install it (once)
 1. Open the repo's **Releases** page: <https://github.com/MiniLeksi/spotify-theme-studio/releases/latest>.
-2. Under **Assets**, click the file ending in `setup.exe` (named like `Morphfy.JS_0.4.0_x64-setup.exe`).
+2. Under **Assets**, click the file ending in `setup.exe` (named like `Morphfy.JS.Atelier_0.4.0_x64-setup.exe`).
 3. Run it. Windows may say *"Windows protected your PC"* because the installer has no paid publisher certificate. Click **More info**, then **Run anyway**.
-4. Morphfy JS installs just for you (no administrator question) and appears in the Start menu.
+4. Morphfy JS Atelier installs just for you (no administrator question) and appears in the Start menu.
 
 ## Updates
-- Every time Morphfy JS opens, and every 6 hours while it stays open, it looks for a newer version.
-- When there is one, a bar appears at the top: **A new version of Morphfy JS is ready.** Click **Update now**. The app closes, installs and opens again by itself. Your designs are kept.
+- Every time Morphfy JS Atelier opens, and every 6 hours while it stays open, it looks for a newer version.
+- When there is one, a bar appears at the top: **A new version of Morphfy JS Atelier is ready.** Click **Update now**. The app closes, installs and opens again by itself. Your designs are kept.
 - **Later** hides the bar until you open the app again. Nothing is ever installed without your click.
 - If the update fails, the bar says so in plain words and your current version keeps working. Try again later.
 

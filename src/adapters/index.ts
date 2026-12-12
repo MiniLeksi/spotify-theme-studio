@@ -28,7 +28,7 @@ export function adapters(scope: object = globalThis): Adapters {
       { id: 'night-drive-3f2a', spotifyVersion: HEALTHY_ENVIRONMENT.spotifyVersion },
     );
   }
-  // A PC where a newer version of Morphfy JS itself is published.
+  // A PC where a newer version of Morphfy JS Atelier itself is published.
   if (new URLSearchParams(search).get('pc') === 'update-ready') {
     return createFakeAdapters(HEALTHY_ENVIRONMENT, null, { version: '9.9.9' });
   }
