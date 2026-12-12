@@ -122,6 +122,15 @@ body,
 .main-nowPlayingView-lyricsGradient {
   background: none !important;
 }
+/* Artist pages put two layers in the cover's colour behind the page: one over the whole view at the top, and one that
+      fades in over the header picture as you scroll (owner, 2026-12-12: a block of colour). */
+[data-testid="overscroll-background"] {
+  background-color: var(--spice-main) !important;
+}
+[data-testid="background-image"] + div::after {
+  background-color: var(--spice-main) !important;
+  background-image: none !important;
+}
 /* The small text under a title (description, "53 songs") too: Spotify takes a colour from each cover and sets it
       inline, so every playlist looked different (owner, 2026-12-12). The description's wrapper has no class; it is the
       one beside the meta line. */

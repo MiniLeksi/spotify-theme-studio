@@ -1,7 +1,7 @@
 // Our user.css in a real browser, against stand-ins for the Spotify 1.3.13.2972 parts the owner found unthemed at the
 // M1 check (2026-12-11). The Spotify rules below are copied from the unpacked xpui (xpui-snapshot.css, xpui-modules.js);
 // the colours come from the engine exactly as Spicetify gets them (colour names as --spice-<role>).
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { labelOn } from '../../src/engine/contrast';
 import { renderSpicetifyTheme } from '../../src/engine/render';
 import { ROLES } from '../../src/engine/roles';
@@ -223,5 +223,59 @@ test.describe('a chosen filter pill', () => {
       await expect(page.locator(id)).toHaveCSS('backdrop-filter', 'blur(14px)');
     }
     await expect(page.locator('#clear')).toHaveCSS('backdrop-filter', 'blur(14px)');
+  });
+});
+
+// Artist pages (owner, 2026-12-12: "when scrolling down the color seems to bug"). Spotify puts two layers in the cover's
+// colour behind the page (1942.js): one over the whole view at the top, and one that fades in over the header picture as
+// you scroll. They are meant to be hidden behind a solid page; on a photo the page is see-through.
+test.describe('the colour layers behind an artist page', () => {
+  const cover = 'rgb(90, 30, 20)';
+  const spotify = `
+.fade::after{content:"";display:block;height:10px;background-color:#121212;background-image:linear-gradient(var(--background-base),var(--background-base))}`;
+  const artist = (design: Theme, assets?: Parameters<typeof renderSpicetifyTheme>[1]) => {
+    const { userCss } = renderSpicetifyTheme(design, assets);
+    return `<!doctype html><html><head>
+      <style>${spiceVars}</style><style>${spotify}</style><style>${userCss}</style></head>
+      <body class="encore-dark-theme">
+        <div data-testid="overscroll-background" id="overscroll" style="background-color:${cover}"></div>
+        <div id="header">
+          <div data-testid="background-image"></div>
+          <div id="fade" class="fade" style="--background-base:${cover}"></div>
+        </div>
+      </body></html>`;
+  };
+  const after = (page: Page) =>
+    page.locator('#fade').evaluate((el) => {
+      const style = getComputedStyle(el, '::after');
+      return { colour: style.backgroundColor, image: style.backgroundImage };
+    });
+
+  test('regression: without a photo both use the design colour, not the cover colour', async ({ page }) => {
+    await page.setContent(artist(theme));
+    await expect(page.locator('#overscroll')).toHaveCSS('background-color', rgb(colours.main));
+    expect(await after(page)).toEqual({ colour: rgb(colours.main), image: 'none' });
+  });
+
+  test('regression: on a photo neither paints, and the header picture fades away as you scroll', async ({ page }) => {
+    const photo: Theme = {
+      ...theme,
+      wallpaper: { enabled: true, image: 'images/ab12.jpg', filter: 'original', blur: 16, dim: 0.55, grain: 0 },
+    };
+    await page.setContent(artist(photo, { wallpaper: 'data:image/jpeg;base64,AAAA' }));
+    await expect(page.locator('#overscroll')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    expect(await after(page)).toEqual({ colour: 'rgba(0, 0, 0, 0)', image: 'none' });
+    // Spotify writes how far you have scrolled into --scroll on the header's box.
+    const header = page.locator('#header');
+    for (const [scrolled, opacity] of [
+      ['0', '1'],
+      ['0.1', '0.5'],
+      ['0.3', '0'],
+    ] as const) {
+      await header.evaluate((el, value) => {
+        (el as HTMLElement).style.setProperty('--scroll', value);
+      }, scrolled);
+      await expect(header).toHaveCSS('opacity', opacity);
+    }
   });
 });
