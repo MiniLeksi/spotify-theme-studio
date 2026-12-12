@@ -1,6 +1,7 @@
 // Turning the One-colour controls into a design (I-002 U-06). Pure: the screen calls it on every colour change.
 
 import type { Mode } from '../engine/contrast';
+import type { ButtonLook } from '../engine/buttons';
 import type { MenuLook } from '../engine/menus';
 import { enforcePartReadability } from '../engine/partStyles';
 import { schemeFromSeed } from '../engine/scheme';
@@ -79,4 +80,17 @@ export function withMenus(design: Theme, menus: MenuLook | undefined): Theme {
   const copy: Theme = { ...design };
   delete copy.menus;
   return menus ? { ...copy, menus } : copy;
+}
+
+/**
+ * The design with this button look, replacing whatever it carried. Undefined (or nothing glass) means every button stays solid:
+ * the design then has no `buttons` at all, so it renders exactly as before glass buttons (ADR-0022).
+ *
+ * @example
+ * withButtons(design, { glass: ['player'], clarity: 0.45, blur: 14 }).buttons?.glass; // ['player']
+ */
+export function withButtons(design: Theme, buttons: ButtonLook | undefined): Theme {
+  const copy: Theme = { ...design };
+  delete copy.buttons;
+  return buttons && buttons.glass.length > 0 ? { ...copy, buttons } : copy;
 }

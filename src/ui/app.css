@@ -581,6 +581,40 @@ button {
   font-size: calc(15px * var(--text-scale, 1));
 }
 
+/* The buttons the Buttons menu can turn to glass (I-016): + Create, the library filters and round player buttons. */
+.sp-create {
+  margin-left: auto;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--spice-main-elevated);
+  color: var(--spice-text);
+  font-size: calc(12px * var(--text-scale, 1));
+  white-space: nowrap;
+}
+
+.sp-lib-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.sp-home {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: 50%;
+}
+
+.sp-round {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+
 .sp-chip {
   padding: 3px 10px;
   border-radius: 999px;

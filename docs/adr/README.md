@@ -31,3 +31,4 @@ Rules:
 | [0019](0019-force-option-on-part-styles.md) | A `force` option on part styles (one optional field, format stays v1) | Accepted | owner (shape: Claude) |
 | [0020](0020-releases-and-one-click-updates.md) | Releases on GitHub for every feature commit, one-click self-update (narrows ADR-0002) | Accepted | owner (shape: Claude) |
 | [0021](0021-menu-style-on-designs.md) | One optional `menus` field on designs for glass menus (format stays v1) | Accepted | owner (shape: Claude) |
+| [0022](0022-glass-buttons-on-designs.md) | One optional `buttons` field on designs for glass buttons (format stays v1) | Accepted | owner (shape: Claude) |

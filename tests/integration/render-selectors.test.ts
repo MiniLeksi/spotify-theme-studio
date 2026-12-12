@@ -3,6 +3,7 @@
 // names (Encore sets, Root__ layout). A typo or a renamed class would otherwise silently style nothing (risk R8).
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { BUTTON_GROUPS, GLASS_BUTTONS } from '../../src/engine/buttons';
 import { ICON_CATALOGUE, ICON_IDS } from '../../src/engine/icons';
 import { PART_CATALOGUE, PART_IDS } from '../../src/engine/parts';
 import { renderSpicetifyTheme } from '../../src/engine/render';
@@ -110,6 +111,30 @@ describe('part catalogue selectors (I-006 U-01, rebuilt at the M2 check)', () =>
   it('regression: song titles use the class Spotify really sets (rowMainContentTitle), not the retired rowTitle', () => {
     expect(PART_CATALOGUE['song-titles'].selectors).toEqual(['.main-trackList-rowMainContentTitle']);
     expect(PART_CATALOGUE['artist-names'].selectors).toEqual(['.main-trackList-rowMainContentSubTitle']);
+  });
+});
+
+describe('glass button selectors (I-016)', () => {
+  const lines = (name: string) =>
+    readFileSync(new URL(`../fixtures/spotify-1.3.13.2972/${name}`, import.meta.url), 'utf8')
+      .split(/\r?\n/)
+      .filter((line) => line.length > 0 && !line.startsWith('#'));
+  const live = new Set(lines('live-classes.txt'));
+  const testIds = new Set(lines('testids.txt'));
+
+  it.each(BUTTON_GROUPS)('%s uses only class names and test ids that really exist in Spotify', (group) => {
+    for (const selector of GLASS_BUTTONS[group]) {
+      const classes = [...selector.replace(/"[^"]*"/g, '""').matchAll(/\.([A-Za-z_][\w-]*)/g)].map((m) => m[1] ?? '');
+      expect(
+        classes.filter((name) => !live.has(name) && !SPOTIFY_OWN.test(name)),
+        selector,
+      ).toEqual([]);
+      const ids = [...selector.matchAll(/\[data-testid="([^"]+)"\]/g)].map((m) => m[1] ?? '');
+      expect(
+        ids.filter((id) => !testIds.has(id)),
+        selector,
+      ).toEqual([]);
+    }
   });
 });
 

@@ -12,10 +12,12 @@ import { labelOn } from '../engine/contrast';
 import type { FontRef, Theme, WallpaperFilter } from '../engine/theme';
 import { GRAIN_MAX_ALPHA, photoFilterCss, VIGNETTE_ALPHA } from '../engine/wallpaper';
 import type { PreviewIcons } from './iconPacks';
+import type { ButtonGroup, ButtonLook } from '../engine/buttons';
 import type { MenuLook } from '../engine/menus';
+import { buttonPreviewStyle } from './buttonsPreview';
 import { menuPreviewStyle } from './menuPreview';
 import { previewStyle } from './partPreview';
-import { TEXT } from './messages';
+import { BUTTONS_TEXT, TEXT } from './messages';
 
 /** `{ '--spice-text': '#f3f6f3', … }` for every role. */
 export function spiceVariables(colours: Colours): CSSProperties {
@@ -67,6 +69,8 @@ export interface PreviewParts {
   icons?: PreviewIcons;
   /** The glass look of pop-up menus (I-013); the menu is drawn see-through when it is Frosted or Tinted. */
   menus?: MenuLook;
+  /** Which groups of buttons are glass (I-016). */
+  buttons?: ButtonLook;
 }
 
 /**
@@ -85,6 +89,7 @@ export function SpotifyPreview({
   wallpaper,
   icons = {},
   menus,
+  buttons,
   label = TEXT.previewLabel,
   testId = 'preview',
 }: { colours: Colours; label?: string; testId?: string } & PreviewParts) {
@@ -117,6 +122,12 @@ export function SpotifyPreview({
         {standIn}
       </span>
     );
+  };
+
+  /** One button of a group: marked and drawn as glass when that group is glass. A part's own look still wins. */
+  const button = (group: ButtonGroup, own?: CSSProperties, play = false) => {
+    const look = buttonPreviewStyle(colours, buttons, group, play);
+    return { 'data-glass-button': look ? group : undefined, style: { ...look, ...own } };
   };
 
   const glass = menuPreviewStyle(colours, menus);
@@ -166,7 +177,17 @@ export function SpotifyPreview({
         <p className="sp-lib-title">
           {icon('library', '☰')}
           Your Library
+          <span className="sp-create" {...button('library')}>
+            + {BUTTONS_TEXT.preview.create}
+          </span>
         </p>
+        <div className="sp-lib-filters">
+          {BUTTONS_TEXT.preview.filters.map((filter) => (
+            <span className="sp-chip" key={filter} {...part('chips')} {...button('library', part('chips').style)}>
+              {filter}
+            </span>
+          ))}
+        </div>
         {['Liked Songs', 'Late Night Mix', 'Road Trip', 'Focus Flow'].map((name, i) => (
           <div className={i === 1 ? 'sp-lib-row sp-selected' : 'sp-lib-row'} key={name}>
             <span className="sp-cover" />
@@ -182,8 +203,10 @@ export function SpotifyPreview({
       <section className="sp-main" {...part('panels')}>
         <nav className="sp-nav" {...part('nav-bar')}>
           {icon('logo', '●')}
-          {icon('home', '⌂')}
-          <span className="sp-search" {...part('search-box')}>
+          <span className="sp-home" {...button('top-bar')}>
+            {icon('home', '⌂')}
+          </span>
+          <span className="sp-search" {...part('search-box')} {...button('top-bar', part('search-box').style)}>
             {icon('search', '⌕')}
             What do you want to play?
           </span>
@@ -270,11 +293,21 @@ export function SpotifyPreview({
           <span className="sp-subtext">Neon Coast</span>
         </span>
         <span className="sp-controls" {...part('round-buttons')}>
-          {icon('shuffle', '⇄')}
-          {icon('previous', '⏮')}
-          <span className="sp-pause">{icon('pause', '❚❚')}</span>
-          {icon('next', '⏭')}
-          {icon('repeat', '↻')}
+          <span className="sp-round" {...button('player')}>
+            {icon('shuffle', '⇄')}
+          </span>
+          <span className="sp-round" {...button('player')}>
+            {icon('previous', '⏮')}
+          </span>
+          <span className="sp-pause" {...button('player', undefined, true)}>
+            {icon('pause', '❚❚')}
+          </span>
+          <span className="sp-round" {...button('player')}>
+            {icon('next', '⏭')}
+          </span>
+          <span className="sp-round" {...button('player')}>
+            {icon('repeat', '↻')}
+          </span>
         </span>
         <span className="sp-right">
           {icon('lyrics', '♪')}

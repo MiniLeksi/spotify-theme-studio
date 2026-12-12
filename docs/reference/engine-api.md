@@ -206,6 +206,16 @@ const parsed = parseTheme(JSON.parse(json));                  // ok, or the list
 | `parseTheme` | function | `parseTheme(input: unknown): Result<Theme, string[]>` | Every problem in plain words; "damaged" designs in My designs |
 | `serialiseTheme` | function | `serialiseTheme(theme: Theme): string` | Drops `builtIn`; pass the result to `saveDesign` |
 
+### `src/engine/buttons.ts`
+| Name | Kind | Value / shape | Notes |
+|---|---|---|---|
+| `BUTTON_GROUPS` | const | `['top-bar', 'library', 'player']` | Glass buttons (I-016, [ADR-0022](../adr/0022-glass-buttons-on-designs.md)) |
+| `ButtonGroup` | type | one of the above | |
+| `ButtonLook` | interface | `{ glass: ButtonGroup[]; clarity: number; blur: number }` | The theme's optional `buttons`; absent = all solid |
+| `BUTTON_DEFAULTS` | const | `{ clarity: 0.45, blur: 14 }` | First strengths |
+| `GLASS_BUTTONS` | const | selectors per group | Home/search, Create/filters, player buttons |
+| `renderButtonCss` | function | `string` | `user.css` section 7c; empty when no group is glass |
+
 ### `src/engine/menus.ts`
 | Export | Kind | Signature | Notes |
 |---|---|---|---|

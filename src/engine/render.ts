@@ -10,6 +10,7 @@ import { ROLES } from './roles';
 import type { Theme } from './theme';
 import { GRAIN_MAX_ALPHA, PANEL_ALPHA, photoFilterCss, VIGNETTE_ALPHA } from './wallpaper';
 import { renderMenuCss } from './menus';
+import { renderButtonCss } from './buttons';
 
 /**
  * Files the theme refers to, already read and encoded by the adapter (the engine never touches the disk).
@@ -44,6 +45,7 @@ export function renderSpicetifyTheme(theme: Theme, assets: RenderAssets = {}): S
     renderUserCss(theme) +
     renderWallpaper(theme, assets) +
     (theme.menus ? renderMenuCss(theme.colours, theme.menus) : '') +
+    (theme.buttons ? renderButtonCss(theme.colours, theme.buttons) : '') +
     renderPartStyles(theme) +
     renderFontFaces(theme, assets.fonts) +
     renderIcons(theme, assets.icons);

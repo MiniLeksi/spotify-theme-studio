@@ -23,6 +23,7 @@ function startView(search: string): View {
     'parts',
     'icons',
     'menus',
+    'buttons',
     'designs',
     'settings',
   ];

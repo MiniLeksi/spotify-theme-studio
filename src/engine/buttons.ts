@@ -1,0 +1,119 @@
+// Glass buttons (I-016, ADR-0022): the owner picks, per group of Spotify's buttons, Solid (as Spotify draws them) or Glass:
+// a see-through fill over a blurred backdrop with a light rim. Three groups: the top bar (Home and the search box), the
+// library (+ Create and the filter pills) and the player (play/pause, skip, shuffle, repeat). Selectors were read from
+// Spotify 1.3.13's own interface code (2026-12-12): the class names are recorded ones (ADR-0018).
+//
+// Readability (ADR-0005): words on a glass button sit on the same see-through menu colour as glass menus, so the same rule
+// (C7, readableClarity) keeps them readable; the play button keeps the accent colour and gets whichever of black or white
+// reads better on what actually shows.
+
+import { labelOn } from './contrast';
+import { MENU_BLUR_MAX, MENU_CLARITY_MAX, readableClarity } from './menus';
+import type { Colours } from './roles';
+import { mixColours } from './wallpaper';
+
+/** The groups of buttons the owner can turn into glass. */
+export const BUTTON_GROUPS = ['top-bar', 'library', 'player'] as const;
+export type ButtonGroup = (typeof BUTTON_GROUPS)[number];
+
+/** A design's button look (the theme file's optional `buttons`, ADR-0022). */
+export interface ButtonLook {
+  /** The groups drawn as glass; the others stay solid. */
+  glass: ButtonGroup[];
+  /** 0–0.85: how see-through the glass is. */
+  clarity: number;
+  /** px, 0–40: how blurred what is behind looks. */
+  blur: number;
+}
+
+/** The first strengths when the owner turns a group into glass. */
+export const BUTTON_DEFAULTS = { clarity: 0.45, blur: 14 } as const;
+
+const PLAY = '.Root__now-playing-bar [data-testid="control-button-playpause"]';
+const CHIPS = '.main-yourLibraryX-filterArea [data-encore-id="chipFilter"]:not([aria-checked="true"])';
+const controls = (names: string[]): string[] =>
+  names.map((n) => `.Root__now-playing-bar [data-testid="control-button-${n}"]`);
+
+/**
+ * The Spotify elements each group covers.
+ *
+ * @example
+ * GLASS_BUTTONS['top-bar'][1]; // '.main-globalNav-searchInputContainer .main-topBar-searchBar'
+ */
+export const GLASS_BUTTONS: Record<ButtonGroup, readonly string[]> = {
+  'top-bar': [
+    '.Root__globalNav .main-globalNav-navLink',
+    '.main-globalNav-searchInputContainer .main-topBar-searchBar',
+  ],
+  // "+ Create" is the one plain (non-Encore) button in the library header; a selected filter stays solid so it stands out.
+  library: ['.main-yourLibraryX-header button[type="button"]:not([data-encore-id])', CHIPS],
+  player: [PLAY, ...controls(['skip-back', 'skip-forward', 'shuffle', 'repeat', 'seek-back-15', 'seek-forward-15'])],
+};
+
+const rim =
+  'box-shadow: inset 0 0 0 1px rgba(var(--spice-rgb-text), 0.2), inset 0 1px 0 rgba(var(--spice-rgb-text), 0.25), 0 4px 14px rgba(0, 0, 0, 0.3) !important;';
+
+function glassRule(selectors: readonly string[], fill: string, blur: number, extra = ''): string {
+  const blurred =
+    blur > 0
+      ? `\n  -webkit-backdrop-filter: blur(${String(blur)}px);\n  backdrop-filter: blur(${String(blur)}px);`
+      : '';
+  return `${selectors.join(',\n')} {
+  background-color: ${fill} !important;
+  ${rim}${blurred}${extra}
+}
+`;
+}
+
+/**
+ * The `user.css` section for the glass buttons (section 7c); empty when no group is glass, so a design without the setting
+ * renders exactly as before.
+ *
+ * @example
+ * renderButtonCss(colours, { glass: ['player'], clarity: 0.45, blur: 14 }); // '/* 7c. Glass buttons … *\/ …'
+ */
+export function renderButtonCss(colours: Colours, look: ButtonLook): string {
+  if (look.glass.length === 0) return '';
+  const blur = Math.min(MENU_BLUR_MAX, Math.max(0, look.blur));
+  const asked = Math.min(MENU_CLARITY_MAX, Math.max(0, look.clarity));
+  const textClarity = readableClarity(colours, { style: 'frosted', clarity: asked, blur });
+  const surface = `rgba(var(--spice-rgb-main-elevated), ${String(Math.round((1 - textClarity) * 100) / 100)})`;
+  const parts: string[] = [];
+
+  for (const group of BUTTON_GROUPS) {
+    if (!look.glass.includes(group)) continue;
+    if (group !== 'player') {
+      parts.push(glassRule(GLASS_BUTTONS[group], surface, blur, '\n  border-radius: 9999px !important;'));
+      // An older kind of filter pill paints its colour on a span inside it: keep that clear so the glass shows.
+      if (group === 'library') {
+        parts.push(`${CHIPS} > span {
+  background-color: transparent !important;
+}
+`);
+      }
+      continue;
+    }
+    // The player: play/pause keeps the accent (see-through), the others get a glass circle.
+    const opacity = Math.round((1 - asked) * 100) / 100;
+    const label = labelOn(mixColours(colours.player, colours.button, opacity));
+    const round = '\n  border-radius: 50% !important;';
+    const [play = PLAY, ...others] = GLASS_BUTTONS.player;
+    parts.push(glassRule([play], `rgba(var(--spice-rgb-button), ${String(opacity)})`, blur, round));
+    parts.push(`${play},
+${play} * {
+  --essential-base: ${label} !important;
+  --text-base: ${label} !important;
+  color: ${label};
+}
+${play} > * {
+  background-color: transparent !important;
+}
+`);
+    parts.push(glassRule(others, surface, blur, round));
+  }
+
+  return `
+/* 7c. Glass buttons (I-016, ADR-0022): ${look.glass.join(', ')}. A see-through fill over a blurred backdrop with a light
+      rim; made more opaque if needed to keep the words readable. */
+${parts.join('')}`;
+}

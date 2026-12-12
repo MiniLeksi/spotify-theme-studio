@@ -10,7 +10,15 @@ import { enforcePartReadability } from '../engine/partStyles';
 import { renderSpicetifyTheme } from '../engine/render';
 import { serialiseTheme, type FontRef, type PartStyle, type Theme } from '../engine/theme';
 import { previewFontFaces } from './fontFaces';
-import { normaliseHex, oneColourDesign, START_CHOICE, withMenus, withParts, type OneColourChoice } from './design';
+import {
+  normaliseHex,
+  oneColourDesign,
+  START_CHOICE,
+  withButtons,
+  withMenus,
+  withParts,
+  type OneColourChoice,
+} from './design';
 import {
   APP_TITLE,
   ERROR_MESSAGES,
@@ -18,6 +26,7 @@ import {
   UPDATED_TEXT,
   COMPARE_TEXT,
   HOME_TEXT,
+  BUTTONS_TEXT,
   MENUS_TEXT,
   OWNER_NAME,
   PHOTO_TEXT,
@@ -71,7 +80,9 @@ import { stepZoom } from './zoom';
 import { Welcome } from './Welcome';
 import { EnvironmentGuide } from './screens/EnvironmentGuide';
 import { Icons } from './screens/Icons';
+import { Buttons } from './screens/Buttons';
 import { Menus } from './screens/Menus';
+import type { ButtonLook } from '../engine/buttons';
 import type { MenuLook } from '../engine/menus';
 import type { IconPainter } from './iconPainter';
 import { iconDataUri, parsePackAsset, previewIcons } from './iconPacks';
@@ -104,7 +115,7 @@ const UPDATE_CHECK_MS = 6 * 60 * 60 * 1000;
 /** The menus in the left column, top to bottom, in the groups the owner sees. */
 const MENU_GROUPS = [
   { id: 'start', sections: ['colour', 'photo', 'templates'] },
-  { id: 'tune', sections: ['parts', 'icons', 'menus'] },
+  { id: 'tune', sections: ['parts', 'icons', 'menus', 'buttons'] },
   { id: 'keep', sections: ['designs'] },
 ] as const;
 export type Section = (typeof MENU_GROUPS)[number]['sections'][number];
@@ -115,6 +126,7 @@ const SECTION_GLYPH = {
   parts: 'parts',
   icons: 'icons',
   menus: 'menus',
+  buttons: 'buttons',
   designs: 'designs',
 } as const;
 
@@ -176,6 +188,8 @@ export function App({
   const [icons, setIcons] = useState<Theme['icons']>({});
   // Glass menus (I-013): like the icons, applied as chosen (not part of the change in progress). Undefined is Normal.
   const [menus, setMenus] = useState<MenuLook | undefined>();
+  // Glass buttons (I-016): applied as chosen, like the menus. Undefined is all solid.
+  const [buttons, setButtons] = useState<ButtonLook | undefined>();
   const [fontFiles, setFontFiles] = useState<Record<string, string>>({});
   const [selected, setSelected] = useState<PartId>('song-titles');
   const [copy, setCopy] = useState<'idle' | 'copied' | 'failed'>('idle');
@@ -198,14 +212,14 @@ export function App({
     [choice, baseOverride, photoBuilt],
   );
   const design = useMemo(
-    () => withMenus({ ...withParts(base, parts, fonts), icons }, menus),
-    [base, parts, fonts, icons, menus],
+    () => withButtons(withMenus({ ...withParts(base, parts, fonts), icons }, menus), buttons),
+    [base, parts, fonts, icons, menus, buttons],
   );
   // Notes about the selected part only (the engine's wording starts with the part's name).
   // The icons are not part of the "change in progress" (they are applied as chosen), so the kept design wears them too.
   const current = useMemo(
-    () => withMenus({ ...withParts(base, kept, fonts), icons }, menus),
-    [base, kept, fonts, icons, menus],
+    () => withButtons(withMenus({ ...withParts(base, kept, fonts), icons }, menus), buttons),
+    [base, kept, fonts, icons, menus, buttons],
   );
   const original = useMemo(() => oneColourDesign(START_CHOICE, new Date(0).toISOString()), []);
   const pending = JSON.stringify(parts) !== JSON.stringify(kept);
@@ -627,6 +641,7 @@ export function App({
       setFonts(theme.fonts);
       setIcons(theme.icons);
       setMenus(theme.menus);
+      setButtons(theme.buttons);
       setApply({ state: 'idle' });
       showMenu('photo');
       foldMenu('designs');
@@ -650,6 +665,7 @@ export function App({
     setFonts(theme.fonts);
     setIcons(theme.icons);
     setMenus(theme.menus);
+    setButtons(theme.buttons);
     setApply({ state: 'idle' });
     showMenu('colour');
     foldMenu('designs');
@@ -700,6 +716,8 @@ export function App({
       }
       case 'menus':
         return design.menus ? MENUS_TEXT.styles[design.menus.style] : undefined;
+      case 'buttons':
+        return design.buttons ? BUTTONS_TEXT.summary(design.buttons.glass) : undefined;
       case 'designs': {
         const n = saved.filter((e) => 'theme' in e).length;
         return n > 0 ? HOME_TEXT.savedCount(n) : undefined;
@@ -989,6 +1007,7 @@ export function App({
                     />
                   )}
                   {id === 'menus' && <Menus look={menus} colours={design.colours} onChange={setMenus} />}
+                  {id === 'buttons' && <Buttons look={buttons} colours={design.colours} onChange={setButtons} />}
                   {id === 'designs' && (
                     <>
                       <LastApplied
@@ -1103,6 +1122,7 @@ export function App({
                 fonts={design.fonts}
                 icons={shownIcons}
                 {...(design.menus ? { menus: design.menus } : {})}
+                {...(design.buttons ? { buttons: design.buttons } : {})}
                 {...(photo && design.wallpaper?.enabled
                   ? {
                       wallpaper: {

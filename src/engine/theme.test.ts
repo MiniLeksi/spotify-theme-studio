@@ -427,3 +427,38 @@ describe('menus (glass menus, ADR-0021): one optional field, format stays v1', (
     expect(parsed.ok ? [] : parsed.error).toContain(message);
   });
 });
+
+describe('buttons (glass buttons, ADR-0022): one optional field, format stays v1', () => {
+  const withButtons = (buttons: unknown): unknown => ({ ...minimal(), buttons });
+
+  it('round-trips a glass choice', () => {
+    for (const buttons of [
+      { glass: ['top-bar', 'library', 'player'], clarity: 0.45, blur: 14 },
+      { glass: [], clarity: 0, blur: 0 },
+    ]) {
+      const parsed = parseTheme(withButtons(buttons));
+      expect(parsed.ok && parsed.value.buttons).toEqual(buttons);
+      const again = parseTheme(JSON.parse(serialiseTheme({ ...minimal(), buttons } as Theme)));
+      expect(again.ok && again.value.buttons).toEqual(buttons);
+    }
+  });
+
+  it('regression: a design saved before glass buttons still opens and is written back without them', () => {
+    const parsed = parseTheme(minimal());
+    expect(parsed.ok && 'buttons' in parsed.value).toBe(false);
+    expect(serialiseTheme(minimal())).not.toContain('"buttons"');
+  });
+
+  it.each([
+    ['not an object', 'glass', 'buttons'],
+    ['an unknown group', { glass: ['sidebar'], clarity: 0.4, blur: 10 }, 'buttons.glass'],
+    ['a group twice', { glass: ['player', 'player'], clarity: 0.4, blur: 10 }, 'buttons.glass'],
+    ['glass not a list', { glass: 'player', clarity: 0.4, blur: 10 }, 'buttons.glass'],
+    ['too clear', { glass: ['player'], clarity: 0.9, blur: 10 }, 'buttons.clarity'],
+    ['too blurred', { glass: ['player'], clarity: 0.4, blur: 41 }, 'buttons.blur'],
+  ])('says in plain words what is wrong: %s', (_name, buttons, where) => {
+    const parsed = parseTheme(withButtons(buttons));
+    expect(parsed.ok).toBe(false);
+    expect(!parsed.ok && parsed.error.join(' ')).toContain(where);
+  });
+});

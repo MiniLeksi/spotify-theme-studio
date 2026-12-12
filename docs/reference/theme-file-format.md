@@ -38,6 +38,11 @@ Photos, fonts and icons used by a design are copied into Theme Studio's data fol
     "clarity": 0.45,                // 0–0.85: how see-through the menus are (the engine may lower it for readability, rule C7)
     "blur": 14                      // px, 0–40; used by "frosted" only
   },
+  "buttons": {                      // optional (ADR-0022); absent = every button solid
+    "glass": ["player"],            // which groups are glass: "top-bar" | "library" | "player", each once
+    "clarity": 0.45,                // 0–0.85: how see-through (the engine may lower it for readability, rule C7)
+    "blur": 14                      // 0–40 px
+  },
   "parts": {                        // per-part looks; keys = part ids from src/engine/parts.ts; every field optional
     "song-titles": {
       "font": "inter",              // an id from "fonts" below

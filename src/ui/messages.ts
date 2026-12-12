@@ -346,6 +346,26 @@ export const HOME_TEXT = {
   savedCount: (n: number) => (n === 1 ? '1 saved design' : `${String(n)} saved designs`),
 } as const;
 
+/** The Buttons menu (I-016): Solid or Glass per group of Spotify's buttons. */
+export const BUTTONS_TEXT = {
+  nav: 'Buttons',
+  title: 'Buttons',
+  intro: 'Make some of Spotify’s buttons glass, or keep them solid.',
+  groups: {
+    'top-bar': 'Home and search',
+    library: 'Create and library filters',
+    player: 'Play, skip, shuffle and repeat',
+  },
+  styles: { solid: 'Solid', glass: 'Glass' },
+  clarity: 'See-through',
+  blur: 'Blur',
+  raised: 'Made a little less see-through so the words stay easy to read.',
+  /** The words of the buttons the look-alike draws. */
+  preview: { create: 'Create', filters: ['Playlists', 'Podcasts', 'Albums'] },
+  summary: (groups: readonly ('top-bar' | 'library' | 'player')[]) =>
+    `Glass: ${groups.map((g) => ({ 'top-bar': 'home and search', library: 'library', player: 'player' })[g]).join(', ')}`,
+} as const;
+
 /** The one-page studio (I-015): the menus on the left, the Spotify preview in the middle. */
 export const STUDIO_TEXT = {
   menusLabel: 'Design menus',
@@ -357,6 +377,7 @@ export const STUDIO_TEXT = {
     parts: { title: 'Part editor', blurb: 'Restyle fonts, sizes and colours of single parts.' },
     icons: { title: 'Icons', blurb: 'Swap Spotify’s icons for a whole set, or one at a time.' },
     menus: { title: 'Menus', blurb: 'Make pop-up menus frosted or tinted glass.' },
+    buttons: { title: 'Buttons', blurb: 'Glass or solid: home, search, library and player buttons.' },
     designs: { title: 'My designs', blurb: 'Your saved designs: switch with one click.' },
   },
   soon: 'Coming soon',

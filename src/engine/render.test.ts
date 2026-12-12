@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { render as renderTheme } from './render.testkit';
 import { renderSpicetifyTheme } from './render';
 import { renderMenuCss } from './menus';
+import { renderButtonCss } from './buttons';
 import { PANEL_ALPHA, VIGNETTE_ALPHA } from './wallpaper';
 import { schemeFromSeed } from './scheme';
 import type { FontRef, Theme } from './theme';
@@ -529,5 +530,31 @@ describe('glass menus in user.css (I-013, ADR-0021)', () => {
     expect(at('/* 7b. Glass menus')).toBeGreaterThan(at('/* 7. Photo wallpaper'));
     expect(at('/* 7b. Glass menus')).toBeLessThan(at('/* 8. Part styles'));
     expect(at('/* 8. Part styles')).toBeGreaterThan(-1);
+  });
+});
+
+describe('glass buttons in user.css (I-016, ADR-0022)', () => {
+  const css = (overrides: Partial<Theme> = {}) => renderSpicetifyTheme(spotifyGreen(overrides)).userCss;
+  const buttons = { glass: ['top-bar', 'player'], clarity: 0.45, blur: 14 } as const;
+
+  it('regression: a design without the buttons setting, and one with nothing glass, render exactly as before', () => {
+    expect(css({ buttons: { glass: [], clarity: 0.5, blur: 10 } })).toBe(css());
+    expect(css()).not.toContain('Glass buttons');
+  });
+
+  it('adds one section, and nothing else in the file changes', () => {
+    const glass = css({ buttons: { ...buttons, glass: [...buttons.glass] } });
+    expect(glass).toContain('/* 7c. Glass buttons');
+    const section = renderButtonCss(spotifyGreen().colours, { ...buttons, glass: [...buttons.glass] });
+    expect(glass.replace(section, '')).toBe(css());
+  });
+
+  it('comes after the menus and the accent rules, so the glass wins over the solid colours', () => {
+    const all = css({
+      menus: { style: 'frosted', clarity: 0.45, blur: 14 },
+      buttons: { ...buttons, glass: [...buttons.glass] },
+    });
+    expect(all.indexOf('7c. Glass buttons')).toBeGreaterThan(all.indexOf('7b. Glass menus'));
+    expect(all.indexOf('7c. Glass buttons')).toBeGreaterThan(all.indexOf('control-button-playpause'));
   });
 });

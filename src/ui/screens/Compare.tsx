@@ -67,6 +67,7 @@ export function Compare({ original, current, change, iconFiles = {}, selected, o
     fonts: design.fonts,
     icons: previewIcons(design.icons, iconFiles),
     ...(design.menus ? { menus: design.menus } : {}),
+    ...(design.buttons ? { buttons: design.buttons } : {}),
     selected,
     ...extra,
   });

@@ -1,0 +1,20 @@
+# I-016: Glass buttons
+
+- Status: built; waits for the owner to check it in the real Spotify
+- Phase: B (Sonnet) · Related: ADR-0022, I-013 (glass menus)
+
+## Intent
+The owner (2026-12-12): "you know how we made the menus like glass, why dont we make there buttons too ... make it so i can choose whether to be glass or solid color", with a picture underlining Home, the search bar, + Create and the Playlists/Podcasts/Albums/Artists pills. Asked about the saved setting, they added: the play, shuffle etc. buttons too, "so i have more options for customizing".
+
+## Units
+### U-01: The setting, the styling, the menu and the preview · status: done
+- [x] `Theme.buttons` optional, validated, absent = unchanged output. Evidence: `theme.test.ts` "buttons …" (round trip, old designs, 6 plain-word errors), `render.test.ts` "glass buttons …".
+- [x] `renderButtonCss` (section 7c) on real Spotify names; readable words and play icon. Evidence: `buttons.test.ts`, `render-selectors.test.ts` "glass button selectors", e2e `glass-buttons.spec.ts` (stand-ins with Spotify's own CSS rules).
+- [x] A Buttons menu (Solid/Glass per group, See-through, Blur) and the look-alike draws them (with + Create and library filters added). Evidence: `App.buttons.test.tsx`; looked at in the browser pane.
+### U-02: Real Spotify check · status: todo
+- [ ] The owner applies a design with glass buttons and looks at Home, search, + Create, the library pills and the player buttons. Claude asks before restarting Spotify.
+
+## Bolt log
+| Date | Model | Units | Result | Commits |
+|---|---|---|---|---|
+| 2026-12-12 | Sonnet 5.5 | U-01 | Built. Hooks found in the unpacked xpui: Home `.main-globalNav-navLink`, search `.main-topBar-searchBar`, Create = the one non-Encore button in `.main-yourLibraryX-header`, filters `chipFilter` inside `.main-yourLibraryX-filterArea`, player `control-button-*` test ids. **Inferred** until U-02. Review (inline): no blockers. | this commit |

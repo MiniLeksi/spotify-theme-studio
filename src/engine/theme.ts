@@ -6,6 +6,7 @@ import { parseHex } from './colour';
 import type { Mode } from './contrast';
 import { isIconId, type IconId } from './icons';
 import { MENU_BLUR_MAX, MENU_CLARITY_MAX, MENU_STYLES, type MenuLook } from './menus';
+import { BUTTON_GROUPS, type ButtonLook } from './buttons';
 import { isPartId, type PartId } from './parts';
 import { err, ok, type Result } from './result';
 import { ROLES, type Colours } from './roles';
@@ -105,6 +106,8 @@ export interface Theme {
   wallpaper?: Wallpaper;
   /** Glass menus (ADR-0021). Absent means Normal: the design renders exactly as it did before this field existed. */
   menus?: MenuLook;
+  /** Glass buttons (ADR-0022). Absent means every button stays solid. */
+  buttons?: ButtonLook;
   parts: Partial<Record<PartId, PartStyle>>;
   fonts: FontRef[];
   icons: Partial<Record<IconId, IconRef>>;
@@ -274,6 +277,7 @@ export function parseTheme(input: unknown): Result<Theme, string[]> {
   if (colours) for (const role of ROLES) c.hex(colours, role, `colours.${role}`);
   if (Object.hasOwn(raw, 'wallpaper')) checkWallpaper(c, raw);
   if (Object.hasOwn(raw, 'menus')) checkMenus(c, raw);
+  if (Object.hasOwn(raw, 'buttons')) checkButtons(c, raw);
   const fontIds = checkFonts(c, raw);
   checkParts(c, raw, fontIds);
   checkIcons(c, raw);
@@ -348,6 +352,20 @@ function checkMenus(c: Checker, raw: Json): void {
   c.oneOf(m, 'style', 'menus.style', MENU_STYLES);
   c.number(m, 'clarity', 'menus.clarity', 0, MENU_CLARITY_MAX);
   c.number(m, 'blur', 'menus.blur', 0, MENU_BLUR_MAX);
+}
+
+function checkButtons(c: Checker, raw: Json): void {
+  const b = c.object(raw, 'buttons', 'buttons');
+  if (!b) return;
+  if (c.has(b, 'glass', 'buttons.glass')) {
+    const list = b.glass;
+    const known = (g: unknown): boolean => (BUTTON_GROUPS as readonly unknown[]).includes(g);
+    if (!Array.isArray(list) || !list.every(known) || new Set(list).size !== list.length) {
+      c.fail(`buttons.glass must be a list of ${BUTTON_GROUPS.map((g) => `"${g}"`).join(', ')}, each at most once.`);
+    }
+  }
+  c.number(b, 'clarity', 'buttons.clarity', 0, MENU_CLARITY_MAX);
+  c.number(b, 'blur', 'buttons.blur', 0, MENU_BLUR_MAX);
 }
 
 /** Returns the ids of the fonts listed, so parts can be checked against them. */
