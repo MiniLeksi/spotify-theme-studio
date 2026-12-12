@@ -47,7 +47,7 @@ test('each setting is its own card, side by side on a wide window, none overlapp
 
 test("a panel's choices stand one under the other, left-aligned, inside the card", async ({ page }) => {
   await open(page, 1500);
-  for (const name of ['App theme', 'Text size', 'App font', 'Welcome and sounds']) {
+  for (const name of ['Text size', 'App font', 'Welcome and sounds']) {
     const panel = panelOf(page, name);
     const card = await box(page, name);
     const items = panel.locator('.setting-options > *');

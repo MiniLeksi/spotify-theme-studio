@@ -125,16 +125,17 @@ describe('the menus on the left', () => {
     expect(menuColumn().getByText(STUDIO_TEXT.soon)).toBeTruthy();
   });
 
-  it('opening the Part editor swaps the preview for the compare view, and a click on a part in it opens the Part editor', async () => {
+  it('the compare view comes and goes with the Part editor, and a click on a part opens the Part editor', async () => {
     await open();
     expect(screen.queryByRole('group', { name: /close-up/i })).toBeNull();
     fireEvent.click(homeTile('Part editor'));
     expect(screen.getByRole('group', { name: /close-up/i })).toBeTruthy();
-    fireEvent.click(homeTile('Part editor')); // folded again: the compare view stays until asked otherwise
+    fireEvent.click(homeTile('Part editor')); // folded again: the plain preview is back (owner, 2026-12-12)
     expect(expanded('Part editor')).toBe('false');
-    fireEvent.click(screen.getByRole('button', { name: STUDIO_TEXT.compare }));
     expect(screen.queryByRole('group', { name: /close-up/i })).toBeNull();
+    // It can still be asked for without the Part editor.
     fireEvent.click(screen.getByRole('button', { name: STUDIO_TEXT.compare }));
+    expect(screen.getByRole('group', { name: /close-up/i })).toBeTruthy();
     fireEvent.click(
       document.querySelector<HTMLElement>('[data-testid="preview"] [data-part="song-titles"]') as HTMLElement,
     );

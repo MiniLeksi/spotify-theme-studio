@@ -14,7 +14,7 @@ The owner (2026-12-12, chat, with a reference picture of a dark, rounded, glassy
 - Sections are **independent**: any number can be open at once; all start folded; folding a section never undoes its changes.
 - The old Home page is gone (its tiles are the menus now). Its **Last applied + Apply again** card moved to the top of **My designs**. The **house icon stays** and brings you back from Settings to the studio.
 - **Apply** (and what it says) sits at the top right of the preview card. The status lights stay at the bottom.
-- The preview is a **Spotify look-alike with every change**; opening **Part editor** (or pressing **Compare**) swaps in the compare view (original / kept / change), and **Keep change / Undo** sit above the preview while a part change is waiting.
+- The preview is a **Spotify look-alike with every change**; opening **Part editor** (or pressing **Compare**) swaps in the compare view (original / kept / change; folding the Part editor brings the plain preview back, U-09), and **Keep change / Undo** sit above the preview while a part change is waiting.
 - Clicking a part in the compare preview opens the Part editor on that part.
 - One colour, Photo and Template are still **alternatives for the base** (picking one replaces the other, as before); fonts, parts, icons and menus stack on top of whichever is the base.
 - Look: dark near-black rounded cards on a soft glow in the colour being designed, pill buttons, line icons. First version, to be corrected by the owner's feedback.
@@ -51,6 +51,10 @@ The owner (2026-12-12, chat, with a reference picture of a dark, rounded, glassy
 ### U-08: A wider preview on a big window · status: done
 - [x] On a full-screen window the Spotify preview is wide (up to 1360 px, was stuck at 754 px of a 1685 px card), and on smaller windows it fills its card without spilling. Evidence: e2e `preview-size.spec.ts` (red before: 754 px; 10 cases at 1986/1366/1100/900/420 px, colour and Part editor views).
 
+### U-09: Centred preview, tidier Settings · status: done
+- [x] The preview stays in the middle whatever menu was opened; folding the Part editor brings the plain preview back. Evidence: `layout.spec.ts` "regression: the preview stays centred".
+- [x] App themes in two columns, all visible without scrolling; Text size above Welcome. Evidence: `layout.spec.ts` (1920 × 1000 and 1280 × 820).
+
 ## Bolt log
 | Date | Model | Units | Result | Commits |
 |---|---|---|---|---|
@@ -62,3 +66,4 @@ The owner (2026-12-12, chat, with a reference picture of a dark, rounded, glassy
 | 2026-12-12 | Sonnet 5.5 | U-06 | Built as above. Both bugs came from my own first version (pill buttons; a fixed-row grid that the update banners were never part of). Review: no blockers. | this commit |
 | 2026-12-12 | Sonnet 5.5 | U-07 | Built as above (new text: the "Welcome and sounds" panel title). No new settings. Looked at 1500 and 420 px in the browser pane. Review: no blockers. | this commit |
 | 2026-12-12 | Sonnet 5.5 | U-08 | Cause: the preview card centres its children, so the preview's box shrank to its content; the 980 px cap was never the limit. Fixed by stretching the box to the card and raising the caps (`.spotify`, `.compare`) to 1360 px. Review: no blockers. | this commit |
+| 2026-12-12 | Sonnet 5.5 | U-09 | Owner: the preview went left and stayed there; app themes should be in two columns. Causes: the compare view (opened by the Part editor) had a greatest width and no centring, and folding the Part editor never closed it. Fixed both; `regression:` test in `tests/e2e/layout.spec.ts`, verified red → green → red (each half undone alone) → green. Settings: themes two columns, compact cards so all 11 show at 1280 × 820; Text size above Welcome. At that size App font needs a small scroll. Review: no blockers | this commit |

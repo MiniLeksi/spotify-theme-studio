@@ -14,7 +14,7 @@ Settings change **Theme Studio's window only**. They never touch the owner's Spo
 The Spotify preview does not follow the text size: it stands for Spotify, not for the app.
 
 ## The layout
-The Settings page shows one **panel** (a rounded card with a title) per setting, side by side and wrapping on a narrow window: App theme, Text size, Zoom, App font, Welcome and sounds. The choices inside a panel stand one under the other. "Back to the original look" sits under the panels. (Changed on 2026-12-12, I-015 U-07.)
+The Settings page shows one **panel** (a rounded card with a title) per setting, side by side and wrapping on a narrow window: App theme, Text size, Zoom, App font, Welcome and sounds. The choices inside a panel stand one under the other, except the app themes: that panel is twice as wide, with the themes in two columns, so all show without scrolling. Text size sits above Welcome and sounds in one column. "Back to the original look" sits under the panels. (Changed on 2026-12-12, I-015 U-07 and U-09.)
 
 ## The welcome
 `src/ui/Welcome.tsx`: "Hello Johnny" in the app theme's text colour and the app font from Settings, over a soft fade of the theme's darkest colour (no drips, no fixed red: changed on 2026-12-12). It floats over the app and **lets clicks through**; any click or key press (or 4.5 s) ends it. With "reduce motion" it does not animate. It is drawn only when the window has its own title bar (`App window=…`).

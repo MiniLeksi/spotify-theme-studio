@@ -274,7 +274,7 @@ export function App({
     editPart({ ...parts[selected], font: font.id });
   }
 
-  /** Drops a menu open (or folds it). Opening the Part editor also brings in the compare view it works with. */
+  /** Drops a menu open (or folds it). The compare view comes with the Part editor and leaves when it is folded. */
   function toggleMenu(id: Section) {
     const opening = !openMenus.has(id);
     setOpenMenus((current) => {
@@ -283,7 +283,7 @@ export function App({
       else next.delete(id);
       return next;
     });
-    if (opening && id === 'parts') setCompare(true);
+    if (id === 'parts') setCompare(opening);
   }
   /** Brings a menu into view (opens it, and leaves Settings if that was showing). */
   function showMenu(id: Section) {

@@ -160,8 +160,35 @@
   min-width: 0;
 }
 
+/* The app themes get two panels' width and stand in two columns (one where the panel is very narrow). */
 .settings .theme-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(150px, 40%)), 1fr));
+}
+
+/* Compact cards: all of them fit the app’s normal window (1280 × 820). */
+.settings .theme-card {
+  gap: 0;
+  padding: 8px 10px;
+  line-height: 1.35;
+}
+
+.settings .theme-swatches {
+  height: 14px;
+  margin-bottom: 4px;
+}
+
+@media (min-width: 640px) {
+  .settings .theme-panel {
+    grid-column: span 2;
+  }
+}
+
+.settings-stack {
   display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
 }
 
 /* Text size and font: the choices become a column of full-width rows. */
@@ -474,6 +501,7 @@
 
 .stage-body > * {
   min-width: 0;
+  margin-inline: auto; /* the compare view has a greatest width: without this it sat at the left on a wide window */
 }
 
 .stage-body .spotify {

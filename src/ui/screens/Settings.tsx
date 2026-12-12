@@ -1,6 +1,7 @@
 // The app's own settings (I-008 U-02): theme, text size, font. These restyle Theme Studio's window only.
 // Each setting is its own panel (a card with a title), and the choices inside a panel stand one under the other
-// (owner, 2026-12-12, I-015 U-07).
+// (owner, 2026-12-12, I-015 U-07). The app themes are the exception: two columns, so all show without scrolling, and
+// Text size sits above Welcome and sounds (owner, 2026-12-12, later).
 
 import { APP_FONTS, APP_THEMES, DEFAULT_SETTINGS, TEXT_SIZES, type AppSettings, type TextSizeId } from '../appSettings';
 import { DEFAULT_PANEL_WIDTH, stepZoom, ZOOM_STEPS, zoomPercent } from '../zoom';
@@ -22,7 +23,7 @@ export function Settings({ settings, onChange }: { settings: AppSettings; onChan
       <p className="field-label settings-intro">{SETTINGS_TEXT.intro}</p>
 
       <div className="settings-panels">
-        <fieldset className="field setting-panel">
+        <fieldset className="field setting-panel theme-panel">
           <legend className="setting-title">{SETTINGS_TEXT.theme}</legend>
           <div className="theme-grid setting-options">
             {APP_THEMES.map((theme) => (
@@ -51,24 +52,53 @@ export function Settings({ settings, onChange }: { settings: AppSettings; onChan
           </div>
         </fieldset>
 
-        <fieldset className="field setting-panel">
-          <legend className="setting-title">{SETTINGS_TEXT.textSize}</legend>
-          <div className="well segmented setting-options">
-            {(Object.keys(TEXT_SIZES) as TextSizeId[]).map((size) => (
-              <label key={size} className={settings.textSize === size ? 'segment segment-on' : 'segment'}>
+        <div className="settings-stack">
+          <fieldset className="field setting-panel">
+            <legend className="setting-title">{SETTINGS_TEXT.textSize}</legend>
+            <div className="well segmented setting-options">
+              {(Object.keys(TEXT_SIZES) as TextSizeId[]).map((size) => (
+                <label key={size} className={settings.textSize === size ? 'segment segment-on' : 'segment'}>
+                  <input
+                    type="radio"
+                    name="text-size"
+                    checked={settings.textSize === size}
+                    onChange={() => {
+                      onChange({ ...settings, textSize: size });
+                    }}
+                  />
+                  {SETTINGS_TEXT.sizes[size]}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset className="field setting-panel">
+            <legend className="setting-title">{SETTINGS_TEXT.extras}</legend>
+            <div className="setting-options">
+              <label className="check">
                 <input
-                  type="radio"
-                  name="text-size"
-                  checked={settings.textSize === size}
-                  onChange={() => {
-                    onChange({ ...settings, textSize: size });
+                  type="checkbox"
+                  checked={settings.welcome}
+                  onChange={(e) => {
+                    onChange({ ...settings, welcome: e.target.checked });
                   }}
                 />
-                {SETTINGS_TEXT.sizes[size]}
+                {SETTINGS_TEXT.welcome}
               </label>
-            ))}
-          </div>
-        </fieldset>
+
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={settings.sounds}
+                  onChange={(e) => {
+                    onChange({ ...settings, sounds: e.target.checked });
+                  }}
+                />
+                {SETTINGS_TEXT.sounds}
+              </label>
+            </div>
+          </fieldset>
+        </div>
 
         <fieldset className="field zoom-field setting-panel">
           <legend className="setting-title">{SETTINGS_TEXT.zoom}</legend>
@@ -140,33 +170,6 @@ export function Settings({ settings, onChange }: { settings: AppSettings; onChan
                 <span style={{ fontFamily: font.stack }}>{font.name}</span>
               </label>
             ))}
-          </div>
-        </fieldset>
-
-        <fieldset className="field setting-panel">
-          <legend className="setting-title">{SETTINGS_TEXT.extras}</legend>
-          <div className="setting-options">
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={settings.welcome}
-                onChange={(e) => {
-                  onChange({ ...settings, welcome: e.target.checked });
-                }}
-              />
-              {SETTINGS_TEXT.welcome}
-            </label>
-
-            <label className="check">
-              <input
-                type="checkbox"
-                checked={settings.sounds}
-                onChange={(e) => {
-                  onChange({ ...settings, sounds: e.target.checked });
-                }}
-              />
-              {SETTINGS_TEXT.sounds}
-            </label>
           </div>
         </fieldset>
       </div>
