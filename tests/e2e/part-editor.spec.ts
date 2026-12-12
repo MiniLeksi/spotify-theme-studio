@@ -38,7 +38,9 @@ test('a part change repaints within 50 ms (median of 15, real browser)', async (
       const start = performance.now();
       setter?.set?.call(slider, String(20 + i));
       slider.dispatchEvent(new Event('input', { bubbles: true }));
-      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      // The next frame, then a task: just after that frame is painted. Waiting for a second frame would count an idle
+      // refresh too, which read exactly 50.0 ms on GitHub's slower computer (2026-12-12).
+      await new Promise((done) => requestAnimationFrame(() => setTimeout(done, 0)));
       samples.push(performance.now() - start);
     }
     samples.sort((a, b) => a - b);

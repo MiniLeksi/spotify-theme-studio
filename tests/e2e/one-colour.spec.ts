@@ -44,7 +44,9 @@ test('the preview repaints within 50 ms of a colour change (median of 15, real b
       const start = performance.now();
       valueProperty?.set?.call(field, (0x200000 + i * 7919).toString(16).slice(-6));
       field.dispatchEvent(new Event('input', { bubbles: true }));
-      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      // The next frame, then a task: just after that frame is painted. Waiting for a second frame would count an idle
+      // refresh too, which read exactly 50.0 ms on GitHub's slower computer (2026-12-12).
+      await new Promise((done) => requestAnimationFrame(() => setTimeout(done, 0)));
       samples.push(performance.now() - start);
     }
     samples.sort((a, b) => a - b);
