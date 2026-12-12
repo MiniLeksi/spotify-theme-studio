@@ -76,6 +76,11 @@ impl Places {
             .join(THEME_FOLDER)
     }
 
+    /// Spicetify's folder for extensions, where the Theme Studio button's file goes.
+    pub fn spicetify_extensions_dir(&self) -> PathBuf {
+        self.roaming.join("spicetify").join("Extensions")
+    }
+
     /// The desktop build of Spotify (ADR-0001: only read, never changed).
     pub fn spotify_exe(&self) -> PathBuf {
         self.roaming.join("Spotify").join("Spotify.exe")

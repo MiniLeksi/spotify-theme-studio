@@ -2,8 +2,9 @@
 //! path for this run (honouring the test seams) and hands over to the module that does the work. `async` puts them on a
 //! worker thread, so a slow `spicetify apply` never freezes the window.
 
+use crate::button;
 use crate::environment::{self, Environment};
-use crate::error::AppError;
+use crate::error::{AppError, ErrorKind};
 use crate::places::Places;
 use crate::spicetify::Spicetify;
 use crate::store::{self, StoredDesign};
@@ -56,6 +57,50 @@ pub fn read_last_apply() -> Result<Option<store::LastApply>, AppError> {
 #[tauri::command(async)]
 pub fn spicetify_restore() -> Result<(), AppError> {
     spicetify(&places()?).restore()
+}
+
+/// Whether the Theme Studio button is in Spotify (ADR-0025).
+#[tauri::command(async)]
+pub fn spotify_button_status() -> Result<bool, AppError> {
+    Ok(button::is_added(&places()?))
+}
+
+/// Adds the button to Spotify (it restarts), starts the waiting helper and makes it start with Windows.
+#[tauri::command(async)]
+pub fn add_spotify_button() -> Result<(), AppError> {
+    let places = places()?;
+    let exe = program_for_the_button()?;
+    button::add(&places, &spicetify(&places))?;
+    button::set_autostart(&places, &exe, true)?;
+    button::start_helper(&exe, button::port(|name| std::env::var_os(name)))
+}
+
+/// Takes the button out of Spotify (it restarts) and stops the helper for good.
+#[tauri::command(async)]
+pub fn remove_spotify_button() -> Result<(), AppError> {
+    let places = places()?;
+    let exe = program_for_the_button()?;
+    button::remove(&places, &spicetify(&places))?;
+    button::stop_listening();
+    button::set_autostart(&places, &exe, false)
+}
+
+/// The program the helper runs from. The development copy is refused: it only works while its dev server runs, so it
+/// must never be what Windows starts.
+pub fn program_for_the_button() -> Result<std::path::PathBuf, AppError> {
+    let test_run = std::env::var_os("THEME_STUDIO_DATA_DIR").is_some();
+    if cfg!(debug_assertions) && !test_run {
+        return Err(AppError::new(
+            ErrorKind::InstalledOnly,
+            "the development copy cannot add the button",
+        ));
+    }
+    std::env::current_exe().map_err(|e| {
+        AppError::new(
+            ErrorKind::Unknown,
+            format!("Windows did not say where the program is: {e}"),
+        )
+    })
 }
 
 /// Saves a design's JSON under its id.
@@ -156,12 +201,20 @@ pub fn save_image(jpeg_base64: String) -> Result<String, AppError> {
 
 /// Is a newer version of Theme Studio published? `None`: this is the newest.
 #[tauri::command]
-pub async fn check_for_update(app: tauri::AppHandle) -> Result<Option<crate::updates::UpdateInfo>, AppError> {
+pub async fn check_for_update(
+    app: tauri::AppHandle,
+) -> Result<Option<crate::updates::UpdateInfo>, AppError> {
     crate::updates::check(&app).await
 }
 
 /// Installs the newest version and reopens the app. Only the **Update now** button calls this.
 #[tauri::command]
 pub async fn install_update(app: tauri::AppHandle) -> Result<(), AppError> {
-    crate::updates::install(&app).await
+    // The helper runs from the program being replaced, so it has to stop first. The new version starts it again.
+    button::stop_listening();
+    let installed = crate::updates::install(&app).await;
+    if installed.is_err() {
+        crate::wake_button_helper();
+    }
+    installed
 }

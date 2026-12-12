@@ -5,16 +5,38 @@
 
 import { APP_FONTS, APP_THEMES, DEFAULT_SETTINGS, TEXT_SIZES, type AppSettings, type TextSizeId } from '../appSettings';
 import { DEFAULT_PANEL_WIDTH, stepZoom, ZOOM_STEPS, zoomPercent } from '../zoom';
-import { SETTINGS_TEXT } from '../messages';
+import { ERROR_MESSAGES, SETTINGS_TEXT } from '../messages';
+import type { AppErrorKind } from '../../adapters/types';
 import { gradientCss } from '../../engine/gradient';
+
+/** What the "Button in Spotify" panel shows and does. */
+export interface SpotifyButtonState {
+  /** Whether the button is in Spotify. */
+  added: boolean;
+  /** Spotify is being restarted. */
+  busy: boolean;
+  /** Why the last try failed. */
+  problem: AppErrorKind | undefined;
+  /** False while Spotify or Spicetify is not ready. */
+  ready: boolean;
+  onChange: (add: boolean) => void;
+}
 
 /**
  * The Settings screen: one panel per setting. Every choice is a radio group, so the keyboard works (arrow keys) and a screen reader names it.
  *
  * @example
- * <Settings settings={settings} onChange={setSettings} />
+ * <Settings settings={settings} onChange={setSettings} spotifyButton={spotifyButton} />
  */
-export function Settings({ settings, onChange }: { settings: AppSettings; onChange: (next: AppSettings) => void }) {
+export function Settings({
+  settings,
+  onChange,
+  spotifyButton,
+}: {
+  settings: AppSettings;
+  onChange: (next: AppSettings) => void;
+  spotifyButton: SpotifyButtonState;
+}) {
   return (
     <section className="settings" aria-labelledby="settings-title">
       <h2 id="settings-title" className="panel-title">
@@ -100,59 +122,86 @@ export function Settings({ settings, onChange }: { settings: AppSettings; onChan
           </fieldset>
         </div>
 
-        <fieldset className="field zoom-field setting-panel">
-          <legend className="setting-title">{SETTINGS_TEXT.zoom}</legend>
-          <div className="setting-options">
-            <p className="field-label">{SETTINGS_TEXT.zoomHint}</p>
-            <div className="zoom-row">
+        <div className="settings-stack">
+          <fieldset className="field zoom-field setting-panel">
+            <legend className="setting-title">{SETTINGS_TEXT.zoom}</legend>
+            <div className="setting-options">
+              <p className="field-label">{SETTINGS_TEXT.zoomHint}</p>
+              <div className="zoom-row">
+                <button
+                  type="button"
+                  className="small"
+                  aria-label={SETTINGS_TEXT.zoomOut}
+                  disabled={settings.zoom <= ZOOM_STEPS[0]}
+                  onClick={() => {
+                    onChange({ ...settings, zoom: stepZoom(settings.zoom, -1) });
+                  }}
+                >
+                  −
+                </button>
+                <output className="zoom-value" aria-live="polite">
+                  {zoomPercent(settings.zoom)}
+                </output>
+                <button
+                  type="button"
+                  className="small"
+                  aria-label={SETTINGS_TEXT.zoomIn}
+                  disabled={settings.zoom >= (ZOOM_STEPS[ZOOM_STEPS.length - 1] ?? 3)}
+                  onClick={() => {
+                    onChange({ ...settings, zoom: stepZoom(settings.zoom, 1) });
+                  }}
+                >
+                  +
+                </button>
+                <button
+                  type="button"
+                  className="small"
+                  disabled={settings.zoom === 1}
+                  onClick={() => {
+                    onChange({ ...settings, zoom: 1 });
+                  }}
+                >
+                  {SETTINGS_TEXT.zoomReset}
+                </button>
+              </div>
               <button
                 type="button"
                 className="small"
-                aria-label={SETTINGS_TEXT.zoomOut}
-                disabled={settings.zoom <= ZOOM_STEPS[0]}
+                disabled={settings.panelWidth === DEFAULT_PANEL_WIDTH}
                 onClick={() => {
-                  onChange({ ...settings, zoom: stepZoom(settings.zoom, -1) });
+                  onChange({ ...settings, panelWidth: DEFAULT_PANEL_WIDTH });
                 }}
               >
-                −
-              </button>
-              <output className="zoom-value" aria-live="polite">
-                {zoomPercent(settings.zoom)}
-              </output>
-              <button
-                type="button"
-                className="small"
-                aria-label={SETTINGS_TEXT.zoomIn}
-                disabled={settings.zoom >= (ZOOM_STEPS[ZOOM_STEPS.length - 1] ?? 3)}
-                onClick={() => {
-                  onChange({ ...settings, zoom: stepZoom(settings.zoom, 1) });
-                }}
-              >
-                +
-              </button>
-              <button
-                type="button"
-                className="small"
-                disabled={settings.zoom === 1}
-                onClick={() => {
-                  onChange({ ...settings, zoom: 1 });
-                }}
-              >
-                {SETTINGS_TEXT.zoomReset}
+                {SETTINGS_TEXT.panelReset}
               </button>
             </div>
-            <button
-              type="button"
-              className="small"
-              disabled={settings.panelWidth === DEFAULT_PANEL_WIDTH}
-              onClick={() => {
-                onChange({ ...settings, panelWidth: DEFAULT_PANEL_WIDTH });
-              }}
-            >
-              {SETTINGS_TEXT.panelReset}
-            </button>
-          </div>
-        </fieldset>
+          </fieldset>
+
+          <fieldset className="field setting-panel">
+            <legend className="setting-title">{SETTINGS_TEXT.button}</legend>
+            <div className="setting-options">
+              <p className="field-label">{SETTINGS_TEXT.buttonHint}</p>
+              <button
+                type="button"
+                className="small"
+                disabled={spotifyButton.busy || !spotifyButton.ready}
+                onClick={() => {
+                  spotifyButton.onChange(!spotifyButton.added);
+                }}
+              >
+                {spotifyButton.added ? SETTINGS_TEXT.buttonRemove : SETTINGS_TEXT.buttonAdd}
+              </button>
+              <p className="field-label" role="status">
+                {spotifyButton.busy ? SETTINGS_TEXT.buttonWorking : spotifyButton.added ? SETTINGS_TEXT.buttonOn : ''}
+              </p>
+              {spotifyButton.problem !== undefined && (
+                <p className="field-error" role="alert">
+                  {ERROR_MESSAGES[spotifyButton.problem].message} {ERROR_MESSAGES[spotifyButton.problem].action}
+                </p>
+              )}
+            </div>
+          </fieldset>
+        </div>
 
         <fieldset className="field setting-panel">
           <legend className="setting-title">{SETTINGS_TEXT.font}</legend>

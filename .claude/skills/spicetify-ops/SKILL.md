@@ -49,4 +49,5 @@ The owner uses this Spotify daily. Leaving it broken or unthemed-and-stuck is th
   (`Select-String`), or ask for one key at a time (`spicetify config current_theme`).
 - Edit files under `%APPDATA%\Spotify\` directly (ADR-0001).
 - Leave a session with Spotify in a broken state. Before ending, either a working theme is applied or `spicetify restore` has been run.
-- Enable Spicetify extensions or custom apps (out of scope).
+- Enable Spicetify custom apps, or any extension other than Theme Studio's own button (`theme-studio-button.js`, ADR-0025; the
+  owner asked for it on 2026-12-12). Remove it with `spicetify config extensions theme-studio-button.js-`, then `spicetify apply`.

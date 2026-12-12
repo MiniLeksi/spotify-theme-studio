@@ -34,3 +34,4 @@ Rules:
 | [0022](0022-glass-buttons-on-designs.md) | One optional `buttons` field on designs for glass buttons (format stays v1) | Accepted | owner (shape: Claude) |
 | [0023](0023-chosen-filter-pills-wear-the-accent.md) | A chosen filter pill wears the accent colour (replaces part of 0022) | Accepted | owner |
 | [0024](0024-background-gradient-on-designs.md) | One optional `gradient` field on designs for a background fade (format stays v1) | Accepted | owner (shape: Claude) |
+| [0025](0025-theme-studio-button-and-waiting-helper.md) | A button in Spotify, answered by a small waiting helper (Spicetify extension + `--listen`) | Accepted | owner (shape: Claude) |

@@ -16,6 +16,7 @@ export const APP_ERROR_KINDS = [
   'offline',
   'refused',
   'update-failed',
+  'installed-only',
   'unknown',
 ] as const;
 
@@ -81,6 +82,12 @@ export interface Adapters {
   checkForUpdate(): Promise<Result<UpdateInfo | null, AppError>>;
   /** Downloads and installs the newest version, then reopens the app. Only the owner's click may call this. */
   installUpdate(): Promise<Result<void, AppError>>;
+  /** Whether the Theme Studio button is in Spotify (ADR-0025). */
+  spotifyButtonAdded(): Promise<Result<boolean, AppError>>;
+  /** Adds the button to Spotify and starts its waiting helper. Spotify restarts. */
+  addSpotifyButton(): Promise<Result<void, AppError>>;
+  /** Takes the button out and stops the helper. Spotify restarts. */
+  removeSpotifyButton(): Promise<Result<void, AppError>>;
   /** Puts Spotify back to normal. Spotify restarts. */
   restoreSpotify(): Promise<Result<void, AppError>>;
   /** Saves a design's file text (from `serialiseTheme`) under its id. */

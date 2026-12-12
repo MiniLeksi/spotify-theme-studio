@@ -3772,6 +3772,7 @@ dependencies = [
  "tauri-plugin-log",
  "tauri-plugin-updater",
  "ureq",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

@@ -3,7 +3,7 @@ done: false
 ---
 # I-008: An app that feels like mine: responsive, themed, gothic, playful
 
-- Status: in progress (U-01 to U-05 done; U-06 logo needs the owner's picture, U-07 needs the owner's OK, U-08 name pick)
+- Status: in progress (U-01 to U-05 done; U-06 logo needs the owner's picture, U-07 done, U-08 name pick)
 - Milestone: between M3 and M4 (owner wish list, 2026-12-11; not in the ADR-0014 plan) · Phase: B
 - Related ADRs: 0002 (personal tool), 0014, 0019 (force option), 0020 (Spotify launcher, when decided)
 
@@ -54,9 +54,12 @@ design is applied, plus surprise easter eggs), a logo, and a small button inside
 **Acceptance criteria:**
 - [ ] Image prompt delivered (transparent background); when the owner supplies the picture, it is the window and app icon.
 
-### U-07: Theme Studio button inside Spotify · status: todo (needs the owner's OK: installs a Spicetify extension and registers a link type)
+### U-07: Theme Studio button inside Spotify · status: done (2026-12-12; ADR-0025: a waiting helper, not a link type)
 **Acceptance criteria:**
-- [ ] A small button in Spotify's top bar opens Theme Studio; one click to remove.
+- [x] A small button in Spotify's top bar opens Theme Studio; one click to remove. Evidence: owner on their Spotify: "It opened Theme Studio";
+      `tests/system/button.spec.ts` (add, press, remove in the built app).
+- [x] The helper that waits for it costs next to nothing (no window, no web view; measured). Evidence (release build, 20 s idle):
+      1.5 MB private memory, 0 ms processor time, 4 threads, no window, no web view process.
 
 ### U-08: Name ideas · status: todo
 **Acceptance criteria:**
@@ -70,3 +73,4 @@ design is applied, plus surprise easter eggs), a logo, and a small button inside
 | 2026-12-11 | Sonnet 5.5 (Phase B) | U-03 | `decorations: false` in `tauri.conf.json`; capabilities add minimise, toggle-maximise, close, start-dragging, is-maximised. UI side: `TitleBar` (drag region + three real buttons with SVG icons), `WindowControls` seam in `src/adapters/windowControls.ts` (real, fake, and `windowControls()` chooser; deliberately not part of `Adapters`). The app draws the bar only when given a window (`App window=…`), so older unit tests are untouched. **Mutation:** removing `allow-toggle-maximize` made the two maximise system tests red; restored, green. Double-click maximise is Tauri's own drag-region behaviour and works in the real app (system test). Review (inline): no blockers; nit: resize-follow listens on `window` resize (fine for snap and double-click) | this commit |
 | 2026-12-11 | Sonnet 5.5 (Phase B) | U-04 | `Welcome` overlay: glowing Playfair Display lettering (already bundled; a true blackletter font would need a download, to ask the owner), eight CSS drips that grow and end in a drop, glow colour follows the app theme. **Decision:** it never blocks (`pointer-events:none`) and any click/key skips it, so it cannot trap the owner or the system tests. New setting "Say hello when the app opens" (default on). Review (inline): no blockers; nit: "Click anywhere to skip" overlaps the preview when the window is short | this commit |
 | 2026-12-11 | Sonnet 5.5 (Phase B) | U-05 | `sounds.ts`: declarative recipes (wave, pitch glide, filter) played with Web Audio; the player is injectable (fake audio context in tests). Quack on Apply; 6 surprises with a 12 % chance, 8 s cooldown; unlock on first pointer/key; Sounds switch in Settings. Regression test: a browser without audio never crashes. **Not verifiable by me:** how it sounds (headless); the owner should listen and say if the quack needs changing. Review (inline): no blockers | this commit |
+| 2026-12-12 | Sonnet 5.5 | U-07 | Button in Spotify + waiting helper (`button.rs`, `window.rs`), Settings switch. Red-green: helper (7 tests), failed-apply clean-up, Settings; regressions red-green-red-green: an old helper is replaced on start, a press brings a minimised window to the front. Real press on the owner's Spotify worked. Note: until the released version is installed and opened, the owner's button runs the release build in `src-tauri/target/release` (a running helper locks that file; rename it before a release build). Inline review: no blockers; nits kept: a failed "start with Windows" shows as not added until Settings is reopened; the button can be added while an apply is running. | this commit |

@@ -4,6 +4,7 @@
 
 use std::fs;
 use std::path::PathBuf;
+use theme_studio_lib::button;
 use theme_studio_lib::environment::{self, SpotifyBuild};
 use theme_studio_lib::error::ErrorKind;
 use theme_studio_lib::places::Places;
@@ -224,4 +225,61 @@ fn regression_parallel_fakes_never_merge_two_records_onto_one_line() {
         );
     }
     assert_eq!(text.lines().count(), 96);
+}
+
+/// Places inside one throwaway folder for the button tests.
+fn button_places(test: &str) -> Places {
+    let dir = std::env::temp_dir().join(format!("ts-button-{test}-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    Places {
+        roaming: dir.clone(),
+        local: dir,
+    }
+}
+
+#[test]
+fn adding_the_button_writes_the_extension_registers_it_and_applies() {
+    let fake = Fake::new("button-add");
+    let places = button_places("add");
+    assert!(!button::is_added(&places));
+    button::add(&places, &fake.spicetify()).unwrap();
+    assert!(button::is_added(&places));
+    let written = fs::read_to_string(
+        places
+            .spicetify_extensions_dir()
+            .join(button::EXTENSION_FILE),
+    )
+    .unwrap();
+    assert_eq!(written, button::EXTENSION);
+    assert_eq!(
+        fake.calls(),
+        [
+            vec!["config", "extensions", "theme-studio-button.js"],
+            vec!["apply"]
+        ]
+    );
+
+    button::remove(&places, &fake.spicetify()).unwrap();
+    assert!(!button::is_added(&places));
+    assert_eq!(
+        fake.calls()[2..],
+        [
+            vec!["config", "extensions", "theme-studio-button.js-"],
+            vec!["apply"]
+        ]
+    );
+}
+
+#[test]
+fn a_failed_apply_leaves_no_half_added_button() {
+    let fake = Fake::new("button-fail");
+    let places = button_places("fail");
+    fake.script(serde_json::json!({ "apply": { "exit": 1, "stderr": "error: Spotify version not supported" } }));
+    let error = button::add(&places, &fake.spicetify()).unwrap_err();
+    assert_eq!(error.kind, ErrorKind::ApplyFailed);
+    assert!(!button::is_added(&places));
+    assert_eq!(
+        fake.calls().last().unwrap(),
+        &["config", "extensions", "theme-studio-button.js-"]
+    );
 }

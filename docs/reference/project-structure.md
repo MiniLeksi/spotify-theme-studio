@@ -41,6 +41,7 @@ spotify customizer/            ← repo root (note the space: always quote paths
 │  ├─ src/main.rs, src/lib.rs  entry + `run()`, `APP_TITLE`, command registration
 │  ├─ src/                     commands.rs (thin Tauri commands), places.rs (folders + test seams, design-id check), files.rs
 │  │                           (atomic write), spicetify.rs (runs the CLI, no console window), store.rs (designs + theme files),
+│  │                           button.rs + window.rs (the button in Spotify and its waiting helper, ADR-0025),
 │  │                           environment.rs (which Spotify, versions), error.rs (AppError)
 │  ├─ tests/spicetify_fake.rs  integration: apply/restore success and each scripted failure, against the fake spicetify
 │  └─ examples/real_apply.rs   manual acceptance helper (commands.md)

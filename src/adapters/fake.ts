@@ -37,7 +37,10 @@ export type FakeCall =
   | { method: 'resetShortcutIcon' }
   | { method: 'shortcutIconActive' }
   | { method: 'checkForUpdate' }
-  | { method: 'installUpdate' };
+  | { method: 'installUpdate' }
+  | { method: 'spotifyButtonAdded' }
+  | { method: 'addSpotifyButton' }
+  | { method: 'removeSpotifyButton' };
 
 /** The fake, with its controls. */
 export interface FakeAdapters extends Adapters {
@@ -112,6 +115,7 @@ export function createFakeAdapters(
   let lastApply = startLastApply;
   let pendingUpdate = startUpdate;
   let shortcutIcon = false;
+  let spotifyButton = false;
   const calls: FakeCall[] = [];
   const failures = new Map<FakeCall['method'], AppError>();
   const designs = new Map<string, string>();
@@ -179,6 +183,15 @@ export function createFakeAdapters(
         return path;
       });
     },
+    spotifyButtonAdded: () => answer({ method: 'spotifyButtonAdded' }, () => spotifyButton),
+    addSpotifyButton: () =>
+      answer({ method: 'addSpotifyButton' }, () => {
+        spotifyButton = true;
+      }),
+    removeSpotifyButton: () =>
+      answer({ method: 'removeSpotifyButton' }, () => {
+        spotifyButton = false;
+      }),
     setShortcutIcon: (pngBase64) =>
       answer({ method: 'setShortcutIcon', pngBase64 }, () => {
         shortcutIcon = true;

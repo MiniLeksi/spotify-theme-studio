@@ -109,6 +109,19 @@ describe('tauriAdapters', () => {
     ]);
   });
 
+  it('the Spotify button requests call their commands', async () => {
+    mockedInvoke.mockResolvedValueOnce(false);
+    expect(await tauriAdapters.spotifyButtonAdded()).toEqual({ ok: true, value: false });
+    mockedInvoke.mockResolvedValue(null);
+    expect(await tauriAdapters.addSpotifyButton()).toEqual({ ok: true, value: undefined });
+    expect(await tauriAdapters.removeSpotifyButton()).toEqual({ ok: true, value: undefined });
+    expect(mockedInvoke.mock.calls.slice(-3)).toEqual([
+      ['spotify_button_status', undefined],
+      ['add_spotify_button', undefined],
+      ['remove_spotify_button', undefined],
+    ]);
+  });
+
   it('never throws: every failure arrives as a Result', async () => {
     mockedInvoke.mockRejectedValue(new Error('IPC bridge gone'));
     for (const run of [

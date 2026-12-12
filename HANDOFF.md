@@ -9,17 +9,17 @@ Git history and the intent bolt logs keep the record. Skip every intent file who
 ## 1. Current state  *(rewrite at the end of every session, don't append)*
 
 **As of 2026-12-12, Phase B (Sonnet).** Versions are made by the release pipeline (ADR-0020; never tag by hand); `v0.12.0` has the palette themes, templates and gradients. Nothing is waiting to be built.
-The app is one page (I-015); its last changes (centred preview, app themes in two columns) are owner-approved. Glass menus and buttons (I-013, I-016) are done and checked on real Spotify.
-**Not yet seen on real Spotify:** the palette templates and the background gradient (I-017, ADR-0024).
+The app is one page (I-015). The **Theme Studio button in Spotify** (I-008 U-07, ADR-0025) works on the owner's Spotify.
+Their button currently runs the release build in `src-tauri/target/release` until they install the released version and open it once (a running helper locks that file: rename it before a release build).
+The background gradient (I-017, ADR-0024) is owner-approved on real Spotify; on that apply Spotify once stopped responding until reopened.
 The Claude app's private storage: see `docs/reference/environment.md`. Logo ideas are in `design/logo/`, names in `owner-log/ideas.md` X13/X14; no pick, and the owner set both aside for now.
 
-**Last gates (2026-12-12):** `npm run check` green (901 unit, 210 integration, Rust) · e2e 131 · perf 18 · system not run since I-016 (no Rust/IPC change since). A dev copy (`npm run dev`) may be running in Terminal tab c3.
+**Last gates (2026-12-12):** `npm run check`, e2e, perf and system all green.
 
 **Waiting on the owner (ask via AskUserQuestion when awake, never while asleep, P16):**
-1. **Apply** a new template on real Spotify and say if it looks right (I-017).
-2. **Install** the newest `setup.exe` from GitHub Releases (or press **Update now**), check the Start-menu shortcut, use it, say it works (I-005 U-05). Then **v1.0.0**: after `test:all` green and the coverage floors, run the Release workflow by hand with version `1.0.0`, set finished intents `done: true`. The owner said on 2026-12-12 they had not tried the installed app yet.
-3. **Licence:** GitHub has an MIT `LICENSE`; the README says "all rights reserved". Owner decides.
-4. Later: logo (I-008 U-06), name (U-08), and an OK for a Theme Studio button inside Spotify (U-07, needs an ADR).
+1. **Install** the newest `setup.exe` from GitHub Releases (or press **Update now**), check the Start-menu shortcut, use it, say it works (I-005 U-05). Then **v1.0.0**: after `test:all` green and the coverage floors, run the Release workflow by hand with version `1.0.0`, set finished intents `done: true`. The owner said on 2026-12-12 they had not tried the installed app yet.
+2. **Licence:** GitHub has an MIT `LICENSE`; the README says "all rights reserved". Owner decides.
+3. Later: logo (I-008 U-06) and name (U-08).
 
 **Standing rules that matter most now:** ask before installing or downloading anything, naming the newest version (P19) · never ring the owner while they sleep (P16) ·
 no engine public API, theme format or ADR changes without asking (ADR-0011) · no subagents (ADR-0013) ·
@@ -33,7 +33,6 @@ every bug gets a red → green → red → green regression test (ADR-0012) · *
 |---|---|---|---|
 | 2 | **M6** I-005 U-05 | owner installs from the Releases page, confirms the Start-menu shortcut, signs off; Claude runs the Release workflow with `1.0.0`; README status "v1.0.0 released"; intents `done: true` | yes |
 | 3 | I-008 U-06 | **Logo**: put the owner's picture in the app | yes (picture; owner said later) |
-| 4 | I-008 U-07 | **Theme Studio button inside Spotify** (Spicetify extension + a link that opens the app; needs an ADR) | yes (OK first) |
 | 5 | I-008 U-08 | **App name**: owner picks from the list, changed in one place (`APP_TITLE`) | yes (pick) |
 
 Optional, only if the owner wants it: a true blackletter font for the gothic theme (download, so ask first, P19).

@@ -3,7 +3,7 @@
 // Everything the owner reads comes from messages.ts.
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Adapters, AppError, Environment, LastApply, UpdateInfo, WindowControls } from '../adapters';
+import type { Adapters, AppError, AppErrorKind, Environment, LastApply, UpdateInfo, WindowControls } from '../adapters';
 import { usedFonts } from '../engine/fonts';
 import { PARTS, type PartId } from '../engine/parts';
 import { enforcePartReadability } from '../engine/partStyles';
@@ -169,6 +169,10 @@ export function App({
   const [guideHidden, setGuideHidden] = useState(false);
   const [recheck, setRecheck] = useState(0);
   const [view, setView] = useState<'home' | 'settings'>(start === 'settings' ? 'settings' : 'home');
+  // The Theme Studio button in Spotify (ADR-0025): asked when Settings opens.
+  const [buttonAdded, setButtonAdded] = useState(false);
+  const [buttonBusy, setButtonBusy] = useState(false);
+  const [buttonProblem, setButtonProblem] = useState<AppErrorKind | undefined>();
   // Which menus of the left column are dropped open; several can be, and folding one never undoes what was set in it.
   const [openMenus, setOpenMenus] = useState<ReadonlySet<Section>>(
     () => new Set<Section>(start === 'home' || start === 'settings' ? [] : [start]),
@@ -334,6 +338,22 @@ export function App({
       live = false;
     };
   }, [adapters, apply.state]);
+
+  useEffect(() => {
+    if (view !== 'settings') return;
+    void adapters.spotifyButtonAdded().then((result) => {
+      if (result.ok) setButtonAdded(result.value);
+    });
+  }, [adapters, view]);
+
+  async function changeSpotifyButton(add: boolean) {
+    setButtonBusy(true);
+    setButtonProblem(undefined);
+    const result = add ? await adapters.addSpotifyButton() : await adapters.removeSpotifyButton();
+    setButtonBusy(false);
+    if (result.ok) setButtonAdded(add);
+    else setButtonProblem(result.error.kind);
+  }
 
   // The app's own look: set on <html> so the page background follows too, and remembered for the next start.
   useEffect(() => {
@@ -1168,6 +1188,13 @@ export function App({
       {view === 'settings' && (
         <main className="bench bench-settings">
           <Settings
+            spotifyButton={{
+              added: buttonAdded,
+              busy: buttonBusy,
+              problem: buttonProblem,
+              ready,
+              onChange: (add) => void changeSpotifyButton(add),
+            }}
             settings={settings}
             onChange={(next) => {
               surprise();

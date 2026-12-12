@@ -86,6 +86,24 @@ impl Spicetify {
         self.run(&["apply"]).map(drop)
     }
 
+    /// Switches the extension file `name` on and applies it. Spotify restarts.
+    pub fn add_extension(&self, name: &str) -> Result<(), AppError> {
+        self.run(&["config", "extensions", name])?;
+        self.run(&["apply"]).map(drop)
+    }
+
+    /// Takes `name` off Spicetify's list without applying (a trailing `-` removes).
+    pub fn forget_extension(&self, name: &str) -> Result<(), AppError> {
+        self.run(&["config", "extensions", &format!("{name}-")])
+            .map(drop)
+    }
+
+    /// Switches the extension off and applies that. Spotify restarts.
+    pub fn remove_extension(&self, name: &str) -> Result<(), AppError> {
+        self.forget_extension(name)?;
+        self.run(&["apply"]).map(drop)
+    }
+
     /// Puts Spotify back to how it was before Spicetify. Spotify restarts.
     pub fn restore(&self) -> Result<(), AppError> {
         self.run(&["restore"]).map(drop)

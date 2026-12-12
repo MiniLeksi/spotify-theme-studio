@@ -114,6 +114,10 @@ export const ERROR_MESSAGES: Record<AppErrorKind, { message: string; action: str
     message: 'The new version couldn’t be installed.',
     action: 'Your current version still works. Try again in a little while.',
   },
+  'installed-only': {
+    message: 'This copy of Theme Studio is for development and can’t add the button.',
+    action: 'Open the installed Theme Studio and add it there.',
+  },
   unknown: {
     message: 'Something unexpected went wrong.',
     action: 'Press Apply again. If it keeps happening, tell Claude what you did.',
@@ -207,6 +211,13 @@ export const SETTINGS_TEXT = {
   welcome: 'Say hello when the app opens',
   sounds: 'Sounds (a duck quacks when you apply, plus a few surprises)',
   reset: 'Back to the original look',
+  button: 'Button in Spotify',
+  buttonHint:
+    'A button at the top of Spotify that opens Theme Studio. A tiny helper waits for it and starts with Windows. Spotify restarts when you add or remove it.',
+  buttonAdd: 'Add the button',
+  buttonRemove: 'Remove the button',
+  buttonOn: 'The button is in Spotify.',
+  buttonWorking: 'Working… Spotify is restarting.',
 } as const;
 
 /** The window's own title bar (I-008 U-03). */

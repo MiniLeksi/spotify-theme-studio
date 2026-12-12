@@ -34,6 +34,9 @@ export function runOrThrow(
 /** The port of the fake update server in `update.spec.ts`; `wdio.conf.ts` hands the matching address to the app. */
 export const UPDATE_PORT = 4017;
 
+/** The port the test app's Spotify-button helper listens on, so it never meets the owner's own helper. */
+export const BUTTON_PORT = 4018;
+
 /**
  * Opens a menu the way the owner does: back to the studio (house icon) if Settings is showing, then a click on the menu's name in the
  * left column, unless it is already dropped open.

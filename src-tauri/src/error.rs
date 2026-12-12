@@ -26,6 +26,8 @@ pub enum ErrorKind {
     Refused,
     /// An update could not be found, downloaded, verified or installed (not just a missing connection).
     UpdateFailed,
+    /// Something only the installed app may do (the development copy refuses it).
+    InstalledOnly,
     /// Anything else, including a request the UI should never send (a malformed theme id).
     Unknown,
 }
@@ -90,6 +92,7 @@ mod tests {
             ErrorKind::Offline,
             ErrorKind::Refused,
             ErrorKind::UpdateFailed,
+            ErrorKind::InstalledOnly,
             ErrorKind::Unknown,
         ]
         .iter()
@@ -106,6 +109,7 @@ mod tests {
                 "offline",
                 "refused",
                 "update-failed",
+                "installed-only",
                 "unknown"
             ]
         );

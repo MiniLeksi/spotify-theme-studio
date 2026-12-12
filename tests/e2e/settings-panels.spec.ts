@@ -1,7 +1,7 @@
 // The Settings page: every setting is its own panel, its choices listed one under the other (owner, 2026-12-12).
 import { expect, test, type Page } from '@playwright/test';
 
-const PANELS = ['App theme', 'Text size', 'Zoom', 'App font', 'Welcome and sounds'];
+const PANELS = ['App theme', 'Text size', 'Zoom', 'Button in Spotify', 'App font', 'Welcome and sounds'];
 
 async function open(page: Page, width: number, extra: Record<string, unknown> = {}) {
   await page.setViewportSize({ width, height: 900 });
