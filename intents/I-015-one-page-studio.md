@@ -45,6 +45,9 @@ The owner (2026-12-12, chat, with a reference picture of a dark, rounded, glassy
 - [x] The banner's buttons and words are readable (≥ 4.5:1) in every app theme. Evidence: e2e "regression: the banner's buttons are readable in the … theme" (5 themes, red before: contrast 1.2 to 1.4).
 - [x] With a banner showing the window lays out as without it. Evidence: e2e "regression: with the update bar showing, the window lays out exactly as without it" (red before: the top bar took 22 px too much; the workbench was exactly the banner's height taller once closed). Cause: `.desk` was a grid with a fixed number of rows.
 
+### U-07: Settings as panels · status: done
+- [x] Each setting (App theme, Text size, Zoom, App font, Welcome and sounds) is its own card side by side; its choices stand one under the other; nothing spills at 320 to 1500 px with the biggest text. Evidence: `App.settings.test.tsx` "one panel per setting", e2e `settings-panels.spec.ts` (cards do not overlap, choices stacked inside the card, no spill at 4 widths).
+
 ## Bolt log
 | Date | Model | Units | Result | Commits |
 |---|---|---|---|---|
@@ -54,3 +57,4 @@ The owner (2026-12-12, chat, with a reference picture of a dark, rounded, glassy
 | 2026-12-12 | Sonnet 5.5 | U-04 | Built as above. All gates green including the built-app tests (9 spec files) after the owner let me close the old test copy. Review: no blockers; the welcome's gothic Playfair look and `--glow` glow are gone on purpose. | this commit |
 | 2026-12-12 | Sonnet 5.5 | U-05 | Built as above. Supersedes the I-010 rule "panel text grows with width" (up to 1.75×). Gates: check, e2e 85, perf. Review: no blockers. | this commit |
 | 2026-12-12 | Sonnet 5.5 | U-06 | Built as above. Both bugs came from my own first version (pill buttons; a fixed-row grid that the update banners were never part of). Review: no blockers. | this commit |
+| 2026-12-12 | Sonnet 5.5 | U-07 | Built as above (new text: the "Welcome and sounds" panel title). No new settings. Looked at 1500 and 420 px in the browser pane. Review: no blockers. | this commit |

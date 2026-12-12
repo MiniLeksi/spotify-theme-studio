@@ -203,6 +203,7 @@ export const SETTINGS_TEXT = {
   zoomOut: 'Zoom out',
   zoomReset: 'Back to 100 %',
   panelReset: 'Left panel: normal width',
+  extras: 'Welcome and sounds',
   welcome: 'Say hello when the app opens',
   sounds: 'Sounds (a duck quacks when you apply, plus a few surprises)',
   reset: 'Back to the original look',

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // The app's own settings (I-008 U-02): choose a theme, text size and font; the window follows and remembers.
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createFakeAdapters } from '../adapters/fake';
 import { App } from './App';
@@ -20,6 +20,26 @@ async function openSettings() {
 }
 
 const root = () => document.documentElement.style;
+
+describe('Settings screen: one panel per setting (owner, 2026-12-12)', () => {
+  it('each setting is its own named panel holding only its own choices', async () => {
+    await openSettings();
+    const panel = (name: string) => screen.getByRole('group', { name });
+    const names = [T.theme, T.textSize, T.zoom, T.font, T.extras];
+    for (const name of names) expect(panel(name).classList.contains('setting-panel')).toBe(true);
+    expect(document.querySelectorAll('.settings .setting-panel')).toHaveLength(names.length);
+    expect(within(panel(T.theme)).getAllByRole('radio')).toHaveLength(APP_THEMES.length);
+    expect(within(panel(T.textSize)).getAllByRole('radio')).toHaveLength(3);
+    expect(within(panel(T.zoom)).getAllByRole('button').length).toBeGreaterThanOrEqual(4);
+    expect(within(panel(T.font)).getAllByRole('radio')).toHaveLength(4);
+    expect(within(panel(T.extras)).getAllByRole('checkbox')).toHaveLength(2);
+  });
+
+  it('the choices of a panel are listed one under the other (a list, not a row)', async () => {
+    await openSettings();
+    expect(document.querySelectorAll('.settings .setting-options')).toHaveLength(5);
+  });
+});
 
 describe('Settings screen', () => {
   it('lists every app theme, three text sizes and the fonts as radio choices', async () => {

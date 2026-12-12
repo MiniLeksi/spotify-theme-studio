@@ -110,6 +110,106 @@
   background: color-mix(in oklab, var(--desk-muted) 40%, transparent);
 }
 
+/* ---- Settings: one panel per setting, its choices one under the other (owner, 2026-12-12) ---- */
+
+.bench-settings .settings {
+  padding: 8px 0 0;
+  gap: 14px;
+  overflow: visible;
+}
+
+.settings-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 14px;
+  align-items: start;
+  width: 100%;
+}
+
+.settings .setting-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 14px 14px 16px;
+  background: var(--card);
+  border: 1px solid var(--card-line);
+  border-radius: var(--r-card);
+  box-shadow: 0 18px 40px -24px #000;
+}
+
+.setting-title {
+  float: left; /* a fieldset's legend only takes the full width and flows normally when floated */
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 0;
+  color: var(--desk-text);
+  font: 700 calc(15px * var(--text-scale, 1)) / 1.2 var(--text);
+  letter-spacing: 0.02em;
+}
+
+.setting-title + * {
+  clear: both;
+}
+
+.settings .setting-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.settings .theme-grid {
+  display: flex;
+}
+
+/* Text size and font: the choices become a column of full-width rows. */
+.settings .setting-options.segmented,
+.settings .font-choices {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 6px;
+  padding: 0;
+  background: none;
+}
+
+.settings .setting-options .segment {
+  flex: none;
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--desk-line);
+  border-radius: var(--r-control);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.settings .setting-options .segment-on {
+  background: var(--desk-700);
+  color: var(--desk-text);
+  border-color: var(--desk-text);
+}
+
+.settings .zoom-row {
+  flex-wrap: wrap;
+}
+
+.settings .setting-options p,
+.settings .check {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.settings .check {
+  align-items: flex-start;
+  padding: 6px 0;
+}
+
+.settings-reset {
+  align-self: flex-start;
+}
+
 /* ---- The left column of menus ---- */
 
 .dock {
