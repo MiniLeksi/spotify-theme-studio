@@ -3,7 +3,7 @@
 
 import type { CSSProperties } from 'react';
 import { parseHex } from '../engine/colour';
-import { readableClarity, type MenuLook } from '../engine/menus';
+import { labelTextOn, MENU_DEFAULTS, readableClarity, type HoverLabelStyle, type MenuLook } from '../engine/menus';
 import type { Colours } from '../engine/roles';
 
 const rgb = (hex: string): string => {
@@ -29,4 +29,15 @@ export function menuPreviewStyle(colours: Colours, look: MenuLook | undefined): 
     style.WebkitBackdropFilter = `blur(${String(look.blur)}px)`;
   }
   return style;
+}
+
+/**
+ * The look-alike's sample hover label (ADR-0026), matching the generated CSS.
+ *
+ * @example
+ * hoverLabelPreviewStyle(colours, 'solid').backgroundColor; // the accent colour
+ */
+export function hoverLabelPreviewStyle(colours: Colours, style: HoverLabelStyle): CSSProperties {
+  if (style === 'solid') return { backgroundColor: colours.button, color: labelTextOn(colours.button) };
+  return { ...menuPreviewStyle(colours, { style: 'frosted', ...MENU_DEFAULTS.frosted }), color: colours.text };
 }

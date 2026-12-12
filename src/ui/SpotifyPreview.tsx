@@ -14,11 +14,11 @@ import { GRAIN_MAX_ALPHA, photoFilterCss, VIGNETTE_ALPHA } from '../engine/wallp
 import { gradientCss, readableDim, type Gradient } from '../engine/gradient';
 import type { PreviewIcons } from './iconPacks';
 import type { ButtonGroup, ButtonLook } from '../engine/buttons';
-import type { MenuLook } from '../engine/menus';
+import type { HoverLabelStyle, MenuLook } from '../engine/menus';
 import { buttonPreviewStyle } from './buttonsPreview';
-import { menuPreviewStyle } from './menuPreview';
+import { hoverLabelPreviewStyle, menuPreviewStyle } from './menuPreview';
 import { previewStyle } from './partPreview';
-import { BUTTONS_TEXT, TEXT } from './messages';
+import { BUTTONS_TEXT, TEXT, MENUS_TEXT } from './messages';
 
 /** `{ '--spice-text': '#f3f6f3', … }` for every role. */
 export function spiceVariables(colours: Colours): CSSProperties {
@@ -70,6 +70,8 @@ export interface PreviewParts {
   icons?: PreviewIcons;
   /** The glass look of pop-up menus (I-013); the menu is drawn see-through when it is Frosted or Tinted. */
   menus?: MenuLook;
+  /** Hover labels (ADR-0026); when set, a sample label is drawn above the shuffle button. */
+  hoverLabels?: HoverLabelStyle;
   /** Which groups of buttons are glass (I-016). */
   buttons?: ButtonLook;
   /** The background gradient (ADR-0024); a photo wallpaper, when given, shows instead. */
@@ -92,6 +94,7 @@ export function SpotifyPreview({
   wallpaper,
   icons = {},
   menus,
+  hoverLabels,
   buttons,
   gradient,
   label = TEXT.previewLabel,
@@ -317,6 +320,11 @@ export function SpotifyPreview({
           <span className="sp-subtext">Neon Coast</span>
         </span>
         <span className="sp-controls" {...part('round-buttons')}>
+          {hoverLabels && (
+            <span className="sp-tip" data-label={hoverLabels} style={hoverLabelPreviewStyle(colours, hoverLabels)}>
+              {MENUS_TEXT.labelSample}
+            </span>
+          )}
           <span className="sp-round" {...button('player')}>
             {icon('shuffle', '⇄')}
           </span>

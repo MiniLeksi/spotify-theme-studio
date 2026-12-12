@@ -97,7 +97,7 @@ describe('the menus on the left', () => {
     fireEvent.change(screen.getByRole('textbox', { name: TEXT.hexLabel }), { target: { value: 'FF7A1A' } });
     openScreen('Menus');
     fireEvent.click(
-      within(screen.getByRole('region', { name: MENUS_TEXT.title })).getByRole('radio', {
+      within(screen.getByRole('group', { name: MENUS_TEXT.styleLabel })).getByRole('radio', {
         name: MENUS_TEXT.styles.frosted,
       }),
     );

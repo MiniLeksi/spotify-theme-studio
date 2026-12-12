@@ -264,6 +264,15 @@ export const MENUS_TEXT = {
   clarity: 'See-through',
   blur: 'Blur',
   raised: 'A little less see-through than you asked, so the text stays easy to read.',
+  labelsLabel: 'Hover labels',
+  labelStyles: { normal: 'Normal', solid: 'Your colour', frosted: 'Frosted glass' },
+  labelHints: {
+    normal: 'The names that show when your mouse rests on a button look as Spotify draws them.',
+    solid: 'Solid, in the colour you picked for the design.',
+    frosted: 'See-through with a soft blur of what is behind.',
+  },
+  labelSample: 'Shuffle',
+  labelSummary: { solid: 'labels in your colour', frosted: 'frosted labels' },
 } as const;
 
 export const GRADIENT_TEXT = {

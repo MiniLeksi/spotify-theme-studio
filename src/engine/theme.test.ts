@@ -484,3 +484,20 @@ describe('gradient (background gradient, ADR-0024): one optional field, format s
     expect(!parsed.ok && parsed.error.join(' ')).toContain(path);
   });
 });
+
+describe('hover labels (ADR-0026): one optional field, format stays v1', () => {
+  it('accepts solid and frosted and writes them back', () => {
+    for (const hoverLabels of ['solid', 'frosted'] as const) {
+      const parsed = parseTheme({ ...minimal(), hoverLabels });
+      expect(parsed.ok && parsed.value.hoverLabels).toBe(hoverLabels);
+      const again = parseTheme(JSON.parse(serialiseTheme({ ...minimal(), hoverLabels })));
+      expect(again.ok && again.value.hoverLabels).toBe(hoverLabels);
+    }
+  });
+
+  it('refuses anything else, and a design without the field has none', () => {
+    expect(errorsOf({ ...minimal(), hoverLabels: 'glitter' }).join(' ')).toContain('hoverLabels');
+    const parsed = parseTheme(minimal());
+    expect(parsed.ok && 'hoverLabels' in parsed.value).toBe(false);
+  });
+});

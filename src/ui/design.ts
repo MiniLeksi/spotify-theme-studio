@@ -1,3 +1,4 @@
+import type { HoverLabelStyle } from '../engine/menus';
 // Turning the One-colour controls into a design (I-002 U-06). Pure: the screen calls it on every colour change.
 
 import { TEMPLATES } from '../engine/templates';
@@ -82,6 +83,18 @@ export function withMenus(design: Theme, menus: MenuLook | undefined): Theme {
   const copy: Theme = { ...design };
   delete copy.menus;
   return menus ? { ...copy, menus } : copy;
+}
+
+/**
+ * The design with this hover-label look, replacing whatever it carried. Undefined is Spotify's own look (ADR-0026).
+ *
+ * @example
+ * withHoverLabels(design, 'solid').hoverLabels; // 'solid'
+ */
+export function withHoverLabels(design: Theme, hoverLabels: HoverLabelStyle | undefined): Theme {
+  const copy: Theme = { ...design };
+  delete copy.hoverLabels;
+  return hoverLabels ? { ...copy, hoverLabels } : copy;
 }
 
 /**

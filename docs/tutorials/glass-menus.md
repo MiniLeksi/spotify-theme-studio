@@ -17,7 +17,11 @@
    *You see:* only the **See-through** slider (no blur), and the menu is washed with your design's accent colour.
 
 5. **Apply.** Click **Apply** (Spotify restarts; Theme Studio asks first). Then click the three dots on a song, right-click a song, open **Add to playlist** from that menu, and click into the search box.
-   *You see:* every one of those pop-ups (the menu, the playlist list that opens beside it, the Recent searches list, the sort and device lists) looks like the look-alike. Hover hints (tooltips) stay solid. **Normal** brings the solid menu back.
+   *You see:* every one of those pop-ups (the menu, the playlist list that opens beside it, the Recent searches list, the sort and device lists) looks like the look-alike. **Normal** brings the solid menu back.
+
+6. **Hover labels** (optional). These are the little names that show when your mouse rests on a button. Lower in the same **Menus** menu, under
+   **Hover labels**, pick **Your colour** or **Frosted glass** (**Normal** leaves them as Spotify draws them).
+   *You see:* a sample label above the look-alike's shuffle button, and after **Apply**, the same look on Spotify's labels.
 
 One menu cannot be styled: the **three dots at the very top left** of the Spotify window (File, Edit, View, Playback, Help). The Spotify program draws it itself, outside the page a design can reach.
 

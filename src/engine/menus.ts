@@ -120,3 +120,59 @@ ${NESTED_MENUS.join(',\n')} {
 }
 `;
 }
+
+/** The looks a design can give Spotify's hover labels (ADR-0026). Without one they stay as Spotify draws them. */
+export const HOVER_LABEL_STYLES = ['solid', 'frosted'] as const;
+export type HoverLabelStyle = (typeof HOVER_LABEL_STYLES)[number];
+
+/**
+ * The little names that show when the mouse rests on a button: Spotify's own label box and the one its newer component
+ * library draws (recorded in Spotify 1.3.13's interface code, 2026-12-12).
+ */
+export const HOVER_LABEL_SURFACES: readonly string[] = ['.main-contextMenu-tippy', '[data-encore-id="tooltip"]'];
+
+/**
+ * Black or white, whichever reads better on `background`. One of the two always reaches 4.5:1.
+ *
+ * @example
+ * labelTextOn('#1db954'); // '#000000'
+ */
+export function labelTextOn(background: string): '#000000' | '#ffffff' {
+  return contrastRatio('#000000', background) >= contrastRatio('#ffffff', background) ? '#000000' : '#ffffff';
+}
+
+/**
+ * The `user.css` section for hover labels (section 7d): solid in the design's accent colour (the picked colour) with
+ * readable text, or frosted like the menus (rule C7 keeps the text readable).
+ *
+ * @example
+ * renderHoverLabelCss(colours, 'solid'); // '/* 7d. Hover labels … *\/ …'
+ */
+export function renderHoverLabelCss(colours: Colours, style: HoverLabelStyle): string {
+  const glass = { style: 'frosted', ...MENU_DEFAULTS.frosted } as const;
+  const opacity = Math.round((1 - readableClarity(colours, glass)) * 100) / 100;
+  const look =
+    style === 'solid'
+      ? `  background-color: rgb(var(--spice-rgb-button)) !important;
+  color: ${labelTextOn(colours.button)} !important;`
+      : `  background-color: rgba(var(--spice-rgb-main-elevated), ${String(opacity)}) !important;
+  -webkit-backdrop-filter: blur(${String(glass.blur)}px);
+  backdrop-filter: blur(${String(glass.blur)}px);
+  color: var(--spice-text) !important;`;
+  const nested = HOVER_LABEL_SURFACES.map((inner) => `.main-contextMenu-tippy ${inner}`);
+  return `
+/* 7d. Hover labels (ADR-0026): the names that show when the mouse rests on a button, ${style === 'solid' ? 'solid in the accent colour' : 'frosted glass'}. */
+${HOVER_LABEL_SURFACES.join(',\n')} {
+${look}
+}
+${HOVER_LABEL_SURFACES.map((s) => `${s} *`).join(',\n')} {
+  color: inherit !important;
+}
+${nested.join(',\n')} {
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+`;
+}

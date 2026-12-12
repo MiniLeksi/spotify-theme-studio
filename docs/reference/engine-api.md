@@ -240,6 +240,11 @@ const parsed = parseTheme(JSON.parse(json));                  // ok, or the list
 | `readableClarity` | function | `readableClarity(colours: Colours, look: MenuLook): number` | Rule C7: the clearest the look may be while text (7:1) and secondary text (4.5:1) stay readable over every colour the design can show behind the menu; never more than asked; 0 for Normal |
 | `GLASS_SURFACES` | const | `readonly string[]` of CSS selectors | Every pop-up Spotify draws: menus, sub-menus and pop-overs (the playlist picker, device picker), drop-down lists, the search box's drop-down. Hover tooltips are deliberately not in it |
 | `renderMenuCss` | function | `renderMenuCss(colours: Colours, look: MenuLook): string` | Section 7b of `user.css`: `GLASS_SURFACES` made see-through (+ blur or tint); a menu inside a pop-up is left clear so it is not painted twice; empty for Normal. Used by `renderSpicetifyTheme` |
+| `HOVER_LABEL_STYLES` | const | `['solid', 'frosted']` | Hover labels ([ADR-0026](../adr/0026-hover-labels-on-designs.md)) |
+| `HoverLabelStyle` | type | one of `HOVER_LABEL_STYLES` | The theme's optional `hoverLabels`; absent = Spotify's own |
+| `HOVER_LABEL_SURFACES` | const | `readonly string[]` of CSS selectors | The two kinds of label box Spotify draws |
+| `labelTextOn` | function | `labelTextOn(background: string): '#000000' \| '#ffffff'` | The better of black and white; always at least 4.5:1 |
+| `renderHoverLabelCss` | function | `renderHoverLabelCss(colours: Colours, style: HoverLabelStyle): string` | Section 7d of `user.css`: solid accent, or frosted like the menus. Used by `renderSpicetifyTheme` |
 
 ### `src/engine/mix.ts`
 | Export | Kind | Signature | Notes |

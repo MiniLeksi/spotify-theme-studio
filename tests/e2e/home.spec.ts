@@ -23,7 +23,10 @@ test('journey: two menus open at once, and the one preview shows both changes', 
   await openScreen(page, 'One colour');
   await page.locator('input[type=color]').fill('#ff7a1a');
   await openScreen(page, 'Menus');
-  await page.getByRole('radio', { name: 'Frosted glass' }).check({ force: true });
+  await page
+    .getByRole('group', { name: 'Menu style' })
+    .getByRole('radio', { name: 'Frosted glass' })
+    .check({ force: true });
   const preview = page.getByTestId('preview');
   await expect(preview).toHaveCSS('--spice-button', '#ff7a1a');
   await expect(preview.locator('.sp-menu')).toHaveAttribute('data-glass', 'frosted');

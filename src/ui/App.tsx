@@ -18,6 +18,7 @@ import {
   withGradient,
   withoutTemplateGradient,
   withMenus,
+  withHoverLabels,
   withParts,
   type OneColourChoice,
 } from './design';
@@ -88,7 +89,7 @@ import { Menus } from './screens/Menus';
 import { GradientControls } from './screens/Gradient';
 import type { Gradient } from '../engine/gradient';
 import type { ButtonLook } from '../engine/buttons';
-import type { MenuLook } from '../engine/menus';
+import type { HoverLabelStyle, MenuLook } from '../engine/menus';
 import type { IconPainter } from './iconPainter';
 import { iconDataUri, parsePackAsset, previewIcons } from './iconPacks';
 import { ICON_IDS, type IconId } from '../engine/icons';
@@ -198,6 +199,7 @@ export function App({
   const [icons, setIcons] = useState<Theme['icons']>({});
   // Glass menus (I-013): like the icons, applied as chosen (not part of the change in progress). Undefined is Normal.
   const [menus, setMenus] = useState<MenuLook | undefined>();
+  const [hoverLabels, setHoverLabels] = useState<HoverLabelStyle | undefined>();
   // Glass buttons (I-016): applied as chosen, like the menus. Undefined is all solid.
   const [buttons, setButtons] = useState<ButtonLook | undefined>();
   // The background gradient (ADR-0024): applied as chosen, like the menus. Undefined is a plain background.
@@ -224,14 +226,28 @@ export function App({
     [choice, baseOverride, photoBuilt],
   );
   const design = useMemo(
-    () => withGradient(withButtons(withMenus({ ...withParts(base, parts, fonts), icons }, menus), buttons), gradient),
-    [base, parts, fonts, icons, menus, buttons, gradient],
+    () =>
+      withGradient(
+        withButtons(
+          withHoverLabels(withMenus({ ...withParts(base, parts, fonts), icons }, menus), hoverLabels),
+          buttons,
+        ),
+        gradient,
+      ),
+    [base, parts, fonts, icons, menus, hoverLabels, buttons, gradient],
   );
   // Notes about the selected part only (the engine's wording starts with the part's name).
   // The icons are not part of the "change in progress" (they are applied as chosen), so the kept design wears them too.
   const current = useMemo(
-    () => withGradient(withButtons(withMenus({ ...withParts(base, kept, fonts), icons }, menus), buttons), gradient),
-    [base, kept, fonts, icons, menus, buttons, gradient],
+    () =>
+      withGradient(
+        withButtons(
+          withHoverLabels(withMenus({ ...withParts(base, kept, fonts), icons }, menus), hoverLabels),
+          buttons,
+        ),
+        gradient,
+      ),
+    [base, kept, fonts, icons, menus, hoverLabels, buttons, gradient],
   );
   const original = useMemo(() => oneColourDesign(START_CHOICE, new Date(0).toISOString()), []);
   const pending = JSON.stringify(parts) !== JSON.stringify(kept);
@@ -673,6 +689,7 @@ export function App({
       setFonts(theme.fonts);
       setIcons(theme.icons);
       setMenus(theme.menus);
+      setHoverLabels(theme.hoverLabels);
       setButtons(theme.buttons);
       setGradient(theme.gradient);
       setApply({ state: 'idle' });
@@ -698,6 +715,7 @@ export function App({
     setFonts(theme.fonts);
     setIcons(theme.icons);
     setMenus(theme.menus);
+    setHoverLabels(theme.hoverLabels);
     setButtons(theme.buttons);
     setGradient(theme.gradient);
     setApply({ state: 'idle' });
@@ -749,7 +767,14 @@ export function App({
         return n > 0 ? STUDIO_TEXT.summary.custom(n) : undefined;
       }
       case 'menus':
-        return design.menus ? MENUS_TEXT.styles[design.menus.style] : undefined;
+        return (
+          [
+            design.menus ? MENUS_TEXT.styles[design.menus.style] : undefined,
+            design.hoverLabels ? MENUS_TEXT.labelSummary[design.hoverLabels] : undefined,
+          ]
+            .filter(Boolean)
+            .join(', ') || undefined
+        );
       case 'buttons':
         return design.buttons ? BUTTONS_TEXT.summary(design.buttons.glass) : undefined;
       case 'gradient':
@@ -1042,7 +1067,15 @@ export function App({
                       {...(iconPainter ? { painter: iconPainter } : {})}
                     />
                   )}
-                  {id === 'menus' && <Menus look={menus} colours={design.colours} onChange={setMenus} />}
+                  {id === 'menus' && (
+                    <Menus
+                      look={menus}
+                      colours={design.colours}
+                      onChange={setMenus}
+                      labels={hoverLabels}
+                      onLabelsChange={setHoverLabels}
+                    />
+                  )}
                   {id === 'buttons' && <Buttons look={buttons} colours={design.colours} onChange={setButtons} />}
                   {id === 'gradient' && (
                     <GradientControls
@@ -1166,6 +1199,7 @@ export function App({
                 fonts={design.fonts}
                 icons={shownIcons}
                 {...(design.menus ? { menus: design.menus } : {})}
+                {...(design.hoverLabels ? { hoverLabels: design.hoverLabels } : {})}
                 {...(design.buttons ? { buttons: design.buttons } : {})}
                 {...(design.gradient ? { gradient: design.gradient } : {})}
                 {...(photo && design.wallpaper?.enabled

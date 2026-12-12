@@ -35,8 +35,16 @@ The owner (2026-12-11, idea X6) wants Spotify's "more options" three-dots menu a
 ### U-03: Real Spotify check · status: done
 - [x] The owner applies a design with each style, in the real Spotify, with and without a photo wallpaper, and signs off. Claude asks before restarting Spotify. Evidence: owner, 2026-12-11: "everything seem to be good, all the menus i saw were frosted" (applied from the dev copy, after the every-pop-up fix). Only Frosted was reported; Tinted and the photo-wallpaper case were not mentioned.
 
+### U-04: Hover labels, solid or frosted (ADR-0026, owner 2026-12-12) · status: in-progress (waits for the real-Spotify check)
+**Acceptance criteria:**
+- [x] Inside the Menus menu: Normal / Your colour / Frosted glass for the hover labels. Evidence: `src/ui/App.menus.test.tsx` ("hover labels"),
+      `tests/e2e/menus.spec.ts` ("Hover labels").
+- [x] Readable in both looks; designs without the choice render as before. Evidence: `src/engine/menus.test.ts` ("hover labels"), theme tests.
+- [ ] Seen on the owner's real Spotify.
+
 ## Bolt log
 | Date | Model | Units | Result | Commits |
 |---|---|---|---|---|
 | 2026-12-11 | Sonnet 5.5 (Phase B) | U-01, U-02 | Engine (menus.ts, theme field, render section 7b, rule C7), Menus screen, preview, docs, tutorial. Tests first; engine and UI mutations caught. **Not checked in the real Spotify yet (U-03).** Review (inline): no blockers; should-fix noted: Spotify's real menu class names beyond the two hooks are unverified until the owner looks. | this commit |
 | 2026-12-11 | Sonnet 5.5 (Phase B) | U-01 | **Owner feedback after trying 0.5.0 from the dev copy: "works really good" but the playlist picker (Add to playlist) and the search drop-down stayed solid; "every menu" must follow.** Found the kinds in Spotify's own code (`xpui-modules.js`, recorded 2026-12-11): sub-menus are `[data-encore-id="popover"]`; the search drop-down is `#search-dropdown > *` (its box is the child of the listbox); also drop-down lists and `[role="menu"]`. New `GLASS_SURFACES` list; a menu inside a pop-up is left clear (no double layer). **Found and fixed my own bug:** `.main-contextMenu-tippy` is Spotify's *tooltip* box, so 0.5.0 made hover hints background-less: removed. Evidence: `menus.test.ts` (3 new tests, red first: "covers every kind…", "does not paint a menu inside a pop-up twice", "regression: hover tooltips…"); `tests/e2e/glass-surfaces.spec.ts` (real browser against stand-ins; screenshot looked at). Still **inferred** for the real Spotify until the owner looks. | next commit |
+| 2026-12-12 | Sonnet 5.5 | U-04 | Test-first (8 red, then green). Inline review: no blockers. | this commit |

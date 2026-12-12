@@ -5,7 +5,14 @@
 import { parseHex } from './colour';
 import type { Mode } from './contrast';
 import { isIconId, type IconId } from './icons';
-import { MENU_BLUR_MAX, MENU_CLARITY_MAX, MENU_STYLES, type MenuLook } from './menus';
+import {
+  HOVER_LABEL_STYLES,
+  MENU_BLUR_MAX,
+  MENU_CLARITY_MAX,
+  MENU_STYLES,
+  type HoverLabelStyle,
+  type MenuLook,
+} from './menus';
 import { BUTTON_GROUPS, type ButtonLook } from './buttons';
 import { GRADIENT_DIM_MAX, GRADIENT_MAX_COLOURS, GRADIENT_MIN_COLOURS, type Gradient } from './gradient';
 import { isPartId, type PartId } from './parts';
@@ -107,6 +114,8 @@ export interface Theme {
   wallpaper?: Wallpaper;
   /** Glass menus (ADR-0021). Absent means Normal: the design renders exactly as it did before this field existed. */
   menus?: MenuLook;
+  /** Hover labels (ADR-0026). Absent means Spotify's own look. */
+  hoverLabels?: HoverLabelStyle;
   /** Glass buttons (ADR-0022). Absent means every button stays solid. */
   buttons?: ButtonLook;
   /** Background gradient (ADR-0024). Absent means a plain background; a photo wallpaper, when on, shows instead. */
@@ -280,6 +289,7 @@ export function parseTheme(input: unknown): Result<Theme, string[]> {
   if (colours) for (const role of ROLES) c.hex(colours, role, `colours.${role}`);
   if (Object.hasOwn(raw, 'wallpaper')) checkWallpaper(c, raw);
   if (Object.hasOwn(raw, 'menus')) checkMenus(c, raw);
+  if (Object.hasOwn(raw, 'hoverLabels')) c.oneOf(raw, 'hoverLabels', 'hoverLabels', HOVER_LABEL_STYLES);
   if (Object.hasOwn(raw, 'buttons')) checkButtons(c, raw);
   if (Object.hasOwn(raw, 'gradient')) checkGradient(c, raw);
   const fontIds = checkFonts(c, raw);

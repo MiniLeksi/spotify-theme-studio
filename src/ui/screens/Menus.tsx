@@ -6,6 +6,8 @@ import {
   MENU_CLARITY_MAX,
   MENU_DEFAULTS,
   readableClarity,
+  HOVER_LABEL_STYLES,
+  type HoverLabelStyle,
   type MenuLook,
   type MenuStyle,
 } from '../../engine/menus';
@@ -23,11 +25,16 @@ export function Menus({
   look,
   colours,
   onChange,
+  labels,
+  onLabelsChange,
 }: {
   /** The design's menu look; undefined is Normal. */
   look: MenuLook | undefined;
   colours: Colours;
   onChange: (look: MenuLook | undefined) => void;
+  /** The hover labels' look; undefined is Spotify's own. */
+  labels: HoverLabelStyle | undefined;
+  onLabelsChange: (labels: HoverLabelStyle | undefined) => void;
 }) {
   const style = look?.style ?? 'normal';
   const glass = look && look.style !== 'normal' ? look : undefined;
@@ -94,6 +101,25 @@ export function Menus({
           )}
         </fieldset>
       )}
+      <fieldset className="field">
+        <legend className="field-label">{T.labelsLabel}</legend>
+        <div className="well segmented segmented-wrap">
+          {(['normal', ...HOVER_LABEL_STYLES] as const).map((id) => (
+            <label key={id} className={(labels ?? 'normal') === id ? 'segment segment-on' : 'segment'}>
+              <input
+                type="radio"
+                name="hover-labels"
+                checked={(labels ?? 'normal') === id}
+                onChange={() => {
+                  onLabelsChange(id === 'normal' ? undefined : id);
+                }}
+              />
+              {T.labelStyles[id]}
+            </label>
+          ))}
+        </div>
+        <p className="field-label">{T.labelHints[labels ?? 'normal']}</p>
+      </fieldset>
     </section>
   );
 }

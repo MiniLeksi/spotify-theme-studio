@@ -38,6 +38,7 @@ Photos, fonts and icons used by a design are copied into Theme Studio's data fol
     "clarity": 0.45,                // 0–0.85: how see-through the menus are (the engine may lower it for readability, rule C7)
     "blur": 14                      // px, 0–40; used by "frosted" only
   },
+  "hoverLabels": "solid",           // optional (ADR-0026): "solid" | "frosted"; absent = Spotify's own hover labels
   "buttons": {                      // optional (ADR-0022); absent = every button solid
     "glass": ["player"],            // which groups are glass: "top-bar" | "library" | "player", each once
     "clarity": 0.45,                // 0–0.85: how see-through (the engine may lower it for readability, rule C7)

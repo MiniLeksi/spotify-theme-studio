@@ -1,7 +1,15 @@
 // Glass menus (I-013, ADR-0021): the CSS for the owner's two see-through looks and the rule that keeps menu text readable.
 import { describe, expect, it } from 'vitest';
 import { contrastRatio } from './contrast';
-import { GLASS_SURFACES, MENU_DEFAULTS, readableClarity, renderMenuCss, type MenuLook } from './menus';
+import {
+  GLASS_SURFACES,
+  HOVER_LABEL_SURFACES,
+  MENU_DEFAULTS,
+  readableClarity,
+  renderHoverLabelCss,
+  renderMenuCss,
+  type MenuLook,
+} from './menus';
 import { TEMPLATES } from './templates';
 
 const base = (TEMPLATES[0] as (typeof TEMPLATES)[number]).colours;
@@ -106,5 +114,45 @@ describe('readableClarity (the menu’s readability rule)', () => {
     for (const clarity of [0, 0.2, 0.5, 0.85]) {
       expect(readableClarity(base, { style: 'frosted', clarity, blur: 5 })).toBeLessThanOrEqual(clarity);
     }
+  });
+});
+
+describe('hover labels (ADR-0026)', () => {
+  /** Deterministic "random" colours. */
+  const accents = Array.from(
+    { length: 200 },
+    (_, i) => `#${(((i + 1) * 2654435761) % 0x1000000).toString(16).padStart(6, '0')}`,
+  );
+
+  it('covers both kinds of label Spotify draws', () => {
+    expect(HOVER_LABEL_SURFACES).toContain('.main-contextMenu-tippy');
+    expect(HOVER_LABEL_SURFACES).toContain('[data-encore-id="tooltip"]');
+  });
+
+  it('solid: the picked (accent) colour, with text that stays readable on any accent', () => {
+    for (const button of accents) {
+      const css = renderHoverLabelCss({ ...base, button }, 'solid');
+      expect(css).toContain('background-color: rgb(var(--spice-rgb-button)) !important');
+      const text = /color: (#[0-9a-f]{6}) !important/.exec(css)?.[1] ?? '';
+      expect(contrastRatio(text, button), button).toBeGreaterThanOrEqual(4.5);
+      expect(css).not.toContain('backdrop-filter: blur');
+    }
+  });
+
+  it('frosted: a see-through menu colour over a blur, only as clear as the text allows', () => {
+    const css = renderHoverLabelCss(base, 'frosted');
+    const opacity = 1 - readableClarity(base, frosted);
+    expect(css).toContain(
+      `rgba(var(--spice-rgb-main-elevated), ${String(Math.round(opacity * 100) / 100)}) !important`,
+    );
+    expect(css).toContain(`backdrop-filter: blur(${String(MENU_DEFAULTS.frosted.blur)}px)`);
+    expect(css).toContain('color: var(--spice-text) !important');
+  });
+
+  it('a label drawn inside a label box stays clear, so the look is not doubled', () => {
+    const css = renderHoverLabelCss(base, 'frosted');
+    expect(css).toMatch(
+      /\.main-contextMenu-tippy \[data-encore-id="tooltip"\][^{]*\{[^}]*background: transparent !important/,
+    );
   });
 });

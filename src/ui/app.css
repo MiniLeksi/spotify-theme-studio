@@ -677,6 +677,24 @@ button {
   gap: var(--space-4);
 }
 
+/* The sample hover label (ADR-0026): floats above the player's buttons, as Spotify's does above the one you rest on. */
+.sp-controls {
+  position: relative;
+}
+
+.sp-tip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: -12px;
+  z-index: 3;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
 .sp-pause {
   display: grid;
   place-items: center;

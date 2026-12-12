@@ -19,7 +19,7 @@ async function open(fake: FakeAdapters = createFakeAdapters()) {
   return fake;
 }
 const ui = () => within(screen.getByRole('region', { name: M.title }));
-const style = (name: string) => ui().getByRole('radio', { name });
+const style = (name: string) => within(ui().getByRole('group', { name: M.styleLabel })).getByRole('radio', { name });
 const previewMenu = () => document.querySelector<HTMLElement>('[data-testid="preview"] .sp-menu');
 const appliedCss = (fake: FakeAdapters) => {
   const call = fake.calls.findLast((c) => c.method === 'applyTheme');
@@ -110,5 +110,44 @@ describe('Menus screen', () => {
     expect(previewMenu()?.getAttribute('data-glass')).toBeNull();
     await applyNow(fake);
     expect(appliedCss(fake)).not.toContain('Glass menus');
+  });
+});
+
+describe('hover labels (ADR-0026): the little names on buttons, inside the Menus menu', () => {
+  const group = () => within(ui().getByRole('group', { name: M.labelsLabel }));
+  const pick = (name: string) => group().getByRole('radio', { name });
+  const previewLabel = () => document.querySelector<HTMLElement>('[data-testid="preview"] .sp-tip');
+
+  it('starts on Normal: nothing extra in the look-alike, nothing in the applied design', async () => {
+    const fake = await open();
+    expect((pick(M.labelStyles.normal) as HTMLInputElement).checked).toBe(true);
+    expect(previewLabel()).toBeNull();
+    await applyNow(fake);
+    expect(appliedCss(fake)).not.toContain('.main-contextMenu-tippy');
+  });
+
+  it('solid or frosted shows a sample label and is applied, whatever the menu style is', async () => {
+    const fake = await open();
+    fireEvent.click(pick(M.labelStyles.solid));
+    expect(previewLabel()?.getAttribute('data-label')).toBe('solid');
+    await applyNow(fake);
+    expect(appliedCss(fake)).toContain('background-color: rgb(var(--spice-rgb-button)) !important');
+
+    fireEvent.click(style(M.styles.tinted));
+    fireEvent.click(pick(M.labelStyles.frosted));
+    expect(previewLabel()?.getAttribute('data-label')).toBe('frosted');
+    expect(previewLabel()?.style.backdropFilter).toBe('blur(14px)');
+    await applyNow(fake);
+    expect(appliedCss(fake)).toContain('/* 7d. Hover labels');
+    expect((style(M.styles.tinted) as HTMLInputElement).checked).toBe(true);
+  });
+
+  it('Normal again takes it out of the design', async () => {
+    const fake = await open();
+    fireEvent.click(pick(M.labelStyles.frosted));
+    fireEvent.click(pick(M.labelStyles.normal));
+    expect(previewLabel()).toBeNull();
+    await applyNow(fake);
+    expect(appliedCss(fake)).not.toContain('.main-contextMenu-tippy');
   });
 });
