@@ -68,10 +68,16 @@ try {
     Start-Sleep -Milliseconds 100
   }
   if ($window -eq [IntPtr]::Zero) { 'no window'; return }
-  Start-Sleep -Seconds 3
-  # Above the stand-in, and the stand-in did not keep the keyboard. Who has the keyboard otherwise is not asked: whoever
-  # is at the PC may click somewhere else while this looks (that once made a good build fail).
-  if ([W]::Depth($window) -lt [W]::Depth($front) -and [W]::GetForegroundWindow() -ne $front) { 'in front' } else { 'behind' }
+  # Watched for three seconds, not only looked at afterwards: the stand-in fills the screen, so a click by whoever is at the
+  # PC brings it back over an app that did open in front (that once made a good build fail). "In front" is: it had the
+  # keyboard above the stand-in at some moment, or it is still above it and the stand-in does not have the keyboard.
+  $opened = $false
+  foreach ($i in 1..30) {
+    Start-Sleep -Milliseconds 100
+    if ([W]::GetForegroundWindow() -eq $window -and [W]::Depth($window) -lt [W]::Depth($front)) { $opened = $true }
+  }
+  $app = [W]::Depth($window); $other = [W]::Depth($front); $typing = [W]::GetForegroundWindow() -eq $front
+  if ($opened -or ($app -lt $other -and -not $typing)) { 'in front' } else { "behind (app $app, stand-in $other, stand-in has the keyboard: $typing)" }
 } finally {
   # The app's own start replaces the helper with a new one, so stop every copy of the probe program.
   Get-Process theme-studio-probe -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $copy } | Stop-Process -Force
