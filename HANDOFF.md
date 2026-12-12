@@ -12,6 +12,7 @@ Git history and the intent bolt logs keep the record. Skip every intent file who
 The app is one page (I-015). The **Morphfy JS Atelier button in Spotify** (I-008 U-07, ADR-0025) works on the owner's Spotify.
 **v0.18.0 is installed on their PC** (2026-12-12, at their request) and their button runs from that copy. They are testing it and will send results.
 The background gradient (I-017, ADR-0024) is owner-approved on real Spotify.
+**Open report (2026-12-12, 22:16):** Spotify showed "Something went wrong / Try reloading the page" after the photo design `photo-b4ecf289-a4-da00` was applied. Seen then: Spotify 1.3.13.2972, Spicetify 2.46.7 (newest), no extensions or custom apps (the button had been removed), `experimental_features = 1`. CSS alone cannot raise that page `[inferred]`. Cause not found. If it comes back after Reload: ask which page; with their OK, restore and see whether it still happens.
 **Open report (2026-12-12):** Spotify once showed "not responding" after that apply; reopening fixed it. Six timed restarts did not reproduce it. If it recurs, examine it while still frozen (ask them not to close it).
 The Claude app's private storage: see `docs/reference/environment.md`. The **app icon** is the owner's pick from 2026-12-12 (record, treble clef, dot patches; masters in `assets/app-icon/`, I-008 U-06, done): they said to leave it for now. Drafts are local in `icon-ideas/`. The app is named **Morphfy JS Atelier** ("for now"; hidden names, data folder and identifier still say theme-studio, so designs and updates carry on).
 
