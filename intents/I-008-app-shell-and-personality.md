@@ -49,11 +49,11 @@ design is applied, plus surprise easter eggs), a logo, and a small button inside
 - [x] Synthesised duck quack on Apply (and any later button that applies a design: use `sounds.play('quack')`); a Sounds on/off setting; surprise sounds on other actions. Evidence: `App.sounds.test.tsx` (quack on Apply, surprises on actions, switch remembered), `sounds.test.ts` (player). How it sounds: not checked by ear yet.
 - [x] No sound before the owner's first click; every sound is under 1.5 s and quiet. Evidence: `sounds.test.ts` › `makes no sound before the first click…`, `… shorter than 1.5 s and quiet` for each of the 7 sounds.
 
-### U-06: Logo · status: in progress
+### U-06: Logo · status: done (2026-12-12; the owner may revisit it)
 2026-12-12: the owner asked to brainstorm it with Claude drawing; 26 options in `design/logo/` (`options.png` to `options4.png`), the owner decides further. Prompt for their own attempt: `design/logo/prompt.md`.
-Later on 2026-12-12 they chose a drawing in the swirl-and-halftone style (record, treble clef bottom left, dot patches top left and lower right) and said to try it: it is now the window and app icon (`assets/app-icon/`, `tests/integration/app-icon.test.ts`). Waiting for their verdict on how it looks in use.
+Later on 2026-12-12 they chose a drawing in the swirl-and-halftone style (record, treble clef bottom left, dot patches top left and lower right) and said to try it: it is now the window and app icon (`assets/app-icon/`, `tests/integration/app-icon.test.ts`). Their verdict: "lets leave it like that for now".
 **Acceptance criteria:**
-- [ ] Image prompt delivered (transparent background); when the owner supplies the picture, it is the window and app icon.
+- [x] Image prompt delivered (transparent background); when the owner supplies the picture, it is the window and app icon. Evidence: prompt in `design/logo/prompt.md`; instead of supplying a picture the owner picked a drawing made with them, now the window and app icon (`tests/integration/app-icon.test.ts`; checked inside the built exe).
 
 ### U-07: Theme Studio button inside Spotify · status: done (2026-12-12; ADR-0025: a waiting helper, not a link type)
 **Acceptance criteria:**
