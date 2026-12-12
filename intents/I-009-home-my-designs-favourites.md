@@ -40,13 +40,13 @@ those, and (3) open the app on a **Home page**, not on "pick a colour". (Owner m
 ## Open questions
 - None for now (look-and-feel decisions go to the owner with a preview when U-01 is built).
 
-### U-04: Picking a saved design shows it, and changes can be saved into it (owner 2026-12-12) · status: in-progress (waits for the owner to try it)
+### U-04: Picking a saved design shows it, and changes can be saved into it (owner 2026-12-12) · status: done (the owner: it opens)
 **Acceptance criteria:**
 - [x] Clicking a saved design (or its Apply) shows it in the preview. Evidence: `App.designs.test.tsx` ("picking a saved design"), `tests/e2e/home.spec.ts`.
 - [x] A change after that shows in the preview and can be saved into the same design. Evidence: same.
 - [x] A photo design keeps its picture in the preview while parts are restyled (the compare view dropped it). Evidence: `App.photo.test.tsx` ("regression").
 - [x] A saved photo design opens in the installed app (it never had: the security rule blocked reading the picture back). Evidence: `tests/system/photo.spec.ts` ("regression"), `src/ui/photoCanvas.test.ts`.
-- [ ] Tried by the owner.
+- [x] Tried by the owner. Evidence: 2026-12-12, "It opens" (the "^^" photo design). Changing it and saving was not reported on separately.
 
 ## Bolt log
 | Date | Model | Units | Result | Commits |

@@ -12,7 +12,6 @@ Git history and the intent bolt logs keep the record. Skip every intent file who
 The app is one page (I-015). The **Theme Studio button in Spotify** (I-008 U-07, ADR-0025) works on the owner's Spotify.
 Their button currently runs the release build in `src-tauri/target/release` until they install the released version and open it once (a running helper locks that file: rename it before a release build).
 The background gradient (I-017, ADR-0024) is owner-approved on real Spotify.
-**Waiting for the owner's check:** picking and changing saved designs (I-009 U-04). Hover labels are approved. The button is released (`v0.13.0`).
 **Open report (2026-12-12):** Spotify once showed "not responding" after that apply; reopening fixed it. Six timed restarts did not reproduce it. If it recurs, examine it while still frozen (ask them not to close it).
 The Claude app's private storage: see `docs/reference/environment.md`. Logo ideas are in `design/logo/`, names in `owner-log/ideas.md` X13/X14; no pick, and the owner set both aside for now.
 
