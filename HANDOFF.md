@@ -20,7 +20,7 @@ The Claude app's private storage: see `docs/reference/environment.md`. The **app
 **Waiting on the owner (ask via AskUserQuestion when awake, never while asleep, P16):**
 1. **Install** the newest `setup.exe` from GitHub Releases (or press **Update now**), check the Start-menu shortcut, use it, say it works (I-005 U-05). Then **v1.0.0**: after `test:all` green and the coverage floors, run the Release workflow by hand with version `1.0.0`, set finished intents `done: true`. The owner said on 2026-12-12 they had not tried the installed app yet.
 2. **Licence:** GitHub has an MIT `LICENSE`; the README says "all rights reserved". Owner decides.
-3. Nothing on the name: **Morphfy JS**, "for now" (2026-12-12). Their installed list still shows a broken "Theme Studio 0.4.1" entry and a Desktop shortcut with no files behind them; only they remove those.
+3. Nothing on the name: **Morphfy JS**, "for now" (2026-12-12). An old **0.4.1** copy is still installed inside the Claude app's private storage (see `docs/reference/environment.md`), and their Desktop "Theme Studio" shortcut opens it. They should install the current release themselves and delete that shortcut; do not uninstall for them.
 
 **Standing rules that matter most now:** ask before installing or downloading anything, naming the newest version (P19) · never ring the owner while they sleep (P16) ·
 no engine public API, theme format or ADR changes without asking (ADR-0011) · no subagents (ADR-0013) ·
