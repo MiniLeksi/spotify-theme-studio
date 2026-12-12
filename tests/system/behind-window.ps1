@@ -24,15 +24,23 @@ $env:THEME_STUDIO_DATA_DIR = "$Work\data"
 # The stand-in for Spotify runs as its own process, so the helper is not "started by the program in front".
 @'
 Add-Type -AssemblyName System.Windows.Forms
-Add-Type -Name K -Namespace N -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetForegroundWindow(System.IntPtr h); [DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, System.UIntPtr e);'
+Add-Type -Name K -Namespace N -MemberDefinition '[DllImport("user32.dll")] public static extern bool SetForegroundWindow(System.IntPtr h); [DllImport("user32.dll")] public static extern System.IntPtr GetForegroundWindow(); [DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, System.UIntPtr e);'
 $form = New-Object System.Windows.Forms.Form
 $form.Text = 'Morphfy JS Atelier test: stand-in for Spotify'
 $form.WindowState = 'Maximized'
-$form.Add_Shown({
+# A busy machine can refuse the front the first time (seen on the build machine), so ask again for a few seconds.
+$script:tries = 0
+$take = New-Object System.Windows.Forms.Timer
+$take.Interval = 300
+$take.Add_Tick({
+  $script:tries++
   [N.K]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero); [void][N.K]::SetForegroundWindow($form.Handle); [N.K]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero)
+  if ([N.K]::GetForegroundWindow() -ne $form.Handle -and $script:tries -lt 20) { return }
+  $take.Stop()
   [N.K]::keybd_event(0x7E, 0, 0, [UIntPtr]::Zero); [N.K]::keybd_event(0x7E, 0, 2, [UIntPtr]::Zero)
   Set-Content "$PSScriptRoot\stand-in.txt" $form.Handle.ToInt64()
 })
+$form.Add_Shown({ $take.Start() })
 $timer = New-Object System.Windows.Forms.Timer
 $timer.Interval = 20000
 $timer.Add_Tick({ $form.Close() })
@@ -47,7 +55,7 @@ try {
   Start-Sleep -Seconds 3
   $standIn = Start-Process powershell.exe -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$Work\stand-in.ps1`"" -PassThru -WindowStyle Hidden
   $started += $standIn.Id
-  foreach ($i in 1..100) { if (Test-Path "$Work\stand-in.txt") { break }; Start-Sleep -Milliseconds 100 }
+  foreach ($i in 1..150) { if (Test-Path "$Work\stand-in.txt") { break }; Start-Sleep -Milliseconds 100 }
   Start-Sleep -Milliseconds 500
   $front = [IntPtr][long](Get-Content "$Work\stand-in.txt")
   if ([W]::GetForegroundWindow() -ne $front) { 'inconclusive: the stand-in did not get the front'; return }
