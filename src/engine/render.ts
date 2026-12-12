@@ -206,6 +206,11 @@ function oneLine(text: string): string {
 /** Only plain base64 images: anything else could close the url("…") and add its own CSS. */
 const IMAGE_DATA_URI = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
 
+/** The Now Playing cards on a photo: below PANEL_ALPHA.highlight, so they sit between two layers rule C6 checks. */
+const CARD_ALPHA = 0.45;
+/** The Now Playing title bar once scrolled. */
+const PANEL_HEADER_ALPHA = 0.85;
+
 /**
  * Film grain: opaque grey fractal noise (alpha forced to 1, so its strength is exactly the rect's opacity, as rule C6
  * assumes), drawn as a small tile. `#` must be escaped inside a data URI.
@@ -217,6 +222,39 @@ function grainLayer(strength: number): string {
     "<feColorMatrix type='matrix' values='0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0 0 0 0 1'/></filter>" +
     `<rect width='100%' height='100%' filter='url(#g)' opacity='${String(strength)}'/></svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg).replaceAll('%27', "'")}")`;
+}
+
+/**
+ * The Now Playing panel (right side) on a photo (owner, 2026-12-12: "this stays the same always"). Spotify stacks
+ * several boxes there that each paint the base colour, so their see-through layers added up to nearly solid, and it
+ * fills the info cards solid. The panel is painted once, like the other panels; the cards are a tint of the highlight
+ * colour no stronger than the one rule C6 checks, so their text stays readable.
+ */
+function renderNowPlayingPanel(): string {
+  return `.Root__right-sidebar {
+  background-color: rgba(var(--spice-rgb-main), ${String(PANEL_ALPHA.main)}) !important;
+  border-radius: 8px;
+}
+.Root__right-sidebar,
+.Root__right-sidebar .encore-base-set {
+  --background-base: transparent;
+}
+.Root__right-sidebar [data-npv-root] {
+  --section-background-base: rgba(var(--spice-rgb-highlight), ${String(CARD_ALPHA)}) !important;
+  background-color: transparent !important;
+}
+/* Spotify draws a black ring round the panel to hide its corners; on a photo it shows as black. */
+.Root__right-sidebar [data-npv-root]::after {
+  box-shadow: none !important;
+}
+.Root__right-sidebar .main-nowPlayingView-section {
+  background-color: var(--section-background-base) !important;
+}
+/* The title bar fills in while the panel scrolls: nearly solid, so it stays readable over the cover art. */
+.Root__right-sidebar .main-nowPlayingView-headerContainerV2 {
+  --background-base: rgba(var(--spice-rgb-main), ${String(PANEL_HEADER_ALPHA)});
+}
+`;
 }
 
 function renderWallpaper(theme: Theme, assets: RenderAssets): string {
@@ -289,5 +327,5 @@ body {
 .main-topBar-background {
   background-color: rgba(var(--spice-rgb-main), ${String(PANEL_ALPHA.main)}) !important;
 }
-`;
+${renderNowPlayingPanel()}`;
 }

@@ -164,3 +164,26 @@ body {
 .main-topBar-background {
   background-color: rgba(var(--spice-rgb-main), 0.35) !important;
 }
+.Root__right-sidebar {
+  background-color: rgba(var(--spice-rgb-main), 0.35) !important;
+  border-radius: 8px;
+}
+.Root__right-sidebar,
+.Root__right-sidebar .encore-base-set {
+  --background-base: transparent;
+}
+.Root__right-sidebar [data-npv-root] {
+  --section-background-base: rgba(var(--spice-rgb-highlight), 0.45) !important;
+  background-color: transparent !important;
+}
+/* Spotify draws a black ring round the panel to hide its corners; on a photo it shows as black. */
+.Root__right-sidebar [data-npv-root]::after {
+  box-shadow: none !important;
+}
+.Root__right-sidebar .main-nowPlayingView-section {
+  background-color: var(--section-background-base) !important;
+}
+/* The title bar fills in while the panel scrolls: nearly solid, so it stays readable over the cover art. */
+.Root__right-sidebar .main-nowPlayingView-headerContainerV2 {
+  --background-base: rgba(var(--spice-rgb-main), 0.85);
+}

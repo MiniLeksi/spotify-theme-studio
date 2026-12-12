@@ -57,3 +57,66 @@ test('regression: the player bar play button wears the accent, with a readable i
   await expect(page.locator('.play')).toHaveCSS('background-color', rgb(colours.button));
   await expect(page.locator('.play')).toHaveCSS('color', rgb(labelOn(colours.button)));
 });
+
+// The Now Playing panel on a photo wallpaper (owner, 2026-12-12: "this stays the same always"). The stand-ins copy
+// Spotify's structure and rules: the panel root and its cards (xpui-snapshot.css), the sticky header whose scroll
+// animation fills with --background-base, and the black ring around the panel.
+test.describe('the Now Playing panel on a photo', () => {
+  const rgbParts = (hex: string) => [1, 3, 5].map((i) => String(parseInt(hex.slice(i, i + 2), 16))).join(',');
+  const rgba = (hex: string, alpha: number) => `rgba(${rgbParts(hex).split(',').join(', ')}, ${String(alpha)})`;
+  const clear = 'rgba(0, 0, 0, 0)';
+  const panelRules = `
+.npv{--section-background-base:var(--background-elevated-base);background-color:var(--background-base);position:relative;height:200px}
+.npv:after{content:"";position:absolute;inset:0;box-shadow:0 0 0 8px #000}
+.aside{background-color:var(--background-base)}
+.main-nowPlayingView-section{background-color:var(--section-background-base)}
+.main-nowPlayingView-headerContainerV2{background-color:var(--background-base)}`;
+
+  test.beforeEach(async ({ page }) => {
+    const photo: Theme = {
+      ...theme,
+      wallpaper: {
+        enabled: true,
+        image: 'images/ab12.jpg',
+        filter: 'original',
+        blur: 16,
+        dim: 0.55,
+        grain: 0,
+      },
+    };
+    const { userCss } = renderSpicetifyTheme(photo, { wallpaper: 'data:image/jpeg;base64,AAAA' });
+    const rgbVars = `:root{${ROLES.map((r) => `--spice-rgb-${r}:${rgbParts(colours[r])};`).join('')}}`;
+    await page.setContent(`<!doctype html><html><head>
+      <style>${spiceVars}${rgbVars}</style><style>${panelRules}</style><style>${userCss}</style></head>
+      <body class="encore-dark-theme">
+        <div class="Root__right-sidebar">
+          <aside class="aside encore-base-set">
+            <div class="npv" data-npv-root="true">
+              <div class="main-nowPlayingView-headerContainerV2">Song</div>
+              <div class="main-nowPlayingView-section">Credits</div>
+            </div>
+          </aside>
+        </div>
+      </body></html>`);
+  });
+
+  test('regression: the panel is one see-through layer, like the other panels', async ({ page }) => {
+    await expect(page.locator('.Root__right-sidebar')).toHaveCSS('background-color', rgba(colours.main, 0.35));
+    await expect(page.locator('.aside')).toHaveCSS('background-color', clear);
+    await expect(page.locator('.npv')).toHaveCSS('background-color', clear);
+  });
+
+  test('regression: its cards are see-through, its black ring is gone, its scrolling header stays readable', async ({
+    page,
+  }) => {
+    await expect(page.locator('.main-nowPlayingView-section')).toHaveCSS(
+      'background-color',
+      rgba(colours.highlight, 0.45),
+    );
+    expect(await page.locator('.npv').evaluate((el) => getComputedStyle(el, '::after').boxShadow)).toBe('none');
+    await expect(page.locator('.main-nowPlayingView-headerContainerV2')).toHaveCSS(
+      'background-color',
+      rgba(colours.main, 0.85),
+    );
+  });
+});
