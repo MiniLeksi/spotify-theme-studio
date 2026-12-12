@@ -1,6 +1,9 @@
+---
+done: true
+---
 # I-016: Glass buttons
 
-- Status: built; waits for the owner to check it in the real Spotify
+- Status: done; the owner checked it on the real Spotify (2026-12-12)
 - Phase: B (Sonnet) · Related: ADR-0022, I-013 (glass menus)
 
 ## Intent
@@ -11,9 +14,9 @@ The owner (2026-12-12): "you know how we made the menus like glass, why dont we 
 - [x] `Theme.buttons` optional, validated, absent = unchanged output. Evidence: `theme.test.ts` "buttons …" (round trip, old designs, 6 plain-word errors), `render.test.ts` "glass buttons …".
 - [x] `renderButtonCss` (section 7c) on real Spotify names; readable words and play icon. Evidence: `buttons.test.ts`, `render-selectors.test.ts` "glass button selectors", e2e `glass-buttons.spec.ts` (stand-ins with Spotify's own CSS rules).
 - [x] A Buttons menu (Solid/Glass per group, See-through, Blur) and the look-alike draws them (with + Create and library filters added). Evidence: `App.buttons.test.tsx`; looked at in the browser pane.
-### U-02: Real Spotify check · status: in progress (only the player buttons are left)
-Seen by the owner on 2026-12-12 ("Looks good"; applied design: photo, glass on the top bar and library): Home, search, + Create and the filter pills. The player buttons were Solid in that design.
-- [ ] The owner applies a design with glass buttons and looks at Home, search, + Create, the library pills and the player buttons. Claude asks before restarting Spotify.
+### U-02: Real Spotify check · status: done
+Seen by the owner on 2026-12-12 ("Looks good"; applied design: photo, glass on the top bar and library): Home, search, + Create and the filter pills. The player buttons were Solid in that design; the owner then applied them as glass: "tested - seems to work".
+- [x] The owner applies a design with glass buttons and looks at Home, search, + Create, the library pills and the player buttons. Claude asks before restarting Spotify.
 
 ## Bolt log
 | Date | Model | Units | Result | Commits |

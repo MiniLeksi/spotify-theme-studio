@@ -38,6 +38,6 @@ as the work, and the commit body carries `Refs: I-NNN/U-NN`.
 | [I-013 Glass menus](I-013-glass-menus.md) | after M6 | B (Sonnet) | done (owner checked Frosted in the real Spotify) |
 | [I-014 Home and top bar refresh](I-014-home-and-top-bar-refresh.md) | after M6 | B (Sonnet) | built; its Home page was replaced by I-015 (the top bar stays) |
 | [I-015 One-page studio](I-015-one-page-studio.md) | after M6 | B (Sonnet) | built; waits for the owner to look and say what to fix |
-| [I-016 Glass buttons](I-016-glass-buttons.md) | after M6 | B (Sonnet) | built; waits for the owner's real-Spotify look |
+| [I-016 Glass buttons](I-016-glass-buttons.md) | after M6 | B (Sonnet) | done |
 
 New intent? Copy [`_template.md`](_template.md).
