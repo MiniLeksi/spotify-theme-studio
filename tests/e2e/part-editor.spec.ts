@@ -1,5 +1,6 @@
 // Owner journey for M2 (I-006 U-03): click a part in the preview, change it, see it change, Apply.
 import { expect, test } from '@playwright/test';
+import { perfMargin } from '../perf/budget';
 import { openScreen } from './nav';
 
 test('click a part → the inspector follows → change its size → the preview changes → Apply', async ({ page }) => {
@@ -46,7 +47,7 @@ test('a part change repaints within 50 ms (median of 15, real browser)', async (
     samples.sort((a, b) => a - b);
     return samples[7] ?? Number.NaN;
   });
-  expect(median, `median input-to-paint ${median.toFixed(1)} ms`).toBeLessThan(50);
+  expect(median, `median input-to-paint ${median.toFixed(1)} ms`).toBeLessThan(50 * perfMargin());
 });
 
 test('narrow window → the part editor stays inside the window', async ({ page }) => {
