@@ -70,7 +70,7 @@ Later on 2026-12-12 they chose a drawing in the swirl-and-halftone style (record
 - [x] The app is called "Morphfy JS Atelier" everywhere it is shown (`app-name.test.ts`); shortcuts with either older name are cleared away (`shortcuts_from_before_the_rename_are_cleared_away`).
 - [x] The welcome says "Welcome <name>" with "to Morphfy JS Atelier" smaller under it; no name → "Welcome" (`Welcome.test.tsx`).
 - [x] Settings has "What should the app call you?", remembered, kept by "back to the original look" (`appSettings.test.ts`, `App.welcome.test.tsx`).
-- [x] Flowing script lettering like the owner's picture, shipped inside the app (e2e `zoom.spec.ts`; looked at in screenshots, wide and narrow).
+- [x] A flowing script greeting like the owner's picture, shipped inside the app; the app name under it in the plain app font; no "click to skip" words, though a click or key still skips (e2e `zoom.spec.ts`, `Welcome.test.tsx`).
 
 ## Bolt log
 | Date | Model | Units | Result | Commits |

@@ -20,6 +20,11 @@ describe('Welcome', () => {
     expect(document.querySelector('.welcome-to')?.textContent).toBe('to Morphfy JS Atelier');
   });
 
+  it('shows the two lines and nothing else (no "click to skip" hint)', () => {
+    render(<Welcome name="Johnny" onDone={() => undefined} />);
+    expect(screen.getByRole('region', { name: T.label }).textContent).toBe('Welcome Johnnyto Morphfy JS Atelier');
+  });
+
   it('without a name it just says welcome', () => {
     render(<Welcome name="  " onDone={() => undefined} />);
     expect(document.querySelector('.welcome-text')?.textContent).toBe('Welcome');

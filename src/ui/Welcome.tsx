@@ -43,7 +43,6 @@ export function Welcome({ name, onDone }: { name: string; onDone: () => void }) 
       <div className="welcome-words">
         <span className="welcome-text">{WELCOME_TEXT.greeting(name)}</span>
         <span className="welcome-to">{WELCOME_TEXT.to}</span>
-        <span className="welcome-skip">{WELCOME_TEXT.skip}</span>
       </div>
     </div>
   );

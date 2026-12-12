@@ -118,6 +118,16 @@ test('at phone width the edge is hidden and the panel stacks as before; zoomed i
   expect(spill).toBeLessThanOrEqual(0);
 });
 
+test('the small line on the welcome is in the plain app font', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.localStorage.setItem('theme-studio.settings', JSON.stringify({ font: 'typewriter' }));
+  });
+  await page.goto('/');
+  const family = await page.locator('.welcome-to').evaluate((el) => getComputedStyle(el).fontFamily);
+  expect(family).toContain('Consolas'); // the app font from Settings
+  expect(family).not.toContain('Pinyon');
+});
+
 test("the welcome wears the program's theme colours, in script lettering, with no drips", async ({ page }) => {
   await page.addInitScript(() => {
     window.localStorage.setItem('theme-studio.settings', JSON.stringify({ theme: 'blood-moon', font: 'typewriter' }));

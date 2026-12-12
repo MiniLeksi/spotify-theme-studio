@@ -35,7 +35,6 @@
     "@fontsource-variable/big-shoulders-display": "5.3.1",
     "@fontsource-variable/figtree": "5.3.1",
     "@fontsource/ballet": "5.3.1",
-    "@fontsource/pinyon-script": "5.3.1",
     "@tauri-apps/api": "2.13.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"

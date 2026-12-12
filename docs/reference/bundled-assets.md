@@ -76,5 +76,4 @@ These are only for Morphfy JS Atelier's own window, never written into a design.
 | Font | Used for | Licence |
 |---|---|---|
 | Ballet | the greeting on the welcome screen | OFL-1.1 |
-| Pinyon Script | the app's name under the greeting | OFL-1.1 |
 | Figtree, Big Shoulders Display, Playfair Display | the rest of the window | OFL-1.1 |

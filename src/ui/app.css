@@ -1338,7 +1338,7 @@ button {
   cursor: pointer;
 }
 
-/* ---- The welcome (I-008 U-04): the app theme's colours, script lettering ---- */
+/* ---- The welcome (I-008 U-04): the app theme's colours, script greeting ---- */
 
 .welcome {
   position: fixed;
@@ -1363,8 +1363,8 @@ button {
   text-align: center;
 }
 
-/* Flowing formal lettering (owner, 2026-12-12): looping capitals for the greeting, a plainer script that stays readable
-   for the small line. */
+/* Flowing formal lettering with looping capitals for the greeting; the small line is in the plain app font (owner,
+   2026-12-12). */
 .welcome-text {
   display: block;
   font:
@@ -1377,21 +1377,9 @@ button {
 
 .welcome-to {
   display: block;
-  font:
-    400 clamp(24px, 4vw, 46px) / 1.4 'Pinyon Script',
-    var(--text);
+  font: 400 clamp(17px, 2.4vw, 26px) / 1.4 var(--text);
+  letter-spacing: 0.04em;
   color: var(--desk-muted);
-}
-
-.welcome-skip {
-  position: absolute;
-  bottom: -1.4em;
-  left: 0;
-  right: 0;
-  color: var(--desk-muted);
-  font: 400 calc(13px * var(--text-scale, 1)) / 1 var(--text);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 
 @keyframes welcome-in {

@@ -253,7 +253,6 @@ export const WELCOME_TEXT = {
   label: 'Welcome',
   greeting: (name: string) => (name.trim() === '' ? 'Welcome' : `Welcome ${name.trim()}`),
   to: `to ${APP_TITLE}`,
-  skip: 'Click anywhere to skip',
 } as const;
 
 /** The Icons screen (I-007 U-02). */

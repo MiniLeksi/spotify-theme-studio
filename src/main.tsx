@@ -13,7 +13,6 @@ import '@fontsource-variable/figtree';
 import '@fontsource-variable/playfair-display';
 // The welcome's script lettering.
 import '@fontsource/ballet';
-import '@fontsource/pinyon-script';
 
 /** The first page: the studio with every menu folded. `?start=colour` (and the other menu names) opens that menu at the start, for the browser tests, like `?pc=`. */
 function startView(search: string): View {

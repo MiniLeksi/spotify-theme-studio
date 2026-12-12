@@ -22,7 +22,7 @@ Not a stored setting: it is on when the extension file is in Spicetify's `Extens
 ([how-to](../how-to/use-the-spotify-button.md), [ADR-0025](../adr/0025-theme-studio-button-and-waiting-helper.md)).
 
 ## The welcome
-`src/ui/Welcome.tsx`: "Welcome <name>" with "to Morphfy JS Atelier" smaller under it, over a soft fade of the theme's darkest colour, in the theme's text colours. The lettering is Ballet (greeting) and Pinyon Script (app name), both bundled with the app and free to use (OFL). It floats over the app and **lets clicks through**; any click or key press (or 4.5 s) ends it. With "reduce motion" it does not animate. It is drawn only when the window has its own title bar (`App window=…`).
+`src/ui/Welcome.tsx`: "Welcome <name>" with "to Morphfy JS Atelier" smaller under it, over a soft fade of the theme's darkest colour, in the theme's text colours. The greeting is in Ballet (bundled with the app, free to use: OFL) and the app name in the plain app font. It floats over the app and **lets clicks through**; any click or key press (or 4.5 s) ends it. With "reduce motion" it does not animate. It is drawn only when the window has its own title bar (`App window=…`).
 
 ## Sounds
 `src/ui/sounds.ts`: every sound is a small recipe of tones played with Web Audio (no files, no licences): **duck quack** (when Apply is pressed) and six surprises: boing, slide whistle, bubble pop, sad trombone, rubber squeak, magic chime. Rules: quiet (master volume 0.35), each under 1.5 s, silent until the first click or key press, a surprise only on ~1 in 8 ordinary actions (picking a colour, dark/light, Keep change, Settings) and never twice within 8 s, and the Sounds switch mutes everything. The sound itself is `[inferred]` to sound right until the owner listens.
