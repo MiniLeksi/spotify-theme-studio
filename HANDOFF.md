@@ -8,23 +8,18 @@ Git history and the intent bolt logs keep the record. Skip every intent file who
 
 ## 1. Current state  *(rewrite at the end of every session, don't append)*
 
-**As of 2026-12-12, Phase B (Sonnet).** Latest release `v0.10.1` (the release pipeline makes every version tag: ADR-0020, `docs/how-to/release-and-update.md`; never tag by hand).
-Built and checked on the owner's real Spotify: photo + wallpaper, icons, zoom, resizable panel, glass menus, one-click updates (0.4.0 to 0.4.1 verified on their PC). Done intents: I-001/2/3/6/9/11/12/13.
-**New today (I-015, built, not yet seen by the owner): the app is now one page**: menus in a column on the left (One colour, Photo, Templates, Part editor, Icons, Menus, My designs; each drops open and folds, several can be open), the Spotify preview in the middle showing every change at once, Apply at its top right, Last applied inside My designs, new dark rounded look after the owner's reference picture. The owner will say what to fix next; the work continues in this session. Since then the owner asked for and got: no green dots and smaller version text, themed scroll bars, the program keeping its own colours, a "Hello Johnny" welcome in the app theme, a panel that really widens, readable update bars with a steady layout, Settings as one panel per setting, and a wider preview on a big window (U-02 to U-08). The owner approved the last round and went to sleep on 2026-12-12; tomorrow they will give more design, testing and optimizing tasks. Read `intents/I-015-one-page-studio.md` first.
-**New (2026-12-12): palette themes and gradients (I-017, ADR-0024)**: six templates and six app themes from the owner's palettes, and a Gradient menu (Spotify background only). **Waits for the owner to Apply one on the real Spotify and look.** The owner OK'd the centred preview and two-column app themes (I-015 U-09). Logo and name: 26 icon ideas in `design/logo/`, names in `owner-log/ideas.md` X13/X14; the owner has not picked.
+**As of 2026-12-12, Phase B (Sonnet).** Versions are made by the release pipeline (ADR-0020; never tag by hand); `v0.12.0` has the palette themes, templates and gradients. Nothing is waiting to be built.
+The app is one page (I-015); its last changes (centred preview, app themes in two columns) are owner-approved. Glass menus and buttons (I-013, I-016) are done and checked on real Spotify.
+**Not yet seen on real Spotify:** the palette templates and the background gradient (I-017, ADR-0024).
+The Claude app's private storage: see `docs/reference/environment.md`. Logo ideas are in `design/logo/`, names in `owner-log/ideas.md` X13/X14; no pick, and the owner set both aside for now.
 
-**New (2026-12-12): glass buttons (I-016, ADR-0022)**: a Buttons menu with Solid/Glass for Home+search, Create+library filters, and the player buttons. The owner confirmed Home, search, Create and the pills on the real Spotify, and the see-through Now Playing panel on a photo (I-004 U-06). The glass player buttons too: I-016 is done.
-**The Claude app's private storage (2026-12-12):** Spicetify was copied to the real folders; see `docs/reference/environment.md`. The update signing key was copied to the owner's `%APPDATA%\ThemeStudio\keys` too (2026-12-12).
-**All other items need the owner.** On 2026-12-12 the owner said they have **not yet installed and tried the installed app**, so **`v1.0.0` is on hold** (owner-log 2026-12-12). Nothing else can be built until they answer.
-
-**Last gates (2026-12-12, I-015):** `npm run check` green (785 unit, 209 integration, Rust) · e2e 111 · perf 18 · system 9 spec files (before I-016; no Rust/IPC change since). A leftover `vite` dev server on port 1420 may run (not Claude's); if e2e shows a blank page, `touch src/ui/App.tsx`.
+**Last gates (2026-12-12):** `npm run check` green (901 unit, 210 integration, Rust) · e2e 131 · perf 18 · system not run since I-016 (no Rust/IPC change since). A dev copy (`npm run dev`) may be running in Terminal tab c3.
 
 **Waiting on the owner (ask via AskUserQuestion when awake, never while asleep, P16):**
-1. **Install** the newest `setup.exe` from the GitHub Releases page, check the Start-menu shortcut, use it a while, then say it works (I-005 U-05 / M6).
-2. **Sign-off for `v1.0.0`**: then Claude runs the Release workflow by hand with version `1.0.0` (after `test:all` green and the coverage floors), sets the finished intents `done: true`, README status "v1.0.0 released".
-3. **Logo picture** (I-008 U-06, can wait), **OK for a Theme Studio button inside Spotify** (U-07, needs an ADR first), **app name** (U-08, from the list in I-008).
-4. **Licence:** GitHub has an MIT `LICENSE` (added by Stefan Marinkov); the README says "all rights reserved". Owner decides which is right.
-5. **UI (idea X12):** the owner described the one-page studio (I-015) on 2026-12-12 and will review the first version; do further UI changes only as they describe them.
+1. **Apply** a new template on real Spotify and say if it looks right (I-017).
+2. **Install** the newest `setup.exe` from GitHub Releases (or press **Update now**), check the Start-menu shortcut, use it, say it works (I-005 U-05). Then **v1.0.0**: after `test:all` green and the coverage floors, run the Release workflow by hand with version `1.0.0`, set finished intents `done: true`. The owner said on 2026-12-12 they had not tried the installed app yet.
+3. **Licence:** GitHub has an MIT `LICENSE`; the README says "all rights reserved". Owner decides.
+4. Later: logo (I-008 U-06), name (U-08), and an OK for a Theme Studio button inside Spotify (U-07, needs an ADR).
 
 **Standing rules that matter most now:** ask before installing or downloading anything, naming the newest version (P19) · never ring the owner while they sleep (P16) ·
 no engine public API, theme format or ADR changes without asking (ADR-0011) · no subagents (ADR-0013) ·
