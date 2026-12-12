@@ -49,6 +49,14 @@ pub fn run() {
             {
                 log::warn!("bundled fonts not installed: {}", error.detail);
             }
+            // Started by the Spotify button: the helper has no right to put a window in front, so the app does it itself.
+            #[cfg(windows)]
+            if std::env::args().any(|a| a == button::FROM_BUTTON_ARGUMENT)
+                && let Some(main) = tauri::Manager::get_webview_window(app, "main")
+                && let Ok(handle) = main.hwnd()
+            {
+                window::bring_forward(handle.0 as isize);
+            }
             wake_button_helper();
             Ok(())
         })

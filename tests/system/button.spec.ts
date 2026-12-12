@@ -13,6 +13,9 @@ const autostart = `${tmp}data\\ThemeStudio\\button-autostart.txt`;
 const helper = `http://127.0.0.1:${String(BUTTON_PORT)}`;
 const spotify = 'https://xpui.app.spotify.com';
 
+// Which window is in front only means something on a desktop someone could be sitting at. GitHub's test machine runs the
+// app as a throwaway user without one (scripts/system-as-ordinary-user.ps1, which sets THEME_STUDIO_PREBUILT).
+const noDesktop = Boolean(process.env.THEME_STUDIO_PREBUILT);
 const answers = async () => {
   try {
     return await (await fetch(`${helper}/ping`)).text();
@@ -69,7 +72,8 @@ describe('the Theme Studio button in Spotify (real app)', () => {
     expect(copies()).toBe(before);
   });
 
-  it('regression: a press brings the minimised window back to the front', async () => {
+  it('regression: a press brings the minimised window back to the front', async function () {
+    if (noDesktop) this.skip();
     await browser.minimizeWindow();
     await browser.pause(800);
     expect(inFront()).not.toContain('system-tests');
@@ -88,5 +92,18 @@ describe('the Theme Studio button in Spotify (real app)', () => {
     expect(existsSync(extension)).toBe(false);
     expect(readFileSync(autostart, 'utf8')).toBe('off');
     expect(await answers()).toBeUndefined();
+  });
+
+  it('regression: the app the button starts opens in front of the window you clicked in', function () {
+    if (noDesktop) this.skip();
+    const script = fileURLToPath(new URL('./behind-window.ps1', import.meta.url));
+    const app = fileURLToPath(new URL('../../src-tauri/target/system-tests/debug/theme-studio.exe', import.meta.url));
+    const said = execFileSync('powershell.exe', [
+      ...['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script],
+      ...['-App', app, '-Work', `${tmp}front`],
+    ])
+      .toString()
+      .trim();
+    expect(said).toBe('in front');
   });
 });

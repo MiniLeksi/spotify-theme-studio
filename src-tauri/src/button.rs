@@ -16,6 +16,9 @@ use std::time::{Duration, Instant};
 pub const PORT: u16 = 47821;
 /// Starts the program as the waiting helper instead of the app.
 pub const LISTEN_ARGUMENT: &str = "--listen";
+
+/// Tells a Theme Studio the helper starts to put itself in front.
+pub const FROM_BUTTON_ARGUMENT: &str = "--from-button";
 /// The web origin Spotify's own window has; only it may ask to open Theme Studio.
 pub const SPOTIFY_ORIGIN: &str = "https://xpui.app.spotify.com";
 /// The extension's file name in Spicetify's `Extensions` folder.
@@ -281,7 +284,12 @@ pub fn run_listener() {
             return;
         }
         let now = Instant::now();
-        if may_start(last, now) && std::process::Command::new(&exe).spawn().is_ok() {
+        if may_start(last, now)
+            && std::process::Command::new(&exe)
+                .arg(FROM_BUTTON_ARGUMENT)
+                .spawn()
+                .is_ok()
+        {
             last = Some(now);
         }
     });

@@ -14,8 +14,9 @@ The owner wants a button in Spotify that opens Theme Studio. Tried on the owner'
 ## Decision
 1. A **Spicetify extension** (`theme-studio-button.js`) adds one button to Spotify's top bar. It sends `POST http://127.0.0.1:47821/open`.
 2. **A waiting helper** answers. It is Theme Studio's own program started as `theme-studio.exe --listen`: no window and no web view, one thread
-   asleep in `accept` until a request arrives. It brings Theme Studio's window to the front if one is open (Windows only allows that after a
-   key press, so the helper taps Alt around the switch), otherwise it starts the app. Each start of the app replaces a waiting helper, so an
+   asleep in `accept` until a request arrives. It brings Theme Studio's window to the front if one is open, otherwise it starts the app, which
+   then brings itself to the front (`--from-button`). Windows only allows that for the program that sent the last input, so it first sends
+   a mouse move of zero distance. Each start of the app replaces a waiting helper, so an
    install or update never leaves the old program answering.
 3. It **starts with Windows** (a value under `HKCU\…\CurrentVersion\Run`) only while the button is switched on.
 4. **Settings** has one switch: add the button (Spicetify config + apply) or remove it (and the helper and the start-with-Windows value).

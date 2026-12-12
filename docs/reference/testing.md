@@ -81,6 +81,8 @@ The built-app tests (`system` job in `ci.yml`) run in the release path. On GitHu
 | Which menu is open at the start | page address `?start=colour` (or `photo`, `templates`, `parts`, `icons`, `menus`, `designs`, `settings`); tests open a menu with `openScreen` (`src/ui/navigate.testkit.ts`, `tests/e2e/nav.ts`, `tests/system/harness.ts`): click the menu's name in the left column unless it is already open | every UI test |
 | Which PC the browser fake pretends to be | page address `?pc=spicetify-missing` / `store-spotify` / `no-spotify` / `spotify-updated` / `update-ready` / `many-records` (250 saved designs, 400 fonts; `src/adapters/manyRecords.testkit.ts`) (`fakeEnvironment`, `src/adapters/index.ts`) | e2e journeys for broken PCs |
 
+The two "comes to the front" tests in `button.spec.ts` need a real desktop, so they run on the owner's PC and are skipped on GitHub.
+
 The fake spicetify writes each call's arguments to `calls.jsonl` (one `{"args":[…]}` per line, each in a single write so fakes running at once never merge lines) and returns the result from `scenario.json`
 (success, "version not supported", crash…), so error paths can be tested. Format, keyed by the first argument:
 `{ "commands": { "apply": { "exit": 1, "stdout": "", "stderr": "error: …", "sleepMs": 0 } } }`. Unscripted commands answer like a

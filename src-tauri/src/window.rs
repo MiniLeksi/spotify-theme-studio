@@ -14,10 +14,8 @@ pub fn show_existing(exe: &Path) -> bool {
         GetCurrentProcessId, OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION,
         QueryFullProcessImageNameW,
     };
-    use windows_sys::Win32::UI::Input::KeyboardAndMouse::{KEYEVENTF_KEYUP, VK_MENU, keybd_event};
     use windows_sys::Win32::UI::WindowsAndMessaging::{
-        EnumWindows, GetWindowTextLengthW, GetWindowThreadProcessId, IsIconic, IsWindowVisible,
-        SW_RESTORE, SetForegroundWindow, ShowWindow,
+        EnumWindows, GetWindowTextLengthW, GetWindowThreadProcessId, IsWindowVisible,
     };
 
     struct Search {
@@ -74,18 +72,53 @@ pub fn show_existing(exe: &Path) -> bool {
     let Some(window) = search.found else {
         return false;
     };
-    // SAFETY: the window was just found; if it has closed meanwhile these calls do nothing.
+    bring_forward(window as isize);
+    true
+}
+
+/// Restores `window` if it is minimised and puts it in front of the other windows. Used by the button's helper for an
+/// open Theme Studio, and by a Theme Studio the helper has just started (Windows would otherwise leave it behind the
+/// window the owner clicked in).
+///
+/// ```
+/// theme_studio_lib::window::bring_forward(0); // a window that is gone: nothing happens
+/// ```
+#[cfg(windows)]
+pub fn bring_forward(window: isize) {
+    use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
+        INPUT, INPUT_0, INPUT_MOUSE, MOUSEEVENTF_MOVE, MOUSEINPUT, SendInput,
+    };
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        IsIconic, IsWindow, SW_RESTORE, SetForegroundWindow, ShowWindow,
+    };
+
+    let window = window as *mut std::ffi::c_void;
+    // SAFETY: these calls accept any handle; the first check leaves early when it is not a window.
     unsafe {
+        if IsWindow(window) == 0 {
+            return;
+        }
         if IsIconic(window) != 0 {
             ShowWindow(window, SW_RESTORE);
         }
-        // Windows only lets the program that had the last key press take the front, and the helper is in the
-        // background: a momentary Alt tap counts as that key press. Alt is released after the switch, so no menu opens.
-        keybd_event(VK_MENU as u8, 0, 0, 0);
+        // Windows only lets the program that sent the last input take the front, and this one is in the background. A
+        // mouse move of zero distance counts as that input and does nothing else (no key, so no menu can open).
+        let nudge = INPUT {
+            r#type: INPUT_MOUSE,
+            Anonymous: INPUT_0 {
+                mi: MOUSEINPUT {
+                    dx: 0,
+                    dy: 0,
+                    mouseData: 0,
+                    dwFlags: MOUSEEVENTF_MOVE,
+                    time: 0,
+                    dwExtraInfo: 0,
+                },
+            },
+        };
+        SendInput(1, &nudge, size_of::<INPUT>() as i32);
         SetForegroundWindow(window);
-        keybd_event(VK_MENU as u8, 0, KEYEVENTF_KEYUP, 0);
     }
-    true
 }
 
 /// Other systems have no Theme Studio window to find.
@@ -93,3 +126,7 @@ pub fn show_existing(exe: &Path) -> bool {
 pub fn show_existing(_exe: &Path) -> bool {
     false
 }
+
+/// Other systems leave the window where it is.
+#[cfg(not(windows))]
+pub fn bring_forward(_window: isize) {}
