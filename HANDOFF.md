@@ -19,7 +19,7 @@ The Claude app's private storage: see `docs/reference/environment.md`. The **app
 **Last gates (2026-12-12):** `npm run check`, e2e, perf and system all green after the longer name and the new welcome (I-008 U-09).
 
 **Waiting on the owner (ask via AskUserQuestion when awake, never while asleep, P16):**
-1. **Test results** for the installed app (I-005 U-05): Start-menu shortcut, everyday use, photo design and icons on real Spotify. Then **v1.0.0**: after `test:all` green and the coverage floors, run the Release workflow by hand with version `1.0.0`, set finished intents `done: true`.
+1. **Sign-off** for the installed app (I-005 U-05): they said on 2026-12-12 that what they tested works (not which parts). Still to hear about: Start-menu shortcut, everyday use, photo design and icons on real Spotify. Then **v1.0.0**: after `test:all` green and the coverage floors, run the Release workflow by hand with version `1.0.0`, set finished intents `done: true`.
 2. **Licence:** GitHub has an MIT `LICENSE`; the README says "all rights reserved". Owner decides.
 3. Nothing on the name: **Morphfy JS Atelier**, "for now" (2026-12-12). An old **0.4.1** copy is still installed inside the Claude app's private storage (see `docs/reference/environment.md`); its Desktop shortcut went to the Recycle Bin at their request. Do not uninstall it for them.
 
