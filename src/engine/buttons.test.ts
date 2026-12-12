@@ -46,7 +46,7 @@ describe('renderButtonCss', () => {
       'main-globalNav-navLink', // Home
       'main-topBar-searchBar', // the search box
       'main-yourLibraryX-header', // + Create
-      'chipFilter', // Playlists, Podcasts, Albums, Artists
+      'data-encore-id="chip"', // Playlists, Podcasts, Albums, Artists
       'control-button-playpause',
       'control-button-skip-back',
       'control-button-skip-forward',
@@ -83,7 +83,7 @@ describe('renderButtonCss', () => {
   });
 
   it('leaves the chosen (selected) library filter solid, so it still stands out', () => {
-    const chips = GLASS_BUTTONS.library.filter((selector) => selector.includes('chipFilter'));
+    const chips = GLASS_BUTTONS.library.filter((selector) => selector.includes('data-encore-id="chip"'));
     expect(chips.length).toBeGreaterThan(0);
     for (const selector of chips) expect(selector).toContain(':not([aria-checked="true"])');
   });

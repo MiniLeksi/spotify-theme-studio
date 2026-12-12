@@ -30,7 +30,13 @@ export interface ButtonLook {
 export const BUTTON_DEFAULTS = { clarity: 0.45, blur: 14 } as const;
 
 const PLAY = '.Root__now-playing-bar [data-testid="control-button-playpause"]';
-const CHIPS = '.main-yourLibraryX-filterArea [data-encore-id="chipFilter"]:not([aria-checked="true"])';
+// Spotify's filter pills (xpui-modules.js): data-encore-id="chip". An older form paints a span inside the pill, a newer
+// one paints the pill itself. The chosen filter stays solid so it stands out.
+const CHIP = '.main-yourLibraryX-filterArea [data-encore-id="chip"]:not([aria-checked="true"])';
+// "+ Create" is the library header's one plain (non-Encore) button besides the "Your Library" title, which slides its
+// icon in on hover and must not get a bubble (owner, 2026-12-12).
+const CREATE =
+  '.main-yourLibraryX-header button[type="button"]:not([data-encore-id]):not(.main-yourLibraryX-collapseButton button)';
 const controls = (names: string[]): string[] =>
   names.map((n) => `.Root__now-playing-bar [data-testid="control-button-${n}"]`);
 
@@ -45,8 +51,7 @@ export const GLASS_BUTTONS: Record<ButtonGroup, readonly string[]> = {
     '.Root__globalNav .main-globalNav-navLink',
     '.main-globalNav-searchInputContainer .main-topBar-searchBar',
   ],
-  // "+ Create" is the one plain (non-Encore) button in the library header; a selected filter stays solid so it stands out.
-  library: ['.main-yourLibraryX-header button[type="button"]:not([data-encore-id])', CHIPS],
+  library: [CREATE, `${CHIP}:not([class*="legacy-chip"])`, `${CHIP} > [class*="chip__inner"]`],
   player: [PLAY, ...controls(['skip-back', 'skip-forward', 'shuffle', 'repeat', 'seek-back-15', 'seek-forward-15'])],
 };
 
@@ -84,13 +89,6 @@ export function renderButtonCss(colours: Colours, look: ButtonLook): string {
     if (!look.glass.includes(group)) continue;
     if (group !== 'player') {
       parts.push(glassRule(GLASS_BUTTONS[group], surface, blur, '\n  border-radius: 9999px !important;'));
-      // An older kind of filter pill paints its colour on a span inside it: keep that clear so the glass shows.
-      if (group === 'library') {
-        parts.push(`${CHIPS} > span {
-  background-color: transparent !important;
-}
-`);
-      }
       continue;
     }
     // The player: play/pause keeps the accent (see-through), the others get a glass circle.

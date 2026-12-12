@@ -120,3 +120,49 @@ test.describe('the Now Playing panel on a photo', () => {
     );
   });
 });
+
+// Glass buttons on the library (owner, 2026-12-12: "the playlist album etc buttons are not included", and "Your Library
+// is weirdly moving out of screen + it does not fit into its bubble"). Structure as Spotify 1.3.13 builds it
+// (xpui-routes-your-library-x.js, xpui-modules.js): the pills are data-encore-id="chip", in an older form that paints a
+// span inside and a newer one that paints itself; "Your Library" is a plain button that slides on hover.
+test.describe('glass buttons on the library', () => {
+  const chipRules = `
+.e-101111-legacy-chip__inner,.e-101111-chip{background-color:rgb(40, 40, 40)}
+.title{background:transparent;border:0}`;
+
+  test.beforeEach(async ({ page }) => {
+    const { userCss } = renderSpicetifyTheme({ ...theme, buttons: { glass: ['library'], clarity: 0.45, blur: 14 } });
+    const rgbParts = (hex: string) => [1, 3, 5].map((i) => String(parseInt(hex.slice(i, i + 2), 16))).join(',');
+    const rgbVars = `:root{${ROLES.map((r) => `--spice-rgb-${r}:${rgbParts(colours[r])};`).join('')}}`;
+    const pill = (id: string, checked: boolean) =>
+      `<div id="${id}" class="e-101111-legacy-chip" data-encore-id="chip" role="presentation" aria-checked="${String(checked)}">
+         <span class="e-101111-legacy-chip__inner">${id}</span></div>`;
+    await page.setContent(`<!doctype html><html><head>
+      <style>${spiceVars}${rgbVars}</style><style>${chipRules}</style><style>${userCss}</style></head>
+      <body class="encore-dark-theme">
+        <header class="main-yourLibraryX-header"><div class="main-yourLibraryX-headerContent">
+          <div class="main-yourLibraryX-collapseButton"><button id="title" class="title" type="button">Your Library</button></div>
+          <div><button id="create" type="button">Create</button></div>
+        </div></header>
+        <div class="main-yourLibraryX-filterArea"><div role="listbox">
+          ${pill('playlists', false)}${pill('chosen', true)}
+          <div id="newer" class="e-101111-chip" data-encore-id="chip" role="presentation">Albums</div>
+        </div></div>
+      </body></html>`);
+  });
+
+  test('regression: the Playlists and Albums pills are glass, in both forms; the chosen one stays solid', async ({
+    page,
+  }) => {
+    await expect(page.locator('#playlists > span')).toHaveCSS('backdrop-filter', 'blur(14px)');
+    await expect(page.locator('#newer')).toHaveCSS('backdrop-filter', 'blur(14px)');
+    await expect(page.locator('#chosen > span')).toHaveCSS('backdrop-filter', 'none');
+    await expect(page.locator('#chosen > span')).toHaveCSS('background-color', 'rgb(40, 40, 40)');
+  });
+
+  test('regression: "+ Create" is glass, but the Your Library title gets no bubble', async ({ page }) => {
+    await expect(page.locator('#create')).toHaveCSS('backdrop-filter', 'blur(14px)');
+    await expect(page.locator('#title')).toHaveCSS('backdrop-filter', 'none');
+    await expect(page.locator('#title')).toHaveCSS('box-shadow', 'none');
+  });
+});

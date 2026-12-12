@@ -46,8 +46,8 @@ const page_ = `<body style="background:linear-gradient(90deg,#ff00aa,#00ffaa);ma
   <button id="create" type="button" class="webE_oBiKCems7iUXKoY">+ Create</button>
   <button id="expand" type="button" data-encore-id="buttonTertiary">⤢</button></header>
 <div class="main-yourLibraryX-filterArea">
-  <button id="chip" data-encore-id="chipFilter" class="chip" aria-checked="false"><span>Albums</span></button>
-  <button id="chip-on" data-encore-id="chipFilter" class="chip" aria-checked="true"><span>Artists</span></button>
+  <div id="chip" data-encore-id="chip" class="chip" role="presentation">Albums</div>
+  <div id="chip-on" data-encore-id="chip" class="chip" role="presentation" aria-checked="true">Artists</div>
 </div>
 <footer class="Root__now-playing-bar">
   <button id="shuffle" data-testid="control-button-shuffle" class="control">⇄</button>
