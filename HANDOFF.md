@@ -24,7 +24,7 @@ every bug gets a red → green → red → green regression test (ADR-0012) · *
 ## 2. What is left (nothing is waiting to be built)
 
 - **Licence:** GitHub has an MIT `LICENSE`; the README says "all rights reserved". The owner decides.
-- **Confirmed by the owner (2026-12-13):** the eyedropper in the installed app. Then they saw their picture come out as an outline: fixed (I-007 U-08).
+- **Confirmed by the owner (2026-12-13):** the eyedropper in the installed app. Then they saw their picture come out as an outline: fixed (I-007 U-08) in v1.0.3, installed on their PC the same day.
 - **Not confirmed by the owner:** the icons on real Spotify (above all the heart and the saved tick, whose hooks changed on 2026-12-13), the photo shortcut in the installed app, the sounds. Fix what they report.
 - **Ideas backlog** (`owner-log/ideas.md`): go through it with the owner if they want a v2.
 - An old 0.4.1 copy is still installed inside the Claude app's private storage; do not uninstall it for them.
