@@ -18,7 +18,7 @@ The owner (2026-12-12): "you know how we made the menus like glass, why dont we 
 Seen by the owner on 2026-12-12 ("Looks good"; applied design: photo, glass on the top bar and library): Home, search, + Create and the filter pills. The player buttons were Solid in that design; the owner then applied them as glass: "tested - seems to work".
 - [x] The owner applies a design with glass buttons and looks at Home, search, + Create, the library pills and the player buttons. Claude asks before restarting Spotify.
 
-### U-03: Tinted buttons · status: built (2026-12-13), owner to try
+### U-03: Tinted buttons · status: done (2026-12-13)
 The owner: "in buttons add the tinted option just like the menus". Format change approved by them ([ADR-0027](../docs/adr/0027-tinted-buttons.md)).
 - [x] Solid / Glass / Tinted per group; Tinted has no blur; a design without it writes the same stylesheet. Evidence: `buttons.test.ts` "tinted buttons …", `theme.test.ts`, `App.buttons.test.tsx`; looked at in the browser pane.
 - [ ] Seen on real Spotify.

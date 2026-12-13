@@ -79,7 +79,7 @@ Later on 2026-12-12 they chose a drawing in the swirl-and-halftone style (record
 - [x] Apply grows a little under the cursor. Evidence: `shell.spec.ts`.
 - [x] The bottom line says the app's version. Evidence: `shell.spec.ts`, `App.appUpdate.test.tsx`, system `smoke.spec.ts` (Tauri's own number).
 
-### U-12: The compare slider below the preview · status: built (2026-12-13), owner to try
+### U-12: The compare slider below the preview · status: done (2026-12-13)
 - [x] The slider clears the preview's frame at three window sizes (it was covered: no gap at all). Evidence: `shell.spec.ts` regression.
 
 ## Bolt log

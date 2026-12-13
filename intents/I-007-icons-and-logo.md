@@ -87,7 +87,7 @@ by clicking the preview.
 ### U-10: A see-through picture stays see-through · Phase B · status: done (2026-12-13)
 - [x] The shortcut draws nothing behind the owner's own picture. Evidence: `App.icons.test.tsx` regression; system `icons.spec.ts` (the corner of the icon file is fully see-through).
 
-### U-11: One shortcut box, the chosen file's name, readable rows · status: built (2026-12-13), owner to try
+### U-11: One shortcut box, the chosen file's name, readable rows · status: done (2026-12-13)
 The owner: "combine these two, bc they are for the same thing"; "it says \"no file chosen\""; "why is it vertical text".
 - [x] The logo's picture and the shortcut are one box. Evidence: `App.icons.test.tsx` regression.
 - [x] The box names the picked file; the browser's "No file chosen" is not drawn. Evidence: `App.icons.test.tsx`, `icons.spec.ts` regressions.

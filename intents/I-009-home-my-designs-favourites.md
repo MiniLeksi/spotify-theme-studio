@@ -51,11 +51,11 @@ those, and (3) open the app on a **Home page**, not on "pick a colour". (Owner m
 - [x] A saved photo design opens in the installed app (it never had: the security rule blocked reading the picture back). Evidence: `tests/system/photo.spec.ts` ("regression"), `src/ui/photoCanvas.test.ts`.
 - [x] Tried by the owner. Evidence: 2026-12-12, "It opens" (the "^^" photo design). Changing it and saving was not reported on separately.
 
-### U-05: A small picture of each saved design, shown big on hover · status: built (2026-12-13), owner to try
+### U-05: A small picture of each saved design, shown big on hover · status: done (2026-12-13)
 The owner: the four stripes were "confusing"; "make it so i see a small preview and when mu cursor goes on it it auto shows on the big preview on the center".
 - [x] Every saved design and Last applied show a small picture wearing that design. Evidence: `App.designs.test.tsx` "small pictures …", `shell.spec.ts`.
 - [x] Cursor or keyboard on it shows it in the big preview without changing anything, and the preview does not jump. Evidence: same.
-- [ ] The owner likes how it looks and works (they will change it if not).
+- [x] The owner likes how it looks and works. Evidence: 2026-12-13, "Done, publish it" after the test copy.
 
 ## Bolt log
 | Date | Model | Units | Result | Commits |
