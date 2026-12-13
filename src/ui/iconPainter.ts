@@ -6,8 +6,8 @@
 export interface SmallPicture {
   /** A PNG, at most 256 px a side (base64, no `data:` prefix). */
   pngBase64: string;
-  /** True when nothing in it is see-through: a photo, which only makes sense in its own colours. */
-  photo: boolean;
+  /** True for a plain drawing (see `isDrawing`): it may take the button's colour. Anything else keeps its own. */
+  drawing: boolean;
 }
 
 export interface IconPainter {
@@ -22,7 +22,8 @@ export interface IconPainter {
    * @param pictureUri the icon as a data URI
    * @param glyph the colour of a stencil icon
    * @param background the rounded square behind it
-   * @param mode `'mask'`: one shape, painted in `glyph`; `'picture'`: its own colours. A photo fills the whole square.
+   * @param mode `'mask'`: one shape, painted in `glyph`; `'picture'`: its own colours, a little bigger. A photo (nothing
+   * see-through) fills the whole square.
    */
   toPng(pictureUri: string, glyph: string, background: string, mode: 'mask' | 'picture'): Promise<string | undefined>;
 }
@@ -56,14 +57,45 @@ const base64Of = (context: CanvasRenderingContext2D) => {
   return uri.slice(uri.indexOf(',') + 1);
 };
 
+const pixelsOf = (context: CanvasRenderingContext2D) =>
+  context.getImageData(0, 0, context.canvas.width, context.canvas.height).data;
+
 /** True when no pixel is see-through. */
-function isOpaque(context: CanvasRenderingContext2D): boolean {
-  const { data } = context.getImageData(0, 0, context.canvas.width, context.canvas.height);
+function isOpaque(data: Uint8ClampedArray): boolean {
   for (let i = 3; i < data.length; i += 4) if ((data[i] ?? 255) < 250) return false;
   return true;
 }
 
-/** The painter the app uses: a canvas, with a rounded square behind. A photo fills it; a shape or logo takes 70 %. */
+/** How far apart two channels (0–255) may be and still count as the same shade. */
+const SAME = 40;
+
+/**
+ * True for one black, white or grey shape on a see-through background: a drawing that can take the button's colour without
+ * losing anything. A picture with colours or shading of its own is not one, see-through parts or not (owner, 2026-12-13:
+ * painting every cut-out in one colour left only its outline).
+ *
+ * @param data RGBA pixels, as a canvas gives them
+ * @example
+ * isDrawing(new Uint8ClampedArray([0, 0, 0, 0, 0, 0, 0, 255])); // true: a black dot beside an empty pixel
+ */
+export function isDrawing(data: Uint8ClampedArray): boolean {
+  if (isOpaque(data)) return false;
+  let [darkest, lightest] = [255, 0];
+  for (let i = 0; i < data.length; i += 4) {
+    const [r = 0, g = 0, b = 0, a = 0] = data.subarray(i, i + 4);
+    // Faint edge pixels carry rounding noise in their colour.
+    if (a < 128) continue;
+    const [low, high] = [Math.min(r, g, b), Math.max(r, g, b)];
+    if (high - low > SAME) return false;
+    [darkest, lightest] = [Math.min(darkest, low), Math.max(lightest, high)];
+  }
+  return lightest - darkest <= SAME;
+}
+
+/**
+ * The painter the app uses: a canvas, with a rounded square behind. A photo fills it; a picture with see-through parts
+ * takes 90 % of it, a one-colour shape 70 %.
+ */
 export function canvasIconPainter(): IconPainter {
   return {
     async shrink(file) {
@@ -74,13 +106,14 @@ export function canvasIconPainter(): IconPainter {
         const size = (length: number) => Math.max(1, Math.round(length * scale));
         const whole = canvasOf(size(image.width), size(image.height));
         whole.drawImage(image, 0, 0, whole.canvas.width, whole.canvas.height);
-        if (!isOpaque(whole)) return { pngBase64: base64Of(whole), photo: false };
+        const pixels = pixelsOf(whole);
+        if (!isOpaque(pixels)) return { pngBase64: base64Of(whole), drawing: isDrawing(pixels) };
         // A photo: its middle, square, as icons are.
         const cut = Math.min(image.width, image.height);
         const side = Math.min(SIDE, cut);
         const square = canvasOf(side, side);
         square.drawImage(image, (image.width - cut) / 2, (image.height - cut) / 2, cut, cut, 0, 0, side, side);
-        return { pngBase64: base64Of(square), photo: true };
+        return { pngBase64: base64Of(square), drawing: false };
       } catch {
         return undefined;
       }
@@ -95,7 +128,7 @@ export function canvasIconPainter(): IconPainter {
         context.roundRect(0, 0, SIDE, SIDE, SIDE * 0.22);
         const probe = canvasOf(width, height);
         probe.drawImage(image, 0, 0, width, height);
-        if (isOpaque(probe)) {
+        if (isOpaque(pixelsOf(probe))) {
           const fill = SIDE / Math.min(width, height);
           context.clip();
           context.drawImage(image, (SIDE - width * fill) / 2, (SIDE - height * fill) / 2, width * fill, height * fill);
@@ -104,7 +137,7 @@ export function canvasIconPainter(): IconPainter {
         context.fillStyle = background;
         context.fill();
         const layer = canvasOf(SIDE, SIDE);
-        const fit = (SIDE * 0.7) / Math.max(width, height);
+        const fit = (SIDE * (mode === 'mask' ? 0.7 : 0.9)) / Math.max(width, height);
         layer.drawImage(image, (SIDE - width * fit) / 2, (SIDE - height * fit) / 2, width * fit, height * fit);
         if (mode === 'mask') {
           layer.globalCompositeOperation = 'source-in';

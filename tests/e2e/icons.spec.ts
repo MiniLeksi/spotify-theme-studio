@@ -1,5 +1,5 @@
 // The Icons screen (I-007 U-02) in real Edge: pick a pack, the samples appear, one icon can go back, and Apply works.
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 test('pick the Bold pack → every icon shows a sample → switch Play back → Apply says done', async ({ page }) => {
   await page.goto('/?start=icons');
@@ -72,4 +72,47 @@ test('regression: pressing Your picture brings the upload box into sight', async
   await expect(page.getByText('Spicetify 2.46.7')).toBeVisible();
   await page.getByRole('button', { name: 'Choose a picture for Spotify logo' }).click();
   await expect(page.getByLabel('Upload a photo or a picture (JPG, PNG, WebP or SVG)')).toBeInViewport();
+});
+
+/** A PNG drawn by the browser: a shape on a see-through background, so it is not a "photo". */
+async function cutOut(page: Page, colours: readonly string[]): Promise<Buffer> {
+  const base64 = await page.evaluate((fills) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 500;
+    canvas.height = 500;
+    const context = canvas.getContext('2d');
+    if (!context) return '';
+    fills.forEach((fill, i) => {
+      context.fillStyle = fill;
+      context.beginPath();
+      context.arc(250, 250, 230 - i * 90, 0, Math.PI * 2);
+      context.fill();
+    });
+    return canvas.toDataURL('image/png').split(',')[1] ?? '';
+  }, colours);
+  return Buffer.from(base64, 'base64');
+}
+
+test('regression: a picture with see-through parts keeps its colours; a black drawing takes the button colour', async ({
+  page,
+}) => {
+  // The owner: "why is it only making it a outline of the photo i choose" (2026-12-13).
+  await page.goto('/?start=icons');
+  await expect(page.getByText('Spicetify 2.46.7')).toBeVisible();
+  const upload = page.getByLabel('Upload a photo or a picture (JPG, PNG, WebP or SVG)');
+  const play = page.locator('[data-testid="preview"] [data-icon="play"]');
+  await page.getByRole('button', { name: 'Choose a picture for Play' }).click();
+
+  await upload.setInputFiles({
+    name: 'me.png',
+    mimeType: 'image/png',
+    buffer: await cutOut(page, ['#e01010', '#1030e0']),
+  });
+  await expect(play.first()).toHaveAttribute('data-custom', 'picture');
+  await expect(page.locator('.icon-sample-picture')).toHaveCount(1);
+  await expect(page.locator('.icon-sample-picture')).toHaveCSS('mask-image', 'none');
+
+  await upload.setInputFiles({ name: 'mark.png', mimeType: 'image/png', buffer: await cutOut(page, ['#000000']) });
+  await expect(play.first()).toHaveAttribute('data-custom', 'mask');
+  await expect(page.locator('.icon-sample-picture')).toHaveCount(0);
 });

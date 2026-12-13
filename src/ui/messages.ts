@@ -326,7 +326,7 @@ export const ICONS_TEXT = {
   photoTooBig: 'That picture is too big. Pick one under 30 MB.',
   badPicture: 'That picture can’t be opened. Try another one.',
   shortcutOnly: 'For your shortcut only: desktop Spotify shows no logo',
-  savedPhoto: 'Done. A photo keeps its own colours. Press Apply to see it in Spotify.',
+  savedPhoto: 'Done. Your picture keeps its own colours. Press Apply to see it in Spotify.',
   savedLogo: 'Done. Now press “Make a Spotify shortcut with this icon” below to put it on your shortcut.',
   svgRefused: 'That SVG can’t be used because',
   saved: 'Done. The icon is in your design; press Apply to see it in Spotify.',

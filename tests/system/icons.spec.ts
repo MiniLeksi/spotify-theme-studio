@@ -32,6 +32,31 @@ async function photo(name: string, colour: string): Promise<string> {
   return path;
 }
 
+/** A two-colour round sticker on a see-through background: not a "photo", and not a one-colour drawing either. */
+async function sticker(name: string): Promise<string> {
+  const uri = await browser.execute(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 600;
+    canvas.height = 600;
+    const context = canvas.getContext('2d');
+    if (!context) return '';
+    for (const [fill, radius] of [
+      ['#10c030', 290],
+      ['#0a7020', 90],
+    ] as const) {
+      context.fillStyle = fill;
+      context.beginPath();
+      context.arc(300, 300, radius, 0, Math.PI * 2);
+      context.fill();
+    }
+    return canvas.toDataURL('image/png');
+  });
+  mkdirSync(`${tmp}photos`, { recursive: true });
+  const path = `${tmp}photos\\${name}`;
+  writeFileSync(path, Buffer.from(uri.slice(uri.indexOf(',') + 1), 'base64'));
+  return path;
+}
+
 /** The average colour of the icon Windows shows for the shortcut. */
 function shownColour(): [number, number, number] {
   const out = execFileSync(
@@ -86,5 +111,13 @@ describe('Morphfy JS Atelier icon from a photo', () => {
     expect(Math.max(r2, g2)).toBeLessThan(100);
     // A new file name, or the Desktop would keep showing the red one.
     expect(iconFile()).not.toBe(first);
+  });
+
+  it('regression: a picture with see-through parts is worn in its own colours, not as a one-colour shape', async () => {
+    await wear(await sticker('sticker.png'));
+    const [r, g, b] = shownColour();
+    // Green, as uploaded. Painted as a stencil it would be the design's text colour: red, green and blue alike.
+    expect(g).toBeGreaterThan(100);
+    expect(g - Math.max(r, b)).toBeGreaterThan(60);
   });
 });

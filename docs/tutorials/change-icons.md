@@ -17,8 +17,8 @@
    - under **Upload a photo or a picture** choose a file (JPG, PNG, WebP or SVG), or
    - type a word such as `heart` in **Search free icons online**, press **Search** and press **Use** under the one you like. Every icon listed is free to use without credit, and the set and licence are written under it.
 
-   *You see:* *Done. The icon is in your design; press Apply to see it in Spotify.* A photo of any size up to 30 MB works: its middle is cut to a square and it keeps its own colours (*Done. A photo keeps its own colours…*). An SVG is checked first: if it hides a script or a link to the internet it is refused, with the reason in plain words.
-   For a logo or symbol with see-through parts, untick **Colour it like my theme** *before* choosing if you want it to keep its own colours instead of becoming a one-colour shape.
+   *You see:* *Done. The icon is in your design; press Apply to see it in Spotify.* A photo of any size up to 30 MB works: its middle is cut to a square and it keeps its own colours (*Done. Your picture keeps its own colours…*). An SVG is checked first: if it hides a script or a link to the internet it is refused, with the reason in plain words.
+   A picture with see-through parts keeps its colours too. Only a plain black, white or grey drawing takes the button’s colour. The box **Colour it like my theme** shows which of the two you got; tick or untick it and the picture changes at once.
 
 5. **Apply.** Press **Apply** at the bottom right. Spotify restarts.
    *You see:* the player buttons, the save heart and tick, Home and Search drawn in your new style. (**Your Library** and the **Now Playing view** button are not available: Spotify has no picture there to replace.)

@@ -294,8 +294,8 @@ describe('Spotify shortcut icon', () => {
 });
 
 describe('photos as icons (owner, 2026-12-13)', () => {
-  /** A painter whose `shrink` answers as the real one would for a photo, or for a logo with see-through parts. */
-  const painter = (answer: { photo: boolean } | undefined, drawn: unknown[][] = []): IconPainter => ({
+  /** A painter whose `shrink` answers as the real one would for a photo or cut-out, or for a plain drawing. */
+  const painter = (answer: { drawing: boolean } | undefined, drawn: unknown[][] = []): IconPainter => ({
     toPng: (...args) => {
       drawn.push(args);
       return Promise.resolve(btoa('png'));
@@ -316,7 +316,7 @@ describe('photos as icons (owner, 2026-12-13)', () => {
   const saves = (fake: FakeAdapters) => fake.calls.filter((c) => c.method === 'saveIconFile');
 
   it('regression: a big JPG photo is accepted, made small, and keeps its own colours', async () => {
-    const fake = await openWith(painter({ photo: true }));
+    const fake = await openWith(painter({ drawing: false }));
     choose(ICONS.heart);
     upload('me.JPG', 3_000_000, 'image/jpeg');
     expect(await screen.findByText(I.savedPhoto)).toBeTruthy();
@@ -328,13 +328,42 @@ describe('photos as icons (owner, 2026-12-13)', () => {
     expect(appliedCss(fake)).not.toMatch(/mask: url\("data:image\/png/);
   });
 
-  it('a picture with see-through parts can still be coloured like the theme', async () => {
-    const fake = await openWith(painter({ photo: false }));
+  it('a plain drawing (one dark, light or grey shape) takes the button’s colour', async () => {
+    const fake = await openWith(painter({ drawing: true }));
     choose(ICONS.heart);
     upload('mark.png', 2000, 'image/png');
     await screen.findByText(I.saved);
     await applyNow(fake);
     expect(appliedCss(fake)).toMatch(/mask: url\("data:image\/png;base64,/);
+  });
+
+  const box = () => screenUi().getByRole<HTMLInputElement>('checkbox', { name: I.stencil });
+
+  it('regression: the box shows how the picture is drawn, and ticking it changes the picture at once', async () => {
+    const fake = await openWith(painter({ drawing: false }));
+    choose(ICONS.heart);
+    upload('me.png', 2000, 'image/png');
+    await screen.findByText(I.savedPhoto);
+    expect(box().checked).toBe(false);
+    fireEvent.click(box());
+    expect(box().checked).toBe(true);
+    await applyNow(fake);
+    expect(appliedCss(fake)).toMatch(/mask: url\("data:image\/png;base64,/);
+    fireEvent.click(box());
+    await applyNow(fake);
+    expect(appliedCss(fake)).toMatch(/background: url\("data:image\/png;base64,/);
+  });
+
+  it('regression: the icon’s tile shows a picture in its own colours, not as a one-colour shape', async () => {
+    await openWith(painter({ drawing: false }));
+    choose(ICONS.heart);
+    upload('me.png', 2000, 'image/png');
+    await screen.findByText(I.savedPhoto);
+    await waitFor(() => {
+      const tile = document.querySelector<HTMLElement>('.icon-sample-picture');
+      expect(tile?.style.backgroundImage).toContain('data:image/png');
+      expect(tile?.style.maskImage).toBe('');
+    });
   });
 
   it('says so when the picture cannot be opened, or is far too big, and saves nothing', async () => {
@@ -348,7 +377,7 @@ describe('photos as icons (owner, 2026-12-13)', () => {
   });
 
   it('regression: the logo says it is for the shortcut only, and the look-alike shows no logo', async () => {
-    await openWith(painter({ photo: true }));
+    await openWith(painter({ drawing: false }));
     expect(screenUi().getByText(I.shortcutOnly)).toBeTruthy();
     fireEvent.click(pack('Bold'));
     expect(screen.getByTestId('preview').querySelector('[data-icon="logo"]')).toBeNull();
@@ -356,7 +385,7 @@ describe('photos as icons (owner, 2026-12-13)', () => {
 
   it('a new logo picture is drawn on the shortcut as it is, and the old “Done” does not linger', async () => {
     const drawn: unknown[][] = [];
-    await openWith(painter({ photo: true }, drawn));
+    await openWith(painter({ drawing: false }, drawn));
     fireEvent.click(screen.getByRole('button', { name: I.shortcutMake }));
     await screen.findByText(I.shortcutDone);
     choose(ICONS.logo);

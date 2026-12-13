@@ -14,6 +14,12 @@ Ids are permanent (ADR-0015). Each selector points at the `<svg>` Spotify draws 
 | Stencil (`mask`) | a stencil: `mask: url(…)` over `background-color: currentColor` | the colour Spotify gives that button (theme text colour, hover, active green), like the original |
 | Picture (`picture`) | `background: url(…)` | the picture's own colours |
 
+**Which mode an upload gets** (`Icons.tsx`, `isDrawing` in `iconPainter.ts`): a JPG, PNG or WebP keeps its own colours (`picture`).
+Only a plain drawing, one black, white or grey shape on a see-through background, takes the button's colour (`mask`), and only while
+**Colour it like my theme** is ticked. SVG and online-library icons follow the box. The box shows how the current picture is drawn and
+changing it redraws it at once. On the shortcut a photo fills the square, a picture with see-through parts takes 90 % of it, a stencil
+70 %.
+
 Pictures arrive as base64 `data:image/svg+xml|png|webp` URIs (the adapter reads the file or the pack); anything else is refused, so
 nothing can slip into the CSS through them. If a selector reaches a wrapper rather than the `<svg>` itself, the same rules still work: the
 wrapper hides its contents and draws the picture in its own box.

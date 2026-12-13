@@ -155,17 +155,35 @@ export function Icons({
     onChange({ ...rest, [id]: { asset: `pack:${pack}/${id}`, mode: 'mask' } });
   }
 
-  /** Saves an already-cleaned picture and makes it the icon being edited. A photo keeps its own colours. */
-  async function keep(id: IconId, base64: string, kind: IconFileKind, photo = false) {
+  /** The picture of the owner's own on the icon being edited, if it has one (not a pack's). */
+  const chosen = editing === null ? undefined : icons[editing];
+  const own = chosen && parsePackAsset(chosen.asset) === undefined ? chosen : undefined;
+
+  /** The box: how the current picture is drawn, or (with none yet) how the next drawing will be. */
+  function setOneColour(on: boolean) {
+    if (editing === null || !own) {
+      setStencil(on);
+      return;
+    }
+    onChange({ ...icons, [editing]: { asset: own.asset, mode: on ? 'mask' : 'picture' } });
+    if (editing === 'logo') setShortcut((s) => ({ ...s, text: '' }));
+  }
+
+  /**
+   * Saves an already-cleaned picture and makes it the icon being edited. `drawing` false: it keeps its own colours,
+   * whatever the box says, or only its outline would be left.
+   */
+  async function keep(id: IconId, base64: string, kind: IconFileKind, drawing = true) {
     const saved = await adapters.saveIconFile(base64, kind);
     if (!saved.ok) {
       setMessage(say(saved.error));
       return;
     }
-    onChange({ ...icons, [id]: { asset: saved.value, mode: stencil && !photo ? 'mask' : 'picture' } });
+    const mode = stencil && drawing ? 'mask' : 'picture';
+    onChange({ ...icons, [id]: { asset: saved.value, mode } });
     // The shortcut keeps its old picture until its button is pressed again, so its old "Done" must go.
     if (id === 'logo') setShortcut((s) => ({ ...s, text: '' }));
-    setMessage(id === 'logo' && painter ? T.savedLogo : photo ? T.savedPhoto : T.saved);
+    setMessage(id === 'logo' && painter ? T.savedLogo : mode === 'picture' ? T.savedPhoto : T.saved);
   }
 
   async function upload(id: IconId, file: File | undefined) {
@@ -182,7 +200,7 @@ export function Icons({
         return;
       }
       const small = await painter.shrink(file);
-      if (small) await keep(id, small.pngBase64, 'png', small.photo);
+      if (small) await keep(id, small.pngBase64, 'png', small.drawing);
       else setMessage(T.badPicture);
       return;
     }
@@ -287,12 +305,15 @@ export function Icons({
           const ref = icons[id];
           const parsed = ref ? parsePackAsset(ref.asset) : undefined;
           const uri = parsed ? iconDataUri(parsed.pack, id) : ref ? files[ref.asset] : undefined;
+          const inColour = uri !== undefined && ref?.mode === 'picture';
           return (
             <li key={id} className="icon-tile">
               <span
-                className={uri ? 'icon-sample' : 'icon-sample icon-sample-empty'}
+                className={
+                  inColour ? 'icon-sample icon-sample-picture' : uri ? 'icon-sample' : 'icon-sample icon-sample-empty'
+                }
                 aria-hidden="true"
-                style={sampleStyle(uri)}
+                style={inColour ? { backgroundImage: `url("${uri}")` } : sampleStyle(uri)}
               />
               <span className="icon-name">{ICONS[id]}</span>
               {id === 'logo' && <span className="field-label">{T.shortcutOnly}</span>}
@@ -350,9 +371,9 @@ export function Icons({
             <input
               type="checkbox"
               aria-label={T.stencil}
-              checked={stencil}
+              checked={own ? own.mode === 'mask' : stencil}
               onChange={(e) => {
-                setStencil(e.target.checked);
+                setOneColour(e.target.checked);
               }}
             />
             <span title={T.stencilHelp}>{T.stencil}</span>
