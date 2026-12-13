@@ -8,7 +8,7 @@ Git history and the intent bolt logs keep the record. Skip every intent file who
 
 ## 1. Current state  *(rewrite at the end of every session, don't append)*
 
-**As of 2026-12-13: v1.0.0 signed off, plus **v1.0.2** with fixes for two reports of the owner (eyedropper; photos as icons and the shortcut), installed on their PC the same day.** All intents are done. Versions are made by the release pipeline (ADR-0020; never tag by hand).
+**As of 2026-12-13: v1.0.0 signed off, plus **v1.0.2** with fixes for two reports of the owner (eyedropper; photos as icons and the shortcut), installed on their PC the same day; then **v1.1.0** (grouped Icons menu, see-through shortcut pictures, version line, page-scroll, compare-switch and Apply-hover fixes: I-007 U-09/U-10, I-008 U-11), also installed.** All intents are done. Versions are made by the release pipeline (ADR-0020; never tag by hand).
 The app is **Morphfy JS Atelier** ("for now"; hidden names, data folder and identifier still say theme-studio, so designs and updates carry on). It is installed on the owner's PC and updates itself.
 The app is one page (I-015). The **button in Spotify** (ADR-0025) was removed by the owner while testing; they can add it again in Settings.
 Maintaining it: after a Spotify update the app shows a banner; for Spicetify upgrades see `docs/how-to/reapply-after-spotify-update.md`. The Claude app keeps a private AppData: see `docs/reference/environment.md`.
