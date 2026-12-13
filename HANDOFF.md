@@ -8,7 +8,7 @@ Git history and the intent bolt logs keep the record. Skip every intent file who
 
 ## 1. Current state  *(rewrite at the end of every session, don't append)*
 
-**As of 2026-12-12: v1.0.0, signed off by the owner.** All intents are done. Versions are made by the release pipeline (ADR-0020; never tag by hand).
+**As of 2026-12-13: v1.0.0 signed off, plus fixes for two reports of the owner (eyedropper; photos as icons and the shortcut).** All intents are done. Versions are made by the release pipeline (ADR-0020; never tag by hand).
 The app is **Morphfy JS Atelier** ("for now"; hidden names, data folder and identifier still say theme-studio, so designs and updates carry on). It is installed on the owner's PC and updates itself.
 The app is one page (I-015). The **button in Spotify** (ADR-0025) was removed by the owner while testing; they can add it again in Settings.
 Maintaining it: after a Spotify update the app shows a banner; for Spicetify upgrades see `docs/how-to/reapply-after-spotify-update.md`. The Claude app keeps a private AppData: see `docs/reference/environment.md`.
@@ -24,7 +24,7 @@ every bug gets a red → green → red → green regression test (ADR-0012) · *
 ## 2. What is left (nothing is waiting to be built)
 
 - **Licence:** GitHub has an MIT `LICENSE`; the README says "all rights reserved". The owner decides.
-- **Not confirmed by the owner:** icons/logo on real Spotify, the sounds. Fix what they report.
+- **Not confirmed by the owner:** the icons on real Spotify (above all the heart and the saved tick, whose hooks changed on 2026-12-13), the eyedropper and the photo shortcut in the installed app, the sounds. Fix what they report.
 - **Ideas backlog** (`owner-log/ideas.md`): go through it with the owner if they want a v2.
 - An old 0.4.1 copy is still installed inside the Claude app's private storage; do not uninstall it for them.
 

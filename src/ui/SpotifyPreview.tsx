@@ -229,7 +229,6 @@ export function SpotifyPreview({
       </aside>
       <section className="sp-main" {...part('panels')}>
         <nav className="sp-nav" {...part('nav-bar')}>
-          {icon('logo', '●')}
           <span className="sp-home" {...button('top-bar')}>
             {icon('home', '⌂')}
           </span>

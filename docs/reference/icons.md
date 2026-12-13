@@ -33,18 +33,23 @@ language.
 | `previous` | Previous | `[data-testid="control-button-skip-back"] svg` |
 | `shuffle` | Shuffle | `[data-testid="control-button-shuffle"] svg` |
 | `repeat` | Repeat | `[data-testid="control-button-repeat"] svg` |
-| `heart` | Save (heart / plus) | `.main-addButton-button:not(.main-addButton-active) svg` |
-| `saved` | Saved (filled heart / tick) | `.main-addButton-button.main-addButton-active svg` |
+| `heart` | Save (heart / plus) | `.main-nowPlayingWidget-plusButtonWrapper button[aria-checked="false"] svg`, `.main-trackList-rowAddToPlaylistButton[aria-checked="false"] svg` |
+| `saved` | Saved (filled heart / tick) | `.main-nowPlayingWidget-plusButtonWrapper button[aria-checked="true"] svg`, `.main-trackList-rowAddToPlaylistButton[aria-checked="true"] svg` |
 | `home` | Home | `.main-globalNav-navLink svg` |
 | `search` | Search | `.main-globalNav-searchSection .main-globalNav-link-icon` |
-| `library` | Your Library | `.main-yourLibraryX-collapseButton svg` |
+| `library` | Your Library | (none yet) |
 | `queue` | Queue | `[data-testid="control-button-queue"] svg` |
 | `lyrics` | Lyrics | `[data-testid="lyrics-button"] svg` |
 | `volume` | Volume | `[data-testid="volume-bar-toggle-mute-button"] svg` |
 | `now-playing-view` | Now Playing view | (none yet) |
 
-**Evidence:** every marker exists in the recorded lists `[observed]` (test). That each selector reaches exactly the icon named is
-`[inferred]` from Spotify's code and is checked on real Spotify at the M1 acceptance check. Weakest guesses: `logo` (the start-page link
-has no stable class), `home` (assumes Home is the only nav link with that class), `search`. **Now Playing view** has no stable class, test
-id or unique shape in Spotify 1.3.13, so it is drawn nowhere for now (the editor will show it as unavailable); ids stay so a later
-Spotify version can map it.
+**Evidence:** every class, test id and shape exists in the recorded lists, classes among those Spotify really puts on elements
+(`live-classes.txt`) `[observed]` (test). That each selector reaches exactly the icon named is `[inferred]` from Spotify's code: Claude
+may not look at the owner's Spotify, so only the owner can confirm it.
+
+What the desktop Spotify 1.3.13.2972 does not have (read in its code, 2026-12-13):
+
+- **Spotify logo:** only the web player draws one in its top bar. In the desktop app the chosen logo matters for the **shortcut**
+  alone; the Icons screen says so.
+- **Your Library:** the header holds the words only, so the icon is shown as not available.
+- **Now Playing view:** no stable class, test id or unique shape. Ids stay, so a later Spotify version can map both.

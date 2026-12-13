@@ -145,6 +145,8 @@ describe('icon selectors (I-007 U-01)', () => {
       .filter((line) => line.length > 0);
   const testIds = new Set(fixture('testids.txt'));
   const iconPaths = fixture('icon-paths.txt');
+  // The classes Spotify's interface code really puts on elements: css-map still lists names it no longer gives to anything.
+  const live = new Set(fixture('live-classes.txt'));
   // Quoted values are test ids and path data, not class names: remove them before looking for `.class`.
   const classesIn = (selector: string) =>
     [...selector.replace(/"[^"]*"/g, '""').matchAll(/\.([A-Za-z_][\w-]*)/g)].map((m) => m[1] ?? '');
@@ -152,7 +154,7 @@ describe('icon selectors (I-007 U-01)', () => {
   it.each(ICON_IDS)('%s uses only class names, test ids and icon shapes recorded from Spotify 1.3.13.2972', (id) => {
     for (const selector of ICON_CATALOGUE[id].selectors) {
       expect(
-        classesIn(selector).filter((name) => !recorded.has(name) && !SPOTIFY_OWN.test(name)),
+        classesIn(selector).filter((name) => !live.has(name) && !SPOTIFY_OWN.test(name)),
         selector,
       ).toEqual([]);
       const ids = [...selector.matchAll(/\[data-testid="([^"]+)"\]/g)].map((m) => m[1] ?? '');
@@ -172,6 +174,25 @@ describe('icon selectors (I-007 U-01)', () => {
     const mapped = ICON_IDS.filter((id) => ICON_CATALOGUE[id].selectors.length > 0);
     expect(mapped.length).toBeGreaterThanOrEqual(12);
     expect(mapped).toContain('logo');
+  });
+
+  it('regression: the save heart and the saved tick are looked for where Spotify really puts that button', () => {
+    // 1.3.13 names its button neither `main-addButton-button` nor by a test id (seen 2026-12-13): it is the ticked or
+    // unticked button next to the song in the player bar, and the add-to-playlist button of a song row.
+    for (const [id, ticked] of [
+      ['heart', 'false'],
+      ['saved', 'true'],
+    ] as const) {
+      expect(ICON_CATALOGUE[id].selectors).toEqual([
+        `.main-nowPlayingWidget-plusButtonWrapper button[aria-checked="${ticked}"] svg`,
+        `.main-trackList-rowAddToPlaylistButton[aria-checked="${ticked}"] svg`,
+      ]);
+    }
+  });
+
+  it('regression: Your Library has no picture to replace, so it is not offered', () => {
+    // Its header holds the words only (and, inside a folder, the back arrow, which must stay an arrow).
+    expect(ICON_CATALOGUE.library.selectors).toEqual([]);
   });
 
   it('uses no hashed (version-fragile) class names', () => {

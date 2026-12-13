@@ -6,10 +6,10 @@ test('pick the Bold pack → every icon shows a sample → switch Play back → 
   await expect(page.getByText('Spicetify 2.46.7')).toBeVisible();
   await page.getByRole('radio', { name: 'Bold' }).click();
   await expect(page.getByRole('radio', { name: 'Bold' })).toHaveAttribute('aria-checked', 'true');
-  await expect(page.locator('.icon-sample:not(.icon-sample-empty)')).toHaveCount(15);
+  await expect(page.locator('.icon-sample:not(.icon-sample-empty)')).toHaveCount(14);
   await page.getByRole('checkbox', { name: 'Use a new Play icon' }).uncheck();
   await expect(page.getByText('Your own mix of icons.')).toBeVisible();
-  await expect(page.locator('.icon-sample:not(.icon-sample-empty)')).toHaveCount(14);
+  await expect(page.locator('.icon-sample:not(.icon-sample-empty)')).toHaveCount(13);
   await page.getByRole('button', { name: 'Apply' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Done.' })).toBeVisible();
 });
@@ -30,7 +30,7 @@ test('upload an SVG for Play, and find a free icon online for the heart', async 
   await page.goto('/?start=icons');
   await expect(page.getByText('Spicetify 2.46.7')).toBeVisible();
   await page.getByRole('button', { name: 'Choose a picture for Play' }).click();
-  await page.getByLabel('Upload a picture (SVG, PNG or WebP, up to 1 MB)').setInputFiles({
+  await page.getByLabel('Upload a photo or a picture (JPG, PNG, WebP or SVG)').setInputFiles({
     name: 'mine.svg',
     mimeType: 'image/svg+xml',
     buffer: Buffer.from('<svg viewBox="0 0 24 24"><path d="M3 3h18v18H3z"/></svg>'),
@@ -48,7 +48,7 @@ test('upload an SVG for Play, and find a free icon online for the heart', async 
 test('a script hidden in an SVG is refused', async ({ page }) => {
   await page.goto('/?start=icons');
   await page.getByRole('button', { name: 'Choose a picture for Play' }).click();
-  await page.getByLabel('Upload a picture (SVG, PNG or WebP, up to 1 MB)').setInputFiles({
+  await page.getByLabel('Upload a photo or a picture (JPG, PNG, WebP or SVG)').setInputFiles({
     name: 'evil.svg',
     mimeType: 'image/svg+xml',
     buffer: Buffer.from('<svg viewBox="0 0 1 1"><script>alert(1)</script></svg>'),
@@ -64,4 +64,12 @@ test('the Spotify shortcut can be made and removed (real canvas, fake PC)', asyn
   await expect(page.getByText(/Look for “Spotify \(Morphfy JS Atelier\)”/)).toBeVisible();
   await page.getByRole('button', { name: 'Remove my shortcut' }).click();
   await expect(page.getByText(/My shortcut is gone/)).toBeVisible();
+});
+
+test('regression: pressing Your picture brings the upload box into sight', async ({ page }) => {
+  // It opens below sixteen cards in a narrow column: without moving there, the button looked as if it did nothing.
+  await page.goto('/?start=icons');
+  await expect(page.getByText('Spicetify 2.46.7')).toBeVisible();
+  await page.getByRole('button', { name: 'Choose a picture for Spotify logo' }).click();
+  await expect(page.getByLabel('Upload a photo or a picture (JPG, PNG, WebP or SVG)')).toBeInViewport();
 });

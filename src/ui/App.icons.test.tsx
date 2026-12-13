@@ -44,8 +44,8 @@ describe('Icons screen', () => {
     await open();
     for (const id of ICON_IDS) expect(screenUi().getByText(ICONS[id])).toBeTruthy();
     const unavailable = ICON_IDS.filter((id) => ICON_CATALOGUE[id].selectors.length === 0);
-    expect(unavailable).toEqual(['now-playing-view']);
-    expect(screenUi().getAllByText(I.unavailable)).toHaveLength(1);
+    expect(unavailable).toEqual(['library', 'now-playing-view']);
+    expect(screenUi().getAllByText(I.unavailable)).toHaveLength(2);
   });
 
   it('picking a pack and pressing Apply draws every available icon from it, in the stencil style', async () => {
@@ -240,6 +240,7 @@ describe('own pictures and online icons', () => {
 
 describe('Spotify shortcut icon', () => {
   const painter: IconPainter = {
+    shrink: () => Promise.resolve(undefined),
     toPng: (svg, glyph, background) => Promise.resolve(btoa(`${glyph}|${background}|${String(svg.length)}`)),
   };
   async function openWithPainter() {
@@ -278,10 +279,92 @@ describe('Spotify shortcut icon', () => {
 
   it('a picture that cannot be drawn says so and asks the PC for nothing', async () => {
     const fake = createFakeAdapters();
-    render(<App adapters={fake} start="icons" iconPainter={{ toPng: () => Promise.resolve(undefined) }} />);
+    render(
+      <App
+        adapters={fake}
+        start="icons"
+        iconPainter={{ shrink: () => Promise.resolve(undefined), toPng: () => Promise.resolve(undefined) }}
+      />,
+    );
     await screen.findByText('Spicetify 2.46.7');
     fireEvent.click(screen.getByRole('button', { name: I.shortcutMake }));
     expect(await screen.findByText(I.shortcutNoPicture)).toBeTruthy();
     expect(calls(fake, 'setShortcutIcon')).toHaveLength(0);
+  });
+});
+
+describe('photos as icons (owner, 2026-12-13)', () => {
+  /** A painter whose `shrink` answers as the real one would for a photo, or for a logo with see-through parts. */
+  const painter = (answer: { photo: boolean } | undefined, drawn: unknown[][] = []): IconPainter => ({
+    toPng: (...args) => {
+      drawn.push(args);
+      return Promise.resolve(btoa('png'));
+    },
+    shrink: () => Promise.resolve(answer && { pngBase64: btoa('\x89PNG small'), ...answer }),
+  });
+  async function openWith(p: IconPainter) {
+    const fake = createFakeAdapters();
+    render(<App adapters={fake} start="icons" iconPainter={p} />);
+    await screen.findByText('Spicetify 2.46.7');
+    return fake;
+  }
+  const choose = (name: string) => fireEvent.click(screenUi().getByRole('button', { name: I.choosePicture(name) }));
+  const upload = (name: string, bytes: number, type: string) => {
+    const file = new File([new Uint8Array(bytes)], name, { type });
+    fireEvent.change(screenUi().getByLabelText(I.upload), { target: { files: [file] } });
+  };
+  const saves = (fake: FakeAdapters) => fake.calls.filter((c) => c.method === 'saveIconFile');
+
+  it('regression: a big JPG photo is accepted, made small, and keeps its own colours', async () => {
+    const fake = await openWith(painter({ photo: true }));
+    choose(ICONS.heart);
+    upload('me.JPG', 3_000_000, 'image/jpeg');
+    expect(await screen.findByText(I.savedPhoto)).toBeTruthy();
+    const [saved] = saves(fake);
+    expect(saved?.method === 'saveIconFile' && saved.kind).toBe('png');
+    await applyNow(fake);
+    // "Colour it like my theme" is ticked, yet a photo as a stencil would be a blank block.
+    expect(appliedCss(fake)).toMatch(/background: url\("data:image\/png;base64,/);
+    expect(appliedCss(fake)).not.toMatch(/mask: url\("data:image\/png/);
+  });
+
+  it('a picture with see-through parts can still be coloured like the theme', async () => {
+    const fake = await openWith(painter({ photo: false }));
+    choose(ICONS.heart);
+    upload('mark.png', 2000, 'image/png');
+    await screen.findByText(I.saved);
+    await applyNow(fake);
+    expect(appliedCss(fake)).toMatch(/mask: url\("data:image\/png;base64,/);
+  });
+
+  it('says so when the picture cannot be opened, or is far too big, and saves nothing', async () => {
+    const fake = await openWith(painter(undefined));
+    choose(ICONS.heart);
+    upload('broken.jpg', 100, 'image/jpeg');
+    expect(await screen.findByText(I.badPicture)).toBeTruthy();
+    upload('huge.jpg', 31 * 1024 * 1024, 'image/jpeg');
+    expect(await screen.findByText(I.photoTooBig)).toBeTruthy();
+    expect(saves(fake)).toHaveLength(0);
+  });
+
+  it('regression: the logo says it is for the shortcut only, and the look-alike shows no logo', async () => {
+    await openWith(painter({ photo: true }));
+    expect(screenUi().getByText(I.shortcutOnly)).toBeTruthy();
+    fireEvent.click(pack('Bold'));
+    expect(screen.getByTestId('preview').querySelector('[data-icon="logo"]')).toBeNull();
+  });
+
+  it('a new logo picture is drawn on the shortcut as it is, and the old “Done” does not linger', async () => {
+    const drawn: unknown[][] = [];
+    await openWith(painter({ photo: true }, drawn));
+    fireEvent.click(screen.getByRole('button', { name: I.shortcutMake }));
+    await screen.findByText(I.shortcutDone);
+    choose(ICONS.logo);
+    upload('me.jpg', 100, 'image/jpeg');
+    expect(await screen.findByText(I.savedLogo)).toBeTruthy();
+    expect(screen.queryByText(I.shortcutDone)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: I.shortcutMake }));
+    await screen.findByText(I.shortcutDone);
+    expect(drawn.at(-1)?.[3]).toBe('picture');
   });
 });

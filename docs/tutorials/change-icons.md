@@ -14,18 +14,18 @@
    *You see:* its picture greys out and the page says *Your own mix of icons.* Play will keep Spotify's own icon.
 
 4. **Give one icon your own picture.** On the **Save (heart / plus)** card press **Your picture**. Either
-   - press **Upload a picture** and choose an SVG, PNG or WebP file (up to 1 MB), or
+   - under **Upload a photo or a picture** choose a file (JPG, PNG, WebP or SVG), or
    - type a word such as `heart` in **Search free icons online**, press **Search** and press **Use** under the one you like. Every icon listed is free to use without credit, and the set and licence are written under it.
 
-   *You see:* *Done. The icon is in your design; press Apply to see it in Spotify.* An SVG is checked first: if it hides a script or a link to the internet it is refused, with the reason in plain words.
-   Untick **Colour it like my theme** *before* choosing if you want a picture to keep its own colours instead of becoming a one-colour shape.
+   *You see:* *Done. The icon is in your design; press Apply to see it in Spotify.* A photo of any size up to 30 MB works: its middle is cut to a square and it keeps its own colours (*Done. A photo keeps its own colours…*). An SVG is checked first: if it hides a script or a link to the internet it is refused, with the reason in plain words.
+   For a logo or symbol with see-through parts, untick **Colour it like my theme** *before* choosing if you want it to keep its own colours instead of becoming a one-colour shape.
 
 5. **Apply.** Press **Apply** at the bottom right. Spotify restarts.
-   *You see:* the player buttons, Home, Search and Your Library drawn in your new style. (The Now Playing view button is not available on this Spotify version yet.)
+   *You see:* the player buttons, the save heart and tick, Home and Search drawn in your new style. (**Your Library** and the **Now Playing view** button are not available: Spotify has no picture there to replace.)
 
 6. **Save it.** Open **My designs**, name it and press **Save design**. Icons are part of the design, so applying or editing it later brings them back.
 
-7. **A Spotify shortcut with its own icon.** Back on the Icons screen, under **Spotify shortcut**, press **Make a Spotify shortcut with this icon**.
-   *You see:* *Look for "Spotify (Morphfy JS Atelier)" on your Desktop and in the Start menu.* It is a second shortcut wearing your Spotify logo icon; your own Spotify shortcuts and Spotify itself are not changed. Windows draws the icon of Spotify's open window itself, so that one may still show Spotify's own icon. To remove the shortcut press **Remove my shortcut**.
+7. **A Spotify shortcut with its own icon.** The desktop Spotify shows no logo in its window, so the **Spotify logo** card is for this shortcut: give it a picture or a photo if you like. Then, under **Spotify shortcut**, press **Make a Spotify shortcut with this icon**.
+   *You see:* *Look for "Spotify (Morphfy JS Atelier)" on your Desktop and in the Start menu.* It is a second shortcut wearing your Spotify logo icon; your own Spotify shortcuts and Spotify itself are not changed. After changing the logo picture, press the button again: the shortcut keeps its old picture until you do. Windows draws the icon of Spotify's open window itself, so that one may still show Spotify's own icon. To remove the shortcut press **Remove my shortcut**.
 
 **Going back:** choose **Original Spotify** and press **Apply**, or use **Restore original Spotify** in My designs to remove everything Morphfy JS Atelier did.

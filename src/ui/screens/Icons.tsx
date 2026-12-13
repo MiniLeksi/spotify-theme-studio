@@ -1,7 +1,7 @@
 // The Icons screen (I-007 U-02, U-03): pick a whole icon pack in one click, switch single icons back to Spotify's own, or give
 // one icon a picture of the owner's own (uploaded, or found in a free online library).
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Adapters, AppError, IconFileKind } from '../../adapters';
 import { ICON_CATALOGUE, ICON_IDS, ICONS, type IconId } from '../../engine/icons';
 import { sanitiseSvg } from '../../engine/svg';
@@ -14,6 +14,8 @@ import { ERROR_MESSAGES, ICONS_TEXT as T } from '../messages';
 const AVAILABLE = ICON_IDS.filter((id) => ICON_CATALOGUE[id].selectors.length > 0);
 /** The biggest picture accepted (the Rust shell checks the same number). */
 const MAX_FILE_BYTES = 1024 * 1024;
+/** The biggest photo opened: it is made small before anything is saved. */
+const MAX_PHOTO_BYTES = 30 * 1024 * 1024;
 /** How many search results get a live preview. */
 const PREVIEWS = 24;
 
@@ -36,8 +38,9 @@ function toBase64(bytes: Uint8Array): string {
 const say = (error: AppError) => `${ERROR_MESSAGES[error.kind].message} ${ERROR_MESSAGES[error.kind].action}`;
 
 /** The picture kind from a file name, or `undefined` for anything else. */
-function kindOf(name: string): IconFileKind | undefined {
+function kindOf(name: string): IconFileKind | 'jpg' | undefined {
   const extension = /\.([a-z0-9]+)$/i.exec(name)?.[1]?.toLowerCase();
+  if (extension === 'jpg' || extension === 'jpeg') return 'jpg';
   return extension === 'svg' || extension === 'png' || extension === 'webp' ? extension : undefined;
 }
 
@@ -69,6 +72,13 @@ export function Icons({
   const [previews, setPreviews] = useState<Record<string, string>>({});
   // Pictures that are not from a pack are files in the data folder: read them once to show them.
   const [files, setFiles] = useState<Record<string, string>>({});
+  // The upload box opens below all the cards: go there, or pressing "Your picture" seems to do nothing.
+  const editor = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // jsdom (the screen tests) has no scrollIntoView, whatever the types say.
+    const box = editor.current as { scrollIntoView?: (options: ScrollIntoViewOptions) => void } | null;
+    if (editing !== null) box?.scrollIntoView?.({ block: 'nearest' });
+  }, [editing]);
 
   const wanted = AVAILABLE.flatMap((id) => {
     const asset = icons[id]?.asset;
@@ -103,8 +113,20 @@ export function Icons({
     if (!painter) return;
     const logo = icons.logo;
     const pack = logo ? parsePackAsset(logo.asset) : undefined;
-    const logoUri = pack ? iconDataUri(pack.pack, 'logo') : logo ? files[logo.asset] : iconDataUri('rounded', 'logo');
-    const png = logoUri === undefined ? undefined : await painter.toPng(logoUri, colours.glyph, colours.background);
+    // A picture just uploaded may not have been read back yet: read it now.
+    const read = async (asset: string) => {
+      const result = await adapters.readAsset(asset);
+      return result.ok ? result.value : undefined;
+    };
+    const logoUri = pack
+      ? iconDataUri(pack.pack, 'logo')
+      : logo
+        ? (files[logo.asset] ?? (await read(logo.asset)))
+        : iconDataUri('rounded', 'logo');
+    const png =
+      logoUri === undefined
+        ? undefined
+        : await painter.toPng(logoUri, colours.glyph, colours.background, logo?.mode ?? 'mask');
     if (png === undefined) {
       setShortcut((s) => ({ ...s, text: T.shortcutNoPicture }));
       return;
@@ -133,15 +155,17 @@ export function Icons({
     onChange({ ...rest, [id]: { asset: `pack:${pack}/${id}`, mode: 'mask' } });
   }
 
-  /** Saves an already-cleaned picture and makes it the icon being edited. */
-  async function keep(id: IconId, base64: string, kind: IconFileKind) {
+  /** Saves an already-cleaned picture and makes it the icon being edited. A photo keeps its own colours. */
+  async function keep(id: IconId, base64: string, kind: IconFileKind, photo = false) {
     const saved = await adapters.saveIconFile(base64, kind);
     if (!saved.ok) {
       setMessage(say(saved.error));
       return;
     }
-    onChange({ ...icons, [id]: { asset: saved.value, mode: stencil ? 'mask' : 'picture' } });
-    setMessage(T.saved);
+    onChange({ ...icons, [id]: { asset: saved.value, mode: stencil && !photo ? 'mask' : 'picture' } });
+    // The shortcut keeps its old picture until its button is pressed again, so its old "Done" must go.
+    if (id === 'logo') setShortcut((s) => ({ ...s, text: '' }));
+    setMessage(id === 'logo' && painter ? T.savedLogo : photo ? T.savedPhoto : T.saved);
   }
 
   async function upload(id: IconId, file: File | undefined) {
@@ -149,6 +173,21 @@ export function Icons({
     setMessage('');
     const kind = kindOf(file.name);
     if (kind === undefined) {
+      setMessage(T.badKind);
+      return;
+    }
+    if (kind !== 'svg' && painter) {
+      if (file.size > MAX_PHOTO_BYTES) {
+        setMessage(T.photoTooBig);
+        return;
+      }
+      const small = await painter.shrink(file);
+      if (small) await keep(id, small.pngBase64, 'png', small.photo);
+      else setMessage(T.badPicture);
+      return;
+    }
+    // Without a painter nothing can be made smaller or turned into a PNG.
+    if (kind === 'jpg') {
       setMessage(T.badKind);
       return;
     }
@@ -256,6 +295,7 @@ export function Icons({
                 style={sampleStyle(uri)}
               />
               <span className="icon-name">{ICONS[id]}</span>
+              {id === 'logo' && <span className="field-label">{T.shortcutOnly}</span>}
               {available ? (
                 <>
                   <label className="icon-use">
@@ -292,14 +332,14 @@ export function Icons({
       </ul>
 
       {editing !== null && (
-        <div className="icon-editor" role="group" aria-label={T.picturePanel(ICONS[editing])}>
+        <div ref={editor} className="icon-editor" role="group" aria-label={T.picturePanel(ICONS[editing])}>
           <h3 className="field-label">{T.picturePanel(ICONS[editing])}</h3>
           <label className="field">
             <span className="field-label">{T.upload}</span>
             <input
               type="file"
               aria-label={T.upload}
-              accept=".svg,.png,.webp,image/svg+xml,image/png,image/webp"
+              accept=".jpg,.jpeg,.png,.webp,.svg,image/jpeg,image/png,image/webp,image/svg+xml"
               onChange={(e) => {
                 void upload(editing, e.target.files?.[0]);
                 e.target.value = '';

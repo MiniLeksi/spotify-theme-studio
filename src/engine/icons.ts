@@ -34,6 +34,16 @@ export function isIconId(id: string): id is IconId {
   return Object.hasOwn(ICONS, id);
 }
 
+/**
+ * The save button: ticked or not, next to the song in the player bar and in song rows. Spotify 1.3.13 gives it no
+ * `main-addButton-button` class and no test id (seen 2026-12-13), so it is found by where it sits.
+ */
+const save = (ticked: boolean): IconSpec => ({
+  selectors: ['.main-nowPlayingWidget-plusButtonWrapper button', '.main-trackList-rowAddToPlaylistButton'].map(
+    (b) => `${b}[aria-checked="${String(ticked)}"] svg`,
+  ),
+});
+
 /** Where an icon is: selectors of the `<svg>` elements Spotify draws it with. Empty: not drawable on this Spotify yet. */
 export interface IconSpec {
   selectors: readonly string[];
@@ -55,7 +65,8 @@ const shape = (small: string, large: string): IconSpec => ({
  * ICON_CATALOGUE.next.selectors; // ['[data-testid="control-button-skip-forward"] svg']
  */
 export const ICON_CATALOGUE: Record<IconId, IconSpec> = {
-  // The logo is the start-page link at the left of the top bar; it has no stable class of its own.
+  // The logo is the start-page link at the left of the top bar; it has no stable class of its own. Only the web player
+  // draws it: the desktop app has no logo in its window (seen 2026-12-13), so there it matters for the shortcut alone.
   logo: { selectors: ['.Root__globalNav a[href="/"] svg'] },
   play: shape('M3 1.713', 'm7.05 3.606'),
   pause: shape('M2.7 1a.7.7', 'M5.7 3a.7.7'),
@@ -63,11 +74,12 @@ export const ICON_CATALOGUE: Record<IconId, IconSpec> = {
   previous: button('control-button-skip-back'),
   shuffle: button('control-button-shuffle'),
   repeat: button('control-button-repeat'),
-  heart: { selectors: ['.main-addButton-button:not(.main-addButton-active) svg'] },
-  saved: { selectors: ['.main-addButton-button.main-addButton-active svg'] },
+  heart: save(false),
+  saved: save(true),
   home: { selectors: ['.main-globalNav-navLink svg'] },
   search: { selectors: ['.main-globalNav-searchSection .main-globalNav-link-icon'] },
-  library: { selectors: ['.main-yourLibraryX-collapseButton svg'] },
+  // Spotify 1.3.13 puts words there, not a picture (inside a folder, a back arrow, which must stay one).
+  library: { selectors: [] },
   queue: button('control-button-queue'),
   lyrics: button('lyrics-button'),
   volume: button('volume-bar-toggle-mute-button'),

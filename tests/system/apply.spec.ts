@@ -4,7 +4,7 @@
 import { browser, expect } from '@wdio/globals';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const tmp = fileURLToPath(new URL('../.tmp/system/', import.meta.url));
@@ -197,9 +197,11 @@ describe('applying a design through the built app', () => {
         { env: { ...process.env, TS_LINK: link }, encoding: 'utf8' },
       ).trim();
       expect(said).toContain(exe);
-      expect(said).toContain('spotify.ico');
+      expect(said).toMatch(/spotify-[0-9a-f]{16}\.ico/);
     }
-    const ico = readFileSync(`${tmp}data\\ThemeStudio\\shortcut\\spotify.ico`);
+    const icons = readdirSync(`${tmp}data\\ThemeStudio\\shortcut`);
+    expect(icons).toHaveLength(1);
+    const ico = readFileSync(`${tmp}data\\ThemeStudio\\shortcut\\${icons[0] ?? ''}`);
     expect([...ico.subarray(0, 6)]).toEqual([0, 0, 1, 0, 1, 0]);
 
     expect(await command('reset_shortcut_icon')).toEqual({ ok: true, value: null });

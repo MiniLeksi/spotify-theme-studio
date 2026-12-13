@@ -9,7 +9,7 @@
 //! The shortcut file itself is made by Windows' own scripting (`WScript.Shell`), with every value passed through the
 //! environment, never pasted into the script.
 
-use crate::assets::decode_base64;
+use crate::assets::{decode_base64, sha256_hex};
 use crate::error::{AppError, ErrorKind};
 use crate::files::write_atomic;
 use crate::places::Places;
@@ -80,13 +80,31 @@ pub fn shortcut_dirs(places: &Places, get: impl Fn(&str) -> Option<OsString>) ->
     desktop.into_iter().chain([start_menu]).collect()
 }
 
-fn ico_file(places: &Places) -> PathBuf {
-    places.app_dir().join("shortcut").join("spotify.ico")
+fn icon_dir(places: &Places) -> PathBuf {
+    places.app_dir().join("shortcut")
+}
+
+/// Named after what is in it: Windows remembers an icon by its file name, so a new picture needs a new name, or the
+/// Desktop goes on showing the old one.
+fn ico_file(places: &Places, ico: &[u8]) -> PathBuf {
+    icon_dir(places).join(format!("spotify-{}.ico", &sha256_hex(ico)[..16]))
+}
+
+/// The icon files in our own folder: the one in use, and any left from before.
+fn icon_files(places: &Places) -> Vec<PathBuf> {
+    let Ok(entries) = std::fs::read_dir(icon_dir(places)) else {
+        return Vec::new();
+    };
+    entries
+        .flatten()
+        .map(|entry| entry.path())
+        .filter(|path| path.extension().is_some_and(|e| e == "ico"))
+        .collect()
 }
 
 /// True when Morphfy JS Atelier's own Spotify shortcut icon is in place.
 pub fn is_active(places: &Places) -> bool {
-    ico_file(places).is_file()
+    !icon_files(places).is_empty()
 }
 
 /// Makes the two shortcuts with the given icon (a PNG as base64). Spotify must be installed (the shortcut points at it).
@@ -106,7 +124,7 @@ pub fn set_icon(
             "Spotify.exe was not found, so there is nothing to point a shortcut at",
         ));
     }
-    let icon = ico_file(places);
+    let icon = ico_file(places, &ico);
     write_atomic(&icon, &ico)?;
     for dir in dirs {
         std::fs::create_dir_all(dir).map_err(|e| AppError::file(dir, &e))?;
@@ -114,6 +132,10 @@ pub fn set_icon(
             remove_if_there(&dir.join(old))?;
         }
         make(&dir.join(SHORTCUT_NAME), &target, &icon)?;
+    }
+    // Only now that no shortcut of ours points at them.
+    for old in icon_files(places).into_iter().filter(|file| *file != icon) {
+        remove_if_there(&old)?;
     }
     Ok(())
 }
@@ -127,7 +149,10 @@ pub fn reset_icon(places: &Places, dirs: &[PathBuf]) -> Result<(), AppError> {
             remove_if_there(&dir.join(old))?;
         }
     }
-    remove_if_there(&ico_file(places))
+    for icon in icon_files(places) {
+        remove_if_there(&icon)?;
+    }
+    Ok(())
 }
 
 /// Deletes a file of ours; one that is not there is fine.
@@ -263,12 +288,35 @@ mod tests {
             assert_eq!(link, &folder.join("Spotify (Morphfy JS Atelier).lnk"));
             assert_eq!(target, &p.spotify_exe());
             assert_eq!(
-                icon,
-                &dir.join("ThemeStudio").join("shortcut").join("spotify.ico")
+                icon.parent(),
+                Some(dir.join("ThemeStudio").join("shortcut").as_path())
             );
+            assert!(icon.is_file() && icon.extension().is_some_and(|e| e == "ico"));
         }
         assert!(is_active(&p));
         assert_eq!(std::fs::read(p.spotify_exe()).unwrap(), b"original");
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn regression_switching_the_picture_gives_the_shortcut_a_new_icon_file() {
+        // Windows remembers an icon by its file name: under one name the Desktop kept showing the old picture.
+        let (p, dir) = places("switch");
+        let dirs = vec![dir.join("Desktop")];
+        let used = RefCell::new(Vec::new());
+        let make = |_: &Path, _: &Path, icon: &Path| {
+            used.borrow_mut().push(icon.to_path_buf());
+            Ok(())
+        };
+        set_icon(&p, &dirs, &base64(&png(32)), &make).unwrap();
+        set_icon(&p, &dirs, &base64(&png(64)), &make).unwrap();
+        let used = used.into_inner();
+        assert_ne!(used[0], used[1], "the second picture must be a new file");
+        assert!(used[1].is_file());
+        assert!(!used[0].exists(), "the old picture is not left lying about");
+        assert!(is_active(&p));
+        reset_icon(&p, &dirs).unwrap();
+        assert!(!used[1].exists() && !is_active(&p));
         std::fs::remove_dir_all(dir).unwrap();
     }
 

@@ -16,7 +16,8 @@ describe('the preview draws the chosen icons', () => {
   it('has a place for every icon that can be drawn in Spotify, with a plain stand-in when none is chosen', () => {
     render(<SpotifyPreview colours={colours} />);
     for (const id of ICON_IDS) {
-      if (ICON_CATALOGUE[id].selectors.length === 0) continue; // not drawable in Spotify yet, so not shown
+      // Not drawable in the desktop Spotify, so not shown: the logo is drawn by the web player alone.
+      if (ICON_CATALOGUE[id].selectors.length === 0 || id === 'logo') continue;
       expect(slot(id).length, id).toBeGreaterThan(0);
       expect(
         slot(id).every((el) => !el.hasAttribute('data-custom')),
