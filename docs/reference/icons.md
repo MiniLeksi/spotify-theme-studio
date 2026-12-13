@@ -17,8 +17,14 @@ Ids are permanent (ADR-0015). Each selector points at the `<svg>` Spotify draws 
 **Which mode an upload gets** (`Icons.tsx`, `isDrawing` in `iconPainter.ts`): a JPG, PNG or WebP keeps its own colours (`picture`).
 Only a plain drawing, one black, white or grey shape on a see-through background, takes the button's colour (`mask`), and only while
 **Colour it like my theme** is ticked. SVG and online-library icons follow the box. The box shows how the current picture is drawn and
-changing it redraws it at once. On the shortcut a photo fills the square, a picture with see-through parts takes 90 % of it, a stencil
-70 %.
+changing it redraws it at once.
+
+**On the shortcut** (`IconPainter.toPng`): a photo fills a rounded square; the owner's own picture with see-through parts takes the whole
+icon with **nothing behind it**; a pack's line drawing (no upload) sits at 70 % on a rounded square in the design colours, so it can be
+seen on the Desktop.
+
+**The Icons menu** (`src/ui/iconGroups.ts`): Player buttons (open at first), Save, queue and sound, Top and side, Desktop shortcut.
+One row per icon: picture, name (opens its choices under the row) and the on/off box.
 
 Pictures arrive as base64 `data:image/svg+xml|png|webp` URIs (the adapter reads the file or the pack); anything else is refused, so
 nothing can slip into the CSS through them. If a selector reaches a wrapper rather than the `<svg>` itself, the same rules still work: the

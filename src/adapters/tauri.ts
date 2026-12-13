@@ -1,6 +1,7 @@
 // The real adapters: thin wrappers over the Rust commands in src-tauri/src/commands.rs. The only file in the UI side
 // that talks to Tauri (architecture.md: src/ui never calls Tauri directly).
 
+import { getVersion } from '@tauri-apps/api/app';
 import { invoke } from '@tauri-apps/api/core';
 import { err, ok, type Result } from '../engine/result';
 import type { FontRef } from '../engine/theme';
@@ -77,6 +78,13 @@ export const tauriAdapters: Adapters = {
   setShortcutIcon: async (pngBase64) => mapVoid(await call<null>('set_shortcut_icon', { pngBase64 })),
   resetShortcutIcon: async () => mapVoid(await call<null>('reset_shortcut_icon')),
   shortcutIconActive: () => call<boolean>('shortcut_icon_active'),
+  appVersion: async () => {
+    try {
+      return ok(await getVersion());
+    } catch (error) {
+      return err(toAppError(error));
+    }
+  },
   checkForUpdate: () => call<UpdateInfo | null>('check_for_update'),
   installUpdate: async () => mapVoid(await call<null>('install_update')),
   saveImage: (jpegBase64) => call<string>('save_image', { jpegBase64 }),

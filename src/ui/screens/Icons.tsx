@@ -6,6 +6,7 @@ import type { Adapters, AppError, IconFileKind } from '../../adapters';
 import { ICON_CATALOGUE, ICON_IDS, ICONS, type IconId } from '../../engine/icons';
 import { sanitiseSvg } from '../../engine/svg';
 import type { Theme } from '../../engine/theme';
+import { ICON_GROUPS } from '../iconGroups';
 import type { IconPainter } from '../iconPainter';
 import { ICON_PACKS, iconDataUri, iconsFromPack, parsePackAsset, svgDataUri, type PackId } from '../iconPacks';
 import { ERROR_MESSAGES, ICONS_TEXT as T } from '../messages';
@@ -64,6 +65,7 @@ export function Icons({
   colours: { glyph: string; background: string };
 }) {
   const current = activePack(icons);
+  const [openGroups, setOpenGroups] = useState<ReadonlySet<string>>(() => new Set(['player']));
   const [editing, setEditing] = useState<IconId | null>(null);
   const [stencil, setStencil] = useState(true);
   const [message, setMessage] = useState('');
@@ -72,7 +74,7 @@ export function Icons({
   const [previews, setPreviews] = useState<Record<string, string>>({});
   // Pictures that are not from a pack are files in the data folder: read them once to show them.
   const [files, setFiles] = useState<Record<string, string>>({});
-  // The upload box opens below all the cards: go there, or pressing "Your picture" seems to do nothing.
+  // A row near the bottom of the menu opens its choices out of sight: go there.
   const editor = useRef<HTMLDivElement>(null);
   useEffect(() => {
     // jsdom (the screen tests) has no scrollIntoView, whatever the types say.
@@ -123,10 +125,10 @@ export function Icons({
       : logo
         ? (files[logo.asset] ?? (await read(logo.asset)))
         : iconDataUri('rounded', 'logo');
+    // The owner's own picture stays see-through where it is; a pack's line drawing needs the square behind it to be seen.
+    const behind = logo && !pack ? undefined : colours.background;
     const png =
-      logoUri === undefined
-        ? undefined
-        : await painter.toPng(logoUri, colours.glyph, colours.background, logo?.mode ?? 'mask');
+      logoUri === undefined ? undefined : await painter.toPng(logoUri, colours.glyph, behind, logo?.mode ?? 'mask');
     if (png === undefined) {
       setShortcut((s) => ({ ...s, text: T.shortcutNoPicture }));
       return;
@@ -262,6 +264,203 @@ export function Icons({
   const sampleStyle = (uri: string | undefined) =>
     uri === undefined ? undefined : { maskImage: `url("${uri}")`, WebkitMaskImage: `url("${uri}")` };
 
+  function toggleGroup(group: string) {
+    setOpenGroups((open) => {
+      const next = new Set(open);
+      if (!next.delete(group)) next.add(group);
+      return next;
+    });
+  }
+
+  /** One icon: its picture, its name (which opens the choices under the row) and the switch. */
+  function row(id: IconId) {
+    const available = AVAILABLE.includes(id);
+    const ref = icons[id];
+    const parsed = ref ? parsePackAsset(ref.asset) : undefined;
+    const uri = parsed ? iconDataUri(parsed.pack, id) : ref ? files[ref.asset] : undefined;
+    const inColour = uri !== undefined && ref?.mode === 'picture';
+    return (
+      <li key={id}>
+        <div className="icon-row">
+          <span
+            className={
+              inColour ? 'icon-sample icon-sample-picture' : uri ? 'icon-sample' : 'icon-sample icon-sample-empty'
+            }
+            aria-hidden="true"
+            style={inColour ? { backgroundImage: `url("${uri}")` } : sampleStyle(uri)}
+          />
+          {available ? (
+            <>
+              <button
+                type="button"
+                className="icon-row-name"
+                aria-label={T.choosePicture(ICONS[id])}
+                aria-expanded={editing === id}
+                onClick={() => {
+                  setEditing(editing === id ? null : id);
+                  setMessage('');
+                  setHits(null);
+                }}
+              >
+                <span className="icon-name">{ICONS[id]}</span>
+                <span aria-hidden="true">{editing === id ? '▾' : '▸'}</span>
+              </button>
+              <input
+                type="checkbox"
+                aria-label={T.switchOn(ICONS[id])}
+                title={T.use}
+                checked={ref !== undefined}
+                onChange={(e) => {
+                  toggle(id, e.target.checked);
+                }}
+              />
+            </>
+          ) : (
+            <span className="icon-row-name">
+              <span className="icon-name">{ICONS[id]}</span>
+              <span className="field-label">{T.unavailable}</span>
+            </span>
+          )}
+        </div>
+        {id === 'logo' && <p className="field-label">{T.shortcutOnly}</p>}
+        {editing === id && editorFor(id)}
+      </li>
+    );
+  }
+
+  /** The choices for one icon: a picture of the owner's own, or one from the free library. */
+  function editorFor(id: IconId) {
+    return (
+      <div ref={editor} className="icon-editor" role="group" aria-label={T.picturePanel(ICONS[id])}>
+        <h3 className="field-label">{T.picturePanel(ICONS[id])}</h3>
+        <label className="field">
+          <span className="field-label">{T.upload}</span>
+          <input
+            type="file"
+            aria-label={T.upload}
+            accept=".jpg,.jpeg,.png,.webp,.svg,image/jpeg,image/png,image/webp,image/svg+xml"
+            onChange={(e) => {
+              void upload(id, e.target.files?.[0]);
+              e.target.value = '';
+            }}
+          />
+        </label>
+        <label className="icon-use">
+          <input
+            type="checkbox"
+            aria-label={T.stencil}
+            checked={own ? own.mode === 'mask' : stencil}
+            onChange={(e) => {
+              setOneColour(e.target.checked);
+            }}
+          />
+          <span title={T.stencilHelp}>{T.stencil}</span>
+        </label>
+        <form
+          className="save-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void search();
+          }}
+        >
+          <span className="well">
+            <input
+              value={query}
+              maxLength={40}
+              aria-label={T.searchLabel}
+              placeholder={T.searchLabel}
+              onChange={(e) => {
+                setQuery(e.target.value);
+              }}
+            />
+          </span>
+          <button type="submit" className="small">
+            {T.search}
+          </button>
+        </form>
+        <p role="status" className="field-label">
+          {message}
+        </p>
+        {hits !== null && (
+          <ul className="icon-grid">
+            {hits.map((hit) => (
+              <li key={hit.id} className="icon-tile">
+                <span
+                  className={previews[hit.id] ? 'icon-sample' : 'icon-sample icon-sample-empty'}
+                  aria-hidden="true"
+                  style={sampleStyle(previews[hit.id])}
+                />
+                <span className="icon-name">{hit.id}</span>
+                <span className="field-label">
+                  {hit.setName} · {hit.licence}
+                </span>
+                <button
+                  type="button"
+                  className="small"
+                  aria-label={T.chooseHit(hit.id)}
+                  onClick={() => {
+                    void chooseHit(id, hit.id);
+                  }}
+                >
+                  {T.use}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <button
+          type="button"
+          className="small"
+          onClick={() => {
+            setEditing(null);
+            setHits(null);
+            setMessage('');
+          }}
+        >
+          {T.close}
+        </button>
+      </div>
+    );
+  }
+
+  /** The desktop shortcut that wears the logo icon (I-007 U-04). */
+  function shortcutPanel() {
+    return (
+      painter && (
+        <div className="icon-editor" role="group" aria-label={T.shortcutHeading}>
+          <h3 className="field-label">{T.shortcutHeading}</h3>
+          <p>{T.shortcutHelp}</p>
+          <p className="field-label">{T.shortcutWindowNote}</p>
+          <div className="guide-actions">
+            <button
+              type="button"
+              className="small"
+              onClick={() => {
+                void makeShortcut();
+              }}
+            >
+              {T.shortcutMake}
+            </button>
+            {shortcut.active && (
+              <button
+                type="button"
+                className="small"
+                onClick={() => {
+                  void removeShortcut();
+                }}
+              >
+                {T.shortcutReset}
+              </button>
+            )}
+          </div>
+          <p role="status" className="field-label">
+            {shortcut.text}
+          </p>
+        </div>
+      )
+    );
+  }
+
   return (
     <section className="icons-screen" role="region" aria-labelledby="icons-title">
       <h2 id="icons-title" className="panel-title">
@@ -299,183 +498,34 @@ export function Icons({
       </div>
       {current === 'mixed' && <p className="field-label">{T.mixed}</p>}
 
-      <ul className="icon-grid">
-        {ICON_IDS.map((id) => {
-          const available = AVAILABLE.includes(id);
-          const ref = icons[id];
-          const parsed = ref ? parsePackAsset(ref.asset) : undefined;
-          const uri = parsed ? iconDataUri(parsed.pack, id) : ref ? files[ref.asset] : undefined;
-          const inColour = uri !== undefined && ref?.mode === 'picture';
-          return (
-            <li key={id} className="icon-tile">
-              <span
-                className={
-                  inColour ? 'icon-sample icon-sample-picture' : uri ? 'icon-sample' : 'icon-sample icon-sample-empty'
-                }
-                aria-hidden="true"
-                style={inColour ? { backgroundImage: `url("${uri}")` } : sampleStyle(uri)}
-              />
-              <span className="icon-name">{ICONS[id]}</span>
-              {id === 'logo' && <span className="field-label">{T.shortcutOnly}</span>}
-              {available ? (
-                <>
-                  <label className="icon-use">
-                    <input
-                      type="checkbox"
-                      aria-label={T.switchOn(ICONS[id])}
-                      checked={ref !== undefined}
-                      onChange={(e) => {
-                        toggle(id, e.target.checked);
-                      }}
-                    />
-                    <span>{T.use}</span>
-                  </label>
-                  <button
-                    type="button"
-                    className="small"
-                    aria-label={T.choosePicture(ICONS[id])}
-                    aria-expanded={editing === id}
-                    onClick={() => {
-                      setEditing(editing === id ? null : id);
-                      setMessage('');
-                      setHits(null);
-                    }}
-                  >
-                    {T.picture}
-                  </button>
-                </>
-              ) : (
-                <span className="field-label">{T.unavailable}</span>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-
-      {editing !== null && (
-        <div ref={editor} className="icon-editor" role="group" aria-label={T.picturePanel(ICONS[editing])}>
-          <h3 className="field-label">{T.picturePanel(ICONS[editing])}</h3>
-          <label className="field">
-            <span className="field-label">{T.upload}</span>
-            <input
-              type="file"
-              aria-label={T.upload}
-              accept=".jpg,.jpeg,.png,.webp,.svg,image/jpeg,image/png,image/webp,image/svg+xml"
-              onChange={(e) => {
-                void upload(editing, e.target.files?.[0]);
-                e.target.value = '';
-              }}
-            />
-          </label>
-          <label className="icon-use">
-            <input
-              type="checkbox"
-              aria-label={T.stencil}
-              checked={own ? own.mode === 'mask' : stencil}
-              onChange={(e) => {
-                setOneColour(e.target.checked);
-              }}
-            />
-            <span title={T.stencilHelp}>{T.stencil}</span>
-          </label>
-          <form
-            className="save-form"
-            onSubmit={(e) => {
-              e.preventDefault();
-              void search();
-            }}
-          >
-            <span className="well">
-              <input
-                value={query}
-                maxLength={40}
-                aria-label={T.searchLabel}
-                placeholder={T.searchLabel}
-                onChange={(e) => {
-                  setQuery(e.target.value);
-                }}
-              />
-            </span>
-            <button type="submit" className="small">
-              {T.search}
-            </button>
-          </form>
-          <p role="status" className="field-label">
-            {message}
-          </p>
-          {hits !== null && (
-            <ul className="icon-grid">
-              {hits.map((hit) => (
-                <li key={hit.id} className="icon-tile">
-                  <span
-                    className={previews[hit.id] ? 'icon-sample' : 'icon-sample icon-sample-empty'}
-                    aria-hidden="true"
-                    style={sampleStyle(previews[hit.id])}
-                  />
-                  <span className="icon-name">{hit.id}</span>
-                  <span className="field-label">
-                    {hit.setName} · {hit.licence}
-                  </span>
-                  <button
-                    type="button"
-                    className="small"
-                    aria-label={T.chooseHit(hit.id)}
-                    onClick={() => {
-                      void chooseHit(editing, hit.id);
-                    }}
-                  >
-                    {T.use}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-          <button
-            type="button"
-            className="small"
-            onClick={() => {
-              setEditing(null);
-              setHits(null);
-              setMessage('');
-            }}
-          >
-            {T.close}
-          </button>
-        </div>
-      )}
-
-      {painter && (
-        <div className="icon-editor" role="group" aria-label={T.shortcutHeading}>
-          <h3 className="field-label">{T.shortcutHeading}</h3>
-          <p>{T.shortcutHelp}</p>
-          <p className="field-label">{T.shortcutWindowNote}</p>
-          <div className="guide-actions">
-            <button
-              type="button"
-              className="small"
-              onClick={() => {
-                void makeShortcut();
-              }}
-            >
-              {T.shortcutMake}
-            </button>
-            {shortcut.active && (
+      {ICON_GROUPS.map((group) => {
+        const open = openGroups.has(group.id);
+        const count = group.ids.filter((id) => icons[id] !== undefined).length;
+        return (
+          <div key={group.id} className="icon-group">
+            <h3>
               <button
                 type="button"
-                className="small"
+                className="icon-group-head"
+                aria-expanded={open}
                 onClick={() => {
-                  void removeShortcut();
+                  toggleGroup(group.id);
                 }}
               >
-                {T.shortcutReset}
+                <span>{group.title}</span>
+                {count > 0 && <span className="field-label">{T.changed(count)}</span>}
+                <span aria-hidden="true">{open ? '▾' : '▸'}</span>
               </button>
+            </h3>
+            {open && (
+              <>
+                <ul className="icon-list">{group.ids.map((id) => row(id))}</ul>
+                {group.id === 'shortcut' && shortcutPanel()}
+              </>
             )}
           </div>
-          <p role="status" className="field-label">
-            {shortcut.text}
-          </p>
-        </div>
-      )}
+        );
+      })}
     </section>
   );
 }

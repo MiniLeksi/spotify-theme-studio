@@ -18,14 +18,20 @@ export interface IconPainter {
   shrink(file: Blob): Promise<SmallPicture | undefined>;
   /**
    * Draws the shortcut's icon as a 256 px square PNG (base64), or `undefined` when the picture cannot be drawn.
+   * See-through parts stay see-through unless a `background` is given.
    *
    * @param pictureUri the icon as a data URI
    * @param glyph the colour of a stencil icon
-   * @param background the rounded square behind it
-   * @param mode `'mask'`: one shape, painted in `glyph`; `'picture'`: its own colours, a little bigger. A photo (nothing
-   * see-through) fills the whole square.
+   * @param background the rounded square behind it, or `undefined` for none (the owner's own picture)
+   * @param mode `'mask'`: one shape, painted in `glyph`; `'picture'`: its own colours. A photo (nothing see-through)
+   * fills the whole rounded square.
    */
-  toPng(pictureUri: string, glyph: string, background: string, mode: 'mask' | 'picture'): Promise<string | undefined>;
+  toPng(
+    pictureUri: string,
+    glyph: string,
+    background: string | undefined,
+    mode: 'mask' | 'picture',
+  ): Promise<string | undefined>;
 }
 
 const SIDE = 256;
@@ -93,8 +99,8 @@ export function isDrawing(data: Uint8ClampedArray): boolean {
 }
 
 /**
- * The painter the app uses: a canvas, with a rounded square behind. A photo fills it; a picture with see-through parts
- * takes 90 % of it, a one-colour shape 70 %.
+ * The painter the app uses: a canvas. A photo fills a rounded square; a picture of the owner's own with see-through parts
+ * takes the whole icon with nothing behind it; a pack's line drawing sits on the square at 70 %.
  */
 export function canvasIconPainter(): IconPainter {
   return {
@@ -134,10 +140,12 @@ export function canvasIconPainter(): IconPainter {
           context.drawImage(image, (SIDE - width * fill) / 2, (SIDE - height * fill) / 2, width * fill, height * fill);
           return base64Of(context);
         }
-        context.fillStyle = background;
-        context.fill();
+        if (background !== undefined) {
+          context.fillStyle = background;
+          context.fill();
+        }
         const layer = canvasOf(SIDE, SIDE);
-        const fit = (SIDE * (mode === 'mask' ? 0.7 : 0.9)) / Math.max(width, height);
+        const fit = (SIDE * (background === undefined ? 1 : 0.7)) / Math.max(width, height);
         layer.drawImage(image, (SIDE - width * fit) / 2, (SIDE - height * fit) / 2, width * fit, height * fit);
         if (mode === 'mask') {
           layer.globalCompositeOperation = 'source-in';

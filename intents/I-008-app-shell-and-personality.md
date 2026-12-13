@@ -72,6 +72,13 @@ Later on 2026-12-12 they chose a drawing in the swirl-and-halftone style (record
 - [x] Settings has "What should the app call you?", remembered, kept by "back to the original look" (`appSettings.test.ts`, `App.welcome.test.tsx`).
 - [x] A flowing script greeting like the owner's picture, shipped inside the app; the app name under it in the plain app font; no "click to skip" words, though a click or key still skips (e2e `zoom.spec.ts`, `Welcome.test.tsx`).
 
+### U-11: Window polish · status: done (2026-12-13, owner report)
+**Acceptance criteria:**
+- [x] With every menu open the page itself cannot scroll. Evidence: e2e `shell.spec.ts` (was 11,745 px past the window: hidden inputs escaped the scrolling column).
+- [x] The compare switches never overlap, also with large text. Evidence: `shell.spec.ts`, three widths.
+- [x] Apply grows a little under the cursor. Evidence: `shell.spec.ts`.
+- [x] The bottom line says the app's version. Evidence: `shell.spec.ts`, `App.appUpdate.test.tsx`, system `smoke.spec.ts` (Tauri's own number).
+
 ## Bolt log
 | Date | Model | Units | Result | Commits |
 |---|---|---|---|---|
@@ -85,3 +92,4 @@ Later on 2026-12-12 they chose a drawing in the swirl-and-halftone style (record
 | 2026-12-12 | Sonnet 5.5 | U-09 | Rename by script over shown text (hidden names unchanged). Red first: 7 UI tests and the Rust shortcut test. Ballet + Pinyon Script (OFL, 5.3.1, npm). Thin lettering was unreadable over the busy window, so the welcome backdrop is now nearly solid. System test "opens in front" failed once: it also required keyboard focus, so a click elsewhere failed a good build; reproduced with a third window (old check "behind", new "in front", app above the stand-in both times). Gates: check, e2e 133, system 10/10. Inline review: no blockers. |
 | 2026-12-12 | Sonnet 5.5 | U-07 test | The release of `7fb10ae` stopped on the build machine: the stand-in was refused the front ("inconclusive"). Reproduced by ignoring its first two requests (old script: inconclusive); it now asks again for a few seconds (new: in front, with and without the fault). |
 | 2026-12-13 | Sonnet 5.5 | U-10 (eyedropper) | Owner: the eyedropper in the colour pop-up did nothing. WebView2 158.0.4370.61 rejects `EyeDropper.open()` at once (Microsoft reports 5810, 5825). The window now starts with `msWebView2EnableMinimalWindow` off (Tauri's own default options kept, `window-config.test.ts`). System `eyedropper.spec.ts` red, green, red, green. Also checked once with real clicks on the pop-up's own button: a pink square picked gave `#ff00ff`; without the setting the swatch stayed `#000000`. The button test then got "no window" while the owner's older copy was open: two copies that start the engine differently cannot share its profile. Its test copy now has its own (red with the shared profile, green with its own). Inline review: no blockers. | this commit |
+| 2026-12-13 | Sonnet 5.5 | U-11 | Six browser tests red first (11,745 px of page scroll; switches squeezed at 1024/1280/1600; no growth; no version). Fixes: `position: relative` on the left column, compare switches as wide as their words, `scale(1.07)` on Apply, `appVersion()` adapter (Tauri `getVersion`, allowed by `core:default`). All green, and the real app's 12 spec files. Inline review: no blockers. | this commit |

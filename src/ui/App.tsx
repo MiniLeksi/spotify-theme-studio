@@ -38,6 +38,7 @@ import {
   TEMPLATES_TEXT,
   SPICETIFY_INSTALL_COMMAND,
   statusLines,
+  appVersionLine,
   TEXT,
   DESIGNS_TEXT,
 } from './messages';
@@ -487,6 +488,17 @@ export function App({
     const result = await adapters.installUpdate();
     if (!result.ok) setAppUpdateState({ failed: result.error });
   }
+
+  const [ownVersion, setOwnVersion] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    void adapters.appVersion().then((result) => {
+      if (live && result.ok) setOwnVersion(result.value);
+    });
+    return () => {
+      live = false;
+    };
+  }, [adapters]);
 
   const lines = environment.state === 'known' ? statusLines(environment.environment) : null;
   const ready = lines !== null && lines.every((line) => line.ready);
@@ -1294,6 +1306,7 @@ export function App({
               </span>
             ))
           )}
+          {ownVersion !== null && <span className="status-line">{appVersionLine(ownVersion)}</span>}
           {lines
             ?.filter((line) => !line.ready)
             .map((line) => (

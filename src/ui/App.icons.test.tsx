@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createFakeAdapters, type FakeAdapters } from '../adapters/fake';
 import { ICON_CATALOGUE, ICON_IDS, ICONS } from '../engine/icons';
 import { App } from './App';
+import { ICON_GROUPS } from './iconGroups';
 import { openScreen } from './navigate.testkit';
 import type { IconPainter } from './iconPainter';
 import { DESIGNS_TEXT as D, ERROR_MESSAGES, ICONS_TEXT as I, TEXT } from './messages';
@@ -20,6 +21,18 @@ async function open(fake: FakeAdapters = createFakeAdapters()) {
   return fake;
 }
 const screenUi = () => within(screen.getByRole('region', { name: I.title }));
+const header = (title: string) => screenUi().getByRole('button', { name: new RegExp(`^${title}`) });
+/** The icons come in groups that open and close: opens the one called `title`, unless it already is. */
+const openGroup = (title: string) => {
+  if (header(title).getAttribute('aria-expanded') !== 'true') fireEvent.click(header(title));
+};
+const openGroupOf = (name: string) => {
+  const group = ICON_GROUPS.find((g) => g.ids.some((id) => ICONS[id] === name));
+  openGroup(group?.title ?? name);
+};
+const openAllGroups = () => {
+  for (const group of ICON_GROUPS) openGroup(group.title);
+};
 const pack = (name: string) => screenUi().getByRole('radio', { name });
 const appliedCss = (fake: FakeAdapters) => {
   const call = fake.calls.findLast((c) => c.method === 'applyTheme');
@@ -40,8 +53,41 @@ describe('Icons screen', () => {
     for (const name of ['Rounded', 'Bold', 'Solid']) expect(pack(name).getAttribute('aria-checked')).toBe('false');
   });
 
+  it('every icon is in exactly one group', () => {
+    expect(ICON_GROUPS.flatMap((g) => g.ids).sort()).toEqual([...ICON_IDS].sort());
+  });
+
+  it('shows the icons in groups, with only the player buttons open at first', async () => {
+    await open();
+    for (const group of ICON_GROUPS) {
+      expect(header(group.title).getAttribute('aria-expanded')).toBe(String(group.id === 'player'));
+    }
+    expect(screenUi().getByText(ICONS.play)).toBeTruthy();
+    expect(screenUi().queryByText(ICONS.heart)).toBeNull();
+    fireEvent.click(header('Player buttons'));
+    expect(screenUi().queryByText(ICONS.play)).toBeNull();
+  });
+
+  it('a row opens its choices right under it, and closes them again', async () => {
+    await open();
+    const row = () => screenUi().getByRole('button', { name: I.choosePicture(ICONS.next) });
+    fireEvent.click(row());
+    const item = row().closest('li');
+    expect(item && within(item).getByRole('group', { name: I.picturePanel(ICONS.next) })).toBeTruthy();
+    fireEvent.click(row());
+    expect(screenUi().queryByRole('group', { name: I.picturePanel(ICONS.next) })).toBeNull();
+  });
+
+  it('a group says how many of its icons are changed', async () => {
+    await open();
+    expect(header('Player buttons').textContent).not.toContain(I.changed(1));
+    fireEvent.click(screenUi().getByRole('checkbox', { name: I.switchOn(ICONS.play) }));
+    expect(header('Player buttons').textContent).toContain(I.changed(1));
+  });
+
   it('lists every icon by its plain name, and says which one this Spotify cannot show', async () => {
     await open();
+    openAllGroups();
     for (const id of ICON_IDS) expect(screenUi().getByText(ICONS[id])).toBeTruthy();
     const unavailable = ICON_IDS.filter((id) => ICON_CATALOGUE[id].selectors.length === 0);
     expect(unavailable).toEqual(['library', 'now-playing-view']);
@@ -120,7 +166,10 @@ describe('Icons screen', () => {
 describe('own pictures and online icons', () => {
   const file = (name: string, content: BlobPart, type: string) => new File([content], name, { type });
   const SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 3h18v18H3z"/></svg>';
-  const choose = (name: string) => fireEvent.click(screenUi().getByRole('button', { name: I.choosePicture(name) }));
+  const choose = (name: string) => {
+    openGroupOf(name);
+    fireEvent.click(screenUi().getByRole('button', { name: I.choosePicture(name) }));
+  };
   const upload = (f: File) => {
     fireEvent.change(screenUi().getByLabelText(I.upload), { target: { files: [f] } });
   };
@@ -241,18 +290,20 @@ describe('own pictures and online icons', () => {
 describe('Spotify shortcut icon', () => {
   const painter: IconPainter = {
     shrink: () => Promise.resolve(undefined),
-    toPng: (svg, glyph, background) => Promise.resolve(btoa(`${glyph}|${background}|${String(svg.length)}`)),
+    toPng: (svg, glyph, background) => Promise.resolve(btoa(`${glyph}|${background ?? 'none'}|${String(svg.length)}`)),
   };
   async function openWithPainter() {
     const fake = createFakeAdapters();
     render(<App adapters={fake} start="icons" iconPainter={painter} />);
     await screen.findByText('Spicetify 2.46.7');
+    openGroup('Desktop shortcut');
     return fake;
   }
   const calls = (fake: FakeAdapters, method: string) => fake.calls.filter((c) => c.method === method);
 
   it('is only offered when the window can draw a picture', async () => {
     await open();
+    openGroup('Desktop shortcut');
     expect(screen.queryByRole('button', { name: I.shortcutMake })).toBeNull();
   });
 
@@ -287,6 +338,7 @@ describe('Spotify shortcut icon', () => {
       />,
     );
     await screen.findByText('Spicetify 2.46.7');
+    openGroup('Desktop shortcut');
     fireEvent.click(screen.getByRole('button', { name: I.shortcutMake }));
     expect(await screen.findByText(I.shortcutNoPicture)).toBeTruthy();
     expect(calls(fake, 'setShortcutIcon')).toHaveLength(0);
@@ -308,7 +360,10 @@ describe('photos as icons (owner, 2026-12-13)', () => {
     await screen.findByText('Spicetify 2.46.7');
     return fake;
   }
-  const choose = (name: string) => fireEvent.click(screenUi().getByRole('button', { name: I.choosePicture(name) }));
+  const choose = (name: string) => {
+    openGroupOf(name);
+    fireEvent.click(screenUi().getByRole('button', { name: I.choosePicture(name) }));
+  };
   const upload = (name: string, bytes: number, type: string) => {
     const file = new File([new Uint8Array(bytes)], name, { type });
     fireEvent.change(screenUi().getByLabelText(I.upload), { target: { files: [file] } });
@@ -378,6 +433,7 @@ describe('photos as icons (owner, 2026-12-13)', () => {
 
   it('regression: the logo says it is for the shortcut only, and the look-alike shows no logo', async () => {
     await openWith(painter({ drawing: false }));
+    openGroup('Desktop shortcut');
     expect(screenUi().getByText(I.shortcutOnly)).toBeTruthy();
     fireEvent.click(pack('Bold'));
     expect(screen.getByTestId('preview').querySelector('[data-icon="logo"]')).toBeNull();
@@ -386,6 +442,7 @@ describe('photos as icons (owner, 2026-12-13)', () => {
   it('a new logo picture is drawn on the shortcut as it is, and the old “Done” does not linger', async () => {
     const drawn: unknown[][] = [];
     await openWith(painter({ drawing: false }, drawn));
+    openGroup('Desktop shortcut');
     fireEvent.click(screen.getByRole('button', { name: I.shortcutMake }));
     await screen.findByText(I.shortcutDone);
     choose(ICONS.logo);
@@ -395,5 +452,20 @@ describe('photos as icons (owner, 2026-12-13)', () => {
     fireEvent.click(screen.getByRole('button', { name: I.shortcutMake }));
     await screen.findByText(I.shortcutDone);
     expect(drawn.at(-1)?.[3]).toBe('picture');
+  });
+
+  it('regression: your own picture gets no square behind it on the shortcut; a pack logo keeps one', async () => {
+    const drawn: unknown[][] = [];
+    await openWith(painter({ drawing: false }, drawn));
+    openGroup('Desktop shortcut');
+    fireEvent.click(screen.getByRole('button', { name: I.shortcutMake }));
+    await screen.findByText(I.shortcutDone);
+    expect(drawn.at(-1)?.[2]).toMatch(/^#/);
+    choose(ICONS.logo);
+    upload('me.png', 100, 'image/png');
+    await screen.findByText(I.savedLogo);
+    fireEvent.click(screen.getByRole('button', { name: I.shortcutMake }));
+    await screen.findByText(I.shortcutDone);
+    expect(drawn.at(-1)?.[2]).toBeUndefined();
   });
 });

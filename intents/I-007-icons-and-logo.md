@@ -75,6 +75,18 @@ were painted in one colour.
 - [x] The shortcut wears such a picture in its colours. Evidence: system `regression: a picture with see-through parts is worn in its own colours…`.
 - [x] The box shows how the current picture is drawn and changes it at once; the tile shows it as it is. Evidence: `App.icons.test.tsx` › photos as icons.
 
+### U-09: A short, grouped Icons menu · Phase B · status: done (2026-12-13)
+The owner: "optimize the icons menu because its hard to navigate". It was 3,700 px of big cards in a narrow column. **Design
+(brainstorming; the owner picked it from three):** groups that open and close (Player buttons open at first; Save, queue and sound;
+Top and side; Desktop shortcut), one small row per icon, its choices opening right under it. Not picked: a picture grid; picking icons
+by clicking the preview.
+**Acceptance criteria:**
+- [x] Under 700 px tall when it opens; every icon in exactly one group. Evidence: e2e `regression: the Icons menu is short…`; `App.icons.test.tsx`.
+- [x] A row opens its choices under it; a group says how many icons are changed. Evidence: `App.icons.test.tsx`.
+
+### U-10: A see-through picture stays see-through · Phase B · status: done (2026-12-13)
+- [x] The shortcut draws nothing behind the owner's own picture. Evidence: `App.icons.test.tsx` regression; system `icons.spec.ts` (the corner of the icon file is fully see-through).
+
 ## Bolt log
 | Date | Model | Units | Result | Commits |
 |---|---|---|---|---|
@@ -84,3 +96,4 @@ were painted in one colour.
 | 2026-12-11 | Sonnet 5.5 | U-04 | New module `shortcut.rs` + commands `set_shortcut_icon`, `reset_shortcut_icon`, `shortcut_icon_active`; adapters + fake; `IconPainter` (canvas, injected like the photo reader) draws the design's logo icon on a rounded square in the design colours as a 256 px PNG; Rust wraps it into an `.ico` (PNG inside ICO needs no image library). **Decision:** Theme Studio makes **its own** shortcut named "Spotify (Theme Studio).lnk" (Desktop and Start menu) rather than editing the owner's Spotify shortcuts: nothing of theirs is ever changed, "original back" means removing ours. The `.lnk` is made by PowerShell's `WScript.Shell` with values passed in the environment. Review: no blockers | this commit |
 | 2026-12-13 | Sonnet 5.5 | U-06, U-07 | Found by driving the built app: photos refused (JPG, over 1 MB); drawn small on a square; a stencil photo is a blank block; one icon file name, so a running program kept the old picture (reproduced: red stayed after switching to blue, a new name showed green); upload box out of sight. Read in Spotify's code: no logo on desktop (web player only), no picture in the Your Library header, no `main-addButton-button` on any element (css-map lists it, the same trap as the M2 parts). Fixes undone once and the tests failed again (Rust 1, screen 2). Selector values only: no engine API or format change. Inline review: no blockers; nits: designs saved before with a photo stencil still draw a block in Spotify (upload again); the icon hooks stay `[inferred]` until the owner looks. | this commit |
 | 2026-12-13 | Sonnet 5.5 | U-08 | Cause found from the owner's saved files (see-through parts, so a stencil was chosen) and the code. Also: the box did nothing to an uploaded picture, and every tile was drawn as a mask. Fix removed once: 4 screen tests and the e2e test failed; restored, green. No engine or theme-format change. Inline review: no blockers; nit: a picture uploaded before this stays a stencil until the box is unticked or it is uploaded again. | this commit |
+| 2026-12-13 | Sonnet 5.5 | U-09, U-10 | Layout chosen by the owner from three. Red first (screen tests, system corner check), then green. A pack's line drawing keeps its square (it would be hard to see without). Inline review: no blockers; nit: the search results inside a row still use the old small cards. | this commit |

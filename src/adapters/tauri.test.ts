@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { getVersion } from '@tauri-apps/api/app';
 import { invoke } from '@tauri-apps/api/core';
 import { tauriAdapters, toAppError } from './tauri';
 
 vi.mock('@tauri-apps/api/core', () => ({ invoke: vi.fn() }));
+vi.mock('@tauri-apps/api/app', () => ({ getVersion: vi.fn() }));
 const mockedInvoke = vi.mocked(invoke);
 
 beforeEach(() => {
@@ -17,6 +19,13 @@ describe('tauriAdapters', () => {
     mockedInvoke.mockResolvedValueOnce(environment);
     expect(await tauriAdapters.detectEnvironment()).toEqual({ ok: true, value: environment });
     expect(mockedInvoke).toHaveBeenCalledWith('detect_environment', undefined);
+  });
+
+  it('appVersion passes on the version Tauri knows, and a failure as an error', async () => {
+    vi.mocked(getVersion).mockResolvedValueOnce('1.0.4');
+    expect(await tauriAdapters.appVersion()).toEqual({ ok: true, value: '1.0.4' });
+    vi.mocked(getVersion).mockRejectedValueOnce(new Error('not allowed'));
+    expect(await tauriAdapters.appVersion()).toEqual({ ok: false, error: { kind: 'unknown', detail: 'not allowed' } });
   });
 
   it('applyTheme writes the files first, then applies, with camelCase arguments', async () => {

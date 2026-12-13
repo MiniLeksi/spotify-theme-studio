@@ -104,3 +104,10 @@ describe('the new-version banner', () => {
     expect(screen.getByText(U.title)).toBeTruthy();
   });
 });
+
+describe('the version line (owner, 2026-12-13)', () => {
+  it('says which version of the app this is, beside Spotify’s and Spicetify’s', async () => {
+    render(<App adapters={createFakeAdapters()} />);
+    expect(await screen.findByText('Morphfy JS Atelier 1.0.0')).toBeTruthy();
+  });
+});

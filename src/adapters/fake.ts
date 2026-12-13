@@ -36,6 +36,7 @@ export type FakeCall =
   | { method: 'setShortcutIcon'; pngBase64: string }
   | { method: 'resetShortcutIcon' }
   | { method: 'shortcutIconActive' }
+  | { method: 'appVersion' }
   | { method: 'checkForUpdate' }
   | { method: 'installUpdate' }
   | { method: 'spotifyButtonAdded' }
@@ -201,6 +202,7 @@ export function createFakeAdapters(
         shortcutIcon = false;
       }),
     shortcutIconActive: () => answer({ method: 'shortcutIconActive' }, () => shortcutIcon),
+    appVersion: () => answer({ method: 'appVersion' }, () => '1.0.0'),
     checkForUpdate: () => answer({ method: 'checkForUpdate' }, () => pendingUpdate),
     installUpdate: () => {
       calls.push({ method: 'installUpdate' });

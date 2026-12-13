@@ -240,6 +240,8 @@
 /* ---- The left column of menus ---- */
 
 .dock {
+  /* Keeps the hidden radio buttons inside this scrolling column: without it they stretched the whole page (2026-12-13). */
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -553,6 +555,22 @@
 
 .apply:hover:not(:disabled) {
   box-shadow: 0 10px 30px -10px color-mix(in oklab, var(--accent) 80%, transparent);
+  transform: scale(1.07);
+}
+
+.apply:active:not(:disabled) {
+  transform: scale(1.03);
+}
+
+/* The compare switches are as wide as their words and wrap, never squeezed into one another. */
+.compare-bar .segmented {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.compare-bar .segment {
+  flex: 1 0 auto;
+  padding: 7px 12px;
 }
 
 /* ---- Narrow windows: the menus above, the preview below ---- */

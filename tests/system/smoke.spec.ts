@@ -7,4 +7,9 @@ describe('Morphfy JS Atelier window', () => {
     // WebDriver reads text as drawn, and the Mixing-desk logo is drawn in capitals (I-002 U-06).
     await expect($('h1')).toHaveText('Morphfy JS Atelier', { ignoreCase: true });
   });
+
+  it('says which version it is at the bottom (asked from Tauri itself)', async () => {
+    const line = $('footer.strip-bottom').$('span*=Morphfy JS Atelier');
+    await expect(line).toHaveText(expect.stringMatching(/^Morphfy JS Atelier \d+\.\d+\.\d+/));
+  });
 });

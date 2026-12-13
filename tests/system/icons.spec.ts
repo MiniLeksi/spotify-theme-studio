@@ -2,7 +2,7 @@
 // switch to another photo, make it again, and ask Windows which picture the shortcut wears each time.
 import { $, browser, expect } from '@wdio/globals';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { openScreen } from './harness';
 
@@ -67,6 +67,23 @@ function shownColour(): [number, number, number] {
   return out.trim().split(',').map(Number) as [number, number, number];
 }
 
+/** How solid the very corner of the shortcut's icon file is: 0 see-through, 255 solid. */
+async function cornerAlpha(): Promise<number> {
+  // An .ico with one PNG inside: the picture starts after the 6 + 16 byte headers.
+  const png = readFileSync(`${tmp}data\\ThemeStudio\\shortcut\\${iconFile()}`).subarray(22).toString('base64');
+  return browser.execute(async (data: string) => {
+    // Decoded by hand: the app's security rules forbid fetching a data: address.
+    const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
+    const bitmap = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+    const canvas = document.createElement('canvas');
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    const context = canvas.getContext('2d');
+    context?.drawImage(bitmap, 0, 0);
+    return context?.getImageData(2, 2, 1, 1).data[3] ?? -1;
+  }, png);
+}
+
 /** Uploads a picture as the Spotify logo and presses the shortcut button, then waits for the answer. */
 async function wear(path: string): Promise<void> {
   const upload = $('input[type="file"]');
@@ -97,6 +114,7 @@ describe('Morphfy JS Atelier icon from a photo', () => {
 
   it('regression: the shortcut wears the whole uploaded JPG photo, and the new one after switching', async () => {
     await openScreen($, 'Icons');
+    await $('button*=Desktop shortcut').click();
 
     await wear(await photo('red.jpg', '#e01010'));
     const [r1, g1, b1] = shownColour();
@@ -119,5 +137,7 @@ describe('Morphfy JS Atelier icon from a photo', () => {
     // Green, as uploaded. Painted as a stencil it would be the design's text colour: red, green and blue alike.
     expect(g).toBeGreaterThan(100);
     expect(g - Math.max(r, b)).toBeGreaterThan(60);
+    // The owner: "it keeps the transparent background on the icons": no square behind the sticker.
+    expect(await cornerAlpha()).toBe(0);
   });
 });

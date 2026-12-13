@@ -299,10 +299,14 @@ export const GRADIENT_TEXT = {
   summary: (colours: number) => `${String(colours)} colours`,
 } as const;
 
+/** The bottom line that says which version of this app is running. */
+export const appVersionLine = (version: string) => `Morphfy JS Atelier ${version}`;
+
 export const ICONS_TEXT = {
   nav: 'Icons',
   title: 'Icons',
-  intro: 'Change the look of Spotify’s buttons: pick a whole set, then switch single icons back if you like.',
+  intro: 'Pick a whole set, or open a group and change one icon at a time.',
+  changed: (count: number) => `${String(count)} changed`,
   packs: 'Icon pack',
   original: 'Original Spotify',
   mixed: 'Your own mix of icons.',
@@ -330,7 +334,6 @@ export const ICONS_TEXT = {
   savedLogo: 'Done. Now press “Make a Spotify shortcut with this icon” below to put it on your shortcut.',
   svgRefused: 'That SVG can’t be used because',
   saved: 'Done. The icon is in your design; press Apply to see it in Spotify.',
-  picture: 'Your picture',
   shortcutHeading: 'Spotify shortcut',
   shortcutHelp:
     'Makes a second Spotify shortcut, on the Desktop and in the Start menu, wearing your Spotify logo icon. Your own Spotify shortcuts are left alone.',

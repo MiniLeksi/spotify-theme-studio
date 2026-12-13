@@ -1,11 +1,35 @@
 // The Icons screen (I-007 U-02) in real Edge: pick a pack, the samples appear, one icon can go back, and Apply works.
 import { expect, test, type Page } from '@playwright/test';
 
+/** The icons come in groups that open and close: opens one by its title. */
+async function openGroup(page: Page, title: string): Promise<void> {
+  const header = page.getByRole('button', { name: new RegExp(`^${title}`) });
+  if ((await header.getAttribute('aria-expanded')) !== 'true') await header.click();
+}
+const openAllGroups = async (page: Page) => {
+  for (const title of ['Player buttons', 'Save, queue and sound', 'Top and side', 'Desktop shortcut']) {
+    await openGroup(page, title);
+  }
+};
+
+test('regression: the Icons menu is short when it opens, and each group opens on a click', async ({ page }) => {
+  // The owner: "optimize the icons menu because its hard to navigate" (2026-12-13). It was 3,700 px of big cards.
+  await page.setViewportSize({ width: 1600, height: 860 });
+  await page.goto('/?start=icons');
+  await expect(page.getByText('Spicetify 2.46.7')).toBeVisible();
+  const menu = page.locator('.icons-screen');
+  const height = async () => (await menu.boundingBox())?.height ?? 0;
+  expect(await height()).toBeLessThan(700);
+  await openGroup(page, 'Save, queue and sound');
+  await expect(page.getByRole('button', { name: 'Choose a picture for Volume' })).toBeVisible();
+});
+
 test('pick the Bold pack → every icon shows a sample → switch Play back → Apply says done', async ({ page }) => {
   await page.goto('/?start=icons');
   await expect(page.getByText('Spicetify 2.46.7')).toBeVisible();
   await page.getByRole('radio', { name: 'Bold' }).click();
   await expect(page.getByRole('radio', { name: 'Bold' })).toHaveAttribute('aria-checked', 'true');
+  await openAllGroups(page);
   await expect(page.locator('.icon-sample:not(.icon-sample-empty)')).toHaveCount(14);
   await page.getByRole('checkbox', { name: 'Use a new Play icon' }).uncheck();
   await expect(page.getByText('Your own mix of icons.')).toBeVisible();
@@ -17,6 +41,8 @@ test('pick the Bold pack → every icon shows a sample → switch Play back → 
 test('the Icons screen fits from 320 to 1440 px with no sideways spill', async ({ page }) => {
   await page.goto('/?start=icons');
   await page.getByRole('radio', { name: 'Solid' }).click();
+  await openAllGroups(page);
+  await page.getByRole('button', { name: 'Choose a picture for Play' }).click();
   for (const width of [320, 600, 1024, 1440]) {
     await page.setViewportSize({ width, height: 800 });
     const spill = await page.evaluate(
@@ -36,6 +62,7 @@ test('upload an SVG for Play, and find a free icon online for the heart', async 
     buffer: Buffer.from('<svg viewBox="0 0 24 24"><path d="M3 3h18v18H3z"/></svg>'),
   });
   await expect(page.getByText(/The icon is in your design/)).toBeVisible();
+  await openGroup(page, 'Save, queue and sound');
   await page.getByRole('button', { name: 'Choose a picture for Save (heart / plus)' }).click();
   await page.getByRole('textbox', { name: 'Search free icons online' }).fill('heart');
   await page.getByRole('button', { name: 'Search', exact: true }).click();
@@ -59,6 +86,7 @@ test('a script hidden in an SVG is refused', async ({ page }) => {
 test('the Spotify shortcut can be made and removed (real canvas, fake PC)', async ({ page }) => {
   await page.goto('/?start=icons');
   await expect(page.getByText('Spicetify 2.46.7')).toBeVisible();
+  await openGroup(page, 'Desktop shortcut');
   await expect(page.getByText(/may still show Spotify’s own icon/)).toBeVisible();
   await page.getByRole('button', { name: 'Make a Spotify shortcut with this icon' }).click();
   await expect(page.getByText(/Look for “Spotify \(Morphfy JS Atelier\)”/)).toBeVisible();
@@ -70,6 +98,7 @@ test('regression: pressing Your picture brings the upload box into sight', async
   // It opens below sixteen cards in a narrow column: without moving there, the button looked as if it did nothing.
   await page.goto('/?start=icons');
   await expect(page.getByText('Spicetify 2.46.7')).toBeVisible();
+  await openGroup(page, 'Desktop shortcut');
   await page.getByRole('button', { name: 'Choose a picture for Spotify logo' }).click();
   await expect(page.getByLabel('Upload a photo or a picture (JPG, PNG, WebP or SVG)')).toBeInViewport();
 });

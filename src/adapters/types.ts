@@ -78,6 +78,8 @@ export interface Adapters {
   applyTheme(id: string, files: SpicetifyFiles): Promise<Result<void, AppError>>;
   /** The last finished apply, or null when nothing was applied yet. A new Spotify version means an update wiped it. */
   readLastApply(): Promise<Result<LastApply | null, AppError>>;
+  /** This app's own version, for example `1.0.4`. */
+  appVersion(): Promise<Result<string, AppError>>;
   /** Is a newer version of Morphfy JS Atelier published? `null`: this one is the newest. Never installs anything. */
   checkForUpdate(): Promise<Result<UpdateInfo | null, AppError>>;
   /** Downloads and installs the newest version, then reopens the app. Only the owner's click may call this. */

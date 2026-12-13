@@ -2106,6 +2106,65 @@ button {
   mask: none;
 }
 
+/* The Icons menu: groups that open and close, one small row per icon. */
+.icon-group h3 {
+  margin: 0;
+}
+
+.icon-group-head,
+.icon-row-name {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.icon-group-head {
+  width: 100%;
+  padding: var(--space-2) 0;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.icon-group-head > span:first-child,
+.icon-row-name > .icon-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.icon-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.icon-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.icon-row .icon-sample {
+  width: 26px;
+  height: 26px;
+}
+
+.icon-row-name {
+  flex-wrap: wrap;
+  padding: var(--space-2) 0;
+}
+
+button.icon-row-name {
+  cursor: pointer;
+}
+
 .icon-sample-empty {
   background: var(--desk-700);
   border-radius: 8px;
