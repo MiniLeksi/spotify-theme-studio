@@ -8,7 +8,7 @@ Git history and the intent bolt logs keep the record. Skip every intent file who
 
 ## 1. Current state  *(rewrite at the end of every session, don't append)*
 
-**2026-12-13, later:** the owner tried the test copy ("Done, publish it"): saved-design pictures with hover, tinted buttons, one shortcut box, slider fix are published. P27 stays: publish only when they say so.
+**2026-12-13, later:** **v1.2.0** is released and installed on the owner's PC (saved-design pictures with hover, tinted buttons, one shortcut box, slider fix). Not seen on real Spotify: tinted buttons. P27 stays: publish only when they say so.
 
 **As of 2026-12-13: v1.0.0 signed off, plus **v1.0.2** with fixes for two reports of the owner (eyedropper; photos as icons and the shortcut), installed on their PC the same day; then **v1.1.0** (grouped Icons menu, see-through shortcut pictures, version line, page-scroll, compare-switch and Apply-hover fixes: I-007 U-09/U-10, I-008 U-11), also installed.** All intents are done. Versions are made by the release pipeline (ADR-0020; never tag by hand).
 The app is **Morphfy JS Atelier** ("for now"; hidden names, data folder and identifier still say theme-studio, so designs and updates carry on). It is installed on the owner's PC and updates itself.
