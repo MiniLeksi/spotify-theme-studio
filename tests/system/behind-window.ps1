@@ -21,6 +21,9 @@ $copy = "$Work\theme-studio-probe.exe"
 Copy-Item $App $copy -Force
 $env:THEME_STUDIO_BUTTON_PORT = "$Port"
 $env:THEME_STUDIO_DATA_DIR = "$Work\data"
+# Its own web profile: with a copy of the app already open (the owner's), one that starts with other web engine options
+# cannot share that profile and gets no window at all (seen 2026-12-13).
+$env:WEBVIEW2_USER_DATA_FOLDER = "$Work\webview"
 # The stand-in for Spotify runs as its own process, so the helper is not "started by the program in front".
 @'
 Add-Type -AssemblyName System.Windows.Forms

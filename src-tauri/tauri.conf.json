@@ -20,7 +20,8 @@
         "minHeight": 480,
         "resizable": true,
         "decorations": false,
-        "fullscreen": false
+        "fullscreen": false,
+        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,msWebView2EnableMinimalWindow --autoplay-policy=no-user-gesture-required"
       }
     ],
     "security": {

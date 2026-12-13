@@ -66,3 +66,6 @@ calls found it.
 - Run anything that reads or changes Spicetify or other AppData files **in the Terminal panel** (`run_in_terminal`), and start app
   copies meant for the owner there too.
 - The private copies of Spicetify still exist and still win for tool calls, so a tool call may show old data.
+
+## WebView2 and the eyedropper
+WebView2 157 and 158 broke the eyedropper of colour pickers ([5810](https://github.com/MicrosoftEdge/WebView2Feedback/issues/5810), [5825](https://github.com/MicrosoftEdge/WebView2Feedback/issues/5825); Microsoft says 159 carries a fix) `[doc]`. On the owner's PC (158.0.4370.61, 2026-12-13) turning off `msWebView2EnableMinimalWindow` in `tauri.conf.json` fixes it `[observed]`. The line can go once `tests/system/eyedropper.spec.ts` passes without it.
