@@ -46,7 +46,9 @@ import { Compare } from './screens/Compare';
 import { extractPalette } from '../engine/extract';
 import { applyTemplateLayer, type TemplateLayer } from '../engine/mix';
 import { TEMPLATES } from '../engine/templates';
+import { previewProps } from './previewProps';
 import { previewWallpaper } from './previewWallpaper';
+import { DesignPicture } from './screens/DesignPicture';
 import { LastApplied } from './screens/LastApplied';
 import { DockSection } from './DockSection';
 import { PhotoScreen } from './screens/Photo';
@@ -213,6 +215,10 @@ export function App({
   const loadCount = useRef(0);
   const [fontFiles, setFontFiles] = useState<Record<string, string>>({});
   const [selected, setSelected] = useState<PartId>('song-titles');
+  // The saved design the owner is only looking at (cursor on its small picture): drawn in the middle, nothing changes.
+  const [peek, setPeek] = useState<Theme | undefined>();
+  const peeked = openMenus.has('designs') ? peek : undefined;
+
   const [copy, setCopy] = useState<'idle' | 'copied' | 'failed'>('idle');
 
   // The design's timestamps are set when it is applied; the preview only needs the colours.
@@ -267,7 +273,7 @@ export function App({
   // The window needs each non-Windows font's file to draw the preview in it (Spotify gets its own copy in user.css).
   useEffect(() => {
     let live = true;
-    for (const font of fonts) {
+    for (const font of [...fonts, ...(peek?.fonts ?? [])]) {
       if (font.source === 'windows' || font.file === undefined || fontFiles[font.id] !== undefined) continue;
       const { id, file } = font;
       void adapters.readAsset(file).then((result) => {
@@ -277,25 +283,41 @@ export function App({
     return () => {
       live = false;
     };
-  }, [fonts, fontFiles, adapters]);
+  }, [fonts, peek, fontFiles, adapters]);
 
-  // The look-alike draws the chosen icons too (no Spotify restart to see them). Own pictures are files: read each once.
-  const [iconFiles, setIconFiles] = useState<Record<string, string>>({});
+  // The look-alike draws the chosen icons too (no Spotify restart to see them). Own pictures and saved designs' photos are
+  // files: read each once. The saved designs' ones only when My designs is open (photos are big).
+  const [assetFiles, setAssetFiles] = useState<Record<string, string>>({});
+  const designsOpen = openMenus.has('designs');
+  const wantedAssets = useMemo(() => {
+    const pictured = designsOpen
+      ? [...saved.flatMap((e) => ('theme' in e ? [e.theme] : [])), ...(last ? [last] : [])]
+      : [];
+    const iconAssets = [icons, ...pictured.map((t) => t.icons)]
+      .flatMap((set) => Object.values(set))
+      .map((ref) => ref.asset)
+      .filter((asset) => parsePackAsset(asset) === undefined);
+    const photoAssets = pictured.flatMap((t) => (t.wallpaper?.enabled ? [t.wallpaper.image] : []));
+    return [...new Set([...iconAssets, ...photoAssets])];
+  }, [icons, saved, last, designsOpen]);
   useEffect(() => {
     let live = true;
-    for (const ref of Object.values(icons)) {
-      if (parsePackAsset(ref.asset) !== undefined || iconFiles[ref.asset] !== undefined) continue;
-      const { asset } = ref;
+    for (const asset of wantedAssets) {
+      if (assetFiles[asset] !== undefined) continue;
       void adapters.readAsset(asset).then((result) => {
-        if (live && result.ok) setIconFiles((files) => ({ ...files, [asset]: result.value }));
+        if (live && result.ok) setAssetFiles((files) => ({ ...files, [asset]: result.value }));
       });
     }
     return () => {
       live = false;
     };
-  }, [icons, iconFiles, adapters]);
+  }, [wantedAssets, assetFiles, adapters]);
 
-  const shownIcons = useMemo(() => previewIcons(design.icons, iconFiles), [design.icons, iconFiles]);
+  /** A saved design's photo, once read. */
+  const photoOf = (theme: Theme) => (theme.wallpaper ? assetFiles[theme.wallpaper.image] : undefined);
+  const pictureOf = (theme: Theme) => <DesignPicture theme={theme} photoUri={photoOf(theme)} iconFiles={assetFiles} />;
+
+  const shownIcons = useMemo(() => previewIcons(design.icons, assetFiles), [design.icons, assetFiles]);
 
   function pickFont(font: FontRef) {
     setFonts((current) => (current.some((f) => f.id === font.id) ? current : [...current, font]));
@@ -837,7 +859,7 @@ export function App({
             .join(', ') || undefined
         );
       case 'buttons':
-        return design.buttons ? BUTTONS_TEXT.summary(design.buttons.glass) : undefined;
+        return design.buttons ? BUTTONS_TEXT.summary(design.buttons.glass, design.buttons.tinted) : undefined;
       case 'gradient':
         return design.gradient ? GRADIENT_TEXT.summary(design.gradient.colours.length) : undefined;
       case 'designs': {
@@ -875,7 +897,7 @@ export function App({
           }}
         />
       )}
-      <style>{previewFontFaces(fonts, fontFiles)}</style>
+      <style>{previewFontFaces([...fonts, ...(peeked?.fonts ?? [])], fontFiles)}</style>
       {appUpdate !== null && appUpdate.version !== appUpdateLater && (
         <div className="update-banner" role="status">
           <div>
@@ -1149,6 +1171,8 @@ export function App({
                   {id === 'designs' && (
                     <>
                       <LastApplied
+                        picture={pictureOf}
+                        onPeek={setPeek}
                         last={last}
                         canApply={ready && apply.state !== 'applying'}
                         onApplyLast={() => {
@@ -1156,6 +1180,8 @@ export function App({
                         }}
                       />
                       <MyDesigns
+                        picture={pictureOf}
+                        onPeek={setPeek}
                         entries={saved}
                         loadFailed={savedFailed}
                         canApply={ready && apply.state !== 'applying'}
@@ -1193,7 +1219,7 @@ export function App({
               <h2 id="stage-title" className="stage-title">
                 {STUDIO_TEXT.previewHeading}
               </h2>
-              <p className="stage-hint">{STUDIO_TEXT.previewHint}</p>
+              <p className="stage-hint">{peeked ? DESIGNS_TEXT.peeking(peeked.name) : STUDIO_TEXT.previewHint}</p>
             </div>
             <div className="stage-tools">
               {(pending || openMenus.has('parts')) && (
@@ -1248,13 +1274,13 @@ export function App({
               </div>
             </div>
           </header>
-          <div className="stage-body">
+          <div className={peeked ? 'stage-body stage-peeking' : 'stage-body'}>
             {compare ? (
               <Compare
                 original={original}
                 current={current}
                 change={design}
-                iconFiles={iconFiles}
+                iconFiles={assetFiles}
                 {...(photo ? { photoUri: photo.dataUri } : {})}
                 selected={selected}
                 onSelect={pickPart}
@@ -1272,6 +1298,8 @@ export function App({
                 {...(wallpaper ? { wallpaper } : {})}
               />
             )}
+            {/* Last, and alone on screen while looking: what is above stays as it was, only out of sight. */}
+            {peeked && <SpotifyPreview {...previewProps(peeked, photoOf(peeked), assetFiles)} testId="preview-peek" />}
           </div>
         </section>
       </main>

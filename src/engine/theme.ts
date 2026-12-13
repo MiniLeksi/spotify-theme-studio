@@ -393,12 +393,20 @@ function checkGradient(c: Checker, raw: Json): void {
 function checkButtons(c: Checker, raw: Json): void {
   const b = c.object(raw, 'buttons', 'buttons');
   if (!b) return;
-  if (c.has(b, 'glass', 'buttons.glass')) {
-    const list = b.glass;
-    const known = (g: unknown): boolean => (BUTTON_GROUPS as readonly unknown[]).includes(g);
-    if (!Array.isArray(list) || !list.every(known) || new Set(list).size !== list.length) {
-      c.fail(`buttons.glass must be a list of ${BUTTON_GROUPS.map((g) => `"${g}"`).join(', ')}, each at most once.`);
-    }
+  const known = (g: unknown): boolean => (BUTTON_GROUPS as readonly unknown[]).includes(g);
+  const isGroupList = (list: unknown): list is unknown[] =>
+    Array.isArray(list) && list.every(known) && new Set(list).size === list.length;
+  const groups = BUTTON_GROUPS.map((g) => `"${g}"`).join(', ');
+  if (c.has(b, 'glass', 'buttons.glass') && !isGroupList(b.glass)) {
+    c.fail(`buttons.glass must be a list of ${groups}, each at most once.`);
+  }
+  // Optional (ADR-0027). A group can be glass or tinted, not both.
+  const { glass, tinted } = b;
+  if (
+    tinted !== undefined &&
+    !(isGroupList(tinted) && !(isGroupList(glass) && tinted.some((g) => glass.includes(g))))
+  ) {
+    c.fail(`buttons.tinted must be a list of ${groups}, each at most once and none that is also in buttons.glass.`);
   }
   c.number(b, 'clarity', 'buttons.clarity', 0, MENU_CLARITY_MAX);
   c.number(b, 'blur', 'buttons.blur', 0, MENU_BLUR_MAX);

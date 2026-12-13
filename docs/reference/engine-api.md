@@ -211,10 +211,13 @@ const parsed = parseTheme(JSON.parse(json));                  // ok, or the list
 |---|---|---|---|
 | `BUTTON_GROUPS` | const | `['top-bar', 'library', 'player']` | Glass buttons (I-016, [ADR-0022](../adr/0022-glass-buttons-on-designs.md)) |
 | `ButtonGroup` | type | one of the above | |
-| `ButtonLook` | interface | `{ glass: ButtonGroup[]; clarity: number; blur: number }` | The theme's optional `buttons`; absent = all solid |
+| `ButtonLook` | interface | `{ glass: ButtonGroup[]; tinted?: ButtonGroup[]; clarity: number; blur: number }` | The theme's optional `buttons`; absent = all solid. `tinted`: [ADR-0027](../adr/0027-tinted-buttons.md) |
+| `BUTTON_STYLES` | const | `['solid', 'glass', 'tinted']` | |
+| `ButtonStyle` | type | one of the above | |
+| `buttonStyleOf` | function | `buttonStyleOf(look, group): ButtonStyle` | How a design draws one group |
 | `BUTTON_DEFAULTS` | const | `{ clarity: 0.45, blur: 14 }` | First strengths |
 | `GLASS_BUTTONS` | const | selectors per group | Home/search, Create/filters, player buttons |
-| `renderButtonCss` | function | `string` | `user.css` section 7c; empty when no group is glass |
+| `renderButtonCss` | function | `string` | `user.css` section 7c; empty when every group is solid |
 
 ### `src/engine/gradient.ts`
 | Name | Kind | Value / shape | Notes |

@@ -1,7 +1,15 @@
-// Glass buttons (I-016): per group of Spotify's buttons (top bar, library, player) the owner picks Solid or Glass, and how
-// see-through and blurred the glass is. The preview beside it draws the result.
+// Glass and tinted buttons (I-016): per group of Spotify's buttons (top bar, library, player) the owner picks Solid, Glass or
+// Tinted, and how see-through (and, for glass, how blurred) they are. The preview beside it draws the result.
 
-import { BUTTON_DEFAULTS, BUTTON_GROUPS, type ButtonGroup, type ButtonLook } from '../../engine/buttons';
+import {
+  BUTTON_DEFAULTS,
+  BUTTON_GROUPS,
+  BUTTON_STYLES,
+  buttonStyleOf,
+  type ButtonGroup,
+  type ButtonLook,
+  type ButtonStyle,
+} from '../../engine/buttons';
 import { MENU_BLUR_MAX, MENU_CLARITY_MAX, readableClarity } from '../../engine/menus';
 import type { Colours } from '../../engine/roles';
 import { BUTTONS_TEXT as T } from '../messages';
@@ -21,17 +29,30 @@ export function Buttons({
   colours: Colours;
   onChange: (look: ButtonLook | undefined) => void;
 }) {
-  const glass = look && look.glass.length > 0 ? look : undefined;
+  // The look when at least one group is not solid.
+  const set = look && BUTTON_GROUPS.some((g) => buttonStyleOf(look, g) !== 'solid') ? look : undefined;
+  const anyGlass = (set?.glass.length ?? 0) > 0;
+  // Words sit on the see-through colour of the top bar and library buttons, so those are what the readable limit can hold back.
   const raised =
-    glass !== undefined &&
-    glass.glass.some((g) => g !== 'player') &&
-    readableClarity(colours, { style: 'frosted', clarity: glass.clarity, blur: glass.blur }) < glass.clarity - 0.005;
+    set !== undefined &&
+    BUTTON_GROUPS.some((g) => {
+      const style = buttonStyleOf(set, g);
+      if (g === 'player' || style === 'solid') return false;
+      const asLook = { style: style === 'glass' ? 'frosted' : 'tinted', clarity: set.clarity, blur: set.blur } as const;
+      return readableClarity(colours, asLook) < set.clarity - 0.005;
+    });
 
-  function pick(group: ButtonGroup, on: boolean) {
-    const chosen = BUTTON_GROUPS.filter((g) => (g === group ? on : (glass?.glass.includes(g) ?? false)));
-    if (chosen.length === 0) onChange(undefined);
-    else
-      onChange({ ...BUTTON_DEFAULTS, ...(glass ? { clarity: glass.clarity, blur: glass.blur } : {}), glass: chosen });
+  function pick(group: ButtonGroup, style: ButtonStyle) {
+    const groups = (kind: ButtonStyle) =>
+      BUTTON_GROUPS.filter((g) => (g === group ? style : buttonStyleOf(set, g)) === kind);
+    const glass = groups('glass');
+    const tinted = groups('tinted');
+    if (glass.length === 0 && tinted.length === 0) {
+      onChange(undefined);
+      return;
+    }
+    const strengths = set ? { clarity: set.clarity, blur: set.blur } : BUTTON_DEFAULTS;
+    onChange({ ...strengths, glass, ...(tinted.length > 0 ? { tinted } : {}) });
   }
 
   return (
@@ -41,50 +62,52 @@ export function Buttons({
       </h2>
       <p className="field-label">{T.intro}</p>
       {BUTTON_GROUPS.map((group) => {
-        const on = glass?.glass.includes(group) ?? false;
+        const chosen = buttonStyleOf(set, group);
         return (
           <fieldset className="field" key={group}>
             <legend className="field-label">{T.groups[group]}</legend>
             <div className="well segmented">
-              {([false, true] as const).map((asGlass) => (
-                <label key={String(asGlass)} className={on === asGlass ? 'segment segment-on' : 'segment'}>
+              {BUTTON_STYLES.map((style) => (
+                <label key={style} className={chosen === style ? 'segment segment-on' : 'segment'}>
                   <input
                     type="radio"
                     name={`buttons-${group}`}
-                    checked={on === asGlass}
+                    checked={chosen === style}
                     onChange={() => {
-                      pick(group, asGlass);
+                      pick(group, style);
                     }}
                   />
-                  {asGlass ? T.styles.glass : T.styles.solid}
+                  {T.styles[style]}
                 </label>
               ))}
             </div>
           </fieldset>
         );
       })}
-      {glass && (
+      {set && (
         <fieldset className="field">
           <Range
             label={T.clarity}
-            value={Math.round(glass.clarity * 100)}
+            value={Math.round(set.clarity * 100)}
             min={0}
             max={Math.round(MENU_CLARITY_MAX * 100)}
             unit=" %"
             onChange={(percent) => {
-              onChange({ ...glass, clarity: percent / 100 });
+              onChange({ ...set, clarity: percent / 100 });
             }}
           />
-          <Range
-            label={T.blur}
-            value={glass.blur}
-            min={0}
-            max={MENU_BLUR_MAX}
-            unit=" px"
-            onChange={(blur) => {
-              onChange({ ...glass, blur });
-            }}
-          />
+          {anyGlass && (
+            <Range
+              label={T.blur}
+              value={set.blur}
+              min={0}
+              max={MENU_BLUR_MAX}
+              unit=" px"
+              onChange={(blur) => {
+                onChange({ ...set, blur });
+              }}
+            />
+          )}
           {raised && (
             <p className="note" role="status">
               {T.raised}

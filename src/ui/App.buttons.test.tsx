@@ -37,11 +37,12 @@ async function applyNow(fake: FakeAdapters) {
 const GROUPS = [B.groups['top-bar'], B.groups.library, B.groups.player];
 
 describe('Buttons menu', () => {
-  it('has a Solid / Glass choice for the top bar, the library and the player, all Solid, with no sliders', async () => {
+  it('has a Solid / Glass / Tinted choice for the top bar, the library and the player, all Solid, with no sliders', async () => {
     await open();
     for (const group of GROUPS) {
       expect(choice(group, B.styles.solid).checked).toBe(true);
       expect(choice(group, B.styles.glass).checked).toBe(false);
+      expect(choice(group, B.styles.tinted).checked).toBe(false);
     }
     expect(ui().queryByRole('slider')).toBeNull();
     for (const group of ['top-bar', 'library', 'player']) expect(glassed(group)).toHaveLength(0);
@@ -76,6 +77,44 @@ describe('Buttons menu', () => {
     fireEvent.click(choice(B.groups['top-bar'], B.styles.solid));
     expect(glassed('player')).toHaveLength(0);
     expect(ui().queryByRole('slider')).toBeNull();
+  });
+
+  it('Tinted washes that group with the accent, has no Blur slider, and takes over from Glass', async () => {
+    await open();
+    const tintedIn = (group: string) =>
+      document.querySelectorAll<HTMLElement>(`[data-testid="preview"] [data-tinted-button="${group}"]`);
+    fireEvent.click(choice(B.groups.library, B.styles.glass));
+    fireEvent.click(choice(B.groups.library, B.styles.tinted));
+    expect(glassed('library')).toHaveLength(0);
+    expect(tintedIn('library').length).toBeGreaterThanOrEqual(3);
+    expect(tintedIn('library')[0]?.style.backgroundImage).toContain('linear-gradient');
+    expect(tintedIn('library')[0]?.style.backdropFilter).toBeFalsy();
+    expect(ui().getByRole('slider', { name: new RegExp(B.clarity) })).toBeTruthy();
+    expect(ui().queryByRole('slider', { name: new RegExp(B.blur) })).toBeNull();
+    fireEvent.click(choice(B.groups.library, B.styles.solid));
+    expect(tintedIn('library')).toHaveLength(0);
+    expect(ui().queryByRole('slider')).toBeNull();
+  });
+
+  it('Apply writes the tinted rules, and a saved design comes back tinted', async () => {
+    const fake = await open();
+    fireEvent.click(choice(B.groups.player, B.styles.tinted));
+    await applyNow(fake);
+    expect(appliedCss(fake)).toContain('/* 7c. Tinted buttons');
+    expect(
+      document.getElementById(screen.getByRole('button', { name: B.title }).getAttribute('aria-describedby') ?? '')
+        ?.textContent,
+    ).toBe(B.summary([], ['player']));
+    openScreen(D.nav);
+    fireEvent.change(screen.getByRole('textbox', { name: D.nameLabel }), { target: { value: 'Washed' } });
+    fireEvent.click(screen.getByRole('button', { name: D.save }));
+    await screen.findByText(D.saved('Washed'));
+    openScreen(B.nav);
+    fireEvent.click(choice(B.groups.player, B.styles.solid));
+    openScreen(D.nav);
+    fireEvent.click(within(screen.getByRole('listitem', { name: 'Washed' })).getByRole('button', { name: D.edit }));
+    openScreen(B.nav);
+    expect(choice(B.groups.player, B.styles.tinted).checked).toBe(true);
   });
 
   it('Apply writes the glass button rules into Spotify’s file; all Solid writes none', async () => {

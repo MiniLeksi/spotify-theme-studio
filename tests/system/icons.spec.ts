@@ -89,8 +89,8 @@ async function wear(path: string): Promise<void> {
   const upload = $('input[type="file"]');
   if (!(await upload.isExisting())) await $('button[aria-label="Choose a picture for Spotify logo"]').click();
   await upload.setValue(path);
-  const said = $('[aria-label="New picture for Spotify logo"] [role="status"]');
-  const answer = $('[aria-label="Spotify shortcut"] [role="status"]');
+  const said = $('[data-status="picture"]');
+  const answer = $('[data-status="shortcut"]');
   // The new picture is in once the app says so and has taken back the shortcut's old "Done".
   await browser.waitUntil(async () => (await said.getText()).startsWith('Done') && (await answer.getText()) === '', {
     timeoutMsg: 'the app did not take the uploaded picture',

@@ -1,5 +1,6 @@
-// Glass buttons (I-016, ADR-0022): the owner picks, per group of Spotify's buttons, Solid (as Spotify draws them) or Glass:
-// a see-through fill over a blurred backdrop with a light rim. Three groups: the top bar (Home and the search box), the
+// Glass and tinted buttons (I-016, ADR-0022, ADR-0027): the owner picks, per group of Spotify's buttons, Solid (as Spotify
+// draws them), Glass (a see-through fill over a blurred backdrop with a light rim) or Tinted (the same fill washed with the
+// accent colour, like the tinted menus, and never blurred). Three groups: the top bar (Home and the search box), the
 // library (+ Create and the filter pills) and the player (play/pause, skip, shuffle, repeat). Selectors were read from
 // Spotify 1.3.13's own interface code (2026-12-12): the class names are recorded ones (ADR-0018).
 //
@@ -18,12 +19,29 @@ export type ButtonGroup = (typeof BUTTON_GROUPS)[number];
 
 /** A design's button look (the theme file's optional `buttons`, ADR-0022). */
 export interface ButtonLook {
-  /** The groups drawn as glass; the others stay solid. */
+  /** The groups drawn as glass. */
   glass: ButtonGroup[];
-  /** 0–0.85: how see-through the glass is. */
+  /** The groups drawn tinted; absent means none. A group is never both glass and tinted; one in neither list is solid. */
+  tinted?: ButtonGroup[];
+  /** 0–0.85: how see-through the glass and tinted buttons are. */
   clarity: number;
-  /** px, 0–40: how blurred what is behind looks. */
+  /** px, 0–40: how blurred what is behind a glass button looks. */
   blur: number;
+}
+
+/** What one group of buttons can be. */
+export const BUTTON_STYLES = ['solid', 'glass', 'tinted'] as const;
+export type ButtonStyle = (typeof BUTTON_STYLES)[number];
+
+/**
+ * How a design draws one group.
+ *
+ * @example
+ * buttonStyleOf({ glass: ['player'], clarity: 0.45, blur: 14 }, 'library'); // 'solid'
+ */
+export function buttonStyleOf(look: ButtonLook | undefined, group: ButtonGroup): ButtonStyle {
+  if (look?.glass.includes(group)) return 'glass';
+  return look?.tinted?.includes(group) ? 'tinted' : 'solid';
 }
 
 /** The first strengths when the owner turns a group into glass. */
@@ -77,26 +95,37 @@ function glassRule(selectors: readonly string[], fill: string, blur: number, ext
 `;
 }
 
+const TINT =
+  '\n  background-image: linear-gradient(rgba(var(--spice-rgb-button), 0.18), rgba(var(--spice-rgb-button), 0.18)) !important;';
+
 /**
- * The `user.css` section for the glass buttons (section 7c); empty when no group is glass, so a design without the setting
- * renders exactly as before.
+ * The `user.css` section for the glass and tinted buttons (section 7c); empty when every group is solid, so a design without
+ * the setting renders exactly as before.
  *
  * @example
  * renderButtonCss(colours, { glass: ['player'], clarity: 0.45, blur: 14 }); // '/* 7c. Glass buttons … *\/ …'
  */
 export function renderButtonCss(colours: Colours, look: ButtonLook): string {
-  if (look.glass.length === 0) return '';
-  const blur = Math.min(MENU_BLUR_MAX, Math.max(0, look.blur));
+  const glass = BUTTON_GROUPS.filter((g) => buttonStyleOf(look, g) === 'glass');
+  const tinted = BUTTON_GROUPS.filter((g) => buttonStyleOf(look, g) === 'tinted');
+  if (glass.length === 0 && tinted.length === 0) return '';
   const asked = Math.min(MENU_CLARITY_MAX, Math.max(0, look.clarity));
-  const textClarity = readableClarity(colours, { style: 'frosted', clarity: asked, blur });
-  const surface = `rgba(var(--spice-rgb-main-elevated), ${String(Math.round((1 - textClarity) * 100) / 100)})`;
+  const glassBlur = Math.min(MENU_BLUR_MAX, Math.max(0, look.blur));
+  const surfaceFor = (style: 'frosted' | 'tinted'): string => {
+    const clarity = readableClarity(colours, { style, clarity: asked, blur: glassBlur });
+    return `rgba(var(--spice-rgb-main-elevated), ${String(Math.round((1 - clarity) * 100) / 100)})`;
+  };
   const parts: string[] = [];
 
   for (const group of BUTTON_GROUPS) {
-    if (!look.glass.includes(group)) continue;
+    const style = buttonStyleOf(look, group);
+    if (style === 'solid') continue;
+    const blur = style === 'glass' ? glassBlur : 0;
+    const tint = style === 'tinted' ? TINT : '';
+    const surface = surfaceFor(style === 'glass' ? 'frosted' : 'tinted');
     if (group !== 'player') {
       const pill = '\n  border-radius: 9999px !important;';
-      parts.push(glassRule(GLASS_BUTTONS[group], surface, blur, pill));
+      parts.push(glassRule(GLASS_BUTTONS[group], surface, blur, `${pill}${tint}`));
       // The chosen filter keeps the accent, as glass (owner, 2026-12-12: "even when frosted it gets the primary color").
       if (group === 'library') {
         const strength = Math.round(Math.max(CHOSEN_MIN_OPACITY, 1 - asked) * 100) / 100;
@@ -127,11 +156,17 @@ ${play} > * {
   background-color: transparent !important;
 }
 `);
-    parts.push(glassRule(others, surface, blur, round));
+    parts.push(glassRule(others, surface, blur, `${round}${tint}`));
   }
 
+  const heading =
+    tinted.length === 0
+      ? `Glass buttons (I-016, ADR-0022): ${look.glass.join(', ')}. A see-through fill over a blurred backdrop with a light`
+      : glass.length === 0
+        ? `Tinted buttons (ADR-0027): ${tinted.join(', ')}. A see-through fill washed with the accent colour, with a light`
+        : `Glass and tinted buttons (ADR-0022, ADR-0027): glass ${glass.join(', ')}; tinted ${tinted.join(', ')}. See-through, with a light`;
   return `
-/* 7c. Glass buttons (I-016, ADR-0022): ${look.glass.join(', ')}. A see-through fill over a blurred backdrop with a light
+/* 7c. ${heading}
       rim; made more opaque if needed to keep the words readable. */
 ${parts.join('')}`;
 }

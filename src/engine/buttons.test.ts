@@ -97,3 +97,50 @@ describe('renderButtonCss', () => {
     expect(css.split('{').length).toBe(css.split('}').length);
   });
 });
+
+describe('tinted buttons (ADR-0027): see-through in the accent colour, no blur, like the tinted menus', () => {
+  const tinted = (groups: ButtonLook['glass'], more: Partial<ButtonLook> = {}): ButtonLook =>
+    look([], { tinted: groups, ...more });
+  const TINT = 'linear-gradient(rgba(var(--spice-rgb-button), 0.18), rgba(var(--spice-rgb-button), 0.18))';
+
+  it('washes only the tinted groups with the accent, and never blurs them', () => {
+    for (const group of BUTTON_GROUPS) {
+      const css = renderButtonCss(colours, tinted([group], { blur: 30 }));
+      expect(css).toContain('/* 7c. Tinted buttons');
+      expect(css).toContain(TINT);
+      expect(css).not.toContain('backdrop-filter');
+      for (const other of BUTTON_GROUPS) {
+        for (const selector of GLASS_BUTTONS[other]) {
+          expect(css.includes(selector), `${group}: ${selector}`).toBe(other === group);
+        }
+      }
+    }
+  });
+
+  it('can sit beside glass: the glass group blurs, the tinted group is washed', () => {
+    const css = renderButtonCss(colours, look(['top-bar'], { tinted: ['library'] }));
+    expect(css).toContain('/* 7c. Glass and tinted buttons');
+    const rulesWith = (selector: string) =>
+      rules(css)
+        .filter(([list]) => list.includes(selector))
+        .map(([, body]) => body)
+        .join('');
+    expect(rulesWith('main-globalNav-navLink')).toContain('backdrop-filter');
+    expect(rulesWith('main-globalNav-navLink')).not.toContain(TINT);
+    expect(rulesWith('main-yourLibraryX-header')).toContain(TINT);
+    expect(rulesWith('main-yourLibraryX-header')).not.toContain('backdrop-filter');
+  });
+
+  it('keeps words readable by the tinted rule, never clearer than it allows', () => {
+    const clarity = readableClarity(colours, { style: 'tinted', clarity: 0.85, blur: 0 });
+    const opacity = Math.round((1 - clarity) * 100) / 100;
+    expect(renderButtonCss(colours, tinted(['library'], { clarity: 0.85 }))).toContain(
+      `rgba(var(--spice-rgb-main-elevated), ${String(opacity)})`,
+    );
+  });
+
+  it('regression: a glass-only design writes the same words as before tinted existed', () => {
+    expect(renderButtonCss(colours, look(['player'], { tinted: [] }))).toBe(renderButtonCss(colours, look(['player'])));
+    expect(renderButtonCss(colours, look(['player']))).toContain('/* 7c. Glass buttons (I-016, ADR-0022): player.');
+  });
+});

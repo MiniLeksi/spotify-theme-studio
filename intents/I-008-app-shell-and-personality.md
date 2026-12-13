@@ -79,6 +79,9 @@ Later on 2026-12-12 they chose a drawing in the swirl-and-halftone style (record
 - [x] Apply grows a little under the cursor. Evidence: `shell.spec.ts`.
 - [x] The bottom line says the app's version. Evidence: `shell.spec.ts`, `App.appUpdate.test.tsx`, system `smoke.spec.ts` (Tauri's own number).
 
+### U-12: The compare slider below the preview · status: built (2026-12-13), owner to try
+- [x] The slider clears the preview's frame at three window sizes (it was covered: no gap at all). Evidence: `shell.spec.ts` regression.
+
 ## Bolt log
 | Date | Model | Units | Result | Commits |
 |---|---|---|---|---|
@@ -93,3 +96,4 @@ Later on 2026-12-12 they chose a drawing in the swirl-and-halftone style (record
 | 2026-12-12 | Sonnet 5.5 | U-07 test | The release of `7fb10ae` stopped on the build machine: the stand-in was refused the front ("inconclusive"). Reproduced by ignoring its first two requests (old script: inconclusive); it now asks again for a few seconds (new: in front, with and without the fault). |
 | 2026-12-13 | Sonnet 5.5 | U-10 (eyedropper) | Owner: the eyedropper in the colour pop-up did nothing. WebView2 158.0.4370.61 rejects `EyeDropper.open()` at once (Microsoft reports 5810, 5825). The window now starts with `msWebView2EnableMinimalWindow` off (Tauri's own default options kept, `window-config.test.ts`). System `eyedropper.spec.ts` red, green, red, green. Also checked once with real clicks on the pop-up's own button: a pink square picked gave `#ff00ff`; without the setting the swatch stayed `#000000`. The button test then got "no window" while the owner's older copy was open: two copies that start the engine differently cannot share its profile. Its test copy now has its own (red with the shared profile, green with its own). Inline review: no blockers. | this commit |
 | 2026-12-13 | Sonnet 5.5 | U-11 | Six browser tests red first (11,745 px of page scroll; switches squeezed at 1024/1280/1600; no growth; no version). Fixes: `position: relative` on the left column, compare switches as wide as their words, `scale(1.07)` on Apply, `appVersion()` adapter (Tauri `getVersion`, allowed by `core:default`). All green, and the real app's 12 spec files. Inline review: no blockers. | this commit |
+| 2026-12-13 | Sonnet 5.5 | U-12 | Red (gap 0 px), green. Inline review: no blockers. | this commit |

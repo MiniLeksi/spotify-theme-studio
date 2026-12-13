@@ -1,7 +1,8 @@
 // My designs (I-009 U-02): save what the owner is making under a name, then switch between saved designs with one click.
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { AppError } from '../../adapters';
+import type { Theme } from '../../engine/theme';
 import { DESIGNS_TEXT as T, ERROR_MESSAGES } from '../messages';
 import { checkName, type SavedEntry } from '../myDesigns';
 
@@ -25,6 +26,8 @@ export function MyDesigns({
   onRename,
   onDelete,
   onRestore,
+  picture,
+  onPeek,
 }: {
   entries: SavedEntry[];
   loadFailed: boolean;
@@ -43,6 +46,10 @@ export function MyDesigns({
   onDelete: (id: string) => Promise<boolean>;
   /** Puts Spotify back to normal (it restarts); resolves with the failure, or null when it worked. */
   onRestore: () => Promise<AppError | null>;
+  /** The small picture of a design. */
+  picture: (theme: Theme) => ReactNode;
+  /** The owner is only looking at this design (cursor or keyboard on its picture); undefined when they move on. */
+  onPeek: (theme: Theme | undefined) => void;
 }) {
   const [name, setName] = useState('');
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
@@ -151,16 +158,9 @@ export function MyDesigns({
           }
           const { theme } = entry;
           const shown = editing === entry.id;
-          const swatches = (
-            <span className="home-swatches" aria-hidden="true">
-              {[theme.colours.sidebar, theme.colours.main, theme.colours.button, theme.colours.text].map((c, i) => (
-                <span key={i} style={{ background: c }} />
-              ))}
-            </span>
-          );
           return (
             <li key={entry.id} className={shown ? 'design-card design-shown' : 'design-card'} aria-label={theme.name}>
-              {renaming?.id === entry.id && swatches}
+              {renaming?.id === entry.id && picture(theme)}
               {renaming?.id === entry.id ? (
                 <form
                   className="rename-form"
@@ -203,10 +203,24 @@ export function MyDesigns({
                   aria-label={T.show(theme.name)}
                   aria-pressed={shown}
                   onClick={() => {
+                    onPeek(undefined);
                     onShow(entry.id);
                   }}
+                  onMouseEnter={() => {
+                    onPeek(theme);
+                  }}
+                  onMouseLeave={() => {
+                    onPeek(undefined);
+                  }}
+                  onFocus={(e) => {
+                    // A mouse click focuses too: only the keyboard should start looking here.
+                    if (!e.currentTarget.matches(':active')) onPeek(theme);
+                  }}
+                  onBlur={() => {
+                    onPeek(undefined);
+                  }}
                 >
-                  {swatches}
+                  {picture(theme)}
                   <strong className="design-name">{theme.name}</strong>
                 </button>
               )}
@@ -239,7 +253,7 @@ export function MyDesigns({
               ) : (
                 <div className="design-actions" role="group" aria-label={T.forName(theme.name)}>
                   {shown && (
-                    <button type="button" className="small" onClick={() => void saveChanges(theme.name)}>
+                    <button type="button" className="small wide" onClick={() => void saveChanges(theme.name)}>
                       {T.saveChanges}
                     </button>
                   )}

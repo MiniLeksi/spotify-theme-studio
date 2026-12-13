@@ -41,8 +41,9 @@ Photos, fonts and icons used by a design are copied into Morphfy JS Atelier's da
   "hoverLabels": "solid",           // optional (ADR-0026): "solid" | "frosted"; absent = Spotify's own hover labels
   "buttons": {                      // optional (ADR-0022); absent = every button solid
     "glass": ["player"],            // which groups are glass: "top-bar" | "library" | "player", each once
+    "tinted": ["library"],          // optional (ADR-0027): which groups are tinted; same names, none that is also in glass
     "clarity": 0.45,                // 0–0.85: how see-through (the engine may lower it for readability, rule C7)
-    "blur": 14                      // 0–40 px
+    "blur": 14                      // 0–40 px, glass only
   },
   "gradient": {                     // optional (ADR-0024); absent = plain background. A photo wallpaper, when on, shows instead
     "colours": ["#130f40", "#c724b1"], // 2–4 colours, from the start of the fade to its end

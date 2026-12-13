@@ -83,6 +83,6 @@ describe('Photo designs in the built app', () => {
       async () => (await card.getText()).match(/In the preview now|could not be opened/) !== null,
     );
     expect(await card.getText()).toContain('In the preview now');
-    await expect($('[data-testid="preview-wallpaper"]')).toBeExisting();
+    await expect($('[data-testid="preview"] [data-testid="preview-wallpaper"]')).toBeExisting();
   });
 });

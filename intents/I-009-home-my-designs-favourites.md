@@ -51,9 +51,16 @@ those, and (3) open the app on a **Home page**, not on "pick a colour". (Owner m
 - [x] A saved photo design opens in the installed app (it never had: the security rule blocked reading the picture back). Evidence: `tests/system/photo.spec.ts` ("regression"), `src/ui/photoCanvas.test.ts`.
 - [x] Tried by the owner. Evidence: 2026-12-12, "It opens" (the "^^" photo design). Changing it and saving was not reported on separately.
 
+### U-05: A small picture of each saved design, shown big on hover · status: built (2026-12-13), owner to try
+The owner: the four stripes were "confusing"; "make it so i see a small preview and when mu cursor goes on it it auto shows on the big preview on the center".
+- [x] Every saved design and Last applied show a small picture wearing that design. Evidence: `App.designs.test.tsx` "small pictures …", `shell.spec.ts`.
+- [x] Cursor or keyboard on it shows it in the big preview without changing anything, and the preview does not jump. Evidence: same.
+- [ ] The owner likes how it looks and works (they will change it if not).
+
 ## Bolt log
 | Date | Model | Units | Result | Commits |
 |---|---|---|---|---|
 | 2026-12-11 | Sonnet 5.5 (Phase B) | U-01, U-02 | `Home` and `MyDesigns` screens, `myDesigns.ts` (slug + 4-hex ids, name checks, reading files incl. damaged ones), `lastApplied.ts`; `App` got `start` (Home in the real app, colour in small tests; `?start=` for browser tests) and `applyTheme(theme)` shared by Apply, saved designs and Apply again. **Decisions:** delete asks inline ("Delete … for good? Yes/Keep it") instead of an undo toast, simpler and safe; Edit works for colour-made designs only until templates/photos exist; last-applied lives in the window storage. **Found while testing:** WebDriver's `clear()` sends no input event, so the welcome ending mid-typing restored old text in a system test (not a real-typing bug); the test now dismisses the welcome first. Mutation: delete without calling the adapter → `delete asks first…` red, restored. Review (inline): no blockers; nit: cards show a colour strip, not a full mini preview | this commit |
 | 2026-12-11 | Sonnet 5.5 (Phase B) | U-03 | `favourites.ts` (load/save defensive, toggle, `rememberColour` last 8 applied colours, `usedColours`), `Star`, `ColourPicks`, stars and a filter in `FontPicker`. **Decisions:** fonts are starred by family name (one star across Built in / This PC / Google); "colours the owner has used" = the colour in use + the last 8 applied + starred; the Google filter applies to the shown search results (no offline list of Google fonts to filter). Review (inline): no blockers; nit: no star on whole saved designs (they already live in My designs) | this commit |
 | 2026-12-12 | Sonnet 5.5 | U-04 | Test-first; each fix red, green, red, green. Inline review: no blockers; a second click on a picked design goes back to the saved version (documented). | this commit |
+| 2026-12-13 | Sonnet 5.5 | U-05 | Red first, green. Seen in the browser pane; the preview jumped 10 px while looking (e2e red, fixed). Inline review: no blockers; with 250 designs drawing them all took 5.5 s (perf and e2e red), so only those on screen are drawn. Nit: a downloaded font may show as a plain one in the small picture. | this commit |

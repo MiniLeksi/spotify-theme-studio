@@ -4,10 +4,9 @@
 import { useState, type CSSProperties } from 'react';
 import { PART_CATALOGUE, PARTS, type PartId } from '../../engine/parts';
 import type { Theme } from '../../engine/theme';
-import { previewIcons } from '../iconPacks';
 import { COMPARE_TEXT as T } from '../messages';
 import { previewStyle } from '../partPreview';
-import { previewWallpaper } from '../previewWallpaper';
+import { previewProps } from '../previewProps';
 import { SpotifyPreview, spiceVariables, type PreviewParts } from '../SpotifyPreview';
 
 export const COMPARE_LAYOUTS = ['closeup', 'three', 'slider'] as const;
@@ -64,22 +63,11 @@ export function Compare({ original, current, change, iconFiles = {}, photoUri, s
   const [against, setAgainst] = useState<'original' | 'current'>('original');
   const [position, setPosition] = useState(50);
 
-  const show = (design: Theme, extra: PreviewParts = {}) => {
-    const wallpaper = previewWallpaper(design, photoUri);
-    return {
-      ...(wallpaper ? { wallpaper } : {}),
-      colours: design.colours,
-      parts: design.parts,
-      fonts: design.fonts,
-      icons: previewIcons(design.icons, iconFiles),
-      ...(design.menus ? { menus: design.menus } : {}),
-      ...(design.hoverLabels ? { hoverLabels: design.hoverLabels } : {}),
-      ...(design.buttons ? { buttons: design.buttons } : {}),
-      ...(design.gradient ? { gradient: design.gradient } : {}),
-      selected,
-      ...extra,
-    };
-  };
+  const show = (design: Theme, extra: PreviewParts = {}) => ({
+    ...previewProps(design, photoUri, iconFiles),
+    selected,
+    ...extra,
+  });
   const before = against === 'original' ? original : current;
 
   return (

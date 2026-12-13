@@ -13,7 +13,7 @@ import type { FontRef, Theme, WallpaperFilter } from '../engine/theme';
 import { GRAIN_MAX_ALPHA, photoFilterCss, VIGNETTE_ALPHA } from '../engine/wallpaper';
 import { gradientCss, readableDim, type Gradient } from '../engine/gradient';
 import type { PreviewIcons } from './iconPacks';
-import type { ButtonGroup, ButtonLook } from '../engine/buttons';
+import { buttonStyleOf, type ButtonGroup, type ButtonLook } from '../engine/buttons';
 import type { HoverLabelStyle, MenuLook } from '../engine/menus';
 import { buttonPreviewStyle } from './buttonsPreview';
 import { hoverLabelPreviewStyle, menuPreviewStyle } from './menuPreview';
@@ -134,7 +134,12 @@ export function SpotifyPreview({
   /** One button of a group: marked and drawn as glass when that group is glass. A part's own look still wins. */
   const button = (group: ButtonGroup, own?: CSSProperties, play = false) => {
     const look = buttonPreviewStyle(colours, buttons, group, play);
-    return { 'data-glass-button': look ? group : undefined, style: { ...look, ...own } };
+    const kind = buttonStyleOf(buttons, group);
+    return {
+      'data-glass-button': kind === 'glass' ? group : undefined,
+      'data-tinted-button': kind === 'tinted' ? group : undefined,
+      style: { ...look, ...own },
+    };
   };
 
   const glass = menuPreviewStyle(colours, menus);

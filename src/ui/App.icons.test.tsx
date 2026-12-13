@@ -30,6 +30,11 @@ const openGroupOf = (name: string) => {
   const group = ICON_GROUPS.find((g) => g.ids.some((id) => ICONS[id] === name));
   openGroup(group?.title ?? name);
 };
+/** Opens the choices under one icon's row, unless they are already open. */
+const openChoices = (name: string) => {
+  const rowButton = screenUi().getByRole('button', { name: I.choosePicture(name) });
+  if (rowButton.getAttribute('aria-expanded') !== 'true') fireEvent.click(rowButton);
+};
 const openAllGroups = () => {
   for (const group of ICON_GROUPS) openGroup(group.title);
 };
@@ -88,7 +93,8 @@ describe('Icons screen', () => {
   it('lists every icon by its plain name, and says which one this Spotify cannot show', async () => {
     await open();
     openAllGroups();
-    for (const id of ICON_IDS) expect(screenUi().getByText(ICONS[id])).toBeTruthy();
+    // (The logo's box, open with its group, has a "Search" button: look at the rows' names only.)
+    for (const id of ICON_IDS) expect(screenUi().getByText(ICONS[id], { selector: '.icon-name' })).toBeTruthy();
     const unavailable = ICON_IDS.filter((id) => ICON_CATALOGUE[id].selectors.length === 0);
     expect(unavailable).toEqual(['library', 'now-playing-view']);
     expect(screenUi().getAllByText(I.unavailable)).toHaveLength(2);
@@ -168,7 +174,7 @@ describe('own pictures and online icons', () => {
   const SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 3h18v18H3z"/></svg>';
   const choose = (name: string) => {
     openGroupOf(name);
-    fireEvent.click(screenUi().getByRole('button', { name: I.choosePicture(name) }));
+    openChoices(name);
   };
   const upload = (f: File) => {
     fireEvent.change(screenUi().getByLabelText(I.upload), { target: { files: [f] } });
@@ -202,6 +208,17 @@ describe('own pictures and online icons', () => {
       expect(plays.every((el) => el.getAttribute('data-custom') === 'mask')).toBe(true);
     });
     expect(screen.getByTestId('preview').querySelectorAll('[data-icon="pause"][data-custom]')).toHaveLength(0);
+  });
+
+  it('regression: after picking a file the box names it, instead of “No file chosen”', async () => {
+    await open();
+    choose(ICONS.play);
+    expect(screenUi().queryByText(I.chosenFile('mine.svg'))).toBeNull();
+    upload(file('mine.svg', SVG, 'image/svg+xml'));
+    expect(await screen.findByText(I.chosenFile('mine.svg'))).toBeTruthy();
+    // Another icon starts clean: the name belongs to the icon it was picked for.
+    choose(ICONS.pause);
+    expect(screenUi().queryByText(I.chosenFile('mine.svg'))).toBeNull();
   });
 
   it('an SVG with a script is refused in plain words and nothing is saved', async () => {
@@ -307,6 +324,20 @@ describe('Spotify shortcut icon', () => {
     expect(screen.queryByRole('button', { name: I.shortcutMake })).toBeNull();
   });
 
+  it('regression: the logo picture and the shortcut are one box, not two', async () => {
+    await openWithPainter();
+    const boxes = () => document.querySelectorAll('.icon-editor');
+    expect(boxes()).toHaveLength(1);
+    const box = within(screen.getByRole('group', { name: I.shortcutHeading }));
+    expect(box.getByLabelText(I.upload)).toBeTruthy();
+    expect(box.getByRole('button', { name: I.shortcutMake })).toBeTruthy();
+    // With the picture choices folded away there is still one box, with the shortcut's buttons.
+    fireEvent.click(screenUi().getByRole('button', { name: I.choosePicture(ICONS.logo) }));
+    expect(boxes()).toHaveLength(1);
+    expect(screen.getByRole('button', { name: I.shortcutMake })).toBeTruthy();
+    expect(screenUi().queryByLabelText(I.upload)).toBeNull();
+  });
+
   it('makes the shortcut from the logo icon, says what it did, and warns about the running window', async () => {
     const fake = await openWithPainter();
     expect(screen.getByText(I.shortcutWindowNote)).toBeTruthy();
@@ -362,7 +393,7 @@ describe('photos as icons (owner, 2026-12-13)', () => {
   }
   const choose = (name: string) => {
     openGroupOf(name);
-    fireEvent.click(screenUi().getByRole('button', { name: I.choosePicture(name) }));
+    openChoices(name);
   };
   const upload = (name: string, bytes: number, type: string) => {
     const file = new File([new Uint8Array(bytes)], name, { type });

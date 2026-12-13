@@ -107,7 +107,7 @@ export function withHoverLabels(design: Theme, hoverLabels: HoverLabelStyle | un
 export function withButtons(design: Theme, buttons: ButtonLook | undefined): Theme {
   const copy: Theme = { ...design };
   delete copy.buttons;
-  return buttons && buttons.glass.length > 0 ? { ...copy, buttons } : copy;
+  return buttons && (buttons.glass.length > 0 || (buttons.tinted?.length ?? 0) > 0) ? { ...copy, buttons } : copy;
 }
 
 /**

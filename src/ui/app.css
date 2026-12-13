@@ -1107,6 +1107,13 @@ button {
   min-height: 0;
 }
 
+/* The preview draws its frame 6 px outside its box: without room it covered the top of the slider below. */
+.slider-compare {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
 .slider-layers {
   position: relative;
 }
@@ -1424,16 +1431,51 @@ button {
   background: var(--desk-900);
 }
 
-.home-bands {
-  display: flex;
-  height: 56px;
-  border-radius: var(--r-control);
+/* A small picture of Spotify wearing a design: the look-alike at 900 × 560, scaled to the card (DesignPicture.tsx). */
+.design-mini {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 900 / 560;
   overflow: hidden;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  border-radius: var(--r-control);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
+  pointer-events: none;
 }
 
-.home-bands span {
-  flex: 1;
+.design-mini-scale {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 900px;
+  height: 560px;
+  transform-origin: top left;
+}
+
+.design-mini .spotify {
+  width: 900px;
+  height: 560px;
+  min-height: 0;
+  border-radius: 0;
+  box-shadow: none;
+  text-align: left;
+}
+
+/* A saved design's buttons: two to a row, so they line up however narrow the menu is. */
+.design-card .design-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.design-card .design-actions > span,
+.design-card .design-actions > .wide {
+  grid-column: 1 / -1;
+}
+
+/* Looking at a saved design: only it is shown (it is the last one in there). */
+.stage-peeking > :not(:last-child) {
+  display: none !important;
 }
 
 .home-last-row {
@@ -1458,19 +1500,6 @@ button {
   min-height: 1.5em;
   color: var(--desk-muted);
   font-size: calc(14px * var(--text-scale, 1));
-}
-
-.home-swatches {
-  display: inline-flex;
-  width: 72px;
-  height: 22px;
-  border-radius: 4px;
-  overflow: hidden;
-  flex: none;
-}
-
-.home-swatches span {
-  flex: 1;
 }
 
 .save-form {
@@ -1502,11 +1531,6 @@ button {
   border-radius: var(--r-control);
   background: var(--desk-900);
   min-width: 0;
-}
-
-.design-card .home-swatches {
-  width: 100%;
-  height: 34px;
 }
 
 .design-shown {
@@ -2163,6 +2187,30 @@ button {
 
 button.icon-row-name {
   cursor: pointer;
+}
+
+/* A row that cannot be changed: the name with the reason under it, across the whole row. */
+.icon-row > .icon-row-off {
+  grid-column: 2 / -1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+
+/* The file control is drawn as our own button: the browser's one says "No file chosen" even after a pick. */
+.file-pick {
+  position: relative;
+  align-self: flex-start;
+  cursor: pointer;
+}
+
+.file-pick:focus-within {
+  outline: 2px solid var(--seed);
+  outline-offset: 2px;
+}
+
+.file-name {
+  overflow-wrap: anywhere;
 }
 
 .icon-sample-empty {

@@ -87,6 +87,12 @@ by clicking the preview.
 ### U-10: A see-through picture stays see-through · Phase B · status: done (2026-12-13)
 - [x] The shortcut draws nothing behind the owner's own picture. Evidence: `App.icons.test.tsx` regression; system `icons.spec.ts` (the corner of the icon file is fully see-through).
 
+### U-11: One shortcut box, the chosen file's name, readable rows · status: built (2026-12-13), owner to try
+The owner: "combine these two, bc they are for the same thing"; "it says \"no file chosen\""; "why is it vertical text".
+- [x] The logo's picture and the shortcut are one box. Evidence: `App.icons.test.tsx` regression.
+- [x] The box names the picked file; the browser's "No file chosen" is not drawn. Evidence: `App.icons.test.tsx`, `icons.spec.ts` regressions.
+- [x] The two rows that cannot be changed read across. Evidence: `icons.spec.ts` regression (they were one letter per line).
+
 ## Bolt log
 | Date | Model | Units | Result | Commits |
 |---|---|---|---|---|
@@ -97,3 +103,4 @@ by clicking the preview.
 | 2026-12-13 | Sonnet 5.5 | U-06, U-07 | Found by driving the built app: photos refused (JPG, over 1 MB); drawn small on a square; a stencil photo is a blank block; one icon file name, so a running program kept the old picture (reproduced: red stayed after switching to blue, a new name showed green); upload box out of sight. Read in Spotify's code: no logo on desktop (web player only), no picture in the Your Library header, no `main-addButton-button` on any element (css-map lists it, the same trap as the M2 parts). Fixes undone once and the tests failed again (Rust 1, screen 2). Selector values only: no engine API or format change. Inline review: no blockers; nits: designs saved before with a photo stencil still draw a block in Spotify (upload again); the icon hooks stay `[inferred]` until the owner looks. | this commit |
 | 2026-12-13 | Sonnet 5.5 | U-08 | Cause found from the owner's saved files (see-through parts, so a stencil was chosen) and the code. Also: the box did nothing to an uploaded picture, and every tile was drawn as a mask. Fix removed once: 4 screen tests and the e2e test failed; restored, green. No engine or theme-format change. Inline review: no blockers; nit: a picture uploaded before this stays a stencil until the box is unticked or it is uploaded again. | this commit |
 | 2026-12-13 | Sonnet 5.5 | U-09, U-10 | Layout chosen by the owner from three. Red first (screen tests, system corner check), then green. A pack's line drawing keeps its square (it would be hard to see without). Inline review: no blockers; nit: the search results inside a row still use the old small cards. | this commit |
+| 2026-12-13 | Sonnet 5.5 | U-11 | Red first, green. Inline review: no blockers. | this commit |

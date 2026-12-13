@@ -435,6 +435,7 @@ describe('buttons (glass buttons, ADR-0022): one optional field, format stays v1
     for (const buttons of [
       { glass: ['top-bar', 'library', 'player'], clarity: 0.45, blur: 14 },
       { glass: [], clarity: 0, blur: 0 },
+      { glass: ['top-bar'], tinted: ['library', 'player'], clarity: 0.45, blur: 14 },
     ]) {
       const parsed = parseTheme(withButtons(buttons));
       expect(parsed.ok && parsed.value.buttons).toEqual(buttons);
@@ -454,6 +455,12 @@ describe('buttons (glass buttons, ADR-0022): one optional field, format stays v1
     ['an unknown group', { glass: ['sidebar'], clarity: 0.4, blur: 10 }, 'buttons.glass'],
     ['a group twice', { glass: ['player', 'player'], clarity: 0.4, blur: 10 }, 'buttons.glass'],
     ['glass not a list', { glass: 'player', clarity: 0.4, blur: 10 }, 'buttons.glass'],
+    ['an unknown tinted group', { glass: [], tinted: ['sidebar'], clarity: 0.4, blur: 10 }, 'buttons.tinted'],
+    [
+      'a group both glass and tinted',
+      { glass: ['player'], tinted: ['player'], clarity: 0.4, blur: 10 },
+      'buttons.tinted',
+    ],
     ['too clear', { glass: ['player'], clarity: 0.9, blur: 10 }, 'buttons.clarity'],
     ['too blurred', { glass: ['player'], clarity: 0.4, blur: 41 }, 'buttons.blur'],
   ])('says in plain words what is wrong: %s', (_name, buttons, where) => {

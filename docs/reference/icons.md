@@ -25,6 +25,9 @@ seen on the Desktop.
 
 **The Icons menu** (`src/ui/iconGroups.ts`): Player buttons (open at first), Save, queue and sound, Top and side, Desktop shortcut.
 One row per icon: picture, name (opens its choices under the row) and the on/off box.
+Desktop shortcut holds one icon, so opening it opens that icon's choices too: picture and shortcut buttons are **one box**.
+The file control is drawn as the app's own button and the box names the file picked. An icon Spotify gives no hook for shows
+its name with the reason under it, and no controls.
 
 Pictures arrive as base64 `data:image/svg+xml|png|webp` URIs (the adapter reads the file or the pack); anything else is refused, so
 nothing can slip into the CSS through them. If a selector reaches a wrapper rather than the `<svg>` itself, the same rules still work: the

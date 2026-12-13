@@ -71,6 +71,9 @@ export function Icons({
   const [message, setMessage] = useState('');
   const [query, setQuery] = useState('');
   const [hits, setHits] = useState<{ id: string; setName: string; licence: string }[] | null>(null);
+  // The file picked last, by name: the file control is cleared after each pick (so the same file can be picked again), and
+  // the browser's own "No file chosen" would then deny what just happened.
+  const [picked, setPicked] = useState('');
   const [previews, setPreviews] = useState<Record<string, string>>({});
   // Pictures that are not from a pack are files in the data folder: read them once to show them.
   const [files, setFiles] = useState<Record<string, string>>({});
@@ -264,12 +267,23 @@ export function Icons({
   const sampleStyle = (uri: string | undefined) =>
     uri === undefined ? undefined : { maskImage: `url("${uri}")`, WebkitMaskImage: `url("${uri}")` };
 
+  /** Shows the choices for one icon (or none), without what was said or found for the one before. */
+  function pickIcon(id: IconId | null) {
+    setEditing(id);
+    setMessage('');
+    setHits(null);
+    setPicked('');
+  }
+
   function toggleGroup(group: string) {
+    const opening = !openGroups.has(group);
     setOpenGroups((open) => {
       const next = new Set(open);
       if (!next.delete(group)) next.add(group);
       return next;
     });
+    // The shortcut group holds one icon: its picture and the shortcut's buttons are one box, shown straight away.
+    if (opening && group === 'shortcut') pickIcon('logo');
   }
 
   /** One icon: its picture, its name (which opens the choices under the row) and the switch. */
@@ -297,9 +311,7 @@ export function Icons({
                 aria-label={T.choosePicture(ICONS[id])}
                 aria-expanded={editing === id}
                 onClick={() => {
-                  setEditing(editing === id ? null : id);
-                  setMessage('');
-                  setHits(null);
+                  pickIcon(editing === id ? null : id);
                 }}
               >
                 <span className="icon-name">{ICONS[id]}</span>
@@ -316,7 +328,7 @@ export function Icons({
               />
             </>
           ) : (
-            <span className="icon-row-name">
+            <span className="icon-row-name icon-row-off">
               <span className="icon-name">{ICONS[id]}</span>
               <span className="field-label">{T.unavailable}</span>
             </span>
@@ -330,21 +342,32 @@ export function Icons({
 
   /** The choices for one icon: a picture of the owner's own, or one from the free library. */
   function editorFor(id: IconId) {
+    // The logo is only for the shortcut, so choosing its picture and making the shortcut are one box.
+    const logo = id === 'logo';
+    const title = logo ? T.shortcutHeading : T.picturePanel(ICONS[id]);
     return (
-      <div ref={editor} className="icon-editor" role="group" aria-label={T.picturePanel(ICONS[id])}>
-        <h3 className="field-label">{T.picturePanel(ICONS[id])}</h3>
-        <label className="field">
+      <div ref={editor} className="icon-editor" role="group" aria-label={title}>
+        <h3 className="field-label">{title}</h3>
+        {logo && painter && <p>{T.shortcutHelp}</p>}
+        <div className="field">
           <span className="field-label">{T.upload}</span>
-          <input
-            type="file"
-            aria-label={T.upload}
-            accept=".jpg,.jpeg,.png,.webp,.svg,image/jpeg,image/png,image/webp,image/svg+xml"
-            onChange={(e) => {
-              void upload(id, e.target.files?.[0]);
-              e.target.value = '';
-            }}
-          />
-        </label>
+          <label className="small file-pick">
+            <span aria-hidden="true">{T.pickFile}</span>
+            <input
+              type="file"
+              className="sr-only"
+              aria-label={T.upload}
+              accept=".jpg,.jpeg,.png,.webp,.svg,image/jpeg,image/png,image/webp,image/svg+xml"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                setPicked(file?.name ?? '');
+                void upload(id, file);
+                e.target.value = '';
+              }}
+            />
+          </label>
+          {picked !== '' && <span className="field-label file-name">{T.chosenFile(picked)}</span>}
+        </div>
         <label className="icon-use">
           <input
             type="checkbox"
@@ -378,7 +401,7 @@ export function Icons({
             {T.search}
           </button>
         </form>
-        <p role="status" className="field-label">
+        <p role="status" className="field-label" data-status="picture">
           {message}
         </p>
         {hits !== null && (
@@ -408,56 +431,54 @@ export function Icons({
             ))}
           </ul>
         )}
-        <button
-          type="button"
-          className="small"
-          onClick={() => {
-            setEditing(null);
-            setHits(null);
-            setMessage('');
-          }}
-        >
-          {T.close}
-        </button>
+        {logo ? (
+          painter && shortcutActions()
+        ) : (
+          <button
+            type="button"
+            className="small"
+            onClick={() => {
+              pickIcon(null);
+            }}
+          >
+            {T.close}
+          </button>
+        )}
       </div>
     );
   }
 
-  /** The desktop shortcut that wears the logo icon (I-007 U-04). */
-  function shortcutPanel() {
+  /** Makes and removes the desktop shortcut that wears the logo icon (I-007 U-04). */
+  function shortcutActions() {
     return (
-      painter && (
-        <div className="icon-editor" role="group" aria-label={T.shortcutHeading}>
-          <h3 className="field-label">{T.shortcutHeading}</h3>
-          <p>{T.shortcutHelp}</p>
-          <p className="field-label">{T.shortcutWindowNote}</p>
-          <div className="guide-actions">
+      <>
+        <div className="guide-actions">
+          <button
+            type="button"
+            className="small"
+            onClick={() => {
+              void makeShortcut();
+            }}
+          >
+            {T.shortcutMake}
+          </button>
+          {shortcut.active && (
             <button
               type="button"
               className="small"
               onClick={() => {
-                void makeShortcut();
+                void removeShortcut();
               }}
             >
-              {T.shortcutMake}
+              {T.shortcutReset}
             </button>
-            {shortcut.active && (
-              <button
-                type="button"
-                className="small"
-                onClick={() => {
-                  void removeShortcut();
-                }}
-              >
-                {T.shortcutReset}
-              </button>
-            )}
-          </div>
-          <p role="status" className="field-label">
-            {shortcut.text}
-          </p>
+          )}
         </div>
-      )
+        <p role="status" className="field-label" data-status="shortcut">
+          {shortcut.text}
+        </p>
+        <p className="field-label">{T.shortcutWindowNote}</p>
+      </>
     );
   }
 
@@ -520,7 +541,13 @@ export function Icons({
             {open && (
               <>
                 <ul className="icon-list">{group.ids.map((id) => row(id))}</ul>
-                {group.id === 'shortcut' && shortcutPanel()}
+                {group.id === 'shortcut' && painter && editing !== 'logo' && (
+                  <div className="icon-editor" role="group" aria-label={T.shortcutHeading}>
+                    <h3 className="field-label">{T.shortcutHeading}</h3>
+                    <p>{T.shortcutHelp}</p>
+                    {shortcutActions()}
+                  </div>
+                )}
               </>
             )}
           </div>

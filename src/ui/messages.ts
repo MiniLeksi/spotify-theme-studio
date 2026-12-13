@@ -312,11 +312,13 @@ export const ICONS_TEXT = {
   mixed: 'Your own mix of icons.',
   use: 'Use',
   switchOn: (name: string) => `Use a new ${name} icon`,
-  unavailable: 'Not available on this Spotify yet',
+  unavailable: 'Spotify gives no way to change this one',
   choosePicture: (name: string) => `Choose a picture for ${name}`,
   picturePanel: (name: string) => `New picture for ${name}`,
   close: 'Done',
   upload: 'Upload a photo or a picture (JPG, PNG, WebP or SVG)',
+  pickFile: 'Choose a picture…',
+  chosenFile: (name: string) => `Chosen: ${name}`,
   stencil: 'Colour it like my theme',
   stencilHelp: 'Tick this for a one-colour shape. Untick it to keep the picture’s own colours.',
   searchLabel: 'Search free icons online',
@@ -396,27 +398,40 @@ export const HOME_TEXT = {
   last: 'Last applied',
   lastNone: 'Nothing applied yet. Your last design will show up here.',
   applyAgain: 'Apply again',
+  look: 'Look at the last applied design in the big preview',
   savedCount: (n: number) => (n === 1 ? '1 saved design' : `${String(n)} saved designs`),
 } as const;
 
 /** The Buttons menu (I-016): Solid or Glass per group of Spotify's buttons. */
+type ButtonGroupName = 'top-bar' | 'library' | 'player';
+const BUTTON_GROUP_WORDS: Record<ButtonGroupName, string> = {
+  'top-bar': 'home and search',
+  library: 'library',
+  player: 'player',
+};
+
 export const BUTTONS_TEXT = {
   nav: 'Buttons',
   title: 'Buttons',
-  intro: 'Make some of Spotify’s buttons glass, or keep them solid.',
+  intro: 'Make some of Spotify’s buttons glass or tinted, or keep them solid.',
   groups: {
     'top-bar': 'Home and search',
     library: 'Create and library filters',
     player: 'Play, skip, shuffle and repeat',
   },
-  styles: { solid: 'Solid', glass: 'Glass' },
+  styles: { solid: 'Solid', glass: 'Glass', tinted: 'Tinted' },
   clarity: 'See-through',
   blur: 'Blur',
   raised: 'Made a little less see-through so the words stay easy to read.',
   /** The words of the buttons the look-alike draws. */
   preview: { create: 'Create', filters: ['Playlists', 'Podcasts', 'Albums'] },
-  summary: (groups: readonly ('top-bar' | 'library' | 'player')[]) =>
-    `Glass: ${groups.map((g) => ({ 'top-bar': 'home and search', library: 'library', player: 'player' })[g]).join(', ')}`,
+  summary: (glass: readonly ButtonGroupName[], tinted: readonly ButtonGroupName[] = []) => {
+    const list = (groups: readonly ButtonGroupName[]) => groups.map((g) => BUTTON_GROUP_WORDS[g]).join(', ');
+    return [
+      ...(glass.length > 0 ? [`Glass: ${list(glass)}`] : []),
+      ...(tinted.length > 0 ? [`Tinted: ${list(tinted)}`] : []),
+    ].join(' · ');
+  },
 } as const;
 
 /** The one-page studio (I-015): the menus on the left, the Spotify preview in the middle. */
@@ -469,6 +484,7 @@ export const DESIGNS_TEXT = {
   empty: 'Nothing saved yet. Make something you like, then save it here.',
   apply: 'Apply',
   show: (name: string) => `Show "${name}" in the preview`,
+  peeking: (name: string) => `Looking at "${name}". Move away to go back to yours.`,
   showing: 'In the preview now. Change anything in the menus on the left, then save it here.',
   saveChanges: 'Save changes',
   savedChanges: (name: string) => `Saved your changes to "${name}".`,

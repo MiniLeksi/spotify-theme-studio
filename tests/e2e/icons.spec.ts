@@ -99,8 +99,7 @@ test('regression: pressing Your picture brings the upload box into sight', async
   await page.goto('/?start=icons');
   await expect(page.getByText('Spicetify 2.46.7')).toBeVisible();
   await openGroup(page, 'Desktop shortcut');
-  await page.getByRole('button', { name: 'Choose a picture for Spotify logo' }).click();
-  await expect(page.getByLabel('Upload a photo or a picture (JPG, PNG, WebP or SVG)')).toBeInViewport();
+  await expect(page.getByText('Choose a picture…')).toBeInViewport();
 });
 
 /** A PNG drawn by the browser: a shape on a see-through background, so it is not a "photo". */
@@ -144,4 +143,34 @@ test('regression: a picture with see-through parts keeps its colours; a black dr
   await upload.setInputFiles({ name: 'mark.png', mimeType: 'image/png', buffer: await cutOut(page, ['#000000']) });
   await expect(play.first()).toHaveAttribute('data-custom', 'mask');
   await expect(page.locator('.icon-sample-picture')).toHaveCount(0);
+});
+
+test('regression: a row that cannot be changed reads across, not one letter per line', async ({ page }) => {
+  // The owner: "what is this now playing thats not available and why is it vertical text" (2026-12-13).
+  await page.setViewportSize({ width: 1600, height: 860 });
+  await page.goto('/?start=icons');
+  await openAllGroups(page);
+  for (const name of ['Your Library', 'Now Playing view']) {
+    const box = await page.getByText(name, { exact: true }).boundingBox();
+    expect(box?.width, name).toBeGreaterThan(60);
+    expect(box?.height, name).toBeLessThan(45);
+  }
+});
+
+test('regression: the box says which picture you picked, not “No file chosen”', async ({ page }) => {
+  await page.goto('/?start=icons');
+  await expect(page.getByText('Spicetify 2.46.7')).toBeVisible();
+  await page.getByRole('button', { name: 'Choose a picture for Play' }).click();
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByText('Choose a picture…').click();
+  await (
+    await chooser
+  ).setFiles({
+    name: 'mine.svg',
+    mimeType: 'image/svg+xml',
+    buffer: Buffer.from('<svg viewBox="0 0 24 24"><path d="M3 3h18v18H3z"/></svg>'),
+  });
+  await expect(page.getByText('Chosen: mine.svg')).toBeVisible();
+  // The browser's own control, with its "No file chosen", is not drawn.
+  expect((await page.locator('input[type="file"]').boundingBox())?.width ?? 0).toBeLessThanOrEqual(1);
 });

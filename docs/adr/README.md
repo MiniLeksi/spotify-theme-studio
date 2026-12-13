@@ -36,3 +36,4 @@ Rules:
 | [0024](0024-background-gradient-on-designs.md) | One optional `gradient` field on designs for a background fade (format stays v1) | Accepted | owner (shape: Claude) |
 | [0025](0025-theme-studio-button-and-waiting-helper.md) | A button in Spotify, answered by a small waiting helper (Spicetify extension + `--listen`) | Accepted | owner (shape: Claude) |
 | [0026](0026-hover-labels-on-designs.md) | One optional `hoverLabels` field on designs: solid in the picked colour, or frosted | Accepted | owner (shape: Claude) |
+| [0027](0027-tinted-buttons.md) | A third button style, tinted (one optional list beside `buttons.glass`) | Accepted | owner (shape: Claude) |

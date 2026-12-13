@@ -475,6 +475,8 @@
 }
 
 .stage-hint {
+  /* Two lines kept, so a shorter message (looking at a saved design) does not make the preview jump. */
+  min-height: 2lh;
   max-width: 48ch;
   margin: 3px 0 0;
   color: var(--desk-muted);

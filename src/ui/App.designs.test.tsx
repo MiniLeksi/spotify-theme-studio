@@ -8,7 +8,7 @@ import { serialiseTheme } from '../engine/theme';
 import { App, type View } from './App';
 import { oneColourDesign } from './design';
 import { savedDesign } from './myDesigns';
-import { DESIGNS_TEXT as D, HOME_TEXT as H, TEXT } from './messages';
+import { COMPARE_TEXT, DESIGNS_TEXT as D, HOME_TEXT as H, STUDIO_TEXT, TEXT } from './messages';
 import { openScreen } from './navigate.testkit';
 
 beforeEach(() => {
@@ -276,5 +276,103 @@ describe('picking a saved design (owner, 2026-12-12: see it in the preview, then
     await saveAs('Orange');
     expect(card('Orange').getByText(D.showing)).toBeTruthy();
     expect(card('Purple').queryByText(D.showing)).toBeNull();
+  });
+});
+
+describe('small pictures of saved designs (owner, 2026-12-13)', () => {
+  const mini = (el: HTMLElement) => el.querySelector<HTMLElement>('[data-testid="design-mini"]');
+  const accent = (el: HTMLElement | null | undefined) => el?.style.getPropertyValue('--spice-button');
+  const big = () => screen.getByTestId('preview');
+  const peeked = () => screen.queryByTestId('preview-peek');
+  const card = (name: string) => screen.getByRole('listitem', { name });
+  const picture = (name: string) => within(card(name)).getByRole('button', { name: D.show(name) });
+  const setColour = (value: string) => {
+    fireEvent.change(document.querySelector('input[type=color]') as HTMLInputElement, { target: { value } });
+  };
+  /** A violet design saved, then the editor moved on to red. */
+  async function violetSavedRedShowing() {
+    const fake = await open(undefined, 'colour');
+    setColour('#8b5cf6');
+    const violet = accent(big());
+    openScreen(D.nav);
+    await saveAs('Violet');
+    setColour('#ff0000');
+    const red = accent(big());
+    expect(red).not.toBe(violet);
+    return { fake, violet, red };
+  }
+
+  it('regression: each saved design shows a small picture of Spotify in its own look, not just four stripes', async () => {
+    const { violet } = await violetSavedRedShowing();
+    expect(accent(mini(card('Violet')))).toBe(violet);
+  });
+
+  it('resting the cursor on it shows it in the big preview; moving away goes back, with nothing changed', async () => {
+    const { violet, red } = await violetSavedRedShowing();
+    expect(peeked()).toBeNull();
+    fireEvent.mouseEnter(picture('Violet'));
+    expect(accent(peeked())).toBe(violet);
+    expect(screen.getByText(D.peeking('Violet'))).toBeTruthy();
+    fireEvent.mouseLeave(picture('Violet'));
+    expect(peeked()).toBeNull();
+    expect(accent(big())).toBe(red);
+    expect(screen.queryByText(D.peeking('Violet'))).toBeNull();
+  });
+
+  it('the keyboard does the same: focus shows it, moving on takes it away', async () => {
+    const { violet } = await violetSavedRedShowing();
+    fireEvent.focus(picture('Violet'));
+    expect(accent(peeked())).toBe(violet);
+    fireEvent.blur(picture('Violet'));
+    expect(peeked()).toBeNull();
+  });
+
+  it('clicking it still picks the design, and the big preview is then that design itself', async () => {
+    const { violet } = await violetSavedRedShowing();
+    fireEvent.mouseEnter(picture('Violet'));
+    fireEvent.click(picture('Violet'));
+    await waitFor(() => {
+      expect(accent(big())).toBe(violet);
+    });
+    expect(peeked()).toBeNull();
+  });
+
+  it('looking while comparing leaves the compare view as it was', async () => {
+    const { violet } = await violetSavedRedShowing();
+    fireEvent.click(screen.getByRole('button', { name: STUDIO_TEXT.compare }));
+    fireEvent.click(screen.getByRole('radio', { name: COMPARE_TEXT.layouts.slider }));
+    fireEvent.mouseEnter(picture('Violet'));
+    expect(accent(peeked())).toBe(violet);
+    fireEvent.mouseLeave(picture('Violet'));
+    expect(screen.getByRole<HTMLInputElement>('radio', { name: COMPARE_TEXT.layouts.slider }).checked).toBe(true);
+  });
+
+  it('the last applied design has the same small picture, and it shows in the big preview too', async () => {
+    await open(undefined, 'colour');
+    setColour('#8b5cf6');
+    const violet = accent(big());
+    fireEvent.click(screen.getByRole('button', { name: TEXT.apply }));
+    await screen.findByText(TEXT.applied);
+    setColour('#ff0000');
+    openScreen(D.nav);
+    const look = screen.getByRole('button', { name: H.look });
+    expect(accent(mini(look))).toBe(violet);
+    fireEvent.mouseEnter(look);
+    expect(accent(peeked())).toBe(violet);
+    fireEvent.mouseLeave(look);
+    expect(peeked()).toBeNull();
+  });
+
+  it('a photo design’s small picture shows its photo', async () => {
+    const fake = createFakeAdapters();
+    const base = oneColourDesign({ seed: '#8b5cf6', mode: 'dark' }, new Date(0).toISOString());
+    const wallpaper = { enabled: true, image: 'images/beach.jpg', blur: 16, dim: 0.55, filter: 'original', grain: 0 };
+    const theme = savedDesign({ ...base, wallpaper } as typeof base, 'Beach', 'beach-0001', new Date(0).toISOString());
+    await fake.saveDesign(theme.id, serialiseTheme(theme));
+    await open(fake, 'designs');
+    await waitFor(() => {
+      const wall = card('Beach').querySelector<HTMLElement>('[data-testid="preview-wallpaper"]');
+      expect(wall?.style.backgroundImage).toContain('data:image');
+    });
   });
 });
