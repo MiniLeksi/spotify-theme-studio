@@ -53,7 +53,7 @@ Exact signatures: [engine-api.md](../docs/reference/engine-api.md). Rules: [ADR-
 ### U-05: Tutorial + M5 · Phase B · status: done (the owner signed off version 1.0 on 2026-12-12; they did not say whether they tried icons on real Spotify)
 **Acceptance criteria:**
 - [x] `docs/tutorials/change-icons.md` written (every step matches the screens as tested).
-- [ ] Real-Spotify check with the owner (restarts Spotify; the icon selectors are `[inferred]` until then). Tag `v0.5.0`.
+- [x] Real-Spotify check with the owner (restarts Spotify; the icon selectors are `[inferred]` until then). Tag `v0.5.0`. Confirmed by the owner 2026-12-13 ("the icons works"). No tag: versions are automatic (ADR-0020).
 
 ### U-06: Photos as icons, and a shortcut that follows them · Phase B · status: done (2026-12-13, owner report)
 **Acceptance criteria:**
@@ -65,7 +65,7 @@ Exact signatures: [engine-api.md](../docs/reference/engine-api.md). Rules: [ADR-
 **Acceptance criteria:**
 - [x] Heart and saved use hooks Spotify really puts on the button. Evidence: `render-selectors.test.ts` regressions, against `live-classes.txt`.
 - [x] Your Library is shown as not available; the logo says it is for the shortcut only and the look-alike draws none. Evidence: same file and `App.icons.test.tsx`.
-- [ ] The owner sees the heart and tick change in their Spotify (only they can look).
+- [x] The owner sees the heart and tick change in their Spotify (only they can look). Confirmed by the owner 2026-12-13 ("the icons works").
 
 ### U-08: A picture keeps its own colours · Phase B · status: done (2026-12-13, owner report)
 The owner: "why is it only making it a outline of the photo i choose". Their pictures had see-through parts (11 % and 19 %), so they

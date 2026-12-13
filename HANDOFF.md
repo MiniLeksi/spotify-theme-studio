@@ -24,7 +24,7 @@ every bug gets a red → green → red → green regression test (ADR-0012) · *
 ## 2. What is left (nothing is waiting to be built)
 
 - **Licence:** GitHub has an MIT `LICENSE`; the README says "all rights reserved". The owner decides.
-- **Not confirmed by the owner:** on real Spotify, the icons (above all the heart and the saved tick), tinted buttons and background fades; also the photo shortcut in the installed app and the sounds. Fix what they report.
+- **Not confirmed by the owner:** background fades on real Spotify. (Icons, the shortcut, the sounds and tinted buttons: confirmed 2026-12-13.)
 - **Ideas backlog** (`owner-log/ideas.md`): go through it with the owner if they want a v2.
 
 ---

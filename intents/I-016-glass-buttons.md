@@ -21,7 +21,7 @@ Seen by the owner on 2026-12-12 ("Looks good"; applied design: photo, glass on t
 ### U-03: Tinted buttons · status: done (2026-12-13)
 The owner: "in buttons add the tinted option just like the menus". Format change approved by them ([ADR-0027](../docs/adr/0027-tinted-buttons.md)).
 - [x] Solid / Glass / Tinted per group; Tinted has no blur; a design without it writes the same stylesheet. Evidence: `buttons.test.ts` "tinted buttons …", `theme.test.ts`, `App.buttons.test.tsx`; looked at in the browser pane.
-- [ ] Seen on real Spotify.
+- [x] Seen on real Spotify. Confirmed by the owner 2026-12-13 ("tinted buttons work").
 
 ## Bolt log
 | Date | Model | Units | Result | Commits |
