@@ -1,6 +1,4 @@
-# Morphfy JS Atelier
-
-*logo.png*
+<h1 align="center"><img src="assets/logo.png" width="560" alt="Morphfy JS Atelier"></h1>
 
 A design control panel for the Spotify desktop app on Windows. Start from a **template**, a **single colour**, or (coming) **your own photo**,
 then restyle any part you like: fonts and text sizes, colours, corner roundness and spacing, icons and the logo. Text stays readable no matter
