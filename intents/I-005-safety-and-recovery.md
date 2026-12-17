@@ -45,6 +45,12 @@ Rules: [ADR-0007](../docs/adr/0007-spicetify-install-manual.md), [ADR-0016](../d
 - [ ] `npm run build` produces an installer. The owner installs it, a Start-menu shortcut works, and the owner confirms.
 - [ ] README "Status" updated. Tag `v1.0.0`.
 
+### U-06: Apply works again after a Spotify update · Phase B · status: done (2026-12-17)
+After Spotify updated itself to 1.3.14, Apply and **Re-apply my design** failed: the app only ran `spicetify apply`, which refuses until `spicetify backup apply` has run.
+**Acceptance criteria:**
+- [x] When `spicetify apply` asks for `spicetify backup apply` (Spotify updated, or no backup yet), the app runs it and the apply succeeds. Evidence: `spicetify_fake.rs` › `regression_after_a_spotify_update_apply_runs_backup_apply_itself` (red → green → red → green), `no_backup_yet_is_also_fixed_by_backup_apply`, `switching_the_button_on_after_a_spotify_update_also_recovers`.
+- [x] When Spicetify says Spotify must be re-installed, no backup runs and the error is shown. Evidence: `a_spotify_that_needs_reinstalling_is_not_backed_up`, `a_failed_backup_apply_reports_its_own_words`.
+
 ## Bolt log
 | Date | Model | Units | Result | Commits |
 |---|---|---|---|---|
@@ -53,3 +59,4 @@ Rules: [ADR-0007](../docs/adr/0007-spicetify-install-manual.md), [ADR-0016](../d
 | 2026-12-11 | Sonnet 5.5 | U-03 | Guard test for all screens at once (+ per-screen behaviour tests already existed). No code change needed: the UI already never read `detail`. Review: no blockers | this commit |
 | 2026-12-11 | Sonnet 5.5 | U-04 | `EnvironmentGuide` (layer below the title bar, three situations, Check again re-runs `detectEnvironment`). **Decision:** the owner can dismiss it ("Continue without applying") so designing still works; the status-bar help stays. Existing tests that looked at the status bar now dismiss the guide first. The app never installs or uninstalls anything (CLAUDE.md §5.4). Review: no blockers | this commit |
 | 2026-12-12 | Sonnet 5.5 | U-05 | v0.18.0 installed from the release; owner: "what i tested worked fine", then "Yes, make it 1.0". `test:all` green (927 unit, 218 integration, cargo, 134 browser, 10/10 built-app files, 18 budgets); coverage 94.75 % of lines, engine 99.65 %. The screenshot checklist of `testing.md` section 5 was not run: Claude may not view Spotify, and the owner tested it themselves. One Spotify error page seen on the way (HANDOFF). |
+| 2026-12-17 | Opus 5.5 | U-06 | Spotify 1.3.14 arrived; Spicetify 2.46.7 (newest) refused `apply` until `backup apply` (its `CheckStates`, read in spicetify/cli `src/cmd/apply.go` at v2.46.7). Fixed on the owner's PC by hand first (`spicetify backup apply`, owner's OK), then in the app: `Spicetify::apply_now` runs `backup apply` when Spicetify's words ask for exactly that (`wants_backup_apply`), used by apply and the button on/off. Apply-failed hint no longer points to the docs. Review (inline): see the commit body | this commit |

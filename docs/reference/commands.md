@@ -29,7 +29,7 @@
 | Command | Does |
 |---|---|
 | `spicetify -v` | Version (also proves it's installed) |
-| `spicetify backup apply` | First-time: back up stock Spotify, then apply |
+| `spicetify backup apply` | First-time, and after every Spotify update: back up stock Spotify, then apply. The app runs it itself when `spicetify apply` asks for it |
 | `spicetify config current_theme ThemeStudio color_scheme <id>` | Select our theme + scheme |
 | `spicetify apply` | Apply; restarts Spotify |
 | `spicetify restore` | Put stock Spotify back |

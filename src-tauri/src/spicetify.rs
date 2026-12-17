@@ -36,6 +36,12 @@ impl Spicetify {
     /// Runs `spicetify <args>` without a console window and returns its standard output. A program that can't be
     /// started is `SpicetifyMissing`; a non-zero exit is `ApplyFailed` with Spicetify's own words as the detail.
     fn run(&self, args: &[&str]) -> Result<String, AppError> {
+        self.run_and_tell(args).map_err(|(e, _)| e)
+    }
+
+    /// Like [`Spicetify::run`], but a failure also hands back everything Spicetify printed, on both outputs: its
+    /// after-update advice goes to standard output even when something else is on standard error.
+    fn run_and_tell(&self, args: &[&str]) -> Result<String, (AppError, String)> {
         let mut command = Command::new(&self.bin);
         command
             .args(args)
@@ -52,7 +58,8 @@ impl Spicetify {
             } else {
                 ErrorKind::Unknown
             };
-            AppError::new(kind, format!("Could not start {}: {e}", self.bin.display()))
+            let error = AppError::new(kind, format!("Could not start {}: {e}", self.bin.display()));
+            (error, String::new())
         })?;
         let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
         if output.status.success() {
@@ -68,10 +75,22 @@ impl Spicetify {
             .status
             .code()
             .map_or_else(|| "no exit code".to_owned(), |c| format!("exit code {c}"));
-        Err(AppError::new(
+        let error = AppError::new(
             ErrorKind::ApplyFailed,
             format!("spicetify {} failed ({code}): {said}", args.join(" ")),
-        ))
+        );
+        Err((error, format!("{stdout}\n{stderr}")))
+    }
+
+    /// Runs `spicetify apply`. After Spotify updated itself (or before any backup) Spicetify refuses and asks for
+    /// `spicetify backup apply`, which backs up the new Spotify and applies in one go, so that is run instead.
+    /// Not when Spicetify says Spotify must be re-installed first: a backup would fail or keep broken files.
+    fn apply_now(&self) -> Result<(), AppError> {
+        match self.run_and_tell(&["apply"]) {
+            Ok(_) => Ok(()),
+            Err((_, said)) if wants_backup_apply(&said) => self.run(&["backup", "apply"]).map(drop),
+            Err((error, _)) => Err(error),
+        }
     }
 
     /// Spicetify's version, e.g. `2.46.7`.
@@ -83,13 +102,13 @@ impl Spicetify {
     pub fn apply(&self, id: &str) -> Result<(), AppError> {
         check_design_id(id)?;
         self.run(&["config", "current_theme", THEME_FOLDER, "color_scheme", id])?;
-        self.run(&["apply"]).map(drop)
+        self.apply_now()
     }
 
     /// Switches the extension file `name` on and applies it. Spotify restarts.
     pub fn add_extension(&self, name: &str) -> Result<(), AppError> {
         self.run(&["config", "extensions", name])?;
-        self.run(&["apply"]).map(drop)
+        self.apply_now()
     }
 
     /// Takes `name` off Spicetify's list without applying (a trailing `-` removes).
@@ -101,13 +120,24 @@ impl Spicetify {
     /// Switches the extension off and applies that. Spotify restarts.
     pub fn remove_extension(&self, name: &str) -> Result<(), AppError> {
         self.forget_extension(name)?;
-        self.run(&["apply"]).map(drop)
+        self.apply_now()
     }
 
     /// Puts Spotify back to how it was before Spicetify. Spotify restarts.
     pub fn restore(&self) -> Result<(), AppError> {
         self.run(&["restore"]).map(drop)
     }
+}
+
+/// Whether Spicetify's words ask for `spicetify backup apply` and nothing more (see [`Spicetify::apply_now`]).
+///
+/// ```
+/// # use theme_studio_lib::spicetify::wants_backup_apply;
+/// assert!(wants_backup_apply(r#"info Please run "spicetify backup apply""#));
+/// assert!(!wants_backup_apply(r#"Please re-install Spotify then run "spicetify backup apply""#));
+/// ```
+pub fn wants_backup_apply(said: &str) -> bool {
+    said.contains("spicetify backup apply") && !said.contains("re-install")
 }
 
 #[cfg(test)]

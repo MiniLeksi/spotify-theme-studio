@@ -150,6 +150,68 @@ fn a_crash_with_only_standard_output_still_explains_itself() {
     );
 }
 
+/// What Spicetify 2.46.7 prints (on standard output, exit code 1) when Spotify updated itself since the last backup
+/// (`CheckStates` in spicetify/cli `src/cmd/apply.go`).
+const AFTER_SPOTIFY_UPDATE: &str = "warning Spotify version and backup version are mismatched.\n\
+     info Spotify client possibly just had a new update\n\
+     info Please run \"spicetify backup apply\"\n";
+
+#[test]
+fn regression_after_a_spotify_update_apply_runs_backup_apply_itself() {
+    let fake = Fake::new("apply-after-update");
+    fake.script(serde_json::json!({ "apply": { "exit": 1, "stdout": AFTER_SPOTIFY_UPDATE } }));
+    fake.spicetify().apply("ocean-3f2a").unwrap();
+    assert_eq!(
+        fake.calls()[1..],
+        [args(&["apply"]), args(&["backup", "apply"])]
+    );
+}
+
+#[test]
+fn no_backup_yet_is_also_fixed_by_backup_apply() {
+    let fake = Fake::new("apply-no-backup");
+    fake.script(serde_json::json!({ "apply": { "exit": 1,
+        "stdout": "error You haven't backed up. Run \"spicetify backup apply\"\n" } }));
+    fake.spicetify().apply("ocean-3f2a").unwrap();
+    assert_eq!(fake.calls().last().unwrap(), &args(&["backup", "apply"]));
+}
+
+#[test]
+fn a_spotify_that_needs_reinstalling_is_not_backed_up() {
+    let fake = Fake::new("apply-reinstall");
+    let said = "info Spotify cannot be backed up at this state. Please re-install Spotify then run \"spicetify backup apply\"";
+    fake.script(serde_json::json!({ "apply": { "exit": 1, "stdout": said } }));
+    let e = fake.spicetify().apply("ocean-3f2a").unwrap_err();
+    assert_eq!(e.kind, ErrorKind::ApplyFailed);
+    assert!(e.detail.contains("re-install Spotify"), "{}", e.detail);
+    assert_eq!(fake.calls().len(), 2, "backup must not run");
+}
+
+#[test]
+fn a_failed_backup_apply_reports_its_own_words() {
+    let fake = Fake::new("backup-fails");
+    fake.script(serde_json::json!({
+        "apply": { "exit": 1, "stdout": AFTER_SPOTIFY_UPDATE },
+        "backup": { "exit": 1, "stderr": "error: cannot write backup" }
+    }));
+    let e = fake.spicetify().apply("ocean-3f2a").unwrap_err();
+    assert_eq!(e.kind, ErrorKind::ApplyFailed);
+    assert_eq!(
+        e.detail,
+        "spicetify backup apply failed (exit code 1): error: cannot write backup"
+    );
+}
+
+#[test]
+fn switching_the_button_on_after_a_spotify_update_also_recovers() {
+    let fake = Fake::new("extension-after-update");
+    fake.script(serde_json::json!({ "apply": { "exit": 1, "stdout": AFTER_SPOTIFY_UPDATE } }));
+    fake.spicetify()
+        .add_extension("theme-studio-button.js")
+        .unwrap();
+    assert_eq!(fake.calls().last().unwrap(), &args(&["backup", "apply"]));
+}
+
 #[test]
 fn a_failed_restore_is_reported() {
     let fake = Fake::new("restore-fails");

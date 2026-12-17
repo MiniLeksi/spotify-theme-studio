@@ -39,7 +39,7 @@ Exact function signatures: [engine-api.md](../reference/engine-api.md). The seam
 
 **Apply:** UI → `engine.renderSpicetifyTheme(theme)` → `{ colorIni, userCss }` → adapter `applyTheme()` →
 Rust writes both files atomically (temp file + rename) → runs `spicetify config current_theme ThemeStudio color_scheme <id>`
-→ `spicetify apply` → returns `{ ok }` or a typed error → UI shows a plain-language message.
+→ `spicetify apply` (or `spicetify backup apply` when Spicetify asks for it after a Spotify update) → returns `{ ok }` or a typed error → UI shows a plain-language message.
 
 **Photo** (engine built; the screen is I-004 U-03/U-04): UI reads the file → canvas downscale (~128 px) → `engine.extractPalette(pixels)` → swatches →
 `engine.schemeFromPhoto(swatches, choices)` → contrast enforcement → preview. Wallpaper: UI re-encodes the photo

@@ -96,7 +96,7 @@ export const ERROR_MESSAGES: Record<AppErrorKind, { message: string; action: str
   'apply-failed': {
     message: 'Spicetify couldn’t apply the design.',
     action:
-      'If Spotify just updated, follow “Re-apply after a Spotify update” in the docs. Otherwise press Apply again.',
+      'Press Apply again. If it still fails, close Spotify completely (right-click its icon by the clock, Quit) and press Apply once more.',
   },
   'file-io': {
     message: 'Morphfy JS Atelier couldn’t save its files.',
