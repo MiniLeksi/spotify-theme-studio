@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { BUTTON_GROUPS, GLASS_BUTTONS } from '../../src/engine/buttons';
 import { ICON_CATALOGUE, ICON_IDS } from '../../src/engine/icons';
+import { MENU_ITEM_HOVER } from '../../src/engine/menus';
 import { PART_CATALOGUE, PART_IDS } from '../../src/engine/parts';
 import { renderSpicetifyTheme } from '../../src/engine/render';
 import { schemeFromSeed } from '../../src/engine/scheme';
@@ -34,14 +35,19 @@ const theme: Theme = {
   updatedAt: '2026-12-10T12:00:00Z',
 };
 
-/** Class names used in selectors: comments removed, then every `.name` outside rule bodies. */
+/** Class names used in selectors, per numbered section: only the section marked version-fragile may use hashed names. */
 function selectorClasses(css: string): { stable: string[]; fragile: string[] } {
-  const [stablePart = '', fragilePart = ''] = css
-    .replace(/\/\*[\s\S]*?\*\//g, (c) => (c.includes('Version-fragile') ? '@@FRAGILE@@' : ''))
-    .split('@@FRAGILE@@');
-  const classes = (text: string) =>
-    [...text.replace(/\{[^}]*\}/g, '').matchAll(/\.([A-Za-z_][\w-]*)/g)].map((m) => m[1] ?? '');
-  return { stable: classes(stablePart), fragile: classes(fragilePart) };
+  const found = { stable: [] as string[], fragile: [] as string[] };
+  let kind: 'stable' | 'fragile' = 'stable';
+  for (const piece of css.split(/(\/\*[\s\S]*?\*\/)/)) {
+    if (piece.startsWith('/*')) {
+      if (piece.includes('Version-fragile')) kind = 'fragile';
+      else if (/^\/\* \d+[a-z]?\. /.test(piece)) kind = 'stable';
+      continue;
+    }
+    for (const m of piece.replace(/\{[^}]*\}/g, '').matchAll(/\.([A-Za-z_][\w-]*)/g)) found[kind].push(m[1] ?? '');
+  }
+  return found;
 }
 
 describe('renderer selectors', () => {
@@ -111,6 +117,19 @@ describe('part catalogue selectors (I-006 U-01, rebuilt at the M2 check)', () =>
   it('regression: song titles use the class Spotify really sets (rowMainContentTitle), not the retired rowTitle', () => {
     expect(PART_CATALOGUE['song-titles'].selectors).toEqual(['.main-trackList-rowMainContentTitle']);
     expect(PART_CATALOGUE['artist-names'].selectors).toEqual(['.main-trackList-rowMainContentSubTitle']);
+  });
+});
+
+describe('menu item selectors (I-013 U-05)', () => {
+  it('uses only class names and component ids that Spotify really puts on elements', () => {
+    const lines = (name: string) =>
+      readFileSync(new URL(`../fixtures/spotify-1.3.13.2972/${name}`, import.meta.url), 'utf8').split(/\r?\n/);
+    const all = MENU_ITEM_HOVER.join('\n');
+    const classes = [...all.matchAll(/\.([A-Za-z_][\w-]*)/g)].map((m) => m[1] ?? '');
+    const ids = [...all.matchAll(/\[data-encore-id="([^"]+)"\]/g)].map((m) => m[1] ?? '');
+    expect(classes.filter((name) => !lines('live-classes.txt').includes(name))).toEqual([]);
+    expect(ids.filter((id) => !lines('encore-ids.txt').includes(id))).toEqual([]);
+    expect(new Set(ids)).toEqual(new Set(['menuRow']));
   });
 });
 

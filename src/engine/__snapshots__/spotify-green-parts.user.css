@@ -147,6 +147,33 @@ body,
   --text-bright-accent: var(--spice-button);
 }
 
+/* 7e. Menu items under the mouse (owner, 2026-12-24): the item lights up in the accent colour, its text in black or white. */
+.main-contextMenu-menuItemButton:not([aria-disabled="true"]):not(:has(input)):hover,
+.main-contextMenu-menuItemButton:not([aria-disabled="true"]):not(:has(input)):not([aria-checked="true"]):focus,
+.main-contextMenu-menuItemButton:not([aria-disabled="true"]):not(:has(input))[aria-expanded="true"],
+[data-encore-id="menuRow"]:not([data-disabled]):not(:has(input)):hover,
+[data-encore-id="menuRow"]:not([data-disabled]):not(:has(input))[data-focused],
+[data-encore-id="menuRow"]:not([data-disabled]):not(:has(input))[data-open] {
+  background-color: rgb(var(--spice-rgb-button)) !important;
+  color: #000000 !important;
+}
+.main-contextMenu-menuItemButton:not([aria-disabled="true"]):not(:has(input)):hover *,
+.main-contextMenu-menuItemButton:not([aria-disabled="true"]):not(:has(input)):not([aria-checked="true"]):focus *,
+.main-contextMenu-menuItemButton:not([aria-disabled="true"]):not(:has(input))[aria-expanded="true"] *,
+[data-encore-id="menuRow"]:not([data-disabled]):not(:has(input)):hover *,
+[data-encore-id="menuRow"]:not([data-disabled]):not(:has(input))[data-focused] *,
+[data-encore-id="menuRow"]:not([data-disabled]):not(:has(input))[data-open] * {
+  color: inherit !important;
+}
+.main-contextMenu-menuItemButton:not([aria-disabled="true"]):not(:has(input)):hover [data-encore-id="icon"],
+.main-contextMenu-menuItemButton:not([aria-disabled="true"]):not(:has(input)):not([aria-checked="true"]):focus [data-encore-id="icon"],
+.main-contextMenu-menuItemButton:not([aria-disabled="true"]):not(:has(input))[aria-expanded="true"] [data-encore-id="icon"],
+[data-encore-id="menuRow"]:not([data-disabled]):not(:has(input)):hover [data-encore-id="icon"],
+[data-encore-id="menuRow"]:not([data-disabled]):not(:has(input))[data-focused] [data-encore-id="icon"],
+[data-encore-id="menuRow"]:not([data-disabled]):not(:has(input))[data-open] [data-encore-id="icon"] {
+  fill: currentColor !important;
+}
+
 /* 8. Part styles (I-006 U-01): the owner's choices per part, made readable first. */
 /* Song titles */
 .main-trackList-rowMainContentTitle,

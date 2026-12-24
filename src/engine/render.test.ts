@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { render as renderTheme } from './render.testkit';
 import { renderSpicetifyTheme } from './render';
-import { renderMenuCss } from './menus';
+import { renderMenuCss, renderMenuHoverCss } from './menus';
 import { renderButtonCss } from './buttons';
 import { PANEL_ALPHA, VIGNETTE_ALPHA } from './wallpaper';
 import { schemeFromSeed } from './scheme';
@@ -593,5 +593,15 @@ describe('a background gradient (ADR-0024)', () => {
     const assets = { wallpaper: 'data:image/jpeg;base64,AAAA' };
     const both = renderSpicetifyTheme(spotifyGreen({ gradient, wallpaper }), assets).userCss;
     expect(both).toBe(renderSpicetifyTheme(spotifyGreen({ wallpaper }), assets).userCss);
+  });
+});
+
+describe('renderSpicetifyTheme: menu items under the mouse', () => {
+  it('every design paints the hovered menu item in its accent colour, with or without glass menus', () => {
+    const plain = spotifyGreen();
+    expect(renderSpicetifyTheme(plain).userCss).toContain(renderMenuHoverCss(plain.colours));
+    const glass = { ...plain, menus: { style: 'tinted' as const, clarity: 0.35, blur: 0 } };
+    const css = renderSpicetifyTheme(glass).userCss;
+    expect(css.indexOf('/* 7e.')).toBeGreaterThan(css.indexOf('/* 7b.'));
   });
 });

@@ -176,3 +176,45 @@ ${nested.join(',\n')} {
 }
 `;
 }
+
+/**
+ * Spotify 1.3.14's two kinds of menu item (read from its unpacked interface code, 2026-12-24): the older button and the newer
+ * row. Each marks greyed-out items its own way. The search box in the playlist picker is also a "menu item": left alone.
+ */
+const OLDER_ITEM = '.main-contextMenu-menuItemButton:not([aria-disabled="true"]):not(:has(input))';
+const NEWER_ITEM = '[data-encore-id="menuRow"]:not([data-disabled]):not(:has(input))';
+
+/** The menu item under the mouse, the one reached with the keyboard, and the one whose sub-menu is open. */
+export const MENU_ITEM_HOVER: readonly string[] = [
+  `${OLDER_ITEM}:hover`,
+  `${OLDER_ITEM}:not([aria-checked="true"]):focus`,
+  `${OLDER_ITEM}[aria-expanded="true"]`,
+  `${NEWER_ITEM}:hover`,
+  `${NEWER_ITEM}[data-focused]`,
+  `${NEWER_ITEM}[data-open]`,
+];
+
+/**
+ * The `user.css` section that paints the menu item under the mouse in the design's accent colour instead of Spotify's faint
+ * grey (section 7e, every design; the owner asked for it on 2026-12-24). Its text, shortcut letter and icon turn black or
+ * white, whichever reads better on the accent (at least 4.5:1, like the hover labels).
+ *
+ * @example
+ * renderMenuHoverCss(colours); // '/* 7e. Menu items under the mouse … *\/ …'
+ */
+export function renderMenuHoverCss(colours: Colours): string {
+  const within = (what: string) => MENU_ITEM_HOVER.map((item) => `${item} ${what}`).join(',\n');
+  return `
+/* 7e. Menu items under the mouse (owner, 2026-12-24): the item lights up in the accent colour, its text in black or white. */
+${MENU_ITEM_HOVER.join(',\n')} {
+  background-color: rgb(var(--spice-rgb-button)) !important;
+  color: ${labelTextOn(colours.button)} !important;
+}
+${within('*')} {
+  color: inherit !important;
+}
+${within('[data-encore-id="icon"]')} {
+  fill: currentColor !important;
+}
+`;
+}

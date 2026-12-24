@@ -8,6 +8,8 @@ Git history and the intent bolt logs keep the record. Skip every intent file who
 
 ## 1. Current state  *(rewrite at the end of every session, don't append)*
 
+**DO NOT PUSH (2026-12-24, P27).** Commits on this PC after `b1c4d8e` would release a new version. Waiting for the owner's verdict on the test copy: the menu item under the mouse in the accent colour (I-013 U-05). Push only when they say it is done.
+
 **As of 2026-12-17:** **v1.2.1** is released (Apply works again after a Spotify update: I-005 U-06); installed on the owner's PC the same day. Spotify is 1.3.14. All intents are done. Versions are made by the release pipeline (ADR-0020; never tag by hand). **P27: publish (push `feat`/`fix`) only when the owner says it is done; show a test copy first.**
 The app is **Morphfy JS Atelier** ("for now"; hidden names, data folder and identifier still say theme-studio, so designs and updates carry on). It is installed on the owner's PC and updates itself.
 The app is one page (I-015). The **button in Spotify** (ADR-0025) was removed by the owner while testing; they can add it again in Settings.

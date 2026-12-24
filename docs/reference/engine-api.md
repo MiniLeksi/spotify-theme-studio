@@ -248,6 +248,8 @@ const parsed = parseTheme(JSON.parse(json));                  // ok, or the list
 | `HOVER_LABEL_SURFACES` | const | `readonly string[]` of CSS selectors | The two kinds of label box Spotify draws |
 | `labelTextOn` | function | `labelTextOn(background: string): '#000000' \| '#ffffff'` | The better of black and white; always at least 4.5:1 |
 | `renderHoverLabelCss` | function | `renderHoverLabelCss(colours: Colours, style: HoverLabelStyle): string` | Section 7d of `user.css`: solid accent, or frosted like the menus. Used by `renderSpicetifyTheme` |
+| `MENU_ITEM_HOVER` | const | `readonly string[]` of CSS selectors | The menu item under the mouse, reached with the keyboard, or with its sub-menu open, for both kinds of item Spotify 1.3.14 draws (older button, newer `menuRow`); never greyed-out items or the playlist search box |
+| `renderMenuHoverCss` | function | `renderMenuHoverCss(colours: Colours): string` | Section 7e of `user.css`, in every design: `MENU_ITEM_HOVER` painted in the accent colour, its text black or white (`labelTextOn`, at least 4.5:1). Used by `renderSpicetifyTheme` |
 
 ### `src/engine/mix.ts`
 | Export | Kind | Signature | Notes |

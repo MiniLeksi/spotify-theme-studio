@@ -306,7 +306,8 @@ export function SpotifyPreview({
             data-glass={glass ? menus?.style : undefined}
           >
             <span className="sp-text">Add to queue</span>
-            <span className="sp-text">Share</span>
+            {/* Shown as if the mouse were on it: Spotify paints that item in the accent colour (menus.ts, section 7e). */}
+            <span className="sp-text sp-menu-hovered">Share</span>
           </span>
           <span className="sp-lyrics" {...part('lyrics')}>
             Turn the lights down low

@@ -8,6 +8,8 @@ import {
   readableClarity,
   renderHoverLabelCss,
   renderMenuCss,
+  renderMenuHoverCss,
+  MENU_ITEM_HOVER,
   type MenuLook,
 } from './menus';
 import { TEMPLATES } from './templates';
@@ -154,5 +156,26 @@ describe('hover labels (ADR-0026)', () => {
     expect(css).toMatch(
       /\.main-contextMenu-tippy \[data-encore-id="tooltip"\][^{]*\{[^}]*background: transparent !important/,
     );
+  });
+});
+
+describe('menu items under the mouse in the accent colour (owner, 2026-12-24)', () => {
+  it('paints the hovered, focused and opened menu items in the accent colour, never the switched-off ones', () => {
+    const css = renderMenuHoverCss(base);
+    for (const selector of MENU_ITEM_HOVER) expect(css).toContain(selector);
+    expect(css).toContain('background-color: rgb(var(--spice-rgb-button)) !important;');
+    const older = MENU_ITEM_HOVER.filter((item) => item.startsWith('.main-contextMenu-menuItemButton'));
+    const newer = MENU_ITEM_HOVER.filter((item) => item.startsWith('[data-encore-id="menuRow"]'));
+    expect([older.length, newer.length]).toEqual([3, 3]);
+    expect(older.every((item) => item.includes(':not([aria-disabled="true"])'))).toBe(true);
+    expect(newer.every((item) => item.includes(':not([data-disabled])'))).toBe(true);
+  });
+
+  it('keeps the hovered item readable on every template: its text is black or white, whichever reads better (4.5:1)', () => {
+    for (const template of TEMPLATES) {
+      const css = renderMenuHoverCss(template.colours);
+      const text = /color: (#[0-9a-f]{6}) !important;/.exec(css)?.[1] as string;
+      expect(contrastRatio(text, template.colours.button), template.id).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });

@@ -19,6 +19,8 @@
 5. **Apply.** Click **Apply** (Spotify restarts; Morphfy JS Atelier asks first). Then click the three dots on a song, right-click a song, open **Add to playlist** from that menu, and click into the search box.
    *You see:* every one of those pop-ups (the menu, the playlist list that opens beside it, the Recent searches list, the sort and device lists) looks like the look-alike. **Normal** brings the solid menu back.
 
+   Whatever the menu look, the item under your mouse lights up in your design's main colour, with black or white text,
+   whichever reads better. The preview's menu shows this on **Share**.
 6. **Hover labels** (optional). These are the little names that show when your mouse rests on a button. Lower in the same **Menus** menu, under
    **Hover labels**, pick **Your colour** or **Frosted glass** (**Normal** leaves them as Spotify draws them).
    *You see:* a sample label above the look-alike's shuffle button, and after **Apply**, the same look on Spotify's labels.

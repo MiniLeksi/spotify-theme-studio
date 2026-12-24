@@ -10,7 +10,7 @@ import { ROLES } from './roles';
 import type { Theme, Wallpaper } from './theme';
 import { gradientCss, readableDim, type Gradient } from './gradient';
 import { GRAIN_MAX_ALPHA, PANEL_ALPHA, photoFilterCss, VIGNETTE_ALPHA } from './wallpaper';
-import { renderHoverLabelCss, renderMenuCss } from './menus';
+import { renderHoverLabelCss, renderMenuCss, renderMenuHoverCss } from './menus';
 import { renderButtonCss } from './buttons';
 
 /**
@@ -46,6 +46,7 @@ export function renderSpicetifyTheme(theme: Theme, assets: RenderAssets = {}): S
     renderUserCss(theme) +
     renderBackdrop(theme, assets) +
     (theme.menus ? renderMenuCss(theme.colours, theme.menus) : '') +
+    renderMenuHoverCss(theme.colours) +
     (theme.hoverLabels ? renderHoverLabelCss(theme.colours, theme.hoverLabels) : '') +
     (theme.buttons ? renderButtonCss(theme.colours, theme.buttons) : '') +
     renderPartStyles(theme) +

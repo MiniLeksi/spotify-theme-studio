@@ -819,6 +819,15 @@ button {
   background: var(--spice-main-elevated);
 }
 
+/* The look-alike menu's item "under the mouse" (section 7e of the generated user.css). */
+.sp-text.sp-menu-hovered {
+  background: var(--spice-button);
+  color: var(--spice-label-on-button);
+  margin: 0 -4px;
+  padding: 1px 4px;
+  border-radius: 2px;
+}
+
 .sp-lyrics {
   color: var(--spice-text);
   font-size: calc(15px * var(--text-scale, 1));

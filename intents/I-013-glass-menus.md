@@ -1,6 +1,3 @@
----
-done: true
----
 # I-013: Glass menus (see-through pop-up menus)
 
 - Status: done (owner checked it in the real Spotify, 2026-12-11)
@@ -42,9 +39,17 @@ The owner (2026-12-11, idea X6) wants Spotify's "more options" three-dots menu a
 - [x] Readable in both looks; designs without the choice render as before. Evidence: `src/engine/menus.test.ts` ("hover labels"), theme tests.
 - [x] Seen on the owner's real Spotify. Evidence: the owner, 2026-12-12: "yea they work".
 
+### U-05: The menu item under the mouse in the design's main colour (owner 2026-12-24) · status: built (2026-12-24), owner to try
+**Acceptance criteria:**
+- [x] In every design, the menu item under the mouse (also the one reached with the keyboard and the one whose sub-menu is open) is painted in the accent colour instead of Spotify's faint white; greyed-out items and the playlist search box are not. Both kinds of menu item Spotify draws are covered. Evidence: `menus.test.ts` › "paints the hovered, focused and opened menu items…", `render.test.ts` › "every design paints the hovered menu item…", e2e `menu-hover.spec.ts` (stand-ins built from Spotify 1.3.14's own code, both kinds of item, plain and tinted menus; screenshots looked at).
+- [x] Its text, shortcut letter and icon stay readable: black or white, whichever reads better, at least 4.5:1 on every template. Evidence: `menus.test.ts` › "keeps the hovered item readable on every template…", e2e contrast check.
+- [x] The look-alike's menu shows one item lit that way. Evidence: e2e › "the app's look-alike menu shows one item lit…".
+- [ ] The owner sees it in their real Spotify and likes it.
+
 ## Bolt log
 | Date | Model | Units | Result | Commits |
 |---|---|---|---|---|
 | 2026-12-11 | Sonnet 5.5 (Phase B) | U-01, U-02 | Engine (menus.ts, theme field, render section 7b, rule C7), Menus screen, preview, docs, tutorial. Tests first; engine and UI mutations caught. **Not checked in the real Spotify yet (U-03).** Review (inline): no blockers; should-fix noted: Spotify's real menu class names beyond the two hooks are unverified until the owner looks. | this commit |
 | 2026-12-11 | Sonnet 5.5 (Phase B) | U-01 | **Owner feedback after trying 0.5.0 from the dev copy: "works really good" but the playlist picker (Add to playlist) and the search drop-down stayed solid; "every menu" must follow.** Found the kinds in Spotify's own code (`xpui-modules.js`, recorded 2026-12-11): sub-menus are `[data-encore-id="popover"]`; the search drop-down is `#search-dropdown > *` (its box is the child of the listbox); also drop-down lists and `[role="menu"]`. New `GLASS_SURFACES` list; a menu inside a pop-up is left clear (no double layer). **Found and fixed my own bug:** `.main-contextMenu-tippy` is Spotify's *tooltip* box, so 0.5.0 made hover hints background-less: removed. Evidence: `menus.test.ts` (3 new tests, red first: "covers every kind…", "does not paint a menu inside a pop-up twice", "regression: hover tooltips…"); `tests/e2e/glass-surfaces.spec.ts` (real browser against stand-ins; screenshot looked at). Still **inferred** for the real Spotify until the owner looks. | next commit |
 | 2026-12-12 | Sonnet 5.5 | U-04 | Test-first (8 red, then green). Inline review: no blockers. | this commit |
+| 2026-12-24 | Opus 5.5, 5.6 | U-05 | New section 7e in every design (no theme-file change). **First version was wrong, found before the owner saw it:** `render-selectors.test.ts` failed, and checking Spotify 1.3.14's code showed that the disabled class I used is on no element, that its newer menus use another item (`data-encore-id="menuRow"`, marked `data-focused` / `data-open` / `data-disabled`), that the playlist picker's search box is also a menu item, and that icons carry their own grey (`--encore-icon-fill`). Stand-ins rebuilt from that code (8 red), then fixed (green). The selector test now also reads sections after the version-fragile one, and checks `MENU_ITEM_HOVER` against the recorded live names. **Decision:** always on, no setting: the owner asked for it plainly, and a setting would change the theme format. Inline review: no blockers. | this commit |
