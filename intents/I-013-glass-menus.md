@@ -1,3 +1,7 @@
+---
+done: true
+---
+
 # I-013: Glass menus (see-through pop-up menus)
 
 - Status: done (owner checked it in the real Spotify, 2026-12-11)
@@ -39,12 +43,12 @@ The owner (2026-12-11, idea X6) wants Spotify's "more options" three-dots menu a
 - [x] Readable in both looks; designs without the choice render as before. Evidence: `src/engine/menus.test.ts` ("hover labels"), theme tests.
 - [x] Seen on the owner's real Spotify. Evidence: the owner, 2026-12-12: "yea they work".
 
-### U-05: The menu item under the mouse in the design's main colour (owner 2026-12-24) · status: built (2026-12-24), owner to try
+### U-05: The menu item under the mouse in the design's main colour (owner 2026-12-24) · status: done (2026-12-24)
 **Acceptance criteria:**
 - [x] In every design, the menu item under the mouse (also the one reached with the keyboard and the one whose sub-menu is open) is painted in the accent colour instead of Spotify's faint white; greyed-out items and the playlist search box are not. Both kinds of menu item Spotify draws are covered. Evidence: `menus.test.ts` › "paints the hovered, focused and opened menu items…", `render.test.ts` › "every design paints the hovered menu item…", e2e `menu-hover.spec.ts` (stand-ins built from Spotify 1.3.14's own code, both kinds of item, plain and tinted menus; screenshots looked at).
 - [x] Its text, shortcut letter and icon stay readable: black or white, whichever reads better, at least 4.5:1 on every template. Evidence: `menus.test.ts` › "keeps the hovered item readable on every template…", e2e contrast check.
 - [x] The look-alike's menu shows one item lit that way. Evidence: e2e › "the app's look-alike menu shows one item lit…".
-- [ ] The owner sees it in their real Spotify and likes it.
+- [x] The owner sees it in their real Spotify and likes it. Evidence: 2026-12-24, "Yes, publish it", asked after trying the test copy in Spotify.
 
 ## Bolt log
 | Date | Model | Units | Result | Commits |
